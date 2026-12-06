@@ -58,6 +58,7 @@ package require msgcat
 ::msgcat::mcset uk {%1$s is set to something this box cannot edit (%2$s)} {%1$s задано значенням, яке ця машина не може редагувати (%2$s)}
 ::msgcat::mcset uk {%1$s is unreachable: %2$s} {%1$s недоступний: %2$s}
 ::msgcat::mcset uk {%1$s is up, but its node binding is wrong: %2$s} {%1$s працює, але його прив'язка до вузла хибна: %2$s}
+::msgcat::mcset uk {%1$s left this hour · %2$s left today · reactions: %3$s left this hour} {%1$s залишилось на цю годину · %2$s залишилось на сьогодні · реакції: %3$s залишилось на цю годину}
 ::msgcat::mcset uk {%1$s not compared: %2$s} {%1$s не порівняно: %2$s}
 ::msgcat::mcset uk {%1$s of %2$s characters} {%1$s із %2$s символів}
 ::msgcat::mcset uk {%1$s of %2$s sessions} {%1$s із %2$s сесій}
@@ -365,6 +366,7 @@ package require msgcat
 ::msgcat::mcset uk {Delete trigger %s?} {Видалити тригер %s?}
 ::msgcat::mcset uk {Delete user} {Видалити користувача}
 ::msgcat::mcset uk {Delete workspace?} {Видалити робочий простір?}
+::msgcat::mcset uk Delvetown Delvetown
 ::msgcat::mcset uk Deop {Зняти op}
 ::msgcat::mcset uk {Deployment consistency unknown: %s node(s) could not be compared.} {Узгодженість розгортання невідома: %s вузл(ів) не вдалося порівняти.}
 ::msgcat::mcset uk {Deployment consistency: not checked yet (Drift… compares every node).} {Узгодженість розгортання: ще не перевірено («Розбіжності…» порівнює кожен вузол).}
@@ -703,6 +705,7 @@ package require msgcat
 ::msgcat::mcset uk Paste Вставити
 ::msgcat::mcset uk {Paste the API key below: it goes into the encrypted vault on the gateway's machine, never into config.toml, and the agent can use it without ever seeing it.} {Вставте API-ключ нижче: він потрапить до зашифрованого сховища на машині шлюзу, а не до config.toml, і агент зможе ним користуватися, жодного разу його не побачивши.}
 ::msgcat::mcset uk {Paste the code instead} {Натомість вставити код}
+::msgcat::mcset uk {Pause Town} {Призупинити Town}
 ::msgcat::mcset uk {Pause scheduler} {Призупинити планувальник}
 ::msgcat::mcset uk {Peek (C-c C-p)} {Проглянути (C-c C-p)}
 ::msgcat::mcset uk {Peek definition} {Переглянути визначення}
@@ -713,6 +716,7 @@ package require msgcat
 ::msgcat::mcset uk {Phones made by %s also stop apps on their own. In veles' app settings, let it start by itself and run in the background.} {Телефони %s і самі зупиняють застосунки. У налаштуваннях застосунку veles дозвольте йому запускатися самостійно й працювати у фоні.}
 ::msgcat::mcset uk {Pin / unpin} {Закріпити / відкріпити}
 ::msgcat::mcset uk {Pin to home screen} {Закріпити на головному екрані}
+::msgcat::mcset uk Platforms Платформи
 ::msgcat::mcset uk {Plugin author guide} {Посібник автора плагінів}
 ::msgcat::mcset uk {Plugin history} {Історія плагінів}
 ::msgcat::mcset uk Plugins Плагіни
@@ -811,6 +815,7 @@ package require msgcat
 ::msgcat::mcset uk {Restore selected} {Відновити вибране}
 ::msgcat::mcset uk {Restore this commit} {Відновити цей коміт}
 ::msgcat::mcset uk {Restore this revision} {Відновити цю ревізію}
+::msgcat::mcset uk {Resume Town} {Відновити Town}
 ::msgcat::mcset uk {Resume scheduler} {Відновити планувальник}
 ::msgcat::mcset uk {Resume unfinished operation} {Продовжити незавершену операцію}
 ::msgcat::mcset uk Revert Відкотити
@@ -1002,7 +1007,7 @@ package require msgcat
 ::msgcat::mcset uk {The editor opens gateway files, including remote instances, and runs the language server for the file's language on the gateway: typescript-language-server (TypeScript and JavaScript), rust-analyzer (a Rust plugin crate or module), clangd (C), racket-langserver, a Common Lisp server, and tcl-lsp for Tcl where the gateway has it (the Linux packages of veles ship it). Hover, go to definition, completion and live diagnostics work for every language the gateway has a server for; when it has none, the editor says which program to install there and keeps syntax highlighting. Check runs the matching checker on the gateway: tsc --noEmit, node --check, cargo check, clang -fsyntax-only, the Racket and Lisp readers, and for Tcl the engine's own tclsh (a completeness check, or tcl-lsp's lint where installed). Save, reload in Manage extensions, and test the extension without publishing local state.} {Редактор відкриває файли шлюзу, зокрема віддалених екземплярів, і запускає на шлюзі мовний сервер для мови файла: typescript-language-server (TypeScript і JavaScript), rust-analyzer (крейт або модуль Rust-плагіна), clangd (C), racket-langserver, сервер Common Lisp і tcl-lsp для Tcl, якщо він є на шлюзі (пакети veles для Linux містять його). Наведення, перехід до визначення, автодоповнення й живі діагностики працюють для кожної мови, для якої на шлюзі є сервер; коли його немає, редактор каже, яку програму туди встановити, і зберігає підсвічування синтаксису. «Перевірити» запускає на шлюзі відповідний перевіряч: tsc --noEmit, node --check, cargo check, clang -fsyntax-only, читачі Racket і Lisp, а для Tcl — власний tclsh рушія (перевірка повноти, або лінт tcl-lsp, де він встановлений). Збережіть, перезавантажте в «Керуванні розширеннями» й протестуйте розширення, не публікуючи локальний стан.}
 ::msgcat::mcset uk {The first handoff prepares secrets, the pinned image and runtime files but does not start the PDS. Back up the KEK and PLC rotation key offline, then make a newly reviewed request with backup acknowledgement to set up HTTP-01 TLS and activation. DNS records must point directly to this host; no CDN proxy or DNS changes are made by veles.} {Перший handoff готує секрети, прикріплений образ і файли середовища виконання, але не запускає PDS. Зробіть офлайн-резервну копію KEK і ключа ротації PLC, потім створіть новий переглянутий запит із підтвердженням резервного копіювання, щоб налаштувати HTTP-01 TLS і активацію. Записи DNS мають вказувати безпосередньо на цей хост; veles не змінює CDN-проксі та DNS.}
 ::msgcat::mcset uk {The fleet is NOT consistent: %s node(s) differ.} {Флот НЕ узгоджений: %s вузл(ів) відрізняються.}
-::msgcat::mcset uk {The fleet is consistent: %s node(s) run the same release and commit.} {Флот узгоджений: %s вузл(ів) працюють на одному випуску й одному коміті.}
+::msgcat::mcset uk {The fleet is consistent: %s node(s) run the same release version.} {Флот узгоджений: %s вузлів працюють на тій самій версії релізу.}
 ::msgcat::mcset uk {The form changed since the extension was generated. Generate again, or preview the plain scaffold.} {Форма змінилася після того, як розширення було згенеровано. Згенеруйте знову або перегляньте простий каркас.}
 ::msgcat::mcset uk {The gateway did not receive the purpose as written. Nothing was created.} {Шлюз не отримав призначення в написаному вигляді. Нічого не створено.}
 ::msgcat::mcset uk {The gateway does not serve the extension guides (it is older than 0.2.2), and this desktop has no copy of them.} {Шлюз не віддає посібники з розширень (він старіший за 0.2.2), а в цього десктопа немає їхньої копії.}
@@ -1062,6 +1067,9 @@ package require msgcat
 ::msgcat::mcset uk {Topic for %s} {Тема для %s}
 ::msgcat::mcset uk {Touch and hold a session, or anything else that has a menu, to open the menu. A tap outside it, or Back, closes it.} {Торкніться сесії чи будь-чого іншого з меню й утримуйте, щоб відкрити меню. Дотик поза ним або «Назад» його закриває.}
 ::msgcat::mcset uk {Touch and hold a word to select it. When you lift your finger, its menu opens, with Copy at the top.} {Торкніться слова й утримуйте, щоб виділити його. Коли ви піднімете палець, відкриється його меню, угорі — Копіювати.}
+::msgcat::mcset uk {Town paused} {Town призупинено}
+::msgcat::mcset uk {Town resumed} {Town відновлено}
+::msgcat::mcset uk {Town writes} {Записи Town}
 ::msgcat::mcset uk Translate Перекласти
 ::msgcat::mcset uk {Translate selection} {Перекласти вибране}
 ::msgcat::mcset uk Translating… Переклад…
@@ -1149,11 +1157,13 @@ package require msgcat
 ::msgcat::mcset uk {a keyboard} клавіатура
 ::msgcat::mcset uk {a plugin} плагін
 ::msgcat::mcset uk {a server} сервер
+::msgcat::mcset uk {a surface's default route (owner)} {типовий маршрут поверхні (власник)}
 ::msgcat::mcset uk {a trigger needs a name} {для тригера потрібна назва}
 ::msgcat::mcset uk {a turn finished in another session} {хід завершився в іншій сесії}
 ::msgcat::mcset uk {a turn is running — /cancel first} {триває хід — спершу /cancel}
 ::msgcat::mcset uk {a turn is running — /queue parks text, /steer redirects it} {триває хід — /queue ставить текст у чергу, /steer перенаправляє його}
 ::msgcat::mcset uk {abort / cancel (emacs law)} {перервати / скасувати (закон emacs)}
+::msgcat::mcset uk absent відсутні
 ::msgcat::mcset uk {acl not configured (legacy mode)} {acl не налаштовано (застарілий режим)}
 ::msgcat::mcset uk {acl: %s → %s%s} {acl: %s → %s%s}
 ::msgcat::mcset uk {acl: grant failed: %s} {acl: не вдалося надати: %s}
@@ -1220,6 +1230,7 @@ package require msgcat
 ::msgcat::mcset uk {attached to %s} {підʼєднано до %s}
 ::msgcat::mcset uk {attached to child session %1$s} {підʼєднано до дочірньої сесії %1$s}
 ::msgcat::mcset uk automatic автоматично
+::msgcat::mcset uk autonomy автономія
 ::msgcat::mcset uk {aux model} {допоміжна модель}
 ::msgcat::mcset uk {aux provider} {допоміжний провайдер}
 ::msgcat::mcset uk available доступно
@@ -1454,6 +1465,7 @@ package require msgcat
 ::msgcat::mcset uk failover_next_route {  наступний маршрут: %{provider} (%{model})}
 ::msgcat::mcset uk failover_no_more_routes {  інших маршрутів не налаштовано}
 ::msgcat::mcset uk failover_what_next {що мені робити?}
+::msgcat::mcset uk fallback резерв
 ::msgcat::mcset uk {fetch from %s} {завантажувати з %s}
 ::msgcat::mcset uk {field: %s} {поле: %s}
 ::msgcat::mcset uk file файл
@@ -1561,6 +1573,7 @@ package require msgcat
 ::msgcat::mcset uk {join rollback on %s failed: %s} {відкат приєднання на %s не вдався: %s}
 ::msgcat::mcset uk {join someone's session: what you write goes there and runs with your rights} {приєднатися до чужої сесії: написане вами йде туди й виконується з вашими правами}
 ::msgcat::mcset uk {join: attach to %s failed; previous view kept} {приєднання: не вдалося приєднатися до %s; попередній вигляд збережено}
+::msgcat::mcset uk joined приєднано
 ::msgcat::mcset uk {joined %s on %s with owner rights; /leave returns to %s/%s} {приєднано до %s на %s з правами власника; /leave повертає до %s/%s}
 ::msgcat::mcset uk {jump to the latest output and keep following} {перейти до останнього виводу й продовжити стежити}
 ::msgcat::mcset uk {jump to transcript} {переходти до транскрипту}
@@ -1606,6 +1619,7 @@ package require msgcat
 ::msgcat::mcset uk {list skills} {список скілів}
 ::msgcat::mcset uk {list tools} {список інструментів}
 ::msgcat::mcset uk {listed here only; [notify] fleet_alerts is off} {показано лише тут; [notify] fleet_alerts вимкнено}
+::msgcat::mcset uk live активний
 ::msgcat::mcset uk {live patching ARMED} {живе патчення УВІМКНЕНО}
 ::msgcat::mcset uk {live patching ARMED — an agent can now redefine procs in this window} {живе патчення УВІМКНЕНО — агент тепер може перевизначати процедури у цьому вікні}
 ::msgcat::mcset uk {live patching disarmed} {живе патчення вимкнено}
@@ -1634,6 +1648,7 @@ package require msgcat
 ::msgcat::mcset uk {mechanism %1$s failed: %2$s} {механізм %1$s не вдався: %2$s}
 ::msgcat::mcset uk {mechanisms failed: %s} {механізми не спрацювали: %s}
 ::msgcat::mcset uk {mechanisms unreachable: %s} {механізми недосяжні: %s}
+::msgcat::mcset uk membership членство
 ::msgcat::mcset uk {memory entries} {записи пам'яті}
 ::msgcat::mcset uk {memory files} {файли пам'яті}
 ::msgcat::mcset uk {memory stats} {статистика пам'яті}
@@ -1679,6 +1694,7 @@ package require msgcat
 ::msgcat::mcset uk {next buffer} {наступний буфер}
 ::msgcat::mcset uk {next match} {наступний збіг}
 ::msgcat::mcset uk {next session} {наступна сесія}
+::msgcat::mcset uk {next wake} {наступне пробудження}
 ::msgcat::mcset uk {no IRC buffer selected} {IRC-буфер не вибрано}
 ::msgcat::mcset uk {no MCP servers configured — Add server… writes one into config.toml} {MCP-сервери не налаштовані — Додати сервер… створить запис у config.toml}
 ::msgcat::mcset uk {no URLs in this buffer} {у цьому буфері немає URL}
@@ -1720,7 +1736,9 @@ package require msgcat
 ::msgcat::mcset uk {no plugins yet — New… scaffolds one} {плагінів ще немає — Створити… створить заготовку}
 ::msgcat::mcset uk {no program to open URLs} {немає програми для відкриття URL}
 ::msgcat::mcset uk {no provider is configured — add a [[custom_providers]] entry and set the [model] pair before running a turn} {провайдера не налаштовано — додайте запис [[custom_providers]] і задайте пару [model], перш ніж запускати хід}
+::msgcat::mcset uk {no reading} {немає показника}
 ::msgcat::mcset uk {no reading yet — press Refresh} {ще нічого не прочитано — натисніть Оновити}
+::msgcat::mcset uk {no reading — staying on the base route} {немає показника — лишаємося на базовому маршруті}
 ::msgcat::mcset uk {no sample available} {зразок недоступний}
 ::msgcat::mcset uk {no search bar on this surface} {на цьому інтерфейсі немає рядка пошуку}
 ::msgcat::mcset uk {no session matching %s} {немає сесії, що збігається з %s}
@@ -1762,9 +1780,12 @@ package require msgcat
 ::msgcat::mcset uk {not allowlisted} {не в списку дозволених}
 ::msgcat::mcset uk {not attached} {не приєднано}
 ::msgcat::mcset uk {not attached to a gateway} {не приєднано до шлюзу}
+::msgcat::mcset uk {not available} недоступно
+::msgcat::mcset uk {not available — %s} {недоступно — %s}
 ::msgcat::mcset uk {not configured} {не налаштовано}
 ::msgcat::mcset uk {not ignoring %s} {не ігнорую %s}
 ::msgcat::mcset uk {not installed} {не встановлено}
+::msgcat::mcset uk {not joined} {не приєднано}
 ::msgcat::mcset uk {not reported} {не повідомлено}
 ::msgcat::mcset uk {not running} {не запущено}
 ::msgcat::mcset uk {not saved: drafting the change as an extension} {не збережено: зміну оформлено як розширення}
@@ -1833,6 +1854,7 @@ package require msgcat
 ::msgcat::mcset uk {patches reloaded} {патчі перезавантажено}
 ::msgcat::mcset uk patches.tcl patches.tcl
 ::msgcat::mcset uk {path, e.g. reference/topic.md} {шлях, напр. reference/topic.md}
+::msgcat::mcset uk paused призупинено
 ::msgcat::mcset uk {peek the definition} {переглянути визначення}
 ::msgcat::mcset uk {pick a binding scheme (↑↓ Enter · Esc)} {виберіть схему клавіш (↑↓ Enter · Esc)}
 ::msgcat::mcset uk {pick a language (↑↓ Enter · Esc) · ◆ active · ★ default · ⇄ swap target} {виберіть мову (↑↓ Enter · Esc) · ◆ активна · ★ типова · ⇄ ціль перемикання}
@@ -1867,6 +1889,7 @@ package require msgcat
 ::msgcat::mcset uk {previous command was not a yank} {попередня команда — не yank}
 ::msgcat::mcset uk {previous match} {попередній збіг}
 ::msgcat::mcset uk {previous session} {попередня сесія}
+::msgcat::mcset uk {principal pair} {пара принципала}
 ::msgcat::mcset uk {probing %s…} {перевіряю %s…}
 ::msgcat::mcset uk {proc body} {тіло proc}
 ::msgcat::mcset uk {profile unavailable: %s} {профіль недоступний: %s}
@@ -1884,6 +1907,8 @@ package require msgcat
 ::msgcat::mcset uk {queue failed: %{e}} {помилка черги: %{e}}
 ::msgcat::mcset uk {queued #%{seq} — runs when this turn ends (/queue to see or cancel)} {у черзі #%{seq} — виконається, коли закінчиться цей хід (/queue — переглянути чи скасувати)}
 ::msgcat::mcset uk quit вийти
+::msgcat::mcset uk quota квота
+::msgcat::mcset uk {re-read the platform rows} {перечитати рядки платформ}
 ::msgcat::mcset uk {re-source every plugin} {перечитати всі плагіни заново}
 ::msgcat::mcset uk {re-sync the slopdrop state mirror} {Пересинхронізувати дзеркало стану slopdrop}
 ::msgcat::mcset uk {read and set the clipboard} {читати й змінювати буфер обміну}
@@ -1929,6 +1954,8 @@ package require msgcat
 ::msgcat::mcset uk {repaired desktop state — %s} {стан робочого столу відновлено — %s}
 ::msgcat::mcset uk {research freely, change nothing · /plan show|tasks|status [session]} {досліджувати вільно, нічого не змінювати · /plan show|tasks|status [session]}
 ::msgcat::mcset uk {resend the last prompt} {повторно надіслати останній промпт}
+::msgcat::mcset uk resets скидається
+::msgcat::mcset uk {restart the Town's turns and writes (owner)} {перезапустити ходи й записи Town (власник)}
 ::msgcat::mcset uk {restore a checkpoint} {відновити контрольну точку}
 ::msgcat::mcset uk {restore failed: %s} {не вдалося відновити: %s}
 ::msgcat::mcset uk {restored %s window(s)} {відновлено %s вік.}
@@ -1947,6 +1974,7 @@ package require msgcat
 ::msgcat::mcset uk {roles and capabilities explained} {ролі й можливості: пояснення}
 ::msgcat::mcset uk {roll back one revision} {відкотити одну ревізію}
 ::msgcat::mcset uk {rolled back to %s} {відкочено до %s}
+::msgcat::mcset uk route маршрут
 ::msgcat::mcset uk {route removed — Save globally to keep it} {маршрут видалено — «Зберегти глобально», щоб залишити}
 ::msgcat::mcset uk {routes NEW sessions start on; /model is this session only} {маршрути, з яких стартують НОВІ сесії; /model — лише для цієї сесії}
 ::msgcat::mcset uk {run a command as a background shell} {запустити команду як фонову оболонку}
@@ -2069,6 +2097,7 @@ package require msgcat
 ::msgcat::mcset uk {steer queued: %s} {steer у черзі: %s}
 ::msgcat::mcset uk {steer queued: '%{msg}' — will inject after the next tool call} {steer у черзі: '%{msg}' — вставиться після наступного виклику інструмента}
 ::msgcat::mcset uk {stop requested…} {запит зупинки…}
+::msgcat::mcset uk {stop the Town's turns and writes (owner)} {зупинити ходи й записи Town (власник)}
 ::msgcat::mcset uk {stop the running turn} {зупинити поточний хід}
 ::msgcat::mcset uk {stop the turn} {зупинити хід}
 ::msgcat::mcset uk {stop writing into the session you joined} {припинити писати в сесію, до якої ви приєдналися}
@@ -2115,6 +2144,7 @@ package require msgcat
 ::msgcat::mcset uk {the TODO list (same as /tasks)} {список TODO (те саме, що /tasks)}
 ::msgcat::mcset uk {the TODO list (same as /todos)} {список TODO (те саме, що /todos)}
 ::msgcat::mcset uk {the TUI has no '%{other}' pane — /help lists what it does have} {у TUI немає панелі '%{other}' — /help покаже, що є}
+::msgcat::mcset uk {the Town's surface route (owner)} {маршрут поверхні Town (власник)}
 ::msgcat::mcset uk {the agent's task list and plan} {список завдань агента і план}
 ::msgcat::mcset uk {the agent's todo list and its plan} {список завдань агента та його план}
 ::msgcat::mcset uk {the answers changed, so that is a fresh preview — press “Write it” again to write it} {відповіді змінилися, тож це свіже прев'ю — натисни «Write it» ще раз, щоб записати}
@@ -2208,6 +2238,7 @@ package require msgcat
 ::msgcat::mcset uk {unknown theme '%{name}'} {невідома тема '%{name}'}
 ::msgcat::mcset uk {unknown theme '%{rest}' · /themes to list} {невідома тема '%{rest}' · список: /themes}
 ::msgcat::mcset uk {unloaded %1$s (%2$s kept)} {вивантажено %1$s (%2$s залишилось)}
+::msgcat::mcset uk {unreachable — is the gateway up?} {недосяжний — шлюз працює?}
 ::msgcat::mcset uk {unreachable: %s} {недосяжний: %s}
 ::msgcat::mcset uk {upstream plan credits and windows — /usage is the local ledger} {кредити й вікна плану постачальника — /usage це локальний облік}
 ::msgcat::mcset uk {upstream plan quota} {квота upstream-плану}
@@ -2249,6 +2280,7 @@ package require msgcat
 ::msgcat::mcset uk {wait (seconds)} {очікування (секунди)}
 ::msgcat::mcset uk {waiting for first poll…} {чекаю на перше опитування…}
 ::msgcat::mcset uk {wake session} {пробудження сесії}
+::msgcat::mcset uk {wakes today} {пробуджень сьогодні}
 ::msgcat::mcset uk {warn after N identical calls} {попереджати після N однакових викликів}
 ::msgcat::mcset uk what що
 ::msgcat::mcset uk {what promote would do, in the engine's words} {що зробить promote — словами рушія}

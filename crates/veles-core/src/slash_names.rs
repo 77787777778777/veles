@@ -115,6 +115,11 @@ pub const SHARED_COMMANDS: &[&str] = &[
     // Config changes a peer sent that wait for the owner (a security
     // section, or a conflict) — `configsync_auto` applies the rest.
     "/configsync",
+    // T6 (PLAN-delve-town.md §4.6): the owner's route for a surface.
+    // `/delve` is the Town spelling, `/surface route <platform>` the
+    // generic one; both write the same runtime row.
+    "/delve",
+    "/surface",
     "/reasoning",
     "/usage",
     // The compute-pool registry view (B3a) — same table everywhere,

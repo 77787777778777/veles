@@ -28,7 +28,7 @@ use serde_json::Value;
 use std::sync::{Arc, Mutex};
 
 /// The token-spend window: one ROLLING day (see `over_spend_ceiling`).
-const SPEND_WINDOW_SECS: u64 = 24 * 60 * 60;
+pub const SPEND_WINDOW_SECS: u64 = 24 * 60 * 60;
 
 /// The turn-rate window: one ROLLING hour (see `Store::claim_turn`).
 pub const TURN_RATE_WINDOW_SECS: u64 = 60 * 60;
@@ -142,6 +142,12 @@ pub struct SessionOverrides {
     pub reasoning: Option<String>,
     /// `/reasoning show|hide` — whether surfaces render reasoning.
     pub show_reasoning: bool,
+    /// WHERE the route override came from (T6, PLAN-delve-town.md §4.6):
+    /// `"hand"` for an owner act, `"surface"` for a `[surfaces.<platform>]`
+    /// route the engine applied. `None` = no route override (or a legacy
+    /// row, treated as hand). A surface route re-applies only over its own
+    /// kind, never over a hand choice.
+    pub origin: Option<String>,
 }
 
 impl Default for SessionOverrides {
@@ -153,6 +159,7 @@ impl Default for SessionOverrides {
             // Historically `true`; a surface that does not want
             // reasoning (IRC) decides that in its own display config.
             show_reasoning: true,
+            origin: None,
         }
     }
 }
@@ -369,8 +376,10 @@ pub(crate) fn cap_tool_output(result: &str, cap: usize) -> Option<String> {
     let elided_chars = elided.chars().count();
     let elided_lines = elided.lines().count();
     let marker = format!(
-        "\n[... {elided_lines} lines / {elided_chars} chars elided — tool output capped \
-         at {cap} chars ([agent] tool_output_cap; head and tail kept) ...]\n"
+        "\n[... {elided_lines} lines / {elided_chars} chars elided — capped at {cap} \
+         ([agent] tool_output_cap; head+tail kept). The middle is GONE: do not reason as \
+         if you read it. Narrow the call (tighter path/pattern, or read_file offset/limit) \
+         — re-running it returns the same cut. ...]\n"
     );
     let mut out = String::with_capacity(cap + marker.len());
     out.push_str(&result[..head_end]);
@@ -762,6 +771,7 @@ impl Agent {
                         provider: Some(alias.provider.clone()),
                         model: Some(alias.model.clone()),
                         reasoning: alias.reasoning.clone().or(stored.reasoning.clone()),
+                        origin: stored.origin.clone(),
                     });
                 expanded.unwrap_or(stored)
             }
@@ -782,6 +792,7 @@ impl Agent {
                 provider: ov.provider,
                 model: ov.model,
                 reasoning: ov.reasoning,
+                origin: ov.origin,
                 ..Default::default()
             }),
             last_prompt: std::sync::Mutex::new(None),
@@ -1112,6 +1123,10 @@ impl Agent {
     /// Mark the owning surface (desktop/telegram/irc/tui/cli/a2a/cron).
     pub fn with_surface(mut self, surface: &str) -> Self {
         self.surface = surface.to_string();
+        // T6: a session born on a surface with a route table starts on
+        // that route, unless it already carries a hand override (loaded
+        // from the store at birth). No-op for surfaces without a table.
+        self.apply_surface_route(surface);
         self
     }
 
@@ -1331,6 +1346,13 @@ impl Agent {
         }
     }
 
+    /// Test seam: the iteration cap in force (T5's per-subject round
+    /// budget is set at the turn boundary; the leak test reads it).
+    #[cfg(test)]
+    pub fn iteration_cap_for_test(&self) -> u32 {
+        self.guards.lock_ok().budget.cap()
+    }
+
     /// Is the turn now running the owner's line in a session they joined?
     fn turn_is_joined(&self) -> bool {
         matches!(*self.turn_rights.read_ok(), Some(TurnRights::Raised(_)))
@@ -1492,7 +1514,9 @@ impl Agent {
             }
         }
         if let Some(r) = &ov.reasoning {
-            self.overrides.write_ok().reasoning = Some(r.clone());
+            let mut w = self.overrides.write_ok();
+            w.reasoning = Some(r.clone());
+            w.origin = Some("hand".into());
         }
         warnings
     }
@@ -1510,6 +1534,9 @@ impl Agent {
     /// string as a model. See step 3.5 in `set_model_inner`.
     pub fn set_model(&self, name: &str) -> Result<String> {
         let out = self.set_model_inner(name)?;
+        // An owner act: record the choice as HAND so a surface route
+        // never overwrites it (T6).
+        self.overrides.write_ok().origin = Some("hand".into());
         // Persist the override (R4.5): a session's model choice is a
         // fact about the SESSION, not about this process. Every surface
         // that can run a turn reaches here — REPL, TUI, gateway — so
@@ -1547,9 +1574,262 @@ impl Agent {
     /// to be followed by `persist_overrides` or the choice dies with the
     /// process, and one place is easier to keep true than two.
     pub fn set_reasoning(&self, effort: &str) {
-        self.overrides.write_ok().reasoning = Some(effort.to_string());
+        {
+            let mut ov = self.overrides.write_ok();
+            ov.reasoning = Some(effort.to_string());
+            ov.origin = Some("hand".into());
+        }
         let _ = self.persist_overrides();
         self.refresh_runtime_line();
+    }
+
+    /// Apply this surface's `[surfaces.<platform>]` route to the session
+    /// (T6, PLAN-delve-town.md §4.6), unless the owner overrode the
+    /// session by hand. Called when a session for a message on the
+    /// platform is created or resumed.
+    ///
+    /// Precedence: a HAND override always wins and keeps winning — the
+    /// surface route re-applies only over its own kind (`origin ==
+    /// "surface"`) or over nothing. A legacy row (route fields, no
+    /// origin) is a hand choice, because every pre-T6 writer was one.
+    ///
+    /// The route is applied as a session override recorded with origin
+    /// `"surface"`, so the next resume can tell it from a hand choice.
+    /// Returns whether anything was applied.
+    pub fn apply_surface_route(&self, platform: &str) -> bool {
+        // N4: a new turn on this surface clears the stuck-route alert
+        // dedupe, so a session that hit the wait cap last turn can alert
+        // again if it gets stuck this turn. Done here, at turn start,
+        // before any early return — a hand override still gets a fresh
+        // alert budget. (The alert itself is keyed by session id.)
+        crate::owner_alert::forget(&format!("delve.route-stuck:{}", self.session_id));
+        // The route in force: the owner's runtime row when one exists,
+        // else the config table (surface_route::effective). Reading the
+        // config directly would make /delve model and the POST dead
+        // letters for every live session.
+        let route = {
+            let st = self.store.lock_ok();
+            crate::surface_route::effective(&self.cfg, Some(&st), platform)
+        };
+        let Some(route) = route else {
+            return false;
+        };
+        if route.provider.is_none() && route.model.is_none() && route.reasoning.is_none() {
+            return false; // a table with no route fields changes nothing
+        }
+        // A hand choice is the owner's and stays. Only a surface-applied
+        // override (or none) may be replaced.
+        {
+            let ov = self.overrides.read_ok();
+            let has_route = ov.model.is_some() || ov.provider.is_some() || ov.reasoning.is_some();
+            let is_hand = match ov.origin.as_deref() {
+                Some("surface") => false,
+                Some(_) => true,
+                None => has_route, // legacy row = hand
+            };
+            if is_hand {
+                return false;
+            }
+        }
+        // Resolve the route's model on its provider and write it as the
+        // surface's override (never a hand one — guarded above). The
+        // quota-read fallbacks (D9) are evaluated here, before the turn.
+        self.apply_surface_fallback(platform, &route)
+    }
+
+    /// T5: apply the AUTONOMY route for a self-driven wake. The autonomy
+    /// block's route fields inherit the surface's when absent; the wake
+    /// knobs are read separately by the scheduler. Like the surface
+    /// route, a hand override stays. Returns whether a route was applied.
+    /// The quota-read fallbacks still apply on top (a self-driven turn
+    /// spends the same plan).
+    pub fn apply_autonomy_route(&self, platform: &str) -> bool {
+        crate::owner_alert::forget(&format!("delve.route-stuck:{}", self.session_id));
+        let (route, autonomy) = {
+            let st = self.store.lock_ok();
+            let route = crate::surface_route::effective(&self.cfg, Some(&st), platform);
+            let autonomy = route.as_ref().and_then(|r| r.autonomy.clone());
+            (route, autonomy)
+        };
+        let Some(route) = route else {
+            return false;
+        };
+        // Merge: autonomy fields win where present, else the surface's.
+        let provider = autonomy
+            .as_ref()
+            .and_then(|a| a.provider.clone())
+            .or_else(|| route.provider.clone());
+        let model = autonomy
+            .as_ref()
+            .and_then(|a| a.model.clone())
+            .or_else(|| route.model.clone());
+        let reasoning = autonomy
+            .as_ref()
+            .and_then(|a| a.reasoning.clone())
+            .or_else(|| route.reasoning.clone());
+        if provider.is_none() && model.is_none() && reasoning.is_none() {
+            return false;
+        }
+        {
+            let ov = self.overrides.read_ok();
+            let has_route = ov.model.is_some() || ov.provider.is_some() || ov.reasoning.is_some();
+            let is_hand = match ov.origin.as_deref() {
+                Some("surface") => false,
+                Some(_) => true,
+                None => has_route,
+            };
+            if is_hand {
+                return false;
+            }
+        }
+        // Carry the surface's fallbacks so the quota switch still works;
+        // the autonomy block only changes the BASE route fields.
+        let merged = crate::config::SurfaceRoute {
+            provider,
+            model,
+            reasoning,
+            autonomy,
+            fallbacks: route.fallbacks.clone(),
+        };
+        self.apply_surface_fallback(platform, &merged)
+    }
+
+    /// Resolve a (provider, model, reasoning) route and write it as the
+    /// surface's override. Shared by `apply_surface_route` (the base
+    /// route) and the quota fallback (a fallback route). The caller has
+    /// already checked the hand-override guard.
+    fn apply_route_fields(
+        &self,
+        platform: &str,
+        provider: Option<&str>,
+        model: Option<&str>,
+        reasoning: Option<&str>,
+    ) -> bool {
+        // `model@provider` is the unambiguous spelling; a provider-only
+        // route switches to that provider's default model.
+        let arg = match (provider, model) {
+            (Some(p), Some(m)) => format!("{m}@{p}"),
+            (Some(p), None) => format!("custom:{p}"),
+            (None, Some(m)) => m.to_string(),
+            (None, None) => String::new(),
+        };
+        // Resolve WITHOUT mutating, so an unchanged route can be detected
+        // and the write skipped (the gateway re-applies on every message;
+        // a write per message would be a storesync log row per message).
+        let resolved = if arg.is_empty() {
+            None
+        } else {
+            let active = self.overrides.read_ok().provider.clone();
+            let active = active.or_else(|| self.cfg.model.provider.clone());
+            match resolve_route(&self.cfg, &arg, active.as_deref()) {
+                Ok(r) => Some(r),
+                Err(e) => {
+                    tracing::warn!("surface route {arg} for {platform} did not resolve: {e:#}");
+                    return false;
+                }
+            }
+        };
+        let new_provider = resolved
+            .as_ref()
+            .and_then(|r| r.provider.clone())
+            .or_else(|| self.overrides.read_ok().provider.clone());
+        let new_model = resolved
+            .as_ref()
+            .and_then(|r| r.model.clone())
+            .or_else(|| self.overrides.read_ok().model.clone());
+        let new_reasoning = reasoning
+            .map(str::to_string)
+            .or_else(|| self.overrides.read_ok().reasoning.clone());
+        // Already in force? Skip the write entirely.
+        {
+            let ov = self.overrides.read_ok();
+            if ov.origin.as_deref() == Some("surface")
+                && ov.provider == new_provider
+                && ov.model == new_model
+                && ov.reasoning == new_reasoning
+            {
+                return true;
+            }
+        }
+        {
+            let mut ov = self.overrides.write_ok();
+            ov.provider = new_provider;
+            ov.model = new_model;
+            ov.reasoning = new_reasoning;
+            ov.origin = Some("surface".into());
+        }
+        let _ = self.persist_overrides();
+        self.refresh_runtime_line();
+        true
+    }
+
+    /// T6 (D9): evaluate the surface's quota-read fallbacks and apply the
+    /// first whose `when` holds; otherwise apply the base route (which
+    /// reverts a previous fallback once its window resets). An unreadable
+    /// quota stays on the base route and alerts the owner ONCE.
+    ///
+    /// Returns true when a route was applied. Called from
+    /// `apply_surface_route` after the hand-override guard, so a hand
+    /// choice never reaches here.
+    fn apply_surface_fallback(&self, platform: &str, base: &crate::config::SurfaceRoute) -> bool {
+        use crate::surface_route::FallbackDecision;
+        if base.fallbacks.is_empty() {
+            return self.apply_route_fields(
+                platform,
+                base.provider.as_deref(),
+                base.model.as_deref(),
+                base.reasoning.as_deref(),
+            );
+        }
+        let snap = crate::surface_route::current_reading(&self.cfg);
+        match crate::surface_route::fallback_decision(base, snap.as_ref()) {
+            FallbackDecision::Switch {
+                provider,
+                model,
+                reasoning,
+            } => {
+                let changed = self.apply_route_fields(
+                    platform,
+                    Some(&provider),
+                    Some(&model),
+                    reasoning.as_deref(),
+                );
+                if changed {
+                    crate::owner_alert::alert(
+                        "delve.fallback",
+                        &format!(
+                            "delve: {platform} switched to {provider}/{model} — the quota window is spent"
+                        ),
+                    );
+                }
+                changed
+            }
+            FallbackDecision::StayAlert => {
+                crate::owner_alert::alert_once(
+                    &format!("delve.quota-unreadable:{platform}"),
+                    "delve.quota-unreadable",
+                    &format!(
+                        "delve: {platform} quota is unreadable — staying on the current route"
+                    ),
+                );
+                self.apply_route_fields(
+                    platform,
+                    base.provider.as_deref(),
+                    base.model.as_deref(),
+                    base.reasoning.as_deref(),
+                )
+            }
+            FallbackDecision::Stay => {
+                // The window reset (or was never spent): back to base.
+                crate::owner_alert::forget(&format!("delve.quota-unreadable:{platform}"));
+                self.apply_route_fields(
+                    platform,
+                    base.provider.as_deref(),
+                    base.model.as_deref(),
+                    base.reasoning.as_deref(),
+                )
+            }
+        }
     }
 
     fn set_model_inner(&self, name: &str) -> Result<String> {
@@ -1640,12 +1920,24 @@ impl Agent {
     /// Write the CURRENT override state to the session_overrides row —
     /// full replace, not a merge: the in-memory state is the truth (it
     /// was seeded from this row at birth), so NULL here means cleared.
+    /// The origin rides along (T6): a row with route fields but no origin
+    /// is a legacy hand choice, so it is recorded as one.
     pub fn persist_overrides(&self) -> anyhow::Result<()> {
         let ov = self.overrides.read_ok();
         let (p, m, r) = (ov.provider.clone(), ov.model.clone(), ov.reasoning.clone());
+        let origin = ov
+            .origin
+            .clone()
+            .or_else(|| (p.is_some() || m.is_some() || r.is_some()).then(|| "hand".to_string()));
         drop(ov);
         let st = self.store.lock_ok();
-        st.override_replace(&self.session_id, p.as_deref(), m.as_deref(), r.as_deref())
+        st.override_replace_with_origin(
+            &self.session_id,
+            p.as_deref(),
+            m.as_deref(),
+            r.as_deref(),
+            origin.as_deref(),
+        )
     }
 
     /// What this session will ACTUALLY send, and where each part came
@@ -2099,7 +2391,18 @@ impl Agent {
             // A failed RETRY, with no override: what it always did —
             // move on when the error allows and a route is left, else end.
             // (The configured policy is asked once per route.)
-            let (action, from_override) = if attempt > 0 && !overridden {
+            //
+            // T6 (D9): a 429 on a surface with quota-read fallbacks is the
+            // surface handler's business on EVERY attempt, not just the
+            // first — it owns the burst cooldown, the spent-window wait,
+            // the mid-turn switch and the consecutive-wait cap. Route it
+            // to failover_decide even when attempt > 0.
+            let surface_rate_limit = matches!(e, ProviderError::RateLimited(_)) && {
+                let st = self.store.lock_ok();
+                crate::surface_route::effective(&self.cfg, Some(&st), &self.surface)
+                    .is_some_and(|sr| !sr.fallbacks.is_empty())
+            };
+            let (action, from_override) = if attempt > 0 && !overridden && !surface_rate_limit {
                 if e.should_fallback() && has_next {
                     (FailoverAction::Advance, false)
                 } else {
@@ -2559,6 +2862,72 @@ impl Agent {
     ) -> (FailoverAction, bool) {
         let route = &routes[idx];
         let has_next = idx + 1 < routes.len();
+        // T6 (D9): a 429 on a surface with quota-read fallbacks is the
+        // surface handler's business — burst cooldown, spent-window wait,
+        // mid-turn switch, consecutive-wait cap. Runs BEFORE the failover
+        // policy so it holds with failover off (the implicit stop), and
+        // reads the windows, not the error text.
+        if matches!(err, ProviderError::RateLimited(_)) {
+            let surface_route = {
+                let st = self.store.lock_ok();
+                crate::surface_route::effective(&self.cfg, Some(&st), &self.surface)
+            };
+            if let Some(sr) = surface_route {
+                if !sr.fallbacks.is_empty() {
+                    // N3: a stale reading is unreadable, not the truth.
+                    let snap = crate::surface_route::current_reading(&self.cfg);
+                    // R2: judge the provider that ACTUALLY failed, not the
+                    // base route's — after a switch this is the fallback.
+                    match crate::surface_route::rate_limit_action(
+                        &sr,
+                        &route.provider,
+                        snap.as_ref(),
+                        chrono::Utc::now(),
+                    ) {
+                        crate::surface_route::RateLimitAction::Switch => {
+                            // R3a: the month crossed the threshold mid-turn.
+                            // End the turn; the next one starts on the
+                            // fallback (apply_surface_route re-evaluates).
+                            return (
+                                FailoverAction::StopTurn(
+                                    "the quota window filled during this turn — ending it; \
+                                     the next turn starts on the fallback route"
+                                        .into(),
+                                ),
+                                false,
+                            );
+                        }
+                        crate::surface_route::RateLimitAction::RetryAfter(secs) => {
+                            // R3b: cap consecutive waits on this route. Ten
+                            // 60 s cooldowns ≈ ten minutes; past that the
+                            // route is not coming back this turn. End with
+                            // ONE owner alert rather than looping for weeks.
+                            if attempt >= crate::surface_route::MAX_SURFACE_WAITS {
+                                crate::owner_alert::alert_once(
+                                    &format!("delve.route-stuck:{}", self.session_id),
+                                    "delve.route-stuck",
+                                    &format!(
+                                        "delve: {} kept rate-limiting after {} waits — ending the turn",
+                                        route.provider,
+                                        crate::surface_route::MAX_SURFACE_WAITS
+                                    ),
+                                );
+                                return (
+                                    FailoverAction::StopTurn(format!(
+                                        "{} still rate-limited after {} waits — ending the turn",
+                                        route.provider,
+                                        crate::surface_route::MAX_SURFACE_WAITS
+                                    )),
+                                    false,
+                                );
+                            }
+                            return (FailoverAction::WaitThenRetry(secs), false);
+                        }
+                        crate::surface_route::RateLimitAction::NotOurs => {}
+                    }
+                }
+            }
+        }
         let mut force_ask = false;
         if crate::services::overridden(crate::failover::POINT) {
             match self
@@ -5628,12 +5997,35 @@ impl Agent {
         // A session that reached the cap was dead — `consume()` opens
         // the round loop, so every later turn halted on round one with
         // the provider never called.
-        {
+        //
+        // T5: the CAP is per-turn too. A subject with its own
+        // `turn_tool_rounds` (delve:self: 40) runs on it; everyone else
+        // on the config guard. Set here at the boundary — never leaked
+        // from a previous turn's subject.
+        let turn_wall_deadline = {
             let mut g = self.guards.lock_ok();
             g.budget.reset();
+            let cap = self
+                .principal()
+                .and_then(|who| {
+                    let acl = crate::acl::live_limits_config(&self.cfg.acl, &self.store);
+                    acl.limits
+                        .turn_tool_rounds_for_subject(&who.subject, &who.budget_key())
+                })
+                .unwrap_or(self.cfg.agent.guards.max_iterations);
+            // 0 = unlimited, same convention as every other budget.
+            g.budget.set_cap(if cap == 0 { u32::MAX } else { cap });
             g.rail.reset();
             g.nudge_attempts = 0;
-        }
+            self.principal()
+                .and_then(|who| {
+                    let acl = crate::acl::live_limits_config(&self.cfg.acl, &self.store);
+                    acl.limits
+                        .turn_wall_secs_for_subject(&who.subject, &who.budget_key())
+                })
+                .filter(|s| *s > 0)
+                .map(|s| std::time::Instant::now() + std::time::Duration::from_secs(s))
+        };
 
         // Publish this turn's cancel flag so it can be reached while the
         // Agent is locked. A caller that passed None gets a token anyway:
@@ -5868,22 +6260,53 @@ impl Agent {
         }
 
         loop {
+            // T5: a subject's wall-time cap (delve:self: 10 minutes).
+            // Checked at the round boundary, before any provider call —
+            // the same shape as the iteration budget: a turn stopping
+            // early says so in the transcript.
+            if let Some(deadline) = turn_wall_deadline {
+                if std::time::Instant::now() >= deadline {
+                    let msg =
+                        "[veles] turn halted: wall-time cap reached for this caller".to_string();
+                    self.note(
+                        &mut on_event,
+                        crate::notes::EngineNote::new(
+                            crate::notes::NoteKind::Guard,
+                            "turn halted — wall-time cap reached",
+                        )
+                        .with_detail(
+                            "This caller's subject carries a per-turn wall-time budget \
+                             ([acl.limits.by_subject] turn_wall_secs). The turn ended at \
+                             the round boundary; nothing was cancelled mid-call.",
+                        ),
+                    );
+                    let am = ChatMessage::assistant(&msg, None);
+                    self.push_persist(history, am);
+                    return Ok(TurnResult {
+                        reply: msg,
+                        provider: last_provider,
+                        model: last_model,
+                        interrupted: false,
+                        tool_rounds,
+                        prompt_tokens: total_prompt,
+                        completion_tokens: total_completion,
+                        cached_tokens: turn_cache_seen.then_some(total_cached),
+                        reasoning_tokens: turn_reasoning_seen.then_some(total_reasoning),
+                    });
+                }
+            }
             // Iteration budget: the turn cannot spin forever.
             if !self.guards.lock_ok().budget.consume() {
-                let msg = format!(
-                    "[veles] turn halted: iteration budget exhausted ({} tool rounds)",
-                    self.cfg.agent.guards.max_iterations
-                );
+                let cap = self.guards.lock_ok().budget.cap();
+                let msg =
+                    format!("[veles] turn halted: iteration budget exhausted ({cap} tool rounds)");
                 // Say so in the transcript. A turn stopping early is
                 // exactly the kind of thing that used to just... happen.
                 self.note(
                     &mut on_event,
                     crate::notes::EngineNote::new(
                         crate::notes::NoteKind::Guard,
-                        format!(
-                            "turn halted — iteration cap reached ({} tool rounds)",
-                            self.cfg.agent.guards.max_iterations
-                        ),
+                        format!("turn halted — iteration cap reached ({cap} tool rounds)"),
                     )
                     .with_detail(
                         "The iteration guard stops a turn that keeps calling tools \
@@ -5892,7 +6315,7 @@ impl Agent {
                     )
                     .with_toggle(crate::notes::NoteToggle {
                         key: "agent.guards.max_iterations".into(),
-                        value: self.cfg.agent.guards.max_iterations.to_string(),
+                        value: cap.to_string(),
                         choices: vec![],
                         help: "tool rounds allowed per turn".into(),
                     }),
@@ -8056,6 +8479,7 @@ enum PointAnswer {
 }
 
 /// What the failover policy says to do after a route failure (S16).
+#[derive(Debug)]
 enum FailoverAction {
     /// Walk to the next route.
     Advance,
@@ -10895,11 +11319,26 @@ mod tests {
 
     /// Unicode must not break the cut points: char-boundary slicing on
     /// multibyte text used to be how these caps panicked in production.
+    ///
+    /// The bound is the cap plus the marker's OWN length, measured from
+    /// a run that elides nothing but the middle — a hardcoded `+200`
+    /// broke the moment the marker learned to say what to do about the
+    /// cut (`cap_tool_output` owns the text; this test owns the
+    /// property, so it reads the figure rather than memorising it).
     #[test]
     fn the_cap_cuts_on_char_boundaries() {
         let s: String = "日本語のテキスト".repeat(500); // 8 chars × 500
         let capped = cap_tool_output(&s, 100).expect("it cuts");
-        assert!(capped.chars().count() <= 100 + 200, "roughly bounded");
+        let marker_len = cap_tool_output(&s, 100)
+            .expect("it cuts")
+            .chars()
+            .count()
+            .saturating_sub(100);
+        assert!(
+            capped.chars().count() <= 100 + marker_len,
+            "caps at 100 plus its own marker ({marker_len}), got {}",
+            capped.chars().count()
+        );
         assert!(std::str::from_utf8(capped.as_bytes()).is_ok());
     }
 
@@ -16145,6 +16584,318 @@ mod tests {
             "with its description, which is what tells the model when to load it"
         );
     }
+
+    // ── T6 review R2/R3: the failover wiring for a surface 429 ──
+
+    /// An agent on surface `delve` whose config carries a month>=0.95
+    /// fallback, with one route pointing at `url`. The quota cache is
+    /// seeded by the caller.
+    async fn delve_fb_agent(url: &str, sid: &str) -> Agent {
+        // The tokenplan cache is process-global and SURVIVES between tests.
+        // with_surface (below) reads it at birth through apply_surface_fallback,
+        // so a spent-month snapshot left by an earlier fallback test would be
+        // born switched to kimi — and the mid-turn test's own seed then reads
+        // failed_provider=kimi, which the R5 guard treats as "already on the
+        // fallback" (RetryAfter, not StopTurn). Start every birth from a clean
+        // cache; the caller seeds the state it means to test AFTER the agent
+        // exists. The oa lock is held by every caller, so this cannot race.
+        crate::tokenplan::invalidate();
+        let dir = crate::testenv::kept_dir();
+        let store = Arc::new(Mutex::new(
+            crate::store::Store::open(&dir.join(format!("{sid}.db"))).expect("store"),
+        ));
+        store.lock_ok().create_session(sid).unwrap();
+        let mut cfg = VelesConfig {
+            model: crate::config::ModelSection {
+                provider: Some("ali-token-plan-personal".into()),
+                default: Some("qwen4-max".into()),
+                ..Default::default()
+            },
+            custom_providers: vec![
+                crate::config::ProviderEntry {
+                    name: "ali-token-plan-personal".into(),
+                    base_url: url.into(),
+                    api_mode: "chat_completions".into(),
+                    ..Default::default()
+                },
+                crate::config::ProviderEntry {
+                    name: "kimi-coding-plan".into(),
+                    base_url: url.into(),
+                    api_mode: "chat_completions".into(),
+                    ..Default::default()
+                },
+            ],
+            ..Default::default()
+        };
+        cfg.surfaces.insert(
+            "delve".into(),
+            crate::config::SurfaceRoute {
+                provider: Some("ali-token-plan-personal".into()),
+                model: Some("qwen4-max".into()),
+                reasoning: None,
+                autonomy: None,
+                fallbacks: vec![crate::config::SurfaceFallback {
+                    provider: "kimi-coding-plan".into(),
+                    model: "k3.1-pro".into(),
+                    reasoning: None,
+                    when: "month >= 0.95".into(),
+                }],
+            },
+        );
+        let hooks = crate::hooks::HookBus::new(None);
+        let registry = Arc::new(crate::tools::builtin_registry(store.clone(), None, sid));
+        let agent =
+            Agent::new(Arc::new(cfg), hooks, registry, store, sid.to_string()).expect("agent");
+        agent.with_surface("delve")
+    }
+
+    fn fb_month_snap(fraction: f64) -> crate::tokenplan::QuotaSnapshot {
+        crate::tokenplan::QuotaSnapshot {
+            fetched_at: chrono::Utc::now(),
+            team: None,
+            team_error: None,
+            personal: Some(crate::tokenplan::PersonalQuota {
+                windows: vec![crate::tokenplan::Window {
+                    label: "month".into(),
+                    used_fraction: Some(fraction),
+                    resets_at: None,
+                }],
+                free_tier: vec![],
+            }),
+            personal_error: None,
+            zai: None,
+            zai_error: None,
+            kimi: None,
+            kimi_error: None,
+        }
+    }
+
+    /// R3b: consecutive waits on one route are capped. Below the cap a
+    /// burst 429 waits 60 s; at the cap the turn ends (StopTurn) with one
+    /// owner alert — not an endless retry until the month resets.
+    #[tokio::test]
+    async fn consecutive_surface_waits_are_capped_then_end_the_turn() {
+        let _g = crate::owner_alert::test_lock_async().await;
+        let (_home, _env) = crate::testenv::scratch_home();
+        let (url, _hits) = counting_429_server().await;
+        let agent = delve_fb_agent(&url, "delve-wait-cap").await;
+        crate::tokenplan::seed_cache_for_test(fb_month_snap(0.5));
+        crate::owner_alert::forget("delve.route-stuck:delve-wait-cap");
+        let routes = agent.effective_routes();
+        let err = ProviderError::RateLimited("burst".into());
+        // Below the cap: a burst waits the cooldown.
+        let (action, _) = agent
+            .failover_decide(&routes, 0, &err, false, None, 0, 0)
+            .await;
+        assert!(
+            matches!(action, FailoverAction::WaitThenRetry(60)),
+            "below the cap a burst waits 60 s, got {action:?}"
+        );
+        // At the cap: the turn ends, with one owner alert.
+        let before = crate::owner_alert::recent().len();
+        let (action, _) = agent
+            .failover_decide(
+                &routes,
+                0,
+                &err,
+                false,
+                None,
+                crate::surface_route::MAX_SURFACE_WAITS,
+                0,
+            )
+            .await;
+        assert!(
+            matches!(action, FailoverAction::StopTurn(_)),
+            "at the cap the turn ends, got {action:?}"
+        );
+        assert_eq!(
+            crate::owner_alert::recent().len(),
+            (before + 1).min(crate::owner_alert::KEEP),
+            "one stuck-route alert raised"
+        );
+        crate::owner_alert::forget("delve.route-stuck:delve-wait-cap");
+    }
+
+    /// N4: the stuck-route alert dedupe is cleared at turn start
+    /// (apply_surface_route), so a SECOND stuck turn alerts again — the
+    /// key must not silence the session until the gateway restarts.
+    #[tokio::test]
+    async fn a_second_stuck_turn_alerts_again() {
+        let _g = crate::owner_alert::test_lock_async().await;
+        let (_home, _env) = crate::testenv::scratch_home();
+        let (url, _hits) = counting_429_server().await;
+        let agent = delve_fb_agent(&url, "delve-stuck-twice").await;
+        crate::tokenplan::seed_cache_for_test(fb_month_snap(0.5));
+        crate::owner_alert::forget("delve.route-stuck:delve-stuck-twice");
+        let routes = agent.effective_routes();
+        let err = ProviderError::RateLimited("burst".into());
+        let cap = crate::surface_route::MAX_SURFACE_WAITS;
+        // First stuck turn: one alert.
+        let before = crate::owner_alert::recent().len();
+        let (action, _) = agent
+            .failover_decide(&routes, 0, &err, false, None, cap, 0)
+            .await;
+        assert!(matches!(action, FailoverAction::StopTurn(_)));
+        let after_first = crate::owner_alert::recent().len();
+        assert_eq!(
+            after_first,
+            (before + 1).min(crate::owner_alert::KEEP),
+            "first stuck turn alerts"
+        );
+        // Same turn, another capped call: deduped, no second alert.
+        let (action, _) = agent
+            .failover_decide(&routes, 0, &err, false, None, cap, 0)
+            .await;
+        assert!(matches!(action, FailoverAction::StopTurn(_)));
+        assert_eq!(
+            crate::owner_alert::recent().len(),
+            after_first,
+            "the same turn does not re-alert"
+        );
+        // The next turn starts: apply_surface_route clears the key.
+        agent.apply_surface_route("delve");
+        let (action, _) = agent
+            .failover_decide(&routes, 0, &err, false, None, cap, 0)
+            .await;
+        assert!(matches!(action, FailoverAction::StopTurn(_)));
+        assert_eq!(
+            crate::owner_alert::recent().len(),
+            (after_first + 1).min(crate::owner_alert::KEEP),
+            "a second stuck turn alerts again"
+        );
+        crate::owner_alert::forget("delve.route-stuck:delve-stuck-twice");
+    }
+
+    /// R3a: a month that crossed the threshold mid-turn ends the turn
+    /// (StopTurn) so the next one starts on the fallback.
+    #[tokio::test]
+    async fn a_month_spent_mid_turn_ends_the_turn() {
+        let _g = crate::owner_alert::test_lock_async().await;
+        let (_home, _env) = crate::testenv::scratch_home();
+        let (url, _hits) = counting_429_server().await;
+        let agent = delve_fb_agent(&url, "delve-midturn-switch").await;
+        crate::tokenplan::seed_cache_for_test(fb_month_snap(0.96));
+        let routes = agent.effective_routes();
+        let err = ProviderError::RateLimited("insufficient_quota".into());
+        let (action, _) = agent
+            .failover_decide(&routes, 0, &err, false, None, 0, 0)
+            .await;
+        assert!(
+            matches!(action, FailoverAction::StopTurn(_)),
+            "a spent month mid-turn ends the turn, got {action:?}"
+        );
+    }
+
+    /// The mid-turn race, made DETERMINISTIC: a spent-month snapshot left in
+    /// the process-global cache by an EARLIER test must not be inherited at
+    /// birth. delve_fb_agent → with_surface → apply_surface_fallback reads the
+    /// cache before the caller seeds, so a dirty cache would be born switched
+    /// to kimi; the test's own seed then reads failed_provider=kimi and the R5
+    /// guard suppresses the mid-turn Switch (RetryAfter, not StopTurn). The
+    /// invalidate at the top of delve_fb_agent is what keeps birth on the base
+    /// route. Pre-seeding here reproduces the old parallel-load failure on
+    /// demand — drop the invalidate and this goes red.
+    #[tokio::test]
+    async fn a_dirty_cache_at_birth_does_not_pre_switch_the_mid_turn_agent() {
+        let _g = crate::owner_alert::test_lock_async().await;
+        let (_home, _env) = crate::testenv::scratch_home();
+        let (url, _hits) = counting_429_server().await;
+        // An earlier fallback test left a spent ali month in the cache.
+        crate::tokenplan::seed_cache_for_test(fb_month_snap(0.96));
+        let agent = delve_fb_agent(&url, "delve-midturn-dirty").await;
+        // Birth must have stayed on the base route despite the dirty cache.
+        assert_eq!(
+            agent.effective_routes()[0].provider,
+            "ali-token-plan-personal",
+            "a dirty cache at birth must not pre-switch the agent to the fallback"
+        );
+        // The mid-turn state the test means to exercise, seeded AFTER birth.
+        crate::tokenplan::seed_cache_for_test(fb_month_snap(0.96));
+        let routes = agent.effective_routes();
+        let err = ProviderError::RateLimited("insufficient_quota".into());
+        let (action, _) = agent
+            .failover_decide(&routes, 0, &err, false, None, 0, 0)
+            .await;
+        assert!(
+            matches!(action, FailoverAction::StopTurn(_)),
+            "a spent month mid-turn ends the turn even after a dirty-cache birth, got {action:?}"
+        );
+    }
+
+    /// R2 wiring: after a switch to the Kimi fallback, a Kimi 429 reads
+    /// Kimi's spent 5-hour window (wait for its reset), not Ali's month.
+    #[tokio::test]
+    async fn a_switched_route_reads_the_failed_providers_windows() {
+        let _g = crate::owner_alert::test_lock_async().await;
+        let (_home, _env) = crate::testenv::scratch_home();
+        let (url, _hits) = counting_429_server().await;
+        let agent = delve_fb_agent(&url, "delve-switched-kimi").await;
+        // Ali month unspent; Kimi 5-hour spent, reset in 30 min.
+        let mut snap = fb_month_snap(0.5);
+        snap.kimi = Some(crate::tokenplan::KimiQuota {
+            windows: vec![crate::tokenplan::Window {
+                label: "5-hour".into(),
+                used_fraction: Some(1.0),
+                resets_at: Some(chrono::Utc::now() + chrono::Duration::seconds(1800)),
+            }],
+        });
+        crate::tokenplan::seed_cache_for_test(snap);
+        // The session has switched to the Kimi fallback (as a spent month
+        // would have done at turn start).
+        agent
+            .set_model("k3.1-pro@kimi-coding-plan")
+            .expect("switch to kimi");
+        let routes = agent.effective_routes();
+        assert_eq!(routes[0].provider, "kimi-coding-plan");
+        let err = ProviderError::RateLimited("burst".into());
+        let (action, _) = agent
+            .failover_decide(&routes, 0, &err, false, None, 0, 0)
+            .await;
+        match action {
+            FailoverAction::WaitThenRetry(secs) => assert!(
+                secs > 60,
+                "a spent Kimi 5-hour window waits for its reset, got {secs}s"
+            ),
+            other => panic!("expected a reset wait, got {other:?}"),
+        }
+    }
+
+    /// R5 wiring: on the kimi fallback (ali month spent), a kimi BURST
+    /// waits 60 s — the base reading says Switch, but the decided fallback
+    /// IS the failed provider, so the turn must not end. This is where
+    /// the Town runs when Ali is spent; ending every burst here would
+    /// make the fallback route unusable.
+    #[tokio::test]
+    async fn a_burst_on_the_fallback_route_waits_not_ends() {
+        let _g = crate::owner_alert::test_lock_async().await;
+        let (_home, _env) = crate::testenv::scratch_home();
+        let (url, _hits) = counting_429_server().await;
+        let agent = delve_fb_agent(&url, "delve-fb-burst").await;
+        // Ali month spent (the reason the session is on kimi); Kimi's own
+        // 5-hour window unspent (0.43, reset in 3 h).
+        let mut snap = fb_month_snap(0.96);
+        snap.kimi = Some(crate::tokenplan::KimiQuota {
+            windows: vec![crate::tokenplan::Window {
+                label: "5-hour".into(),
+                used_fraction: Some(0.43),
+                resets_at: Some(chrono::Utc::now() + chrono::Duration::seconds(3 * 3600)),
+            }],
+        });
+        crate::tokenplan::seed_cache_for_test(snap);
+        agent
+            .set_model("k3.1-pro@kimi-coding-plan")
+            .expect("switch to kimi");
+        let routes = agent.effective_routes();
+        assert_eq!(routes[0].provider, "kimi-coding-plan");
+        let err = ProviderError::RateLimited("burst".into());
+        let (action, _) = agent
+            .failover_decide(&routes, 0, &err, false, None, 0, 0)
+            .await;
+        assert!(
+            matches!(action, FailoverAction::WaitThenRetry(60)),
+            "a kimi burst on the fallback is a 60 s wait, got {action:?}"
+        );
+    }
 }
 
 /// The reasoning effort a request on a route carries.
@@ -16196,5 +16947,445 @@ mod route_reasoning_tests {
             "the agent default"
         );
         assert_eq!(route_reasoning(None, false, None), None);
+    }
+}
+
+/// T6 (PLAN-delve-town.md §4.6) — applying a surface's model route to a
+/// session, and the hand-override precedence. RED first: the method and
+/// the origin field do not exist yet.
+#[cfg(test)]
+mod surface_route_apply_tests {
+    use super::*;
+    use crate::config::{SurfaceRoute, VelesConfig};
+
+    fn cfg_with_delve_route() -> VelesConfig {
+        let mut cfg = VelesConfig {
+            model: crate::config::ModelSection {
+                provider: Some("mock".into()),
+                default: Some("mock-model".into()),
+                ..Default::default()
+            },
+            custom_providers: vec![
+                crate::config::ProviderEntry {
+                    name: "mock".into(),
+                    base_url: "http://127.0.0.1:0/v1".into(),
+                    api_mode: "chat_completions".into(),
+                    ..Default::default()
+                },
+                crate::config::ProviderEntry {
+                    name: "town".into(),
+                    base_url: "http://127.0.0.1:0/v1".into(),
+                    api_mode: "chat_completions".into(),
+                    model: Some("town-model".into()),
+                    ..Default::default()
+                },
+            ],
+            ..Default::default()
+        };
+        cfg.surfaces.insert(
+            "delve".into(),
+            SurfaceRoute {
+                provider: Some("town".into()),
+                model: Some("town-model".into()),
+                reasoning: Some("high".into()),
+                ..Default::default()
+            },
+        );
+        cfg
+    }
+
+    fn agent_with(cfg: VelesConfig, sid: &str) -> Agent {
+        let dir = crate::testenv::kept_dir();
+        let store = std::sync::Arc::new(std::sync::Mutex::new(
+            crate::store::Store::open(&dir.join("state.db")).expect("store"),
+        ));
+        store.lock_ok().create_session(sid).unwrap();
+        let hooks = crate::hooks::HookBus::new(None);
+        let registry =
+            std::sync::Arc::new(crate::tools::builtin_registry(store.clone(), None, sid));
+        Agent::new(
+            std::sync::Arc::new(cfg),
+            hooks,
+            registry,
+            store,
+            sid.to_string(),
+        )
+        .expect("agent")
+    }
+
+    /// A session on a surface with a route gets that route's provider,
+    /// model and reasoning — and the override is recorded as the
+    /// surface's, not a hand choice.
+    #[test]
+    fn a_surface_route_applies_to_a_session_with_no_override() {
+        let (_home, _env) = crate::testenv::scratch_home();
+        let agent = agent_with(cfg_with_delve_route(), "delve-fresh");
+        agent.apply_surface_route("delve");
+        let (provider, model, reasoning, overridden) = agent.effective_model();
+        assert_eq!(provider, "town");
+        assert_eq!(model, "town-model");
+        assert_eq!(reasoning.as_deref(), Some("high"));
+        assert!(overridden);
+        let stored = agent
+            .store
+            .lock_ok()
+            .override_get("delve-fresh")
+            .unwrap()
+            .unwrap();
+        assert_eq!(stored.origin.as_deref(), Some("surface"));
+    }
+
+    /// A hand override beats the surface route and keeps beating it: the
+    /// owner's /model is not undone by the next message on the surface.
+    #[test]
+    fn a_hand_override_beats_the_surface_route() {
+        let (_home, _env) = crate::testenv::scratch_home();
+        let agent = agent_with(cfg_with_delve_route(), "delve-hand");
+        agent.set_model("mock-model@mock").unwrap();
+        agent.set_reasoning("low");
+        agent.apply_surface_route("delve");
+        let (provider, model, reasoning, _) = agent.effective_model();
+        assert_eq!(provider, "mock", "the hand provider survives");
+        assert_eq!(model, "mock-model", "the hand model survives");
+        assert_eq!(reasoning.as_deref(), Some("low"));
+        let stored = agent
+            .store
+            .lock_ok()
+            .override_get("delve-hand")
+            .unwrap()
+            .unwrap();
+        assert_eq!(stored.origin.as_deref(), Some("hand"));
+    }
+
+    /// A surface-applied override is re-applied on resume (the route may
+    /// have changed in config since), but a hand one is left alone.
+    #[test]
+    fn a_surface_override_is_reapplied_but_a_hand_one_is_not() {
+        let (_home, _env) = crate::testenv::scratch_home();
+        let mut agent = agent_with(cfg_with_delve_route(), "delve-reapply");
+        agent.apply_surface_route("delve");
+        // The surface route changes in config; a re-apply follows it.
+        let mut cfg2 = cfg_with_delve_route();
+        cfg2.surfaces.get_mut("delve").unwrap().model = Some("town-model-v2".into());
+        // Simulate a resume by re-applying against the new config.
+        agent.cfg = std::sync::Arc::new(cfg2);
+        agent.apply_surface_route("delve");
+        assert_eq!(agent.effective_model().1, "town-model-v2");
+
+        // Now a hand choice; re-apply must not touch it.
+        agent.set_model("mock-model@mock").unwrap();
+        agent.apply_surface_route("delve");
+        assert_eq!(agent.effective_model().1, "mock-model");
+    }
+
+    /// A surface with no route table changes nothing.
+    #[test]
+    fn a_surface_without_a_route_leaves_the_session_alone() {
+        let (_home, _env) = crate::testenv::scratch_home();
+        let agent = agent_with(cfg_with_delve_route(), "irc-plain");
+        agent.apply_surface_route("irc");
+        let (provider, model, _, overridden) = agent.effective_model();
+        assert_eq!(provider, "mock");
+        assert_eq!(model, "mock-model");
+        assert!(!overridden, "no route ⇒ no override");
+    }
+
+    /// A LEGACY row — route fields written before the origin column
+    /// existed, origin NULL — is a hand choice: every pre-T6 writer was
+    /// an owner act. apply_surface_route must leave it alone. (Kills the
+    /// `None => false` mutant: treating a legacy row as re-appliable.)
+    #[test]
+    fn a_legacy_row_with_no_origin_is_left_alone() {
+        let (_home, _env) = crate::testenv::scratch_home();
+        let dir = crate::testenv::kept_dir();
+        let store = std::sync::Arc::new(std::sync::Mutex::new(
+            crate::store::Store::open(&dir.join("state.db")).expect("store"),
+        ));
+        store.lock_ok().create_session("delve-legacy").unwrap();
+        // A hand-shaped row with NO origin, as a pre-T6 store carries it.
+        store
+            .lock_ok()
+            .override_replace_with_origin(
+                "delve-legacy",
+                Some("mock"),
+                Some("mock-model"),
+                Some("low"),
+                None,
+            )
+            .unwrap();
+        let hooks = crate::hooks::HookBus::new(None);
+        let registry = std::sync::Arc::new(crate::tools::builtin_registry(
+            store.clone(),
+            None,
+            "delve-legacy",
+        ));
+        let agent = Agent::new(
+            std::sync::Arc::new(cfg_with_delve_route()),
+            hooks,
+            registry,
+            store.clone(),
+            "delve-legacy".to_string(),
+        )
+        .expect("agent");
+        agent.apply_surface_route("delve");
+        let (provider, model, reasoning, _) = agent.effective_model();
+        assert_eq!(provider, "mock", "the legacy hand provider survives");
+        assert_eq!(model, "mock-model", "the legacy hand model survives");
+        assert_eq!(reasoning.as_deref(), Some("low"));
+        // The row keeps its NULL origin (not rewritten to surface).
+        let stored = store
+            .lock_ok()
+            .override_get("delve-legacy")
+            .unwrap()
+            .unwrap();
+        assert!(stored.origin.is_none(), "a legacy row is not re-stamped");
+    }
+
+    /// Re-applying an UNCHANGED route does not write the row again: the
+    /// gateway re-applies on every message, and a write per message would
+    /// be a session_overrides row + a storesync log row per message for
+    /// nothing. Two applies, one update.
+    #[test]
+    fn reapplying_an_unchanged_route_does_not_rewrite_the_row() {
+        let (_home, _env) = crate::testenv::scratch_home();
+        let agent = agent_with(cfg_with_delve_route(), "delve-idempotent");
+        assert!(agent.apply_surface_route("delve"), "first apply writes");
+        let first = agent
+            .store
+            .lock_ok()
+            .override_updated_at("delve-idempotent")
+            .unwrap();
+        // Force a distinguishable timestamp if the clock is coarse.
+        std::thread::sleep(std::time::Duration::from_millis(1100));
+        assert!(
+            agent.apply_surface_route("delve"),
+            "second apply is a no-op write"
+        );
+        let second = agent
+            .store
+            .lock_ok()
+            .override_updated_at("delve-idempotent")
+            .unwrap();
+        assert_eq!(first, second, "an unchanged route must not rewrite the row");
+    }
+
+    /// A RUNTIME row (the owner's /delve model, /surface route, the POST)
+    /// reaches the session on the next apply; clearing it falls back to
+    /// the config route. RED first: apply reads cfg.surfaces directly.
+    #[test]
+    fn a_runtime_row_reaches_the_session_and_clears_back_to_config() {
+        let (_home, _env) = crate::testenv::scratch_home();
+        let agent = agent_with(cfg_with_delve_route(), "delve-runtime");
+        agent.apply_surface_route("delve");
+        assert_eq!(
+            agent.effective_model().1,
+            "town-model",
+            "config route first"
+        );
+        {
+            let st = agent.store.lock_ok();
+            crate::surface_route::set_runtime(
+                &st,
+                "delve",
+                Some(&SurfaceRoute {
+                    provider: Some("town".into()),
+                    model: Some("town-model-v2".into()),
+                    ..Default::default()
+                }),
+            )
+            .unwrap();
+        }
+        agent.apply_surface_route("delve");
+        assert_eq!(
+            agent.effective_model().1,
+            "town-model-v2",
+            "the runtime row must reach the session"
+        );
+        {
+            let st = agent.store.lock_ok();
+            crate::surface_route::set_runtime(&st, "delve", None).unwrap();
+        }
+        agent.apply_surface_route("delve");
+        assert_eq!(
+            agent.effective_model().1,
+            "town-model",
+            "cleared ⇒ the config route again"
+        );
+    }
+
+    /// A hand override beats a runtime row too — the owner's /model is
+    /// above even the owner's surface-route edit for THIS session.
+    #[test]
+    fn a_hand_override_beats_a_runtime_row() {
+        let (_home, _env) = crate::testenv::scratch_home();
+        let agent = agent_with(cfg_with_delve_route(), "delve-hand-runtime");
+        {
+            let st = agent.store.lock_ok();
+            crate::surface_route::set_runtime(
+                &st,
+                "delve",
+                Some(&SurfaceRoute {
+                    provider: Some("town".into()),
+                    model: Some("town-model-v2".into()),
+                    ..Default::default()
+                }),
+            )
+            .unwrap();
+        }
+        agent.set_model("mock-model@mock").unwrap();
+        agent.apply_surface_route("delve");
+        assert_eq!(agent.effective_model().1, "mock-model", "hand wins");
+    }
+
+    // ── T6 quota-read fallback wiring (D9): apply_surface_route evaluates
+    // the fallbacks against the quota cache before the turn. ──
+
+    /// A config whose delve route draws on the PERSONAL plan and carries
+    /// a month>=0.95 fallback to a second configured provider.
+    fn cfg_with_delve_fallback() -> VelesConfig {
+        let mut cfg = VelesConfig {
+            model: crate::config::ModelSection {
+                provider: Some("mock".into()),
+                default: Some("mock-model".into()),
+                ..Default::default()
+            },
+            custom_providers: vec![
+                crate::config::ProviderEntry {
+                    name: "mock".into(),
+                    base_url: "http://127.0.0.1:0/v1".into(),
+                    api_mode: "chat_completions".into(),
+                    ..Default::default()
+                },
+                crate::config::ProviderEntry {
+                    name: "ali-token-plan-personal".into(),
+                    base_url: "http://127.0.0.1:0/v1".into(),
+                    api_mode: "chat_completions".into(),
+                    model: Some("qwen4-max".into()),
+                    ..Default::default()
+                },
+                crate::config::ProviderEntry {
+                    name: "kimi-coding-plan".into(),
+                    base_url: "http://127.0.0.1:0/v1".into(),
+                    api_mode: "chat_completions".into(),
+                    model: Some("k3.1-pro".into()),
+                    ..Default::default()
+                },
+            ],
+            ..Default::default()
+        };
+        cfg.surfaces.insert(
+            "delve".into(),
+            SurfaceRoute {
+                provider: Some("ali-token-plan-personal".into()),
+                model: Some("qwen4-max".into()),
+                reasoning: None,
+                autonomy: None,
+                fallbacks: vec![crate::config::SurfaceFallback {
+                    provider: "kimi-coding-plan".into(),
+                    model: "k3.1-pro".into(),
+                    reasoning: None,
+                    when: "month >= 0.95".into(),
+                }],
+            },
+        );
+        cfg
+    }
+
+    fn month_snap(fraction: f64) -> crate::tokenplan::QuotaSnapshot {
+        crate::tokenplan::QuotaSnapshot {
+            fetched_at: chrono::Utc::now(),
+            team: None,
+            team_error: None,
+            personal: Some(crate::tokenplan::PersonalQuota {
+                windows: vec![crate::tokenplan::Window {
+                    label: "month".into(),
+                    used_fraction: Some(fraction),
+                    resets_at: None,
+                }],
+                free_tier: vec![],
+            }),
+            personal_error: None,
+            zai: None,
+            zai_error: None,
+            kimi: None,
+            kimi_error: None,
+        }
+    }
+
+    /// A spent month window switches the session to the fallback route.
+    #[test]
+    fn a_spent_month_window_switches_to_the_fallback() {
+        let _g = crate::owner_alert::test_lock();
+        let (_home, _env) = crate::testenv::scratch_home();
+        let agent = agent_with(cfg_with_delve_fallback(), "delve-fb-switch");
+        crate::tokenplan::seed_cache_for_test(month_snap(0.96));
+        agent.apply_surface_route("delve");
+        let (provider, model, _, _) = agent.effective_model();
+        assert_eq!(provider, "kimi-coding-plan");
+        assert_eq!(model, "k3.1-pro");
+    }
+
+    /// A month below the threshold stays on the base route — a burst 429
+    /// here must not switch (the decision reads the window, not the error).
+    #[test]
+    fn a_month_below_the_threshold_stays_on_the_base_route() {
+        let _g = crate::owner_alert::test_lock();
+        let (_home, _env) = crate::testenv::scratch_home();
+        let agent = agent_with(cfg_with_delve_fallback(), "delve-fb-stay");
+        crate::tokenplan::seed_cache_for_test(month_snap(0.80));
+        agent.apply_surface_route("delve");
+        let (provider, model, _, _) = agent.effective_model();
+        assert_eq!(provider, "ali-token-plan-personal");
+        assert_eq!(model, "qwen4-max");
+    }
+
+    /// After the window resets (the reading drops), the session returns
+    /// to the base route.
+    #[test]
+    fn the_session_returns_to_base_after_the_window_resets() {
+        let _g = crate::owner_alert::test_lock();
+        let (_home, _env) = crate::testenv::scratch_home();
+        let agent = agent_with(cfg_with_delve_fallback(), "delve-fb-reset");
+        crate::tokenplan::seed_cache_for_test(month_snap(0.96));
+        agent.apply_surface_route("delve");
+        assert_eq!(agent.effective_model().1, "k3.1-pro", "switched first");
+        // The window resets: a fresh reading below the threshold.
+        crate::tokenplan::seed_cache_for_test(month_snap(0.10));
+        agent.apply_surface_route("delve");
+        assert_eq!(agent.effective_model().1, "qwen4-max", "back to base");
+    }
+
+    /// An unreadable quota stays on the base route and alerts the owner
+    /// once (a second apply does not re-alert).
+    #[test]
+    fn an_unreadable_quota_stays_and_alerts_once() {
+        let _g = crate::owner_alert::test_lock();
+        let (_home, _env) = crate::testenv::scratch_home();
+        let agent = agent_with(cfg_with_delve_fallback(), "delve-fb-unreadable");
+        let mut snap = month_snap(0.5);
+        snap.personal = None;
+        snap.personal_error = Some("console session expired".into());
+        crate::tokenplan::seed_cache_for_test(snap);
+        crate::owner_alert::forget("delve.quota-unreadable:delve");
+        let before = crate::owner_alert::recent().len();
+        agent.apply_surface_route("delve");
+        assert_eq!(
+            agent.effective_model().1,
+            "qwen4-max",
+            "unreadable ⇒ stay on base"
+        );
+        let after_first = crate::owner_alert::recent().len();
+        assert_eq!(
+            after_first,
+            (before + 1).min(crate::owner_alert::KEEP),
+            "one alert raised"
+        );
+        agent.apply_surface_route("delve");
+        assert_eq!(
+            crate::owner_alert::recent().len(),
+            after_first,
+            "a second apply must not re-alert"
+        );
+        crate::owner_alert::forget("delve.quota-unreadable:delve");
     }
 }

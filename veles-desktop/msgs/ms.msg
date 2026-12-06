@@ -58,6 +58,7 @@ package require msgcat
 ::msgcat::mcset ms {%1$s is set to something this box cannot edit (%2$s)} {%1$s ditetapkan kepada sesuatu yang tidak boleh disunting pada mesin ini (%2$s)}
 ::msgcat::mcset ms {%1$s is unreachable: %2$s} {%1$s tidak dapat dicapai: %2$s}
 ::msgcat::mcset ms {%1$s is up, but its node binding is wrong: %2$s} {%1$s aktif, tetapi pengikatan nodnya salah: %2$s}
+::msgcat::mcset ms {%1$s left this hour · %2$s left today · reactions: %3$s left this hour} {%1$s berbaki jam ini · %2$s berbaki hari ini · reaksi: %3$s berbaki jam ini}
 ::msgcat::mcset ms {%1$s not compared: %2$s} {%1$s tidak dibandingkan: %2$s}
 ::msgcat::mcset ms {%1$s of %2$s characters} {%1$s daripada %2$s aksara}
 ::msgcat::mcset ms {%1$s of %2$s sessions} {%1$s daripada %2$s sesi}
@@ -365,6 +366,7 @@ package require msgcat
 ::msgcat::mcset ms {Delete trigger %s?} {Padam pencetus %s?}
 ::msgcat::mcset ms {Delete user} {Padam pengguna}
 ::msgcat::mcset ms {Delete workspace?} {Padam ruang kerja?}
+::msgcat::mcset ms Delvetown Delvetown
 ::msgcat::mcset ms Deop {Tarik balik op}
 ::msgcat::mcset ms {Deployment consistency unknown: %s node(s) could not be compared.} {Konsistensi penggunaan tidak diketahui: %s nod tidak dapat dibandingkan.}
 ::msgcat::mcset ms {Deployment consistency: not checked yet (Drift… compares every node).} {Konsistensi penggunaan: belum disemak (Perbezaan… membandingkan setiap nod).}
@@ -703,6 +705,7 @@ package require msgcat
 ::msgcat::mcset ms Paste Tampal
 ::msgcat::mcset ms {Paste the API key below: it goes into the encrypted vault on the gateway's machine, never into config.toml, and the agent can use it without ever seeing it.} {Tampal kunci API di bawah: ia masuk ke peti besi yang disulitkan pada mesin get laluan, tidak sekali-kali ke config.toml, dan ejen boleh menggunakannya tanpa pernah melihatnya.}
 ::msgcat::mcset ms {Paste the code instead} {Tampal kod sahaja}
+::msgcat::mcset ms {Pause Town} {Jeda Town}
 ::msgcat::mcset ms {Pause scheduler} {Jeda penjadual}
 ::msgcat::mcset ms {Peek (C-c C-p)} {Intip (C-c C-p)}
 ::msgcat::mcset ms {Peek definition} {Lihat definisi}
@@ -713,6 +716,7 @@ package require msgcat
 ::msgcat::mcset ms {Phones made by %s also stop apps on their own. In veles' app settings, let it start by itself and run in the background.} {Telefon buatan %s juga menghentikan apl dengan sendirinya. Dalam tetapan apl veles, benarkan ia bermula sendiri dan berjalan di latar belakang.}
 ::msgcat::mcset ms {Pin / unpin} {Sematkan / nyahsemat}
 ::msgcat::mcset ms {Pin to home screen} {Pin ke skrin utama}
+::msgcat::mcset ms Platforms Platform
 ::msgcat::mcset ms {Plugin author guide} {Panduan pengarang plugin}
 ::msgcat::mcset ms {Plugin history} {Sejarah plugin}
 ::msgcat::mcset ms Plugins Plugin
@@ -811,6 +815,7 @@ package require msgcat
 ::msgcat::mcset ms {Restore selected} {Pulihkan yang dipilih}
 ::msgcat::mcset ms {Restore this commit} {Pulihkan komit ini}
 ::msgcat::mcset ms {Restore this revision} {Pulihkan semakan ini}
+::msgcat::mcset ms {Resume Town} {Sambung Town}
 ::msgcat::mcset ms {Resume scheduler} {Sambung semula penjadual}
 ::msgcat::mcset ms {Resume unfinished operation} {Sambung operasi yang belum selesai}
 ::msgcat::mcset ms Revert Kembalikan
@@ -1002,7 +1007,7 @@ package require msgcat
 ::msgcat::mcset ms {The editor opens gateway files, including remote instances, and runs the language server for the file's language on the gateway: typescript-language-server (TypeScript and JavaScript), rust-analyzer (a Rust plugin crate or module), clangd (C), racket-langserver, a Common Lisp server, and tcl-lsp for Tcl where the gateway has it (the Linux packages of veles ship it). Hover, go to definition, completion and live diagnostics work for every language the gateway has a server for; when it has none, the editor says which program to install there and keeps syntax highlighting. Check runs the matching checker on the gateway: tsc --noEmit, node --check, cargo check, clang -fsyntax-only, the Racket and Lisp readers, and for Tcl the engine's own tclsh (a completeness check, or tcl-lsp's lint where installed). Save, reload in Manage extensions, and test the extension without publishing local state.} {Penyunting membuka fail gateway, termasuk instance jauh, dan menjalankan pelayan bahasa untuk bahasa fail itu pada gateway: typescript-language-server (TypeScript dan JavaScript), rust-analyzer (crate atau modul plugin Rust), clangd (C), racket-langserver, pelayan Common Lisp, dan tcl-lsp untuk Tcl di mana gateway mempunyainya (pakej Linux veles menyertakannya). Tuding, ke definisi, pelengkapan dan diagnostik langsung berfungsi untuk setiap bahasa yang mempunyai pelayan pada gateway; apabila tiada, penyunting menyatakan program mana yang perlu dipasang di sana dan mengekalkan penonjolan sintaks. Semak menjalankan pemeriksa yang sepadan pada gateway: tsc --noEmit, node --check, cargo check, clang -fsyntax-only, pembaca Racket dan Lisp, dan untuk Tcl tclsh enjin itu sendiri (semakan kelengkapan, atau lint tcl-lsp di tempat ia dipasang). Simpan, muat semula dalam Urus sambungan, dan uji sambungan tanpa menerbitkan keadaan setempat.}
 ::msgcat::mcset ms {The first handoff prepares secrets, the pinned image and runtime files but does not start the PDS. Back up the KEK and PLC rotation key offline, then make a newly reviewed request with backup acknowledgement to set up HTTP-01 TLS and activation. DNS records must point directly to this host; no CDN proxy or DNS changes are made by veles.} {Penyerahan pertama menyediakan rahsia, imej yang dipin dan fail runtime tetapi tidak memulakan PDS. Sandarkan KEK dan kunci putaran PLC secara luar talian, kemudian buat permintaan yang baru disemak dengan pengesahan saya telah membuat sandaran untuk menyiapkan HTTP-01 TLS dan pengaktifan. Rekod DNS mesti menunjuk terus ke hos ini; tiada proksi CDN atau perubahan DNS yang dibuat oleh veles.}
 ::msgcat::mcset ms {The fleet is NOT consistent: %s node(s) differ.} {Fleet TIDAK konsisten: %s nod berbeza.}
-::msgcat::mcset ms {The fleet is consistent: %s node(s) run the same release and commit.} {Armada konsisten: %s nod menjalankan keluaran dan commit yang sama.}
+::msgcat::mcset ms {The fleet is consistent: %s node(s) run the same release version.} {Armada konsisten: %s nod menjalankan versi keluaran yang sama.}
 ::msgcat::mcset ms {The form changed since the extension was generated. Generate again, or preview the plain scaffold.} {Borang telah berubah sejak sambungan dijana. Jana semula, atau pratonton rangka asas biasa.}
 ::msgcat::mcset ms {The gateway did not receive the purpose as written. Nothing was created.} {Gateway tidak menerima tujuan seperti yang ditulis. Tiada apa yang dicipta.}
 ::msgcat::mcset ms {The gateway does not serve the extension guides (it is older than 0.2.2), and this desktop has no copy of them.} {Gateway tidak menyediakan panduan sambungan (ia lebih lama daripada 0.2.2), dan desktop ini tiada salinannya.}
@@ -1062,6 +1067,9 @@ package require msgcat
 ::msgcat::mcset ms {Topic for %s} {Topik untuk %s}
 ::msgcat::mcset ms {Touch and hold a session, or anything else that has a menu, to open the menu. A tap outside it, or Back, closes it.} {Sentuh dan tahan sesi, atau apa-apa sahaja yang mempunyai menu, untuk membuka menu itu. Ketikan di luarnya, atau Kembali, menutupnya.}
 ::msgcat::mcset ms {Touch and hold a word to select it. When you lift your finger, its menu opens, with Copy at the top.} {Sentuh dan tahan perkataan untuk memilihnya. Apabila anda mengangkat jari, menunya dibuka, dengan Salin di bahagian atas.}
+::msgcat::mcset ms {Town paused} {Town dijeda}
+::msgcat::mcset ms {Town resumed} {Town disambung}
+::msgcat::mcset ms {Town writes} {Town menulis}
 ::msgcat::mcset ms Translate Terjemah
 ::msgcat::mcset ms {Translate selection} {Terjemah pilihan}
 ::msgcat::mcset ms Translating… Menterjemah…
@@ -1149,11 +1157,13 @@ package require msgcat
 ::msgcat::mcset ms {a keyboard} {papan kekunci}
 ::msgcat::mcset ms {a plugin} {satu plugin}
 ::msgcat::mcset ms {a server} {satu pelayan}
+::msgcat::mcset ms {a surface's default route (owner)} {laluan lalai permukaan (pemilik)}
 ::msgcat::mcset ms {a trigger needs a name} {pencetus perlukan nama}
 ::msgcat::mcset ms {a turn finished in another session} {satu giliran selesai dalam sesi lain}
 ::msgcat::mcset ms {a turn is running — /cancel first} {satu giliran sedang berjalan — /cancel dahulu}
 ::msgcat::mcset ms {a turn is running — /queue parks text, /steer redirects it} {satu giliran sedang berjalan — /queue menempatkan teks, /steer mengalihkannya}
 ::msgcat::mcset ms {abort / cancel (emacs law)} {batal / henti (peraturan emacs)}
+::msgcat::mcset ms absent {tidak hadir}
 ::msgcat::mcset ms {acl not configured (legacy mode)} {acl tidak dikonfigurasi (mod legacy)}
 ::msgcat::mcset ms {acl: %s → %s%s} {acl: %s → %s%s}
 ::msgcat::mcset ms {acl: grant failed: %s} {acl: pemberian gagal: %s}
@@ -1220,6 +1230,7 @@ package require msgcat
 ::msgcat::mcset ms {attached to %s} {tersambung kepada %s}
 ::msgcat::mcset ms {attached to child session %1$s} {tersambung kepada sesi anak %1$s}
 ::msgcat::mcset ms automatic automatik
+::msgcat::mcset ms autonomy autonomi
 ::msgcat::mcset ms {aux model} {model aux}
 ::msgcat::mcset ms {aux provider} {pembekal aux}
 ::msgcat::mcset ms available tersedia
@@ -1454,6 +1465,7 @@ package require msgcat
 ::msgcat::mcset ms failover_next_route {  laluan seterusnya: %{provider} (%{model})}
 ::msgcat::mcset ms failover_no_more_routes {  tiada laluan lain dikonfigurasikan}
 ::msgcat::mcset ms failover_what_next {apa yang patut saya buat?}
+::msgcat::mcset ms fallback sandaran
 ::msgcat::mcset ms {fetch from %s} {mengambil dari %s}
 ::msgcat::mcset ms {field: %s} {medan: %s}
 ::msgcat::mcset ms file fail
@@ -1561,6 +1573,7 @@ package require msgcat
 ::msgcat::mcset ms {join rollback on %s failed: %s} {rollback sertaan pada %s gagal: %s}
 ::msgcat::mcset ms {join someone's session: what you write goes there and runs with your rights} {sertai sesi orang lain: apa yang anda tulis pergi ke sana dan berjalan dengan hak anda}
 ::msgcat::mcset ms {join: attach to %s failed; previous view kept} {menyertai: lampiran ke %s gagal; paparan sebelumnya dikekalkan}
+::msgcat::mcset ms joined {telah menyertai}
 ::msgcat::mcset ms {joined %s on %s with owner rights; /leave returns to %s/%s} {menyertai %s pada %s dengan hak pemilik; /leave kembali ke %s/%s}
 ::msgcat::mcset ms {jump to the latest output and keep following} {lompat ke output terbaru dan terus ikut}
 ::msgcat::mcset ms {jump to transcript} {lompat ke transkrip}
@@ -1606,6 +1619,7 @@ package require msgcat
 ::msgcat::mcset ms {list skills} {senaraikan kemahiran}
 ::msgcat::mcset ms {list tools} {senaraikan alat}
 ::msgcat::mcset ms {listed here only; [notify] fleet_alerts is off} {disenaraikan di sini sahaja; [notify] fleet_alerts dimatikan}
+::msgcat::mcset ms live aktif
 ::msgcat::mcset ms {live patching ARMED} {tampalan langsung DIAKTIFKAN}
 ::msgcat::mcset ms {live patching ARMED — an agent can now redefine procs in this window} {tampalan langsung DIAKTIFKAN — agen kini boleh mentakrif semula prosedur dalam tetingkap ini}
 ::msgcat::mcset ms {live patching disarmed} {tampalan langsung dinyahaktif}
@@ -1634,6 +1648,7 @@ package require msgcat
 ::msgcat::mcset ms {mechanism %1$s failed: %2$s} {mekanisme %1$s gagal: %2$s}
 ::msgcat::mcset ms {mechanisms failed: %s} {mekanisme gagal: %s}
 ::msgcat::mcset ms {mechanisms unreachable: %s} {mekanisme tidak dapat dicapai: %s}
+::msgcat::mcset ms membership keahlian
 ::msgcat::mcset ms {memory entries} {entri memori}
 ::msgcat::mcset ms {memory files} {fail memori}
 ::msgcat::mcset ms {memory stats} {statistik memori}
@@ -1679,6 +1694,7 @@ package require msgcat
 ::msgcat::mcset ms {next buffer} {penimbal seterusnya}
 ::msgcat::mcset ms {next match} {padanan seterusnya}
 ::msgcat::mcset ms {next session} {sesi seterusnya}
+::msgcat::mcset ms {next wake} {bangun seterusnya}
 ::msgcat::mcset ms {no IRC buffer selected} {tiada buffer IRC dipilih}
 ::msgcat::mcset ms {no MCP servers configured — Add server… writes one into config.toml} {tiada pelayan MCP dikonfigurasikan — Add server… menulis satu ke config.toml}
 ::msgcat::mcset ms {no URLs in this buffer} {tiada URL dalam buffer ini}
@@ -1720,7 +1736,9 @@ package require msgcat
 ::msgcat::mcset ms {no plugins yet — New… scaffolds one} {belum ada plugin — New… mencancang satu}
 ::msgcat::mcset ms {no program to open URLs} {tiada program untuk buka URL}
 ::msgcat::mcset ms {no provider is configured — add a [[custom_providers]] entry and set the [model] pair before running a turn} {tiada pembekal dikonfigurasi — tambah entri [[custom_providers]] dan tetapkan pasangan [model] sebelum menjalankan giliran}
+::msgcat::mcset ms {no reading} {tiada bacaan}
 ::msgcat::mcset ms {no reading yet — press Refresh} {belum ada bacaan — tekan Refresh}
+::msgcat::mcset ms {no reading — staying on the base route} {tiada bacaan — kekal pada laluan asas}
 ::msgcat::mcset ms {no sample available} {tiada sampel tersedia}
 ::msgcat::mcset ms {no search bar on this surface} {tiada bar carian pada permukaan ini}
 ::msgcat::mcset ms {no session matching %s} {tiada sesi yang sepadan dengan %s}
@@ -1762,9 +1780,12 @@ package require msgcat
 ::msgcat::mcset ms {not allowlisted} {tidak dalam senarai putih}
 ::msgcat::mcset ms {not attached} {tidak dilampirkan}
 ::msgcat::mcset ms {not attached to a gateway} {tidak dilampirkan ke gerbang}
+::msgcat::mcset ms {not available} {tidak tersedia}
+::msgcat::mcset ms {not available — %s} {tidak tersedia — %s}
 ::msgcat::mcset ms {not configured} {tidak dikonfigurasikan}
 ::msgcat::mcset ms {not ignoring %s} {tidak mengabaikan %s}
 ::msgcat::mcset ms {not installed} {tidak dipasang}
+::msgcat::mcset ms {not joined} {belum menyertai}
 ::msgcat::mcset ms {not reported} {tidak dilaporkan}
 ::msgcat::mcset ms {not running} {tidak berjalan}
 ::msgcat::mcset ms {not saved: drafting the change as an extension} {tidak disimpan: mendraf perubahan sebagai sambungan}
@@ -1833,6 +1854,7 @@ package require msgcat
 ::msgcat::mcset ms {patches reloaded} {tampalan dimuat semula}
 ::msgcat::mcset ms patches.tcl patches.tcl
 ::msgcat::mcset ms {path, e.g. reference/topic.md} {laluan, cth. reference/topic.md}
+::msgcat::mcset ms paused dijeda
 ::msgcat::mcset ms {peek the definition} {intip definisi}
 ::msgcat::mcset ms {pick a binding scheme (↑↓ Enter · Esc)} {pilih skema ikatan (↑↓ Enter · Esc)}
 ::msgcat::mcset ms {pick a language (↑↓ Enter · Esc) · ◆ active · ★ default · ⇄ swap target} {pilih bahasa (↑↓ Enter · Esc) · ◆ aktif · ★ lalai · ⇄ sasaran tukar}
@@ -1867,6 +1889,7 @@ package require msgcat
 ::msgcat::mcset ms {previous command was not a yank} {arahan sebelumnya bukan yank}
 ::msgcat::mcset ms {previous match} {padanan sebelumnya}
 ::msgcat::mcset ms {previous session} {sesi sebelumnya}
+::msgcat::mcset ms {principal pair} {pasangan prinsipal}
 ::msgcat::mcset ms {probing %s…} {memeriksa %s…}
 ::msgcat::mcset ms {proc body} {badan proc}
 ::msgcat::mcset ms {profile unavailable: %s} {profil tidak tersedia: %s}
@@ -1884,6 +1907,8 @@ package require msgcat
 ::msgcat::mcset ms {queue failed: %{e}} {baris gilir gagal: %{e}}
 ::msgcat::mcset ms {queued #%{seq} — runs when this turn ends (/queue to see or cancel)} {dalam baris gilir #%{seq} — jalan apabila giliran ini tamat (/queue untuk lihat atau batal)}
 ::msgcat::mcset ms quit keluar
+::msgcat::mcset ms quota kuota
+::msgcat::mcset ms {re-read the platform rows} {baca semula baris platform}
 ::msgcat::mcset ms {re-source every plugin} {muat semula semua plugin}
 ::msgcat::mcset ms {re-sync the slopdrop state mirror} {sinkronkan semula cermin keadaan slopdrop}
 ::msgcat::mcset ms {read and set the clipboard} {membaca dan menetapkan papan klip}
@@ -1929,6 +1954,8 @@ package require msgcat
 ::msgcat::mcset ms {repaired desktop state — %s} {keadaan desktop dibaiki — %s}
 ::msgcat::mcset ms {research freely, change nothing · /plan show|tasks|status [session]} {selidik dengan bebas, jangan ubah apa-apa · /plan show|tasks|status [session]}
 ::msgcat::mcset ms {resend the last prompt} {hantar semula gesaan terakhir}
+::msgcat::mcset ms resets {ditetapkan semula}
+::msgcat::mcset ms {restart the Town's turns and writes (owner)} {Mulakan semula giliran dan tulisan Town (pemilik)}
 ::msgcat::mcset ms {restore a checkpoint} {pulihkan titik semak}
 ::msgcat::mcset ms {restore failed: %s} {pulihkan gagal: %s}
 ::msgcat::mcset ms {restored %s window(s)} {%s tetingkap dipulihkan}
@@ -1947,6 +1974,7 @@ package require msgcat
 ::msgcat::mcset ms {roles and capabilities explained} {peranan dan keupayaan dijelaskan}
 ::msgcat::mcset ms {roll back one revision} {undur satu semakan}
 ::msgcat::mcset ms {rolled back to %s} {diundur ke %s}
+::msgcat::mcset ms route laluan
 ::msgcat::mcset ms {route removed — Save globally to keep it} {laluan dibuang — Simpan global untuk kekalkannya}
 ::msgcat::mcset ms {routes NEW sessions start on; /model is this session only} {laluan permulaan untuk sesi BAHARU; /model untuk sesi ini sahaja}
 ::msgcat::mcset ms {run a command as a background shell} {jalankan arahan sebagai shell latar}
@@ -2069,6 +2097,7 @@ package require msgcat
 ::msgcat::mcset ms {steer queued: %s} {steer dalam baris gilir: %s}
 ::msgcat::mcset ms {steer queued: '%{msg}' — will inject after the next tool call} {steer dalam baris gilir: '%{msg}' — akan disuntik selepas panggilan alat seterusnya}
 ::msgcat::mcset ms {stop requested…} {hentian diminta…}
+::msgcat::mcset ms {stop the Town's turns and writes (owner)} {Hentikan giliran dan tulisan Town (pemilik)}
 ::msgcat::mcset ms {stop the running turn} {hentikan giliran yang sedang berjalan}
 ::msgcat::mcset ms {stop the turn} {hentikan giliran}
 ::msgcat::mcset ms {stop writing into the session you joined} {berhenti menulis ke sesi yang anda sertai}
@@ -2115,6 +2144,7 @@ package require msgcat
 ::msgcat::mcset ms {the TODO list (same as /tasks)} {senarai TODO (sama seperti /tasks)}
 ::msgcat::mcset ms {the TODO list (same as /todos)} {senarai TODO (sama seperti /todos)}
 ::msgcat::mcset ms {the TUI has no '%{other}' pane — /help lists what it does have} {TUI tiada panel '%{other}' — /help menyenaraikan apa yang ada}
+::msgcat::mcset ms {the Town's surface route (owner)} {laluan permukaan Town (pemilik)}
 ::msgcat::mcset ms {the agent's task list and plan} {senarai tugas dan pelan ejen}
 ::msgcat::mcset ms {the agent's todo list and its plan} {senarai todo ejen dan rancangannya}
 ::msgcat::mcset ms {the answers changed, so that is a fresh preview — press “Write it” again to write it} {jawapan berubah, jadi itu pratonton baharu — tekan “Tulis” sekali lagi untuk menulisnya}
@@ -2208,6 +2238,7 @@ package require msgcat
 ::msgcat::mcset ms {unknown theme '%{name}'} {tema tidak dikenali '%{name}'}
 ::msgcat::mcset ms {unknown theme '%{rest}' · /themes to list} {tema tidak dikenali '%{rest}' · /themes untuk senarai}
 ::msgcat::mcset ms {unloaded %1$s (%2$s kept)} {dinyahmuat %1$s (%2$s disimpan)}
+::msgcat::mcset ms {unreachable — is the gateway up?} {tidak dapat dicapai — adakah gateway aktif?}
 ::msgcat::mcset ms {unreachable: %s} {tidak dapat dicapai: %s}
 ::msgcat::mcset ms {upstream plan credits and windows — /usage is the local ledger} {kredit dan tetingkap pelan pembekal hulu — /usage ialah lejar tempatan}
 ::msgcat::mcset ms {upstream plan quota} {kuota pelan huluan}
@@ -2249,6 +2280,7 @@ package require msgcat
 ::msgcat::mcset ms {wait (seconds)} {tunggu (saat)}
 ::msgcat::mcset ms {waiting for first poll…} {menunggu tinjauan pertama…}
 ::msgcat::mcset ms {wake session} {bangunkan sesi}
+::msgcat::mcset ms {wakes today} {bangun hari ini}
 ::msgcat::mcset ms {warn after N identical calls} {beri amaran selepas N panggilan serupa}
 ::msgcat::mcset ms what apa
 ::msgcat::mcset ms {what promote would do, in the engine's words} {apa yang promote akan lakukan, dalam kata-kata enjin}

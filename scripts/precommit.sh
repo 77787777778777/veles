@@ -230,6 +230,11 @@ fi
 # derivations of a copy of the tree before and after an edit; builds
 # nothing, ~25 s.
 step "android rebuild scope" bash scripts/android-rebuild-scope.sh
+# An installed userland's status screen is not an independent Start:
+# an upgrade must leave a bind-owned broker (and a person's Stop) alone.
+# The activity is an inspector; its Start button is the only independent
+# userland start. The gateway's binding retains its own ownership.
+step "userland installer lifecycle" bash scripts/test-phone-userland-install.sh
 
 # Every path a test reaches OUTSIDE its own crate must be named in
 # flake.nix's `rustSrc` fileset, or the test runs here and silently

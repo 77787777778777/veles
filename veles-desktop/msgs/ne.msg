@@ -58,6 +58,7 @@ package require msgcat
 ::msgcat::mcset ne {%1$s is set to something this box cannot edit (%2$s)} {%1$s यो मेसिनले सम्पादन गर्न नसक्ने मानमा सेट छ (%2$s)}
 ::msgcat::mcset ne {%1$s is unreachable: %2$s} {%1$s पुग्न सकिँदैन: %2$s}
 ::msgcat::mcset ne {%1$s is up, but its node binding is wrong: %2$s} {%1$s चालू छ, तर यसको नोड बाइन्डिङ गलत छ: %2$s}
+::msgcat::mcset ne {%1$s left this hour · %2$s left today · reactions: %3$s left this hour} {%1$s यो घण्टामा बाँकी · %2$s आज बाँकी · प्रतिक्रियाहरू: %3$s यो घण्टामा बाँकी}
 ::msgcat::mcset ne {%1$s not compared: %2$s} {%1$s तुलना भएन: %2$s}
 ::msgcat::mcset ne {%1$s of %2$s characters} {%1$s / %2$s वर्ण}
 ::msgcat::mcset ne {%1$s of %2$s sessions} {%2$s मध्ये %1$s सेसन}
@@ -365,6 +366,7 @@ package require msgcat
 ::msgcat::mcset ne {Delete trigger %s?} {%s ट्रिगर मेटाउने हो?}
 ::msgcat::mcset ne {Delete user} {प्रयोगकर्ता मेटाउनुहोस्}
 ::msgcat::mcset ne {Delete workspace?} {workspace मेटाउने हो?}
+::msgcat::mcset ne Delvetown Delvetown
 ::msgcat::mcset ne Deop {अप हटाउनुहोस्}
 ::msgcat::mcset ne {Deployment consistency unknown: %s node(s) could not be compared.} {डिप्लोयमेन्टको एकरूपता अज्ञात: %s नोडको तुलना गर्न सकिएन।}
 ::msgcat::mcset ne {Deployment consistency: not checked yet (Drift… compares every node).} {डिप्लोयमेन्टको एकरूपता: अझै जाँचिएको छैन (भिन्नता… ले हरेक नोड तुलना गर्छ)।}
@@ -703,6 +705,7 @@ package require msgcat
 ::msgcat::mcset ne Paste टाँस्नुहोस्
 ::msgcat::mcset ne {Paste the API key below: it goes into the encrypted vault on the gateway's machine, never into config.toml, and the agent can use it without ever seeing it.} {API key तल टाँस्नुहोस्: यो गेटवेको मेसिनको इन्क्रिप्ट गरिएको तिजोरीमा जान्छ, कहिल्यै config.toml मा होइन, र एजेन्टले यसलाई कहिल्यै नदेखी प्रयोग गर्न सक्छ।}
 ::msgcat::mcset ne {Paste the code instead} {बरु कोड टाँस्नुहोस्}
+::msgcat::mcset ne {Pause Town} {Town रोक्नुहोस्}
 ::msgcat::mcset ne {Pause scheduler} {शेड्युलर पज गर्नुहोस्}
 ::msgcat::mcset ne {Peek (C-c C-p)} {झलक (C-c C-p)}
 ::msgcat::mcset ne {Peek definition} {परिभाषा हेर्नुहोस्}
@@ -713,6 +716,7 @@ package require msgcat
 ::msgcat::mcset ne {Phones made by %s also stop apps on their own. In veles' app settings, let it start by itself and run in the background.} {%s ले बनाएका फोनहरूले आफैँ पनि एपहरू बन्द गर्छन्। veles को एप सेटिङहरूमा यसलाई आफैँ सुरु हुन र पृष्ठभूमिमा चल्न दिनुहोस्।}
 ::msgcat::mcset ne {Pin / unpin} {पिन / अनपिन}
 ::msgcat::mcset ne {Pin to home screen} {होम स्क्रिनमा पिन गर्नुहोस्}
+::msgcat::mcset ne Platforms प्लेटफर्महरू
 ::msgcat::mcset ne {Plugin author guide} {प्लगइन लेखक गाइड}
 ::msgcat::mcset ne {Plugin history} {plugin इतिहास}
 ::msgcat::mcset ne Plugins Plugins
@@ -811,6 +815,7 @@ package require msgcat
 ::msgcat::mcset ne {Restore selected} {चयन गरिएको पुनर्स्थापना गर्नुहोस्}
 ::msgcat::mcset ne {Restore this commit} {यो commit पुनर्स्थापना गर्नुहोस्}
 ::msgcat::mcset ne {Restore this revision} {यो संशोधन पुनर्स्थापना गर्नुहोस्}
+::msgcat::mcset ne {Resume Town} {Town पुनः सुरु गर्नुहोस्}
 ::msgcat::mcset ne {Resume scheduler} {शेड्युलर पुनः सुरु गर्नुहोस्}
 ::msgcat::mcset ne {Resume unfinished operation} {अधुरो कार्य पुनः सुरु गर्नुहोस्}
 ::msgcat::mcset ne Revert {फिर्ता गर्नुहोस्}
@@ -1002,7 +1007,7 @@ package require msgcat
 ::msgcat::mcset ne {The editor opens gateway files, including remote instances, and runs the language server for the file's language on the gateway: typescript-language-server (TypeScript and JavaScript), rust-analyzer (a Rust plugin crate or module), clangd (C), racket-langserver, a Common Lisp server, and tcl-lsp for Tcl where the gateway has it (the Linux packages of veles ship it). Hover, go to definition, completion and live diagnostics work for every language the gateway has a server for; when it has none, the editor says which program to install there and keeps syntax highlighting. Check runs the matching checker on the gateway: tsc --noEmit, node --check, cargo check, clang -fsyntax-only, the Racket and Lisp readers, and for Tcl the engine's own tclsh (a completeness check, or tcl-lsp's lint where installed). Save, reload in Manage extensions, and test the extension without publishing local state.} {सम्पादकले रिमोट इन्स्टेन्सहरूसमेत गेटवेका फाइलहरू खोल्छ र गेटवेमा फाइलको भाषाका लागि भाषा सर्भर चलाउँछ: typescript-language-server (TypeScript र JavaScript), rust-analyzer (Rust प्लगइन crate वा मोड्युल), clangd (C), racket-langserver, Common Lisp सर्भर, र Tcl का लागि tcl-lsp जहाँ गेटवेसँग छ (veles का Linux प्याकेजहरूले यसलाई समावेश गर्छन्)। गेटवेसँग जुन भाषाका लागि सर्भर छ, त्यसका लागि होभर, परिभाषामा जान, पूर्णता र प्रत्यक्ष निदान काम गर्छन्; नभएमा सम्पादकले त्यहाँ कुन कार्यक्रम स्थापना गर्ने भनी बताउँछ र वाक्यविन्यास हाइलाइटिङ राख्छ। जाँच्नुहोस् ले गेटवेमा मिल्दो जाँचकर्ता चलाउँछ: tsc --noEmit, node --check, cargo check, clang -fsyntax-only, Racket र Lisp पाठकहरू, र Tcl का लागि इन्जिनको आफ्नै tclsh (पूर्णता जाँच, वा जहाँ स्थापित छ tcl-lsp को lint)। सुरक्षित गर्नुहोस्, एक्सटेन्सन व्यवस्थापनमा पुनः लोड गर्नुहोस्, र स्थानीय अवस्था प्रकाशित नगरी एक्सटेन्सन परीक्षण गर्नुहोस्।}
 ::msgcat::mcset ne {The first handoff prepares secrets, the pinned image and runtime files but does not start the PDS. Back up the KEK and PLC rotation key offline, then make a newly reviewed request with backup acknowledgement to set up HTTP-01 TLS and activation. DNS records must point directly to this host; no CDN proxy or DNS changes are made by veles.} {पहिलो ह्यान्डअफले गोप्य कुराहरू, पिन गरिएको इमेज र runtime फाइलहरू तयार गर्छ, तर PDS सुरु गर्दैन। KEK र PLC रोटेसन key अफलाइन ब्याकअप गर्नुहोस्, त्यसपछि ब्याकअप स्वीकृतिसहित नयाँ समीक्षा गरिएको अनुरोध गरेर HTTP-01 TLS र सक्रियता सेटअप गर्नुहोस्। DNS रेकर्डहरू सिधै यही होस्टमा देखाउनुपर्छ; veles ले कुनै CDN प्रोक्सी वा DNS परिवर्तन गर्दैन।}
 ::msgcat::mcset ne {The fleet is NOT consistent: %s node(s) differ.} {फ्लीट एकरूप छैन: %s नोड फरक छन्।}
-::msgcat::mcset ne {The fleet is consistent: %s node(s) run the same release and commit.} {फ्लीट एकरूप छ: %s नोडले एउटै रिलिज र commit चलाउँछन्।}
+::msgcat::mcset ne {The fleet is consistent: %s node(s) run the same release version.} {फ्लीट एकरूप छ: %s नोडले एउटै रिलिज संस्करण चलाउँछन्।}
 ::msgcat::mcset ne {The form changed since the extension was generated. Generate again, or preview the plain scaffold.} {extension उत्पन्न भएपछि फारम परिवर्तन भयो। फेरि उत्पन्न गर्नुहोस्, वा सादा scaffold पूर्वावलोकन गर्नुहोस्।}
 ::msgcat::mcset ne {The gateway did not receive the purpose as written. Nothing was created.} {गेटवेले लेखिएको उद्देश्य प्राप्त गरेन। केही बनाइएन।}
 ::msgcat::mcset ne {The gateway does not serve the extension guides (it is older than 0.2.2), and this desktop has no copy of them.} {गेटवेले एक्सटेन्सन गाइडहरू उपलब्ध गराउँदैन (यो 0.2.2 भन्दा पुरानो छ), र यो डेस्कटपसँग तिनको कुनै प्रतिलिपि छैन।}
@@ -1062,6 +1067,9 @@ package require msgcat
 ::msgcat::mcset ne {Topic for %s} {%s का लागि विषय}
 ::msgcat::mcset ne {Touch and hold a session, or anything else that has a menu, to open the menu. A tap outside it, or Back, closes it.} {मेनु खोल्न सेसन, वा मेनु भएको अरू कुनै कुरालाई छोएर थिचिराख्नुहोस्। त्यसको बाहिर ट्याप, वा पछाडि, ले त्यसलाई बन्द गर्छ।}
 ::msgcat::mcset ne {Touch and hold a word to select it. When you lift your finger, its menu opens, with Copy at the top.} {शब्द छान्न त्यसलाई छोएर थिचिराख्नुहोस्। औँला उठाउँदा त्यसको मेनु खुल्छ, सबैभन्दा माथि प्रतिलिपि गर्नुहोस् सहित।}
+::msgcat::mcset ne {Town paused} {Town रोकियो}
+::msgcat::mcset ne {Town resumed} {Town पुनः सुरु भयो}
+::msgcat::mcset ne {Town writes} {Town लेख्छ}
 ::msgcat::mcset ne Translate {अनुवाद गर्नुहोस्}
 ::msgcat::mcset ne {Translate selection} {छानिएको अनुवाद गर्नुहोस्}
 ::msgcat::mcset ne Translating… {अनुवाद हुँदै…}
@@ -1149,11 +1157,13 @@ package require msgcat
 ::msgcat::mcset ne {a keyboard} किबोर्ड
 ::msgcat::mcset ne {a plugin} {एउटा प्लगइन}
 ::msgcat::mcset ne {a server} {एउटा सर्भर}
+::msgcat::mcset ne {a surface's default route (owner)} {सर्फेसको पूर्वनिर्धारित रुट (मालिक)}
 ::msgcat::mcset ne {a trigger needs a name} {ट्रिगरलाई नाम चाहिन्छ}
 ::msgcat::mcset ne {a turn finished in another session} {अर्को सेसनमा एउटा टर्न समाप्त भयो}
 ::msgcat::mcset ne {a turn is running — /cancel first} {टर्न चलिरहेको छ — पहिले /cancel गर्नुहोस्}
 ::msgcat::mcset ne {a turn is running — /queue parks text, /steer redirects it} {टर्न चलिरहेको छ — /queue ले पाठ राख्छ, /steer ले यसलाई पुनः निर्देशित गर्छ}
 ::msgcat::mcset ne {abort / cancel (emacs law)} {रद्द / रोक्नुहोस् (emacs नियम)}
+::msgcat::mcset ne absent अनुपस्थित
 ::msgcat::mcset ne {acl not configured (legacy mode)} {acl कन्फिगर गरिएको छैन (लेगेसी मोड)}
 ::msgcat::mcset ne {acl: %s → %s%s} {acl: %s → %s%s}
 ::msgcat::mcset ne {acl: grant failed: %s} {acl: अनुमति दिन असफल: %s}
@@ -1220,6 +1230,7 @@ package require msgcat
 ::msgcat::mcset ne {attached to %s} {%s मा संलग्न}
 ::msgcat::mcset ne {attached to child session %1$s} {बाल सेसन %1$s मा संलग्न}
 ::msgcat::mcset ne automatic स्वचालित
+::msgcat::mcset ne autonomy स्वायत्तता
 ::msgcat::mcset ne {aux model} {सहायक मोडेल}
 ::msgcat::mcset ne {aux provider} {सहायक प्रोभाइडर}
 ::msgcat::mcset ne available उपलब्ध
@@ -1454,6 +1465,7 @@ package require msgcat
 ::msgcat::mcset ne failover_next_route {  अर्को रुट हुनेछ: %{provider} (%{model})}
 ::msgcat::mcset ne failover_no_more_routes {  अरू कुनै रुट कन्फिगर गरिएको छैन}
 ::msgcat::mcset ne failover_what_next {म के गरूँ?}
+::msgcat::mcset ne fallback {वैकल्पिक मार्ग}
 ::msgcat::mcset ne {fetch from %s} {%s बाट ल्याउने}
 ::msgcat::mcset ne {field: %s} {फिल्ड: %s}
 ::msgcat::mcset ne file फाइल
@@ -1561,6 +1573,7 @@ package require msgcat
 ::msgcat::mcset ne {join rollback on %s failed: %s} {%s मा जोइन रोलब्याक असफल: %s}
 ::msgcat::mcset ne {join someone's session: what you write goes there and runs with your rights} {अरू कसैको सेसनमा सामेल हुनुहोस्: तपाईंले लेखेको त्यहाँ जान्छ र तपाईंको अधिकारले चल्छ}
 ::msgcat::mcset ne {join: attach to %s failed; previous view kept} {जोइन: %s मा जोड्न असफल; अघिल्लो दृश्य राखियो}
+::msgcat::mcset ne joined सामेल
 ::msgcat::mcset ne {joined %s on %s with owner rights; /leave returns to %s/%s} {%s मा %s मालिक अधिकारसहित जोडियो; /leave ले %s/%s मा फर्काउँछ}
 ::msgcat::mcset ne {jump to the latest output and keep following} {नवीनतम आउटपुटमा जानुहोस् र फलो गरिरहनुहोस्}
 ::msgcat::mcset ne {jump to transcript} {ट्रान्स्क्रिप्टमा जानुहोस्}
@@ -1606,6 +1619,7 @@ package require msgcat
 ::msgcat::mcset ne {list skills} {स्किलहरूको सूची}
 ::msgcat::mcset ne {list tools} {टुलहरूको सूची}
 ::msgcat::mcset ne {listed here only; [notify] fleet_alerts is off} {यहाँ मात्र सूचीबद्ध; [notify] fleet_alerts बन्द छ}
+::msgcat::mcset ne live सक्रिय
 ::msgcat::mcset ne {live patching ARMED} {लाइभ प्याचिङ सक्रिय}
 ::msgcat::mcset ne {live patching ARMED — an agent can now redefine procs in this window} {लाइभ प्याचिङ सक्रिय — एजेन्टले अब यो विन्डोमा proc पुनः परिभाषित गर्न सक्छ}
 ::msgcat::mcset ne {live patching disarmed} {लाइभ प्याचिङ निष्क्रिय गरियो}
@@ -1634,6 +1648,7 @@ package require msgcat
 ::msgcat::mcset ne {mechanism %1$s failed: %2$s} {संयन्त्र %1$s असफल: %2$s}
 ::msgcat::mcset ne {mechanisms failed: %s} {मेकानिजमहरू असफल: %s}
 ::msgcat::mcset ne {mechanisms unreachable: %s} {संयन्त्रहरू पुग्न सकिएन: %s}
+::msgcat::mcset ne membership सदस्यता
 ::msgcat::mcset ne {memory entries} {मेमोरी प्रविष्टिहरू}
 ::msgcat::mcset ne {memory files} {मेमोरी फाइलहरू}
 ::msgcat::mcset ne {memory stats} {मेमोरी तथ्याङ्क}
@@ -1679,6 +1694,7 @@ package require msgcat
 ::msgcat::mcset ne {next buffer} {अर्को बफर}
 ::msgcat::mcset ne {next match} {अर्को मिलान}
 ::msgcat::mcset ne {next session} {अर्को सेसन}
+::msgcat::mcset ne {next wake} {अर्को जागरण}
 ::msgcat::mcset ne {no IRC buffer selected} {कुनै IRC बफर चुनिएको छैन}
 ::msgcat::mcset ne {no MCP servers configured — Add server… writes one into config.toml} {कुनै MCP सर्भर कन्फिगर छैन — सर्भर थप्नुहोस्… ले config.toml मा एउटा लेख्छ}
 ::msgcat::mcset ne {no URLs in this buffer} {यो बफरमा कुनै URL छैन}
@@ -1720,7 +1736,9 @@ package require msgcat
 ::msgcat::mcset ne {no plugins yet — New… scaffolds one} {अहिलेसम्म कुनै प्लगइन छैन — नयाँ… ले एउटा आधार बनाउँछ}
 ::msgcat::mcset ne {no program to open URLs} {URL खोल्ने कुनै प्रोग्राम छैन}
 ::msgcat::mcset ne {no provider is configured — add a [[custom_providers]] entry and set the [model] pair before running a turn} {कुनै प्रोभाइडर कन्फिगर गरिएको छैन — टर्न चलाउनुअघि [[custom_providers]] प्रविष्टि थप्नुहोस् र [model] जोडी सेट गर्नुहोस्}
+::msgcat::mcset ne {no reading} {कुनै पठन छैन}
 ::msgcat::mcset ne {no reading yet — press Refresh} {अहिलेसम्म कुनै पठन छैन — रिफ्रेस थिच्नुहोस्}
+::msgcat::mcset ne {no reading — staying on the base route} {कुनै पठन छैन — आधार मार्गमै रहँदै}
 ::msgcat::mcset ne {no sample available} {कुनै नमुना उपलब्ध छैन}
 ::msgcat::mcset ne {no search bar on this surface} {यो सतहमा कुनै खोज पट्टी छैन}
 ::msgcat::mcset ne {no session matching %s} {%s सँग मिल्ने कुनै सेसन छैन}
@@ -1762,9 +1780,12 @@ package require msgcat
 ::msgcat::mcset ne {not allowlisted} {अनुमति-सूचीमा छैन}
 ::msgcat::mcset ne {not attached} {जोडिएको छैन}
 ::msgcat::mcset ne {not attached to a gateway} {गेटवेसँग जोडिएको छैन}
+::msgcat::mcset ne {not available} {उपलब्ध छैन}
+::msgcat::mcset ne {not available — %s} {उपलब्ध छैन — %s}
 ::msgcat::mcset ne {not configured} {कन्फिगर गरिएको छैन}
 ::msgcat::mcset ne {not ignoring %s} {%s लाई बेवास्ता गरिँदैन}
 ::msgcat::mcset ne {not installed} {स्थापना गरिएको छैन}
+::msgcat::mcset ne {not joined} {सामेल भएको छैन}
 ::msgcat::mcset ne {not reported} {रिपोर्ट गरिएको छैन}
 ::msgcat::mcset ne {not running} {चालू छैन}
 ::msgcat::mcset ne {not saved: drafting the change as an extension} {सुरक्षित भएन: परिवर्तनलाई एक्सटेन्सनका रूपमा मस्यौदा बनाइँदै}
@@ -1833,6 +1854,7 @@ package require msgcat
 ::msgcat::mcset ne {patches reloaded} {प्याचहरू पुनः लोड गरियो}
 ::msgcat::mcset ne patches.tcl patches.tcl
 ::msgcat::mcset ne {path, e.g. reference/topic.md} {मार्ग, जस्तै reference/topic.md}
+::msgcat::mcset ne paused रोकिएको
 ::msgcat::mcset ne {peek the definition} {परिभाषा हेर्नुहोस्}
 ::msgcat::mcset ne {pick a binding scheme (↑↓ Enter · Esc)} {बाइन्डिङ योजना छान्नुहोस् (↑↓ Enter · Esc)}
 ::msgcat::mcset ne {pick a language (↑↓ Enter · Esc) · ◆ active · ★ default · ⇄ swap target} {भाषा छान्नुहोस् (↑↓ Enter · Esc) · ◆ सक्रिय · ★ पूर्वनिर्धारित · ⇄ साट्ने भाषा}
@@ -1867,6 +1889,7 @@ package require msgcat
 ::msgcat::mcset ne {previous command was not a yank} {अघिल्लो आदेश yank थिएन}
 ::msgcat::mcset ne {previous match} {अघिल्लो मिलान}
 ::msgcat::mcset ne {previous session} {अघिल्लो सेसन}
+::msgcat::mcset ne {principal pair} {प्रिन्सिपल जोडी}
 ::msgcat::mcset ne {probing %s…} {%s प्रोब गर्दै…}
 ::msgcat::mcset ne {proc body} {proc बडी}
 ::msgcat::mcset ne {profile unavailable: %s} {प्रोफाइल उपलब्ध छैन: %s}
@@ -1884,6 +1907,8 @@ package require msgcat
 ::msgcat::mcset ne {queue failed: %{e}} {क्यु असफल: %{e}}
 ::msgcat::mcset ne {queued #%{seq} — runs when this turn ends (/queue to see or cancel)} {क्युमा #%{seq} — यो टर्न सकिएपछि चल्छ (/queue हेर्न वा रद्द गर्न)}
 ::msgcat::mcset ne quit बाहिरिनुहोस्
+::msgcat::mcset ne quota कोटा
+::msgcat::mcset ne {re-read the platform rows} {प्लेटफर्मका पङ्क्तिहरू फेरि पढ्नुहोस्}
 ::msgcat::mcset ne {re-source every plugin} {सबै प्लगइन पुनः source गर्नुहोस्}
 ::msgcat::mcset ne {re-sync the slopdrop state mirror} {slopdrop स्थिति मिरर पुन:सिङ्क गर्नुहोस्}
 ::msgcat::mcset ne {read and set the clipboard} {क्लिपबोर्ड पढ्ने र सेट गर्ने}
@@ -1929,6 +1954,8 @@ package require msgcat
 ::msgcat::mcset ne {repaired desktop state — %s} {डेस्कटप स्थिति मर्मत गरियो — %s}
 ::msgcat::mcset ne {research freely, change nothing · /plan show|tasks|status [session]} {खुलेर खोज्नुहोस्, केही नबदल्नुहोस् · /plan show|tasks|status [session]}
 ::msgcat::mcset ne {resend the last prompt} {अन्तिम प्रम्प्ट फेरि पठाउनुहोस्}
+::msgcat::mcset ne resets {पुनः सुरु हुन्छ}
+::msgcat::mcset ne {restart the Town's turns and writes (owner)} {Town का टर्न र लेखाइ पुनः सुरु गर्नुहोस् (मालिक)}
 ::msgcat::mcset ne {restore a checkpoint} {चेकपोइन्ट पुनर्स्थापना गर्नुहोस्}
 ::msgcat::mcset ne {restore failed: %s} {पुनर्स्थापना असफल: %s}
 ::msgcat::mcset ne {restored %s window(s)} {%s विन्डो(हरू) पुनर्स्थापित गरियो}
@@ -1947,6 +1974,7 @@ package require msgcat
 ::msgcat::mcset ne {roles and capabilities explained} {भूमिका र क्षमताहरूको व्याख्या}
 ::msgcat::mcset ne {roll back one revision} {एउटा संशोधन फिर्ता गर्नुहोस्}
 ::msgcat::mcset ne {rolled back to %s} {%s मा फिर्ता गरियो}
+::msgcat::mcset ne route मार्ग
 ::msgcat::mcset ne {route removed — Save globally to keep it} {रुट हटाइयो — राख्न विश्वव्यापी रूपमा बचत गर्नुहोस्}
 ::msgcat::mcset ne {routes NEW sessions start on; /model is this session only} {नयाँ सेसन सुरु हुने रुटहरू; /model यो सेसनका लागि मात्र हो}
 ::msgcat::mcset ne {run a command as a background shell} {कमान्डलाई पृष्ठभूमि शेलका रूपमा चलाउनुहोस्}
@@ -2069,6 +2097,7 @@ package require msgcat
 ::msgcat::mcset ne {steer queued: %s} {steer क्युमा: %s}
 ::msgcat::mcset ne {steer queued: '%{msg}' — will inject after the next tool call} {steer क्युमा: '%{msg}' — अर्को टुल कलपछि इन्जेक्ट हुनेछ}
 ::msgcat::mcset ne {stop requested…} {रोक्न अनुरोध गरियो…}
+::msgcat::mcset ne {stop the Town's turns and writes (owner)} {Town का टर्न र लेखाइ रोक्नुहोस् (मालिक)}
 ::msgcat::mcset ne {stop the running turn} {चलिरहेको टर्न रोक्नुहोस्}
 ::msgcat::mcset ne {stop the turn} {टर्न रोक्नुहोस्}
 ::msgcat::mcset ne {stop writing into the session you joined} {सामेल भएको सेसनमा लेख्न बन्द गर्नुहोस्}
@@ -2115,6 +2144,7 @@ package require msgcat
 ::msgcat::mcset ne {the TODO list (same as /tasks)} {TODO सूची (/tasks जस्तै)}
 ::msgcat::mcset ne {the TODO list (same as /todos)} {TODO सूची (/todos जस्तै)}
 ::msgcat::mcset ne {the TUI has no '%{other}' pane — /help lists what it does have} {TUI मा '%{other}' पेन छैन — के छ भनेर /help ले देखाउँछ}
+::msgcat::mcset ne {the Town's surface route (owner)} {Town को सतह मार्ग (मालिक)}
 ::msgcat::mcset ne {the agent's task list and plan} {एजेन्टको कार्य सूची र योजना}
 ::msgcat::mcset ne {the agent's todo list and its plan} {एजेन्टको टुडु सूची र यसको योजना}
 ::msgcat::mcset ne {the answers changed, so that is a fresh preview — press “Write it” again to write it} {जवाफहरू बदलिए, त्यसैले यो नयाँ प्रिभ्यु हो — लेख्न फेरि “Write it” थिच्नुहोस्}
@@ -2208,6 +2238,7 @@ package require msgcat
 ::msgcat::mcset ne {unknown theme '%{name}'} {अज्ञात थिम '%{name}'}
 ::msgcat::mcset ne {unknown theme '%{rest}' · /themes to list} {अज्ञात थिम '%{rest}' · सूचीका लागि /themes}
 ::msgcat::mcset ne {unloaded %1$s (%2$s kept)} {%1$s अनलोड गरियो (%2$s राखियो)}
+::msgcat::mcset ne {unreachable — is the gateway up?} {पुग्न सकिँदैन — गेटवे चालू छ?}
 ::msgcat::mcset ne {unreachable: %s} {पहुँच बाहिर: %s}
 ::msgcat::mcset ne {upstream plan credits and windows — /usage is the local ledger} {माथिल्लो प्लानका क्रेडिट र समय-झ्यालहरू — /usage स्थानीय खाता हो}
 ::msgcat::mcset ne {upstream plan quota} {अपस्ट्रिम योजना कोटा}
@@ -2249,6 +2280,7 @@ package require msgcat
 ::msgcat::mcset ne {wait (seconds)} {प्रतीक्षा (सेकेन्ड)}
 ::msgcat::mcset ne {waiting for first poll…} {पहिलो पोल पर्खँदै…}
 ::msgcat::mcset ne {wake session} {सेसन सुर्ताउने}
+::msgcat::mcset ne {wakes today} {आजका जागरणहरू}
 ::msgcat::mcset ne {warn after N identical calls} {N समान कलहरूपछि चेताउने}
 ::msgcat::mcset ne what के
 ::msgcat::mcset ne {what promote would do, in the engine's words} {promote ले के गर्छ, इन्जिनको शब्दमा}

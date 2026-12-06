@@ -64,6 +64,10 @@ struct Cached {
 /// and is not cached, so a blip never locks a mutual out for the TTL.
 pub struct IdentityResolver {
     client: PdsClient,
+    /// The network whose AppView answers the graph questions. The door
+    /// is per-network (the Town's mutuals are the Town graph's), while
+    /// the operator pin and co-operators are config, same on both.
+    net: crate::network::Network,
     operator_did: String,
     /// `platforms.atproto.co_operators`. Never asked about anyone else's
     /// relation: mutuals are the OPERATOR's.
@@ -76,9 +80,15 @@ pub struct IdentityResolver {
 }
 
 impl IdentityResolver {
-    pub fn new(client: PdsClient, operator_did: String, ttl: Duration) -> Self {
+    pub fn new(
+        client: PdsClient,
+        net: crate::network::Network,
+        operator_did: String,
+        ttl: Duration,
+    ) -> Self {
         Self {
             client,
+            net,
             operator_did,
             co_operators: Vec::new(),
             ttl,
@@ -106,7 +116,7 @@ impl IdentityResolver {
                 return Some(h.clone());
             }
         }
-        let h = match self.client.get_profile(did).await {
+        let h = match self.client.get_profile(self.net, did).await {
             Ok(v) => handle_from(&v, did)?,
             Err(e) => {
                 tracing::info!("atproto: profile lookup for {did} failed: {e:#}");
@@ -165,7 +175,11 @@ impl IdentityResolver {
         if self.operator_did.is_empty() {
             return Some(Relation::Stranger);
         }
-        match self.client.get_relationship(&self.operator_did, did).await {
+        match self
+            .client
+            .get_relationship(self.net, &self.operator_did, did)
+            .await
+        {
             Ok(v) => Some(relation_from(&v, did)),
             Err(e) => {
                 tracing::warn!("atproto: relationship lookup for {did} failed: {e:#}");
@@ -297,6 +311,7 @@ mod tests {
     async fn a_co_operator_resolves_without_the_network() {
         let r = IdentityResolver::new(
             crate::pds::PdsClient::offline(),
+            crate::network::Network::BLUESKY,
             "did:plc:op".into(),
             Duration::from_secs(60),
         )

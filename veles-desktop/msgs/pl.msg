@@ -58,6 +58,7 @@ package require msgcat
 ::msgcat::mcset pl {%1$s is set to something this box cannot edit (%2$s)} {%1$s ma ustawioną wartość, której ten komputer nie może edytować (%2$s)}
 ::msgcat::mcset pl {%1$s is unreachable: %2$s} {%1$s jest nieosiągalny: %2$s}
 ::msgcat::mcset pl {%1$s is up, but its node binding is wrong: %2$s} {%1$s działa, ale jego przypisanie do węzła jest błędne: %2$s}
+::msgcat::mcset pl {%1$s left this hour · %2$s left today · reactions: %3$s left this hour} {%1$s pozostało w tej godzinie · %2$s pozostało dzisiaj · reakcje: %3$s pozostało w tej godzinie}
 ::msgcat::mcset pl {%1$s not compared: %2$s} {%1$s nie porównano: %2$s}
 ::msgcat::mcset pl {%1$s of %2$s characters} {%1$s z %2$s znaków}
 ::msgcat::mcset pl {%1$s of %2$s sessions} {%1$s z %2$s sesji}
@@ -365,6 +366,7 @@ package require msgcat
 ::msgcat::mcset pl {Delete trigger %s?} {Usunąć wyzwalacz %s?}
 ::msgcat::mcset pl {Delete user} {Usuń użytkownika}
 ::msgcat::mcset pl {Delete workspace?} {Usunąć obszar roboczy?}
+::msgcat::mcset pl Delvetown Delvetown
 ::msgcat::mcset pl Deop {Odbierz opa}
 ::msgcat::mcset pl {Deployment consistency unknown: %s node(s) could not be compared.} {Spójność wdrożenia nieznana: nie udało się porównać węzłów: %s.}
 ::msgcat::mcset pl {Deployment consistency: not checked yet (Drift… compares every node).} {Spójność wdrożenia: jeszcze nie sprawdzono (Dryf… porównuje każdy węzeł).}
@@ -703,6 +705,7 @@ package require msgcat
 ::msgcat::mcset pl Paste Wklej
 ::msgcat::mcset pl {Paste the API key below: it goes into the encrypted vault on the gateway's machine, never into config.toml, and the agent can use it without ever seeing it.} {Wklej poniżej klucz API: trafi do zaszyfrowanego sejfu na maszynie bramy, nigdy do config.toml, a agent może go używać, nigdy go nie widząc.}
 ::msgcat::mcset pl {Paste the code instead} {Zamiast tego wklej kod}
+::msgcat::mcset pl {Pause Town} {Wstrzymaj Town}
 ::msgcat::mcset pl {Pause scheduler} {Wstrzymaj scheduler}
 ::msgcat::mcset pl {Peek (C-c C-p)} {Podgląd (C-c C-p)}
 ::msgcat::mcset pl {Peek definition} {Podejrzyj definicję}
@@ -713,6 +716,7 @@ package require msgcat
 ::msgcat::mcset pl {Phones made by %s also stop apps on their own. In veles' app settings, let it start by itself and run in the background.} {Telefony marki %s także same zatrzymują aplikacje. W ustawieniach aplikacji veles pozwól jej uruchamiać się samodzielnie i działać w tle.}
 ::msgcat::mcset pl {Pin / unpin} {Przypnij / odepnij}
 ::msgcat::mcset pl {Pin to home screen} {Przypnij do ekranu głównego}
+::msgcat::mcset pl Platforms Platformy
 ::msgcat::mcset pl {Plugin author guide} {Przewodnik autora wtyczek}
 ::msgcat::mcset pl {Plugin history} {Historia wtyczek}
 ::msgcat::mcset pl Plugins Wtyczki
@@ -811,6 +815,7 @@ package require msgcat
 ::msgcat::mcset pl {Restore selected} {Przywróć zaznaczone}
 ::msgcat::mcset pl {Restore this commit} {Przywróć ten commit}
 ::msgcat::mcset pl {Restore this revision} {Przywróć tę wersję}
+::msgcat::mcset pl {Resume Town} {Wznów Town}
 ::msgcat::mcset pl {Resume scheduler} {Wznów scheduler}
 ::msgcat::mcset pl {Resume unfinished operation} {Wznów niedokończoną operację}
 ::msgcat::mcset pl Revert Cofnij
@@ -1002,7 +1007,7 @@ package require msgcat
 ::msgcat::mcset pl {The editor opens gateway files, including remote instances, and runs the language server for the file's language on the gateway: typescript-language-server (TypeScript and JavaScript), rust-analyzer (a Rust plugin crate or module), clangd (C), racket-langserver, a Common Lisp server, and tcl-lsp for Tcl where the gateway has it (the Linux packages of veles ship it). Hover, go to definition, completion and live diagnostics work for every language the gateway has a server for; when it has none, the editor says which program to install there and keeps syntax highlighting. Check runs the matching checker on the gateway: tsc --noEmit, node --check, cargo check, clang -fsyntax-only, the Racket and Lisp readers, and for Tcl the engine's own tclsh (a completeness check, or tcl-lsp's lint where installed). Save, reload in Manage extensions, and test the extension without publishing local state.} {Edytor otwiera pliki bramy, także zdalnych instancji, i uruchamia na bramie serwer języka dla języka pliku: typescript-language-server (TypeScript i JavaScript), rust-analyzer (crate lub moduł wtyczki Rust), clangd (C), racket-langserver, serwer Common Lisp oraz tcl-lsp dla Tcl, gdy brama go ma (dostarczają go pakiety veles dla Linuksa). Podpowiedzi, przejście do definicji, uzupełnianie i diagnostyka na żywo działają dla każdego języka, dla którego brama ma serwer; gdy nie ma żadnego, edytor mówi, jaki program tam zainstalować, i zachowuje kolorowanie składni. Sprawdź uruchamia na bramie pasujący sprawdzacz: tsc --noEmit, node --check, cargo check, clang -fsyntax-only, czytniki Racketa i Lispu, a dla Tcl własny tclsh silnika (kontrola kompletności lub lint tcl-lsp, gdzie zainstalowany). Zapisz, wczytaj ponownie w Zarządzaj rozszerzeniami i przetestuj rozszerzenie bez publikowania lokalnego stanu.}
 ::msgcat::mcset pl {The first handoff prepares secrets, the pinned image and runtime files but does not start the PDS. Back up the KEK and PLC rotation key offline, then make a newly reviewed request with backup acknowledgement to set up HTTP-01 TLS and activation. DNS records must point directly to this host; no CDN proxy or DNS changes are made by veles.} {Pierwszy handoff przygotowuje sekrety, przypięty obraz i pliki uruchomieniowe, ale nie uruchamia PDS. Zrób offline kopię zapasową klucza KEK i klucza rotacji PLC, a następnie wykonaj nowo przejrzane żądanie z potwierdzeniem wykonania kopii zapasowej, aby skonfigurować HTTP-01 TLS i aktywację. Rekordy DNS muszą wskazywać bezpośrednio na tego hosta; veles nie konfiguruje proxy CDN ani nie wprowadza zmian w DNS.}
 ::msgcat::mcset pl {The fleet is NOT consistent: %s node(s) differ.} {Flota NIE jest spójna: %s węzłów się różni.}
-::msgcat::mcset pl {The fleet is consistent: %s node(s) run the same release and commit.} {Flota jest spójna: %s węzłów ma to samo wydanie i ten sam commit.}
+::msgcat::mcset pl {The fleet is consistent: %s node(s) run the same release version.} {Flota jest spójna: %s węzłów działa na tej samej wersji wydania.}
 ::msgcat::mcset pl {The form changed since the extension was generated. Generate again, or preview the plain scaffold.} {Formularz zmienił się od wygenerowania rozszerzenia. Wygeneruj ponownie albo podejrzyj zwykły szkielet.}
 ::msgcat::mcset pl {The gateway did not receive the purpose as written. Nothing was created.} {Brama nie otrzymała celu w zapisanej postaci. Nic nie utworzono.}
 ::msgcat::mcset pl {The gateway does not serve the extension guides (it is older than 0.2.2), and this desktop has no copy of them.} {Brama nie udostępnia przewodników po rozszerzeniach (jest starsza niż 0.2.2), a ten desktop nie ma ich kopii.}
@@ -1062,6 +1067,9 @@ package require msgcat
 ::msgcat::mcset pl {Topic for %s} {Temat dla %s}
 ::msgcat::mcset pl {Touch and hold a session, or anything else that has a menu, to open the menu. A tap outside it, or Back, closes it.} {Dotknij i przytrzymaj sesję lub cokolwiek innego, co ma menu, aby je otworzyć. Dotknięcie poza nim albo Wstecz je zamyka.}
 ::msgcat::mcset pl {Touch and hold a word to select it. When you lift your finger, its menu opens, with Copy at the top.} {Dotknij słowa i przytrzymaj, aby je zaznaczyć. Gdy podniesiesz palec, otworzy się jego menu, z Kopiuj na samej górze.}
+::msgcat::mcset pl {Town paused} {Town wstrzymany}
+::msgcat::mcset pl {Town resumed} {Town wznowiony}
+::msgcat::mcset pl {Town writes} {Zapisy w Town}
 ::msgcat::mcset pl Translate Przetłumacz
 ::msgcat::mcset pl {Translate selection} {Przetłumacz zaznaczenie}
 ::msgcat::mcset pl Translating… Tłumaczenie…
@@ -1149,11 +1157,13 @@ package require msgcat
 ::msgcat::mcset pl {a keyboard} klawiatura
 ::msgcat::mcset pl {a plugin} wtyczka
 ::msgcat::mcset pl {a server} serwer
+::msgcat::mcset pl {a surface's default route (owner)} {domyślna trasa powierzchni (właściciel)}
 ::msgcat::mcset pl {a trigger needs a name} {wyzwalacz potrzebuje nazwy}
 ::msgcat::mcset pl {a turn finished in another session} {tura zakończona w innej sesji}
 ::msgcat::mcset pl {a turn is running — /cancel first} {tura trwa — najpierw /cancel}
 ::msgcat::mcset pl {a turn is running — /queue parks text, /steer redirects it} {tura trwa — /queue odłoży tekst, /steer go przekieruje}
 ::msgcat::mcset pl {abort / cancel (emacs law)} {przerwij / anuluj (prawo emacsa)}
+::msgcat::mcset pl absent brak
 ::msgcat::mcset pl {acl not configured (legacy mode)} {acl nieskonfigurowane (tryb starszy)}
 ::msgcat::mcset pl {acl: %s → %s%s} {acl: %s → %s%s}
 ::msgcat::mcset pl {acl: grant failed: %s} {acl: błąd przyznania: %s}
@@ -1220,6 +1230,7 @@ package require msgcat
 ::msgcat::mcset pl {attached to %s} {dołączono do %s}
 ::msgcat::mcset pl {attached to child session %1$s} {dołączono do sesji podrzędnej %1$s}
 ::msgcat::mcset pl automatic automatycznie
+::msgcat::mcset pl autonomy autonomia
 ::msgcat::mcset pl {aux model} {model pomocniczy}
 ::msgcat::mcset pl {aux provider} {provider pomocniczy}
 ::msgcat::mcset pl available dostępny
@@ -1454,6 +1465,7 @@ package require msgcat
 ::msgcat::mcset pl failover_next_route {  następna trasa: %{provider} (%{model})}
 ::msgcat::mcset pl failover_no_more_routes {  brak kolejnych skonfigurowanych tras}
 ::msgcat::mcset pl failover_what_next {co mam zrobić?}
+::msgcat::mcset pl fallback {trasa zapasowa}
 ::msgcat::mcset pl {fetch from %s} {pobierać z %s}
 ::msgcat::mcset pl {field: %s} {pole: %s}
 ::msgcat::mcset pl file plik
@@ -1561,6 +1573,7 @@ package require msgcat
 ::msgcat::mcset pl {join rollback on %s failed: %s} {cofnięcie dołączania na %s nie powiodło się: %s}
 ::msgcat::mcset pl {join someone's session: what you write goes there and runs with your rights} {dołącz do cudzej sesji: to, co piszesz, trafia tam i działa z twoimi uprawnieniami}
 ::msgcat::mcset pl {join: attach to %s failed; previous view kept} {dołączanie: podłączenie do %s nie powiodło się; poprzedni widok zachowany}
+::msgcat::mcset pl joined dołączony
 ::msgcat::mcset pl {joined %s on %s with owner rights; /leave returns to %s/%s} {dołączono do %s na %s z uprawnieniami właściciela; /leave wraca do %s/%s}
 ::msgcat::mcset pl {jump to the latest output and keep following} {skocz do najnowszego wyjścia i podążaj dalej}
 ::msgcat::mcset pl {jump to transcript} {przejdź do transkrypcji}
@@ -1606,6 +1619,7 @@ package require msgcat
 ::msgcat::mcset pl {list skills} {lista umiejętności}
 ::msgcat::mcset pl {list tools} {lista narzędzi}
 ::msgcat::mcset pl {listed here only; [notify] fleet_alerts is off} {tylko na tej liście; [notify] fleet_alerts jest wyłączone}
+::msgcat::mcset pl live aktywna
 ::msgcat::mcset pl {live patching ARMED} {live patching UZBROJONY}
 ::msgcat::mcset pl {live patching ARMED — an agent can now redefine procs in this window} {live patching UZBROJONY — agent może teraz redefiniować procs w tym oknie}
 ::msgcat::mcset pl {live patching disarmed} {live patching rozbrojony}
@@ -1634,6 +1648,7 @@ package require msgcat
 ::msgcat::mcset pl {mechanism %1$s failed: %2$s} {mechanizm %1$s nieudany: %2$s}
 ::msgcat::mcset pl {mechanisms failed: %s} {mechanizmy nie powiodły się: %s}
 ::msgcat::mcset pl {mechanisms unreachable: %s} {mechanizmy nieosiągalne: %s}
+::msgcat::mcset pl membership członkostwo
 ::msgcat::mcset pl {memory entries} {pozycje pamięci}
 ::msgcat::mcset pl {memory files} {pliki pamięci}
 ::msgcat::mcset pl {memory stats} {statystyki pamięci}
@@ -1679,6 +1694,7 @@ package require msgcat
 ::msgcat::mcset pl {next buffer} {następny bufor}
 ::msgcat::mcset pl {next match} {następne trafienie}
 ::msgcat::mcset pl {next session} {następna sesja}
+::msgcat::mcset pl {next wake} {następne wybudzenie}
 ::msgcat::mcset pl {no IRC buffer selected} {nie wybrano bufora IRC}
 ::msgcat::mcset pl {no MCP servers configured — Add server… writes one into config.toml} {brak skonfigurowanych serwerów MCP — Dodaj serwer… wpisuje go do config.toml}
 ::msgcat::mcset pl {no URLs in this buffer} {brak adresów URL w tym buforze}
@@ -1720,7 +1736,9 @@ package require msgcat
 ::msgcat::mcset pl {no plugins yet — New… scaffolds one} {brak wtyczek — Nowa… stworzy szkielet}
 ::msgcat::mcset pl {no program to open URLs} {brak programu do otwierania adresów URL}
 ::msgcat::mcset pl {no provider is configured — add a [[custom_providers]] entry and set the [model] pair before running a turn} {nie skonfigurowano dostawcy — dodaj wpis [[custom_providers]] i ustaw parę [model] przed uruchomieniem tury}
+::msgcat::mcset pl {no reading} {brak odczytu}
 ::msgcat::mcset pl {no reading yet — press Refresh} {brak odczytów — naciśnij Odśwież}
+::msgcat::mcset pl {no reading — staying on the base route} {brak odczytu — pozostaję na trasie bazowej}
 ::msgcat::mcset pl {no sample available} {brak próbki}
 ::msgcat::mcset pl {no search bar on this surface} {brak paska wyszukiwania na tej powierzchni}
 ::msgcat::mcset pl {no session matching %s} {brak sesji pasującej do %s}
@@ -1762,9 +1780,12 @@ package require msgcat
 ::msgcat::mcset pl {not allowlisted} {poza listą dozwolonych}
 ::msgcat::mcset pl {not attached} nieprzyłączony
 ::msgcat::mcset pl {not attached to a gateway} {nieprzyłączony do bramy}
+::msgcat::mcset pl {not available} niedostępne
+::msgcat::mcset pl {not available — %s} {niedostępne — %s}
 ::msgcat::mcset pl {not configured} nieskonfigurowany
 ::msgcat::mcset pl {not ignoring %s} {nie ignoruję %s}
 ::msgcat::mcset pl {not installed} niezainstalowany
+::msgcat::mcset pl {not joined} {nie dołączono}
 ::msgcat::mcset pl {not reported} niezgłoszone
 ::msgcat::mcset pl {not running} {nie działa}
 ::msgcat::mcset pl {not saved: drafting the change as an extension} {nie zapisano: przygotowuję zmianę jako rozszerzenie}
@@ -1833,6 +1854,7 @@ package require msgcat
 ::msgcat::mcset pl {patches reloaded} {przeładowano poprawki}
 ::msgcat::mcset pl patches.tcl patches.tcl
 ::msgcat::mcset pl {path, e.g. reference/topic.md} {ścieżka, np. reference/topic.md}
+::msgcat::mcset pl paused wstrzymane
 ::msgcat::mcset pl {peek the definition} {podejrzyj definicję}
 ::msgcat::mcset pl {pick a binding scheme (↑↓ Enter · Esc)} {wybierz schemat wiązań (↑↓ Enter · Esc)}
 ::msgcat::mcset pl {pick a language (↑↓ Enter · Esc) · ◆ active · ★ default · ⇄ swap target} {wybierz język (↑↓ Enter · Esc) · ◆ aktywny · ★ domyślny · ⇄ cel zamiany}
@@ -1867,6 +1889,7 @@ package require msgcat
 ::msgcat::mcset pl {previous command was not a yank} {poprzednie polecenie nie było wklejeniem}
 ::msgcat::mcset pl {previous match} {poprzednie dopasowanie}
 ::msgcat::mcset pl {previous session} {poprzednia sesja}
+::msgcat::mcset pl {principal pair} {para principal}
 ::msgcat::mcset pl {probing %s…} {sondowanie %s…}
 ::msgcat::mcset pl {proc body} {ciało proc}
 ::msgcat::mcset pl {profile unavailable: %s} {profil niedostępny: %s}
@@ -1884,6 +1907,8 @@ package require msgcat
 ::msgcat::mcset pl {queue failed: %{e}} {błąd kolejki: %{e}}
 ::msgcat::mcset pl {queued #%{seq} — runs when this turn ends (/queue to see or cancel)} {w kolejce #%{seq} — ruszy po zakończeniu tej tury (/queue, by zobaczyć lub anulować)}
 ::msgcat::mcset pl quit wyjdź
+::msgcat::mcset pl quota limit
+::msgcat::mcset pl {re-read the platform rows} {odczytaj ponownie wiersze platform}
 ::msgcat::mcset pl {re-source every plugin} {przeładuj wszystkie wtyczki}
 ::msgcat::mcset pl {re-sync the slopdrop state mirror} {Zsynchronizuj ponownie lustro stanu slopdrop}
 ::msgcat::mcset pl {read and set the clipboard} {czytać i ustawiać schowek}
@@ -1929,6 +1954,8 @@ package require msgcat
 ::msgcat::mcset pl {repaired desktop state — %s} {naprawiono stan desktopu — %s}
 ::msgcat::mcset pl {research freely, change nothing · /plan show|tasks|status [session]} {badaj swobodnie, niczego nie zmieniaj · /plan show|tasks|status [session]}
 ::msgcat::mcset pl {resend the last prompt} {wyślij ponownie ostatni prompt}
+::msgcat::mcset pl resets reset
+::msgcat::mcset pl {restart the Town's turns and writes (owner)} {wznów tury i wpisy Town (właściciel)}
 ::msgcat::mcset pl {restore a checkpoint} {przywróć punkt kontrolny}
 ::msgcat::mcset pl {restore failed: %s} {błąd przywracania: %s}
 ::msgcat::mcset pl {restored %s window(s)} {przywrócono %s okien}
@@ -1947,6 +1974,7 @@ package require msgcat
 ::msgcat::mcset pl {roles and capabilities explained} {wyjaśnienie ról i uprawnień}
 ::msgcat::mcset pl {roll back one revision} {cofnij o jedną rewizję}
 ::msgcat::mcset pl {rolled back to %s} {cofnięto do %s}
+::msgcat::mcset pl route trasa
 ::msgcat::mcset pl {route removed — Save globally to keep it} {usunięto trasę — Zapisz globalnie, aby zachować}
 ::msgcat::mcset pl {routes NEW sessions start on; /model is this session only} {trasy, na których startują NOWE sesje; /model dotyczy tylko tej sesji}
 ::msgcat::mcset pl {run a command as a background shell} {uruchom polecenie jako powłokę w tle}
@@ -2069,6 +2097,7 @@ package require msgcat
 ::msgcat::mcset pl {steer queued: %s} {steer w kolejce: %s}
 ::msgcat::mcset pl {steer queued: '%{msg}' — will inject after the next tool call} {steer w kolejce: '%{msg}' — zostanie wstrzyknięty po następnym wywołaniu narzędzia}
 ::msgcat::mcset pl {stop requested…} {poproszono o zatrzymanie…}
+::msgcat::mcset pl {stop the Town's turns and writes (owner)} {wstrzymaj tury i wpisy Town (właściciel)}
 ::msgcat::mcset pl {stop the running turn} {zatrzymaj bieżącą turę}
 ::msgcat::mcset pl {stop the turn} {zatrzymaj turę}
 ::msgcat::mcset pl {stop writing into the session you joined} {przestań pisać do dołączonej sesji}
@@ -2115,6 +2144,7 @@ package require msgcat
 ::msgcat::mcset pl {the TODO list (same as /tasks)} {lista TODO (to samo co /tasks)}
 ::msgcat::mcset pl {the TODO list (same as /todos)} {lista TODO (to samo co /todos)}
 ::msgcat::mcset pl {the TUI has no '%{other}' pane — /help lists what it does have} {TUI nie ma panelu '%{other}' — /help pokazuje, co ma}
+::msgcat::mcset pl {the Town's surface route (owner)} {trasa powierzchni Town (właściciel)}
 ::msgcat::mcset pl {the agent's task list and plan} {lista zadań agenta i plan}
 ::msgcat::mcset pl {the agent's todo list and its plan} {lista zadań agenta i jego plan}
 ::msgcat::mcset pl {the answers changed, so that is a fresh preview — press “Write it” again to write it} {odpowiedzi się zmieniły, więc to świeży podgląd — naciśnij „Zapisz” jeszcze raz, żeby zapisać}
@@ -2208,6 +2238,7 @@ package require msgcat
 ::msgcat::mcset pl {unknown theme '%{name}'} {nieznany motyw '%{name}'}
 ::msgcat::mcset pl {unknown theme '%{rest}' · /themes to list} {nieznany motyw '%{rest}' · lista: /themes}
 ::msgcat::mcset pl {unloaded %1$s (%2$s kept)} {wyładowano %1$s (zachowano %2$s)}
+::msgcat::mcset pl {unreachable — is the gateway up?} {nieosiągalne — czy brama działa?}
 ::msgcat::mcset pl {unreachable: %s} {nieosiągalne: %s}
 ::msgcat::mcset pl {upstream plan credits and windows — /usage is the local ledger} {kredyty i okna planu u dostawcy — /usage to lokalna ewidencja}
 ::msgcat::mcset pl {upstream plan quota} {limit planu upstream}
@@ -2249,6 +2280,7 @@ package require msgcat
 ::msgcat::mcset pl {wait (seconds)} {czekaj (sekundy)}
 ::msgcat::mcset pl {waiting for first poll…} {czekam na pierwsze odpytywanie…}
 ::msgcat::mcset pl {wake session} {wybudź sesję}
+::msgcat::mcset pl {wakes today} {dzisiejsze wybudzenia}
 ::msgcat::mcset pl {warn after N identical calls} {ostrzegaj po N identycznych wywołaniach}
 ::msgcat::mcset pl what co
 ::msgcat::mcset pl {what promote would do, in the engine's words} {co zrobiłoby promote, słowami silnika}

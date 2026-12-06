@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<!--
+  deploy/atproto/oauth-callback.html
+  The confidential OAuth client's redirect page (https://veles.7778777.online/oauth/callback).
+  It does ONE thing: show the full address the browser ended on, so the
+  operator can copy it into `delve.oauth.finish`. No code is exchanged here;
+  the plugin does that. Static, no external resources, no tracking.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>veles — Delvetown sign-in</title>
+<style>
+  :root { color-scheme: dark; }
+  body { background:#0b0e1a; color:#e6e6f0; font:16px/1.5 system-ui,sans-serif;
+         margin:0; padding:2rem; display:flex; justify-content:center; }
+  main { max-width:46rem; width:100%; }
+  h1 { font-size:1.3rem; color:#7df9ff; margin:0 0 .5rem; }
+  p { color:#aab; }
+  .url { word-break:break-all; background:#151a2e; border:1px solid #2a3350;
+         border-radius:8px; padding:1rem; font-family:ui-monospace,monospace;
+         font-size:.85rem; color:#9fe8ff; margin:1rem 0; }
+  button { background:#1d2742; color:#7df9ff; border:1px solid #3a4a7a;
+           border-radius:8px; padding:.6rem 1.2rem; font-size:1rem; cursor:pointer; }
+  button:hover { background:#26335a; }
+  .ok { color:#7dffb2; }
+  .err { color:#ff8a8a; }
+  code { background:#151a2e; padding:.1rem .35rem; border-radius:4px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Delvetown sign-in</h1>
+  <p id="status">Copy the full address below and give it to the operator to finish the sign-in (<code>delve.oauth.finish</code>).</p>
+  <div class="url" id="url"></div>
+  <button id="copy" type="button">Copy address</button>
+  <p id="copied"></p>
+  <p>This page only shows the address. It does not sign in or exchange anything itself.</p>
+</main>
+<script>
+  // The full address the browser ended on, including ?code=…&state=… (or
+  // ?error=… if consent was denied). Shown verbatim; nothing is sent anywhere.
+  var full = window.location.href;
+  document.getElementById('url').textContent = full;
+  var params = new URLSearchParams(window.location.search);
+  var status = document.getElementById('status');
+  if (params.get('error')) {
+    status.textContent = 'Consent was not approved (' + params.get('error') + '). Copy the address so the operator can see why.';
+    status.className = 'err';
+  } else if (params.get('code')) {
+    status.textContent = 'Sign-in approved. Copy the full address below and give it to the operator to finish (delve.oauth.finish).';
+    status.className = 'ok';
+  }
+  document.getElementById('copy').addEventListener('click', function () {
+    var done = function () { document.getElementById('copied').textContent = 'Copied.'; };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(full).then(done, function () { fallback(); });
+    } else { fallback(); }
+    function fallback() {
+      var r = document.createRange(); r.selectNodeContents(document.getElementById('url'));
+      var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+      document.getElementById('copied').textContent = 'Select the address above and copy it.';
+    }
+  });
+</script>
+</body>
+</html>

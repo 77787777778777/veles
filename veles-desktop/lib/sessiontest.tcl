@@ -2026,6 +2026,30 @@ ok "a background turn's error is written where it happened" \
 ok "…and not into the transcript you are reading" \
     {![string match "*boom*" [body]]}
 
+# The same failure after the turn had STREAMED — the shape a long
+# background turn dies in: a 429 on round N, after N-1 rounds painted.
+# turn_error then hands its `✖ turn failed` row to the end-of-turn
+# finalizer, which paints one row per idle callback. Its last step runs
+# with no stream callback on the stack, so `stream_session` is empty and
+# a bare `emit_message` paints into the transcript ON SCREEN. USER
+# 2026-11-23: "the 429 errors … arrive all in the active transcript but
+# they belong to different sessions" — and a reload put each one back,
+# because the store had them right all along.
+reset
+::vchat::open_session "A"
+::vchat::open_session "B"
+::vchat::_mark_running "A" 1
+::vchat::on_session_event "A" turn-started [dict create prompt "work in A"]
+::vchat::on_session_event "A" delta [dict create text "round one of A"]
+::vchat::on_session_event "A" turn-error \
+    [dict create error "all routes failed: rate limited (429)"]
+::vchat::_drain_finalizers
+ok "a background turn that streamed, then failed, says so in ITS transcript" \
+    {[string match "*turn failed: all routes failed: rate limited (429)*" [body_of A]]}
+ok "…and not in the transcript you are reading" \
+    {![string match "*rate limited*" [body]]}
+ok "…and its turn is no longer marked running" {![::vchat::is_running "A"]}
+
 # Switching TO a busy session touches NOTHING.
 #
 # It used to re-handshake, because a hidden session's deltas were

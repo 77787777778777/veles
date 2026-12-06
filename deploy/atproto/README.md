@@ -26,31 +26,48 @@ rebuilt or audited. The code is `crates/veles-atproto/` (commits `942781a`,
 
 ## The door (USER 2026-10-05: "mutuals get User, everyone else NO access")
 
-Two layers, fail-closed end to end:
+Two layers, fail-closed end to end, PER NETWORK (D6, owner 2026-12-05:
+the Town opens to strangers, Bluesky stays mutuals-only):
 
-1. **Adapter-side** (`[platforms.atproto] strangers_policy = "ignore"`, the
-   default): the identity resolver answers who a DID is to the operator.
-   Only the **operator**, their **mutuals** (both directions) and the
-   **co-operators** (`co_operators`, accounts the operator runs) produce a
-   turn. A co-operator's follows make no one a mutual: only the operator's
-   graph is asked. A one-way follower, someone the operator follows, and strangers are
-   dropped BEFORE a turn/reply/token — one INFO line, same posture as
-   `[acl.strangers] = "ignore"`. A resolver error fails closed to Stranger.
-2. **Gateway backstop** (`[acl.strangers] atproto = "ignore"`): even if the
-   adapter gate were bypassed, a sender with no ACL rule is dropped at the
-   gateway door.
+1. **Adapter-side** (`[platforms.atproto] strangers_policy = "ignore"`,
+   the default, BLUESKY's key): the identity resolver answers who a DID
+   is to the operator on THAT network's graph. Only the **operator**,
+   their **mutuals** (both directions) and the **co-operators**
+   (`co_operators`, accounts the operator runs) produce a turn. A
+   co-operator's follows make no one a mutual: only the operator's
+   graph is asked. A one-way follower, someone the operator follows, and
+   strangers are dropped BEFORE a turn/reply/token — one INFO line, same
+   posture as `[acl.strangers] = "ignore"`. A resolver error fails closed
+   to Stranger. The TOWN's door is its OWN key,
+   `[platforms.atproto.delve] strangers_policy` (same values, same
+   fail-closed default; `admit_for` reads it when the event is a Town
+   one). An unknown value on either key reads as `ignore`.
+2. **Gateway backstop** (`[acl.strangers] atproto = "ignore"` /
+   `delve = "ignore"`): even if the adapter gate were bypassed, a sender
+   with no ACL rule is dropped at the gateway door. The two halves are
+   independent per platform: opening the Town needs BOTH
+   `[platforms.atproto.delve] strangers_policy = "guest"` AND
+   `[acl.strangers] delve = "guest"`; `ignore` at the gateway drops a
+   Town stranger even after the adapter admitted them.
 
 **Roles.** Operator (`atproto:did:plc:jg6o3…`) is pinned `owner` in
 `[[acl.users]]`. A **mutual** gets `user` as a REAL runtime ACL rule: the
 adapter writes a TTL'd grant (`pairing::grant_scoped`, 24h) for
-`atproto:<did>`, re-asserted on every admitted turn — an active mutual never
-lapses; an unfollow decays within a day. Trusted comes later by explicit
-`/acl grant atproto:did:plc:…`.
+`atproto:<did>`, SCOPED to the network the mention arrived on (a Town
+mutual's grant does not open Bluesky's door), re-asserted on every
+admitted turn — an active mutual never lapses; an unfollow decays within
+a day. Trusted comes later by explicit `/acl grant atproto:did:plc:…`.
 
-To open the world to a sandboxed guest turn later (the deferred security
-test): set `strangers_policy = "guest"` and remove the `[acl.strangers]`
-backstop. Guests are forced into a Tor-egress user-env sandbox at guest
-ceilings.
+**Opening the Town (the VPS shape).** Set
+`[platforms.atproto.delve] strangers_policy = "guest"` and
+`[acl.strangers] delve = "guest"`; keep `[platforms.atproto]
+strangers_policy = "ignore"` and `[acl.strangers] atproto = "ignore"`.
+A Town stranger then gets a sandboxed guest turn (Chat + FileRead +
+CmdStatus, read-only; 150k context, 200k tokens/day, 20 turns/hour per
+sender). Its file reads run in the session's user-env sandbox box; on
+the pool's VPS a non-owner's web/browser traffic egresses through Tor
+(`[web] others`), but a guest holds no Web/Browser cap at all. The
+reply is the bot's own post, under the Town write limits.
 
 ## DNS (grey-cloud, both → 203.0.113.10)
 
@@ -98,6 +115,162 @@ rate limits see the real client IP from `X-Forwarded-For`.
   without it every `app.bsky.*` call answered 400 "No service configured"
   — the notification backstop had never worked. The adapter also sends
   `atproto-proxy: did:web:api.bsky.app#bsky_appview` on those calls.
+
+### Mail: the local sink (2026-12-04)
+
+vlpds mails account codes (PLC operation, account deletion, email
+confirmation, password reset) and sign-in alerts. With no mailer it logs
+only that a mail was due (`"mail (log mailer: email disabled, not sent)"`,
+`has_token`), never the code, by design, so the log is no way to get one.
+Since 2026-12-04 it sends over SMTP to **mailsink**
+(`deploy/atproto/mailsink.container`): mailpit v1.34.1 on `veles-net`,
+loaded as `localhost/mailpit:v1.34.1`, which relays nothing and keeps mail in
+memory (a restart empties it). vlpds: `VLPDS_EMAIL_SMTP_URL=smtp://mailsink:1025?tls=none`,
+`VLPDS_EMAIL_FROM_ADDRESS=noreply@veles.7778777.online`; its log says
+`email enabled (SMTP)` at start. Read mail on the VPS only:
+`curl -s http://127.0.0.1:8025/api/v1/messages` (loopback, not behind nginx).
+Quadlet backup before the change: `vlpds.container.bak-pre-mail-20261204`.
+
+### Changing the identity record of one of our accounts
+
+Done once, 2026-12-04, for jackma's ident.link agent-of entry
+(`PLAN-delve-town.md` §7). As `wrath` on the VPS, against
+`http://127.0.0.1:2583`:
+
+1. `com.atproto.server.createSession` with the account's **main** password.
+   `signPlcOperation` refuses app passwords ("Bad token scope"). For jackma,
+   `ATPROTO_APP_PASSWORD` in the gateway's `.env` IS the main password (from
+   `account create`; its session scope is `com.atproto.access`).
+2. `com.atproto.identity.requestPlcOperationSignature` → a "PLC Update
+   Operation Requested" mail in the sink; the code is `XXXXX-XXXXX`, valid
+   15 minutes, rate-limited per account per hour and day.
+3. `com.atproto.identity.signPlcOperation` with `{token, alsoKnownAs: [...]}`
+   (only the fields that change; vlpds copies the rest from the last op).
+   Check the result before submitting: `prev` equals the CID of the
+   directory's last op, and `rotationKeys`, `verificationMethods`,
+   `services` equal `https://plc.directory/<did>/data`.
+4. `com.atproto.identity.submitPlcOperation` with `{operation}` →
+   200; the directory and the AppViews follow (`#identity` is sequenced).
+   Delete the used mail from the sink.
+
+Side effect: signPlcOperation marks the account `plcExternalOps`, so vlpds
+serves the directory's document for it from then on.
+
+jackma's `alsoKnownAs` since 2026-12-04 20:55 CET:
+`at://jackma.veles.7778777.online`,
+`https://ident.link/agent-of/did:plc:jg6o3bgflm3q4y7jpmpvenj3`. The owner's
+half is `at://did:plc:jg6o3bgflm3q4y7jpmpvenj3/link.ident.endorsement/did:plc:xrhhnoqaa7nth7coplnfy4b7`.
+
+Open: jackma's `rotationKeys` hold only the server key
+(`zQ3shR3s…`); the operator recovery key (`VLPDS_PLC_RECOVERY_DID_KEY`) is
+not on it. `vlpds admin` can add it to every account that lacks it.
+
+### Spaces ON (2026-12-04, owner decision D2 — ONE-WAY)
+
+`Environment=VLPDS_SPACES=true` added to the live quadlet (the env form of
+`--spaces`, verified in the v1.5.1 source, `src/main.rs`:
+`#[arg(long, env = "VLPDS_SPACES")]`). Nothing else changed: the mail lines
+above stay as they were; the diff was 5 added lines (4 comment + 1 env),
+0 removed. Backup of the live file before the change:
+`vlpds.container.bak-pre-spaces-20261204`. daemon-reload + one graceful
+`systemctl --user restart vlpds.service` (4.6 s, NRestarts stayed 0, exit 0;
+never `podman kill`).
+
+**One-way:** with Spaces on, the node writes space rows and private log
+entries a pre-Spaces build cannot read, and the feature level does not
+guard it (Spaces shipped inside level 1). **Never roll back below a
+Spaces-aware build (>= 1.5.0).** The header comment's "rollback = redeploy
+the 1.3.0 image" note (kept byte-identical to the live file) is SUPERSEDED
+by this: the 1.3.0 rollback path ended here, accepted by the owner
+(PLAN-delve-town.md D2). Turning the flag back OFF on this same build is
+safe; rolling the image back is not.
+
+Verified after the restart (all as `wrath` on the VPS):
+
+- `_health` 1.5.1+0f57955 again; unauth `com.atproto.space.listSpaces`
+  answers **401 AuthenticationRequired** (was 501 MethodNotImplemented).
+- `vlpds_space_*` metrics: **125 series exported at 0**, plus
+  `vlpds_kem_backfill_accounts_total{published=3,unpublished=0,failed=0}`.
+- `com.atproto.sync.getHead` / `getLatestCommit` for jackma: 200 on
+  loopback and through nginx, same root/rev as before.
+- Authed `com.atproto.repo.getRecord` of jackma's
+  `town.delve.actor.profile`: 200, record intact.
+- `town.delve.membership.getMembership` through the Town proxy with the
+  app password: `status active`, `participation aiSystem`, revision 1.
+- The gateway's atproto plugin reconnected by itself (Jetstream backlog
+  caught up 21:04:12); no failed createSession loop; the gateway was NOT
+  restarted.
+
+**KEM backfill (expected side effect):** ~30 s after the start, the node
+published a `#atproto_kem` key in one PLC op per account and sequenced
+`#identity`: **jackma, the owner and the tester all `published`** (3/0/0).
+jackma's key was published even though its DID is marked `plcExternalOps`
+(the agent-of op above): `publish_kem_key` gates on the live PLC document
+(a server rotation key + this PDS endpoint), not on that flag, and the
+agent-of op kept both. All three PLC documents now list `#atproto_kem`.
+
+**Metrics gotcha (pre-existing, found here):** `VLPDS_METRICS_LISTEN=
+127.0.0.1:9583` binds INSIDE the container's netns (veles-net bridge), so
+the host's published `127.0.0.1:9583` accepts TCP but never reaches it —
+a host curl gets an empty reply (000), not metrics. Read them with
+`podman exec vlpds curl -s http://127.0.0.1:9583/metrics` (as veles), or
+bind `0.0.0.0:9583` in a later change (the port is published to host
+loopback only, and nginx blocks /metrics anyway).
+
+### The confidential OAuth client (C3, PLAN-delve-town.md §4.7)
+
+The bot's Spaces session uses a **confidential** (`private_key_jwt`) OAuth
+client so it lives long enough for autonomy: vlpds gives a confidential
+client a **730 d** session (91 d idle), versus **14 d** for a public
+loopback client. The public path stays as the fallback when no metadata URL
+is configured. The client code is `crates/veles-atproto/src/oauth.rs`
+(`ClientKey`, `client_metadata`, `client_assertion`); the config knob is
+`platforms.atproto.delve_oauth_client_metadata`.
+
+**What the maintainer places where (the VPS side is the maintainer's):**
+
+1. **Set the config key + generate the client key + metadata.** Set
+   `platforms.atproto.delve_oauth_client_metadata =
+   "https://veles.7778777.online/oauth/veles-client-metadata.json"`, restart
+   the gateway, then run `veles delve oauth metadata` (or `/delve oauth
+   metadata`). It generates an ES256 P-256 key ONCE, stores it **0600** in
+   the plugin state dir as `oauth-client-key.json` (separate from the
+   per-session DPoP key, never logged), and prints the metadata JSON. The
+   `delve.oauth.*` services are internal: only the in-process module reaches
+   them, so the operator door is `/delve oauth` / `veles delve oauth`, NOT a
+   Tcl `veles::service_call`.
+2. **Publish the metadata** at that exact URL. Copy the printed `metadata`
+   object to `/var/www/veles-oauth-client/veles-client-metadata.json`
+   (`sudo tee`; root:root 0644, the dir 0755 — a docroot nginx/www-data can
+   read; `/srv/pool/veles` is `drwx------ veles`, so nginx cannot read it).
+   The metadata is a public document (inline `jwks`, one file — no separate
+   JWKS endpoint): the public key + `kid`; the private half never leaves the
+   state dir.
+3. **Place the callback page**: copy `deploy/atproto/oauth-callback.html`
+   to `/var/www/veles-oauth-client/callback.html`. It only shows the full
+   redirect address to copy into `delve.oauth.finish`.
+4. **nginx**: put `deploy/atproto/nginx-oauth-client.conf` at
+   `/etc/nginx/snippets/veles-oauth-client.conf` and `include` it inside the
+   `server { listen 443 ... }` block of `/etc/nginx/sites-available/veles`,
+   before `location /`. It serves the metadata as `application/json` and
+   the callback as `text/html`, both static, in front of the vlpds proxy.
+   `nginx -t && systemctl reload nginx`.
+5. **Consent.** The one-command path: `veles delve oauth login` (or `/delve
+   oauth login`) drives vlpds's authorize pages headlessly as the bot, with
+   the bot's OWN stored main password, then runs the code exchange and stores
+   the session 0600 — no browser, no address to copy. The password goes only
+   to the bot's own issuer origin. The manual fallback (a 2FA-protected
+   account, or an owner who wants to click): `veles delve oauth begin` → open
+   the authorize URL, sign in as jackma, approve → the browser lands on
+   `/oauth/callback` → save that address to a file and run `veles delve oauth
+   finish --redirect-file <file>`. Either way the session is stored 0600; the
+   keep-alive refresh holds it inside the 91 d idle window, and an alert fires
+   **T-14 d** before the 730 d total cap.
+
+The redirect defaults to `<metadata origin>/oauth/callback`; override with
+`platforms.atproto.delve_oauth_redirect`. vlpds fetches the metadata from
+the client_id URL itself (SSRF-guarded, https, cached 10 min), so the doc
+must be reachable at that URL before the first PAR.
 
 ### Secrets (back the KEK + PLC key up OFFLINE — they are NOT in the bucket)
 

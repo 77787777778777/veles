@@ -238,6 +238,10 @@ in Android's shell.
   Veles userland is different: it stays running across the gateway's idle
   stop until you stop it.
   Opening Veles userland shows its state and log, with Start and Stop.
+  Opening the screen does not start the broker or grant an independent
+  lifetime. Press Start to keep it running across the gateway's idle stop.
+  The installer's open is inspection only and never restarts a broker
+  after a Stop.
 - **How the two talk.** Android does not let one app connect to the
   other's socket, so every command's connection comes through Android's
   Binder: veles asks the userland's service for a session, and the
@@ -252,7 +256,8 @@ in Android's shell.
   does not run commands: …"). To go back to Android's shell, stop the
   userland (its notification's or its screen's Stop) and restart the
   gateway: a Stop holds — veles does not start a stopped userland — until
-  Start, or until Veles userland is opened again. (The on-screen switch,
+  Start is pressed in Veles userland. Merely opening its status screen
+  does not lift that Stop. (The on-screen switch,
   `Prefs.useUserland`, comes when its translations do.)
 - **What the agent sees.** Its commands run as root in Alpine (proot's
   fake root), in `/root`; the userland's `files/shared` is `/shared`.

@@ -58,6 +58,7 @@ package require msgcat
 ::msgcat::mcset tl {%1$s is set to something this box cannot edit (%2$s)} {Nakatakda ang %1$s sa hindi kayang i-edit ng box na ito (%2$s)}
 ::msgcat::mcset tl {%1$s is unreachable: %2$s} {Hindi maabot ang %1$s: %2$s}
 ::msgcat::mcset tl {%1$s is up, but its node binding is wrong: %2$s} {Umaandar ang %1$s, pero mali ang node binding nito: %2$s}
+::msgcat::mcset tl {%1$s left this hour · %2$s left today · reactions: %3$s left this hour} {%1$s natitira sa oras na ito · %2$s natitira ngayong araw · mga reaksyon: %3$s natitira sa oras na ito}
 ::msgcat::mcset tl {%1$s not compared: %2$s} {Hindi naikumpara ang %1$s: %2$s}
 ::msgcat::mcset tl {%1$s of %2$s characters} {%1$s sa %2$s karakter}
 ::msgcat::mcset tl {%1$s of %2$s sessions} {%1$s sa %2$s session}
@@ -365,6 +366,7 @@ package require msgcat
 ::msgcat::mcset tl {Delete trigger %s?} {Tanggalin ang trigger na %s?}
 ::msgcat::mcset tl {Delete user} {Tanggalin ang user}
 ::msgcat::mcset tl {Delete workspace?} {Tanggalin ang workspace?}
+::msgcat::mcset tl Delvetown Delvetown
 ::msgcat::mcset tl Deop {Tanggalan ng op}
 ::msgcat::mcset tl {Deployment consistency unknown: %s node(s) could not be compared.} {Hindi alam ang deployment consistency: %s node ang hindi naikumpara.}
 ::msgcat::mcset tl {Deployment consistency: not checked yet (Drift… compares every node).} {Deployment consistency: hindi pa nasusuri (ikumpara ng Drift… ang bawat node).}
@@ -703,6 +705,7 @@ package require msgcat
 ::msgcat::mcset tl Paste Idikit
 ::msgcat::mcset tl {Paste the API key below: it goes into the encrypted vault on the gateway's machine, never into config.toml, and the agent can use it without ever seeing it.} {I-paste ang API key sa ibaba: mapupunta ito sa naka-encrypt na vault sa makina ng gateway, hindi kailanman sa config.toml, at magagamit ito ng agent nang hindi ito nakikita kailanman.}
 ::msgcat::mcset tl {Paste the code instead} {I-paste na lang ang code}
+::msgcat::mcset tl {Pause Town} {I-pause ang Town}
 ::msgcat::mcset tl {Pause scheduler} {Ihinto ang scheduler}
 ::msgcat::mcset tl {Peek (C-c C-p)} {Silipin (C-c C-p)}
 ::msgcat::mcset tl {Peek definition} {Tingnan ang definition}
@@ -713,6 +716,7 @@ package require msgcat
 ::msgcat::mcset tl {Phones made by %s also stop apps on their own. In veles' app settings, let it start by itself and run in the background.} {Kusa ring pinahihinto ng mga teleponong gawa ng %s ang mga app. Sa mga setting ng app ng veles, payagan itong kusang magsimula at tumakbo sa background.}
 ::msgcat::mcset tl {Pin / unpin} {I-pin / i-unpin}
 ::msgcat::mcset tl {Pin to home screen} {I-pin sa home screen}
+::msgcat::mcset tl Platforms {Mga Platform}
 ::msgcat::mcset tl {Plugin author guide} {Gabay sa plugin author}
 ::msgcat::mcset tl {Plugin history} {History ng plugin}
 ::msgcat::mcset tl Plugins {Mga plugin}
@@ -811,6 +815,7 @@ package require msgcat
 ::msgcat::mcset tl {Restore selected} {I-restore ang napili}
 ::msgcat::mcset tl {Restore this commit} {I-restore ang commit na ito}
 ::msgcat::mcset tl {Restore this revision} {Ibalik ang rebisyong ito}
+::msgcat::mcset tl {Resume Town} {Ipagpatuloy ang Town}
 ::msgcat::mcset tl {Resume scheduler} {Ipagpatuloy ang scheduler}
 ::msgcat::mcset tl {Resume unfinished operation} {Ipagpatuloy ang hindi natapos na operasyon}
 ::msgcat::mcset tl Revert I-revert
@@ -1002,7 +1007,7 @@ package require msgcat
 ::msgcat::mcset tl {The editor opens gateway files, including remote instances, and runs the language server for the file's language on the gateway: typescript-language-server (TypeScript and JavaScript), rust-analyzer (a Rust plugin crate or module), clangd (C), racket-langserver, a Common Lisp server, and tcl-lsp for Tcl where the gateway has it (the Linux packages of veles ship it). Hover, go to definition, completion and live diagnostics work for every language the gateway has a server for; when it has none, the editor says which program to install there and keeps syntax highlighting. Check runs the matching checker on the gateway: tsc --noEmit, node --check, cargo check, clang -fsyntax-only, the Racket and Lisp readers, and for Tcl the engine's own tclsh (a completeness check, or tcl-lsp's lint where installed). Save, reload in Manage extensions, and test the extension without publishing local state.} {Binubuksan ng editor ang mga file ng gateway, kabilang ang mga remote instance, at pinapatakbo sa gateway ang language server para sa wika ng file: typescript-language-server (TypeScript at JavaScript), rust-analyzer (isang Rust plugin crate o module), clangd (C), racket-langserver, isang Common Lisp server, at tcl-lsp para sa Tcl kung mayroon ito sa gateway (kasama ang tcl-lsp sa mga Linux package ng veles). Gumagana ang hover, go to definition, completion at live diagnostics para sa bawat wikang may server ang gateway; kapag wala itong server, sinasabi ng editor kung anong program ang i-install doon at pinapanatili ang syntax highlighting. Ang Check ay nagpapatakbo sa gateway ng katumbas na checker: tsc --noEmit, node --check, cargo check, clang -fsyntax-only, ang mga reader ng Racket at Lisp, at para sa Tcl ang sariling tclsh ng engine (isang completeness check, o ang lint ng tcl-lsp kung naka-install). I-save, i-reload sa Manage extensions, at subukan ang extension nang hindi ipinapublish ang local state.}
 ::msgcat::mcset tl {The first handoff prepares secrets, the pinned image and runtime files but does not start the PDS. Back up the KEK and PLC rotation key offline, then make a newly reviewed request with backup acknowledgement to set up HTTP-01 TLS and activation. DNS records must point directly to this host; no CDN proxy or DNS changes are made by veles.} {Inihahanda ng unang handoff ang mga sikreto, ang na-pin na image at ang mga file sa runtime ngunit hindi nito sinisimulan ang PDS. I-back up ang KEK at ang PLC rotation key nang offline, saka gumawa ng bagong-repasong kahilingan na may kumpirmasyon ng backup upang i-set up ang HTTP-01 TLS at activation. Dapat direktang ituro ng mga DNS record ang host na ito; walang CDN proxy o pagbabago sa DNS na ginagawa ng veles.}
 ::msgcat::mcset tl {The fleet is NOT consistent: %s node(s) differ.} {HINDI consistent ang fleet: %s node ang naiiba.}
-::msgcat::mcset tl {The fleet is consistent: %s node(s) run the same release and commit.} {Pare-pareho ang fleet: %s node ang tumatakbo sa parehong release at commit.}
+::msgcat::mcset tl {The fleet is consistent: %s node(s) run the same release version.} {Magkakatugma ang fleet: %s node ang tumatakbo sa parehong release version.}
 ::msgcat::mcset tl {The form changed since the extension was generated. Generate again, or preview the plain scaffold.} {Nagbago ang form mula nang mabuo ang extension. Bumuo muli, o i-preview ang plain scaffold.}
 ::msgcat::mcset tl {The gateway did not receive the purpose as written. Nothing was created.} {Hindi natanggap ng gateway ang layunin ayon sa pagkakasulat. Walang nagawa.}
 ::msgcat::mcset tl {The gateway does not serve the extension guides (it is older than 0.2.2), and this desktop has no copy of them.} {Hindi naghahain ang gateway ng mga gabay sa extension (luma ito kaysa 0.2.2), at walang kopya nito ang desktop na ito.}
@@ -1062,6 +1067,9 @@ package require msgcat
 ::msgcat::mcset tl {Topic for %s} {Paksa para sa %s}
 ::msgcat::mcset tl {Touch and hold a session, or anything else that has a menu, to open the menu. A tap outside it, or Back, closes it.} {Pindutin nang matagal ang isang session, o anumang bagay na may menu, para buksan ang menu. Isinasara ito ng tapik sa labas nito, o ng Bumalik.}
 ::msgcat::mcset tl {Touch and hold a word to select it. When you lift your finger, its menu opens, with Copy at the top.} {Pindutin nang matagal ang isang salita para piliin ito. Kapag inangat mo ang daliri, bubukas ang menu nito, nasa itaas ang Kopyahin.}
+::msgcat::mcset tl {Town paused} {Nakahinto ang Town}
+::msgcat::mcset tl {Town resumed} {Itinuloy ang Town}
+::msgcat::mcset tl {Town writes} {Nagsusulat ang Town}
 ::msgcat::mcset tl Translate Isalin
 ::msgcat::mcset tl {Translate selection} {Isalin ang napili}
 ::msgcat::mcset tl Translating… Isinasalin…
@@ -1149,11 +1157,13 @@ package require msgcat
 ::msgcat::mcset tl {a keyboard} {isang keyboard}
 ::msgcat::mcset tl {a plugin} {isang plugin}
 ::msgcat::mcset tl {a server} {isang server}
+::msgcat::mcset tl {a surface's default route (owner)} {ang default na ruta ng isang surface (owner)}
 ::msgcat::mcset tl {a trigger needs a name} {kailangan ng trigger ang isang pangalan}
 ::msgcat::mcset tl {a turn finished in another session} {may turn na natapos sa ibang session}
 ::msgcat::mcset tl {a turn is running — /cancel first} {may tumatakbong turn — /cancel muna}
 ::msgcat::mcset tl {a turn is running — /queue parks text, /steer redirects it} {may tumatakbong turn — inipark ng /queue ang text, inireredirect ito ng /steer}
 ::msgcat::mcset tl {abort / cancel (emacs law)} {abort / cancel (emacs law)}
+::msgcat::mcset tl absent wala
 ::msgcat::mcset tl {acl not configured (legacy mode)} {hindi naka-configure ang acl (legacy mode)}
 ::msgcat::mcset tl {acl: %s → %s%s} {acl: %s → %s%s}
 ::msgcat::mcset tl {acl: grant failed: %s} {acl: nabigo ang grant: %s}
@@ -1220,6 +1230,7 @@ package require msgcat
 ::msgcat::mcset tl {attached to %s} {naka-attach sa %s}
 ::msgcat::mcset tl {attached to child session %1$s} {naka-attach sa child session na %1$s}
 ::msgcat::mcset tl automatic awtomatiko
+::msgcat::mcset tl autonomy autonomya
 ::msgcat::mcset tl {aux model} {aux model}
 ::msgcat::mcset tl {aux provider} {aux provider}
 ::msgcat::mcset tl available available
@@ -1454,6 +1465,7 @@ package require msgcat
 ::msgcat::mcset tl failover_next_route {  ang susunod na route: %{provider} (%{model})}
 ::msgcat::mcset tl failover_no_more_routes {  wala nang ibang naka-configure na route}
 ::msgcat::mcset tl failover_what_next {ano ang dapat kong gawin?}
+::msgcat::mcset tl fallback kahalili
 ::msgcat::mcset tl {fetch from %s} {kumuha mula sa %s}
 ::msgcat::mcset tl {field: %s} {field: %s}
 ::msgcat::mcset tl file file
@@ -1561,6 +1573,7 @@ package require msgcat
 ::msgcat::mcset tl {join rollback on %s failed: %s} {nabigo ang rollback ng join sa %s: %s}
 ::msgcat::mcset tl {join someone's session: what you write goes there and runs with your rights} {sumali sa session ng iba: ang isinusulat mo ay napupunta roon at tumatakbo gamit ang iyong mga karapatan}
 ::msgcat::mcset tl {join: attach to %s failed; previous view kept} {join: nabigo ang pag-attach sa %s; nanatili ang dating view}
+::msgcat::mcset tl joined nakasapi
 ::msgcat::mcset tl {joined %s on %s with owner rights; /leave returns to %s/%s} {sumali sa %s sa %s nang may karapatang owner; ibinabalik ka ng /leave sa %s/%s}
 ::msgcat::mcset tl {jump to the latest output and keep following} {tumalon sa pinakabagong output at patuloy na sumunod}
 ::msgcat::mcset tl {jump to transcript} {pumunta sa transcript}
@@ -1606,6 +1619,7 @@ package require msgcat
 ::msgcat::mcset tl {list skills} {ilista ang mga skill}
 ::msgcat::mcset tl {list tools} {ilista ang mga tool}
 ::msgcat::mcset tl {listed here only; [notify] fleet_alerts is off} {dito lang nakalista; nakapatay ang [notify] fleet_alerts}
+::msgcat::mcset tl live live
 ::msgcat::mcset tl {live patching ARMED} {live patching: HANDA}
 ::msgcat::mcset tl {live patching ARMED — an agent can now redefine procs in this window} {live patching: HANDA — maaari na ngayong i-redefine ng isang agent ang mga proc sa window na ito}
 ::msgcat::mcset tl {live patching disarmed} {hindi na pinagana ang live patching}
@@ -1634,6 +1648,7 @@ package require msgcat
 ::msgcat::mcset tl {mechanism %1$s failed: %2$s} {nabigo ang mechanism %1$s: %2$s}
 ::msgcat::mcset tl {mechanisms failed: %s} {nabigo ang mga mekanismo: %s}
 ::msgcat::mcset tl {mechanisms unreachable: %s} {hindi maabot ang mechanisms: %s}
+::msgcat::mcset tl membership pagkakasapi
 ::msgcat::mcset tl {memory entries} {mga memory entry}
 ::msgcat::mcset tl {memory files} {mga memory file}
 ::msgcat::mcset tl {memory stats} {stats ng memorya}
@@ -1679,6 +1694,7 @@ package require msgcat
 ::msgcat::mcset tl {next buffer} {susunod na buffer}
 ::msgcat::mcset tl {next match} {susunod na match}
 ::msgcat::mcset tl {next session} {susunod na session}
+::msgcat::mcset tl {next wake} {susunod na paggising}
 ::msgcat::mcset tl {no IRC buffer selected} {walang napiling IRC buffer}
 ::msgcat::mcset tl {no MCP servers configured — Add server… writes one into config.toml} {walang naka-configure na MCP server — ang Add server… ay sumusulat ng isa sa config.toml}
 ::msgcat::mcset tl {no URLs in this buffer} {walang URL sa buffer na ito}
@@ -1720,7 +1736,9 @@ package require msgcat
 ::msgcat::mcset tl {no plugins yet — New… scaffolds one} {wala pang plugins — gagawa ang New…}
 ::msgcat::mcset tl {no program to open URLs} {walang program para magbukas ng URL}
 ::msgcat::mcset tl {no provider is configured — add a [[custom_providers]] entry and set the [model] pair before running a turn} {walang naka-configure na provider — magdagdag ng entry sa [[custom_providers]] at itakda ang [model] na pares bago magpatakbo ng turn}
+::msgcat::mcset tl {no reading} {wala pang pagbasa}
 ::msgcat::mcset tl {no reading yet — press Refresh} {wala pang reading — pindutin ang Refresh}
+::msgcat::mcset tl {no reading — staying on the base route} {wala pang pagbasa — nananatili sa batayang ruta}
 ::msgcat::mcset tl {no sample available} {walang available na sample}
 ::msgcat::mcset tl {no search bar on this surface} {walang search bar sa surface na ito}
 ::msgcat::mcset tl {no session matching %s} {walang session na tumutugma sa %s}
@@ -1762,9 +1780,12 @@ package require msgcat
 ::msgcat::mcset tl {not allowlisted} {hindi naka-allowlist}
 ::msgcat::mcset tl {not attached} {hindi naka-attach}
 ::msgcat::mcset tl {not attached to a gateway} {hindi naka-attach sa gateway}
+::msgcat::mcset tl {not available} {hindi magagamit}
+::msgcat::mcset tl {not available — %s} {hindi magagamit — %s}
 ::msgcat::mcset tl {not configured} {hindi naka-configure}
 ::msgcat::mcset tl {not ignoring %s} {hindi ini-ignore ang %s}
 ::msgcat::mcset tl {not installed} {hindi naka-install}
+::msgcat::mcset tl {not joined} {hindi pa sumali}
 ::msgcat::mcset tl {not reported} {walang naiulat}
 ::msgcat::mcset tl {not running} {hindi tumatakbo}
 ::msgcat::mcset tl {not saved: drafting the change as an extension} {hindi na-save: ginagawang extension ang pagbabago}
@@ -1833,6 +1854,7 @@ package require msgcat
 ::msgcat::mcset tl {patches reloaded} {na-reload ang patches}
 ::msgcat::mcset tl patches.tcl patches.tcl
 ::msgcat::mcset tl {path, e.g. reference/topic.md} {path, hal. reference/topic.md}
+::msgcat::mcset tl paused nakahinto
 ::msgcat::mcset tl {peek the definition} {silipin ang definition}
 ::msgcat::mcset tl {pick a binding scheme (↑↓ Enter · Esc)} {pumili ng binding scheme (↑↓ Enter · Esc)}
 ::msgcat::mcset tl {pick a language (↑↓ Enter · Esc) · ◆ active · ★ default · ⇄ swap target} {pumili ng wika (↑↓ Enter · Esc) · ◆ aktibo · ★ default · ⇄ papalitan}
@@ -1867,6 +1889,7 @@ package require msgcat
 ::msgcat::mcset tl {previous command was not a yank} {hindi yank ang naunang command}
 ::msgcat::mcset tl {previous match} {nakaraang tugma}
 ::msgcat::mcset tl {previous session} {nakaraang sesyon}
+::msgcat::mcset tl {principal pair} {pares na principal}
 ::msgcat::mcset tl {probing %s…} {nipro-probe ang %s…}
 ::msgcat::mcset tl {proc body} {proc body}
 ::msgcat::mcset tl {profile unavailable: %s} {hindi available ang profile: %s}
@@ -1884,6 +1907,8 @@ package require msgcat
 ::msgcat::mcset tl {queue failed: %{e}} {nabigo ang queue: %{e}}
 ::msgcat::mcset tl {queued #%{seq} — runs when this turn ends (/queue to see or cancel)} {nakapila ang #%{seq} — tatakbo kapag natapos ang turn na ito (/queue para tingnan o i-cancel)}
 ::msgcat::mcset tl quit lumabas
+::msgcat::mcset tl quota quota
+::msgcat::mcset tl {re-read the platform rows} {muling basahin ang mga hilera ng platform}
 ::msgcat::mcset tl {re-source every plugin} {i-re-source ang bawat plugin}
 ::msgcat::mcset tl {re-sync the slopdrop state mirror} {I-re-sync ang slopdrop state mirror}
 ::msgcat::mcset tl {read and set the clipboard} {basahin at itakda ang clipboard}
@@ -1929,6 +1954,8 @@ package require msgcat
 ::msgcat::mcset tl {repaired desktop state — %s} {naayos ang estado ng desktop — %s}
 ::msgcat::mcset tl {research freely, change nothing · /plan show|tasks|status [session]} {malayang magsaliksik, walang babaguhin · /plan show|tasks|status [session]}
 ::msgcat::mcset tl {resend the last prompt} {ipadala ulit ang huling prompt}
+::msgcat::mcset tl resets {muling magsisimula}
+::msgcat::mcset tl {restart the Town's turns and writes (owner)} {i-restart ang mga turn at pagsulat ng Town (owner)}
 ::msgcat::mcset tl {restore a checkpoint} {i-restore ang isang checkpoint}
 ::msgcat::mcset tl {restore failed: %s} {nabigo ang restore: %s}
 ::msgcat::mcset tl {restored %s window(s)} {na-restore ang %s na window}
@@ -1947,6 +1974,7 @@ package require msgcat
 ::msgcat::mcset tl {roles and capabilities explained} {paliwanag sa mga papel at kakayahan}
 ::msgcat::mcset tl {roll back one revision} {i-roll back ang isang rebisyon}
 ::msgcat::mcset tl {rolled back to %s} {na-roll back sa %s}
+::msgcat::mcset tl route ruta
 ::msgcat::mcset tl {route removed — Save globally to keep it} {naalis ang route — i-Save nang global para mapanatili ito}
 ::msgcat::mcset tl {routes NEW sessions start on; /model is this session only} {mga route na pinagsisimulan ng mga BAGONG session; para lang sa session na ito ang /model}
 ::msgcat::mcset tl {run a command as a background shell} {patakbuhin ang command bilang shell sa background}
@@ -2069,6 +2097,7 @@ package require msgcat
 ::msgcat::mcset tl {steer queued: %s} {nakapila ang steer: %s}
 ::msgcat::mcset tl {steer queued: '%{msg}' — will inject after the next tool call} {nakapila ang steer: '%{msg}' — ituturok pagkatapos ng susunod na tool call}
 ::msgcat::mcset tl {stop requested…} {hiniling ang pagtigil…}
+::msgcat::mcset tl {stop the Town's turns and writes (owner)} {itigil ang mga turn at pagsulat ng Town (owner)}
 ::msgcat::mcset tl {stop the running turn} {ihinto ang tumatakbong turn}
 ::msgcat::mcset tl {stop the turn} {ihinto ang turn}
 ::msgcat::mcset tl {stop writing into the session you joined} {huminto sa pagsulat sa session na sinalihan mo}
@@ -2115,6 +2144,7 @@ package require msgcat
 ::msgcat::mcset tl {the TODO list (same as /tasks)} {ang listahan ng TODO (kapareho ng /tasks)}
 ::msgcat::mcset tl {the TODO list (same as /todos)} {ang listahan ng TODO (kapareho ng /todos)}
 ::msgcat::mcset tl {the TUI has no '%{other}' pane — /help lists what it does have} {walang pane na '%{other}' ang TUI — nasa /help ang listahan ng meron ito}
+::msgcat::mcset tl {the Town's surface route (owner)} {ang ruta ng surface ng Town (owner)}
 ::msgcat::mcset tl {the agent's task list and plan} {ang task list at plano ng agent}
 ::msgcat::mcset tl {the agent's todo list and its plan} {ang todo list ng agent at plano nito}
 ::msgcat::mcset tl {the answers changed, so that is a fresh preview — press “Write it” again to write it} {nagbago ang mga sagot, kaya bago ang preview na iyan — pindutin muli ang “Write it” para isulat ito}
@@ -2208,6 +2238,7 @@ package require msgcat
 ::msgcat::mcset tl {unknown theme '%{name}'} {hindi kilalang theme '%{name}'}
 ::msgcat::mcset tl {unknown theme '%{rest}' · /themes to list} {hindi kilalang theme '%{rest}' · /themes para sa listahan}
 ::msgcat::mcset tl {unloaded %1$s (%2$s kept)} {na-unload ang %1$s (%2$s ang pinanatili)}
+::msgcat::mcset tl {unreachable — is the gateway up?} {hindi maabot — umaandar ba ang gateway?}
 ::msgcat::mcset tl {unreachable: %s} {hindi maabot: %s}
 ::msgcat::mcset tl {upstream plan credits and windows — /usage is the local ledger} {mga credit at window ng upstream na plan — /usage ang lokal na ledger}
 ::msgcat::mcset tl {upstream plan quota} {sakop ng upstream na plano}
@@ -2249,6 +2280,7 @@ package require msgcat
 ::msgcat::mcset tl {wait (seconds)} {hintay (segundo)}
 ::msgcat::mcset tl {waiting for first poll…} {naghihintay ng unang poll…}
 ::msgcat::mcset tl {wake session} {gisingin ang session}
+::msgcat::mcset tl {wakes today} {mga paggising ngayong araw}
 ::msgcat::mcset tl {warn after N identical calls} {babala pagkatapos ng N magkaparehong tawag}
 ::msgcat::mcset tl what ano
 ::msgcat::mcset tl {what promote would do, in the engine's words} {kung ano ang gagawin ng promote, sa sariling salita ng engine}

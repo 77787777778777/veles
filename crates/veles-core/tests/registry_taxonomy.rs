@@ -136,6 +136,16 @@ const CORE_OWNED: &[(&str, &str)] = &[
     ("register_tiered", "registry instance method"),
     ("set_session_origin", "per-session write on the registry"),
     ("set_mode", "store-backed plan write"),
+    (
+        "set_runtime",
+        "surface_route runtime row, store-backed (meta_set/meta_delete); \
+         config is the fallback, no process-global state",
+    ),
+    (
+        "set_route",
+        "surface_route owner edit, store-backed through set_runtime; the \
+         one implementation behind /delve model, /surface route and the POST",
+    ),
     ("set_value", "config document edit, in-memory"),
     ("set_string_array", "config document edit, in-memory"),
     ("set_local", "vault local secret, config-backed"),
@@ -214,6 +224,14 @@ const CORE_OWNED: &[(&str, &str)] = &[
         // reached this test (found 2026-10-11).
         "pub fn register_service() -> Result<(), String>",
         "registers a CORE service in the owner-tracked services registry",
+    ),
+    (
+        // delve_wake.rs (T5): puts `delve.alert` and `delve.pause` into the
+        // services registry (an OwnedRegistry) with owner `core` — core
+        // autonomy services A's plugin calls, so nothing a module reload
+        // should purge. Same shape as vision::register_service above.
+        "pub fn register_services() -> Result<(), String>",
+        "registers CORE autonomy services in the owner-tracked services registry",
     ),
     // ── test-only registration points ──
     ("register_turn_for_test", "test-only cancel-token registry"),

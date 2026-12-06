@@ -353,7 +353,7 @@ proc ::vfleetjournal::staged {op node review running_revision} {
         }
     }
     if {![regexp {^[a-f0-9]{40}$} $running_revision] &&
-        $running_revision ni {unreported-development-build unreported-dirty-build unreported}} {
+        ![::vfleetdeploy::_development_revision $running_revision]} {
         return -code error "staged target has an invalid observed running revision"
     }
     set safe_review [dict create \

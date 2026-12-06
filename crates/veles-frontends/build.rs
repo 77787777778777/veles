@@ -62,9 +62,27 @@ fn main() {
         "--untracked-files=no",
     ])
     .is_some_and(|status| status.is_empty());
-    let value = match (revision, clean) {
-        (Some(sha), true) => sha,
-        _ => "unreported-dirty-build".to_string(),
+    let value = match (&revision, clean) {
+        (Some(sha), true) => sha.clone(),
+        (Some(sha), false) => {
+            // A dirty checkout still has an identifiable base and a
+            // reproducible tracked-source fingerprint. Hash the tree
+            // against HEAD in one diff, which includes the index and
+            // working tree without counting a staged edit twice.
+            // Untracked build output is excluded, as from `status`.
+            if let Some(patch) = output(&["diff", "--no-ext-diff", "--binary", "HEAD", "--"]) {
+                let mut hasher = blake3::Hasher::new();
+                hasher.update(sha.as_bytes());
+                hasher.update(patch.as_bytes());
+                let digest = hasher.finalize().to_hex().to_string();
+                format!("{}-dirty-{}", &sha[..8], &digest[..12])
+            } else {
+                "unreported-dirty-build".to_string()
+            }
+        }
+        // A source archive without .git cannot derive a source diff. Do
+        // not turn an empty Git result into a plausible-looking checksum.
+        _ => "unreported-development-build".to_string(),
     };
     println!("cargo:rustc-env=VELES_SOURCE_REVISION={value}");
 

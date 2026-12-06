@@ -382,6 +382,20 @@ pub fn register_command(cmd: PluginCommand) -> Result<(), String> {
             cmd.name
         ));
     }
+    // X1 GUARD: a builtin owns its name on every surface. A plugin command
+    // with a builtin's name answered on SOME surfaces (the gateway consults
+    // the plugin table first) and not others (the TUI's builtin arm wins) —
+    // /delve was registered twice and split exactly that way. Refuse the
+    // registration, naming both; the builtin keeps answering.
+    if crate::aliases::is_builtin(&cmd.name) {
+        let msg = format!(
+            "command `{}` is a builtin: a plugin may not register it (the builtin \
+             `/{}` keeps answering on every surface)",
+            cmd.name, cmd.name
+        );
+        tracing::warn!("commands: {msg}");
+        return Err(msg);
+    }
     plugin_commands_cell().insert(cmd.name.clone(), cmd);
     Ok(())
 }
@@ -551,6 +565,55 @@ pub async fn render_plugin_async(cmd: &PluginCommand, args: &str) -> Result<Stri
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// X1 GUARD (Integration 3): a plugin may not register a command whose
+    /// name a builtin owns. /delve was registered twice — the builtin arm
+    /// (model/pause/resume/status) and the atproto module's direct command
+    /// (status/join/profile) — and which answered depended on the surface:
+    /// the gateway consults the plugin table first, the TUI's builtin arm
+    /// wins. The registration is refused with a warning naming both, and
+    /// the builtin keeps answering. A non-builtin name registers normally.
+    #[test]
+    fn a_plugin_may_not_register_a_builtin_command_name() {
+        let body = CommandBody::Native(Arc::new(|_| String::new()));
+        for name in ["delve", "model", "status", "help"] {
+            let err = register_command(PluginCommand {
+                name: name.into(),
+                description: "shadow attempt".into(),
+                body: body.clone(),
+            })
+            .expect_err("a builtin name is refused");
+            assert!(
+                err.contains(name) && err.contains("builtin"),
+                "the refusal names the command and the builtin: {err}"
+            );
+            assert!(
+                plugin_command(name).is_none(),
+                "nothing was registered under the builtin name {name}"
+            );
+        }
+        // The guard is case-insensitive like the taxonomy (norm lowercases).
+        assert!(register_command(PluginCommand {
+            name: "Delve".into(),
+            description: "case shadow".into(),
+            body: body.clone(),
+        })
+        .is_err());
+        // A name no builtin owns registers normally.
+        let unique = format!("x1-guard-test-{}", std::process::id());
+        let owner = crate::lifecycle::owner_tag("module:x1-guard-test");
+        crate::lifecycle::with_thread_owner(owner, || {
+            register_command(PluginCommand {
+                name: unique.clone(),
+                description: "a legitimate plugin command".into(),
+                body,
+            })
+            .expect("a non-builtin name registers");
+        });
+        assert!(plugin_command(&unique).is_some());
+        purge_owner_commands(Some(owner));
+        assert!(plugin_command(&unique).is_none());
+    }
 
     /// `run_direct` is the ONE gate every surface answers a direct
     /// command through: a caller below the command's floor is refused

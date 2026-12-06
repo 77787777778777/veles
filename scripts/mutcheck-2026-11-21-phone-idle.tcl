@@ -10,6 +10,8 @@ set root [file normalize [file dirname [file dirname [info script]]]]
 cd $root
 set DE crates/veles-core/src/device_events.rs
 set GW crates/veles-frontends/src/gateway.rs
+set UA android/userland/java/chat/janitor/veles/userland/MainActivity.java
+set AI scripts/android-install.sh
 
 set mutations [list \
     [list "a sleeping pool member wakes after one minute" \
@@ -29,6 +31,11 @@ set mutations [list \
         veles-desktop/lib/fleetmanage.tcl "    set ::vapi::passive 1\n    if {\[catch { ::vapi::get_json_async /api/fleet/alerts" \
         "    # MUTATION: no passive marker\n    if {\[catch { ::vapi::get_json_async /api/fleet/alerts" \
         "-tcl fleetmanagetest" \
+        ""] \
+    [list "inspection takes over the bind-owned userland" \
+        $UA "        // This is a status screen, not an implicit Start. In particular," \
+        "        UserlandService.start(this); // MUTATION" \
+        "-sh test-phone-userland-install" \
         ""] \
 ]
 
@@ -71,17 +78,31 @@ foreach mutation $mutations {
         if {$target eq "-tcl fleetmanagetest"} {
             set command [list env TMPDIR=/dev/shm direnv exec . bash scripts/one-tcl-test.sh fleetmanagetest]
             set f [open "| $command < /dev/null 2>@1" r]
+        } elseif {[string match "-sh *" $target]} {
+            # A Tcl list in a pipeline becomes /bin/sh -c <program>, not
+            # argv: name the shell command directly. The real script then
+            # runs, exits nonzero and prints the regression's FAIL.
+            set command "env TMPDIR=/dev/shm direnv exec . bash scripts/[lindex $target 1].sh"
+            set f [open "| $command < /dev/null 2>@1" r]
         } else {
             set f [open "| env TMPDIR=/dev/shm direnv exec . cargo test $target $test -- --exact < /dev/null 2>@1" r]
         }
         set out [read $f]
-        set rc [catch {close $f}]
+        set rc [catch {close $f} close_result close_options]
+        # A test command's nonzero exit is the signal, not a harness error.
+        # catch close also reports failing pipelines, whose status must not
+        # be swallowed. Only these known test invocations interpret it so.
+        if {$rc && [dict get $close_options -errorcode] eq "CHILDSTATUS"} {
+            set rc 1
+        }
     } finally {
         write_file $path $before
     }
     if {$target eq "-tcl fleetmanagetest"} {
         set red [expr {$rc && [regexp {✗ an unattended fleet-alert poll is passive on the real request} $out]
             && [regexp {fleetmanagetest: [0-9]+ passed, [1-9][0-9]* failed} $out]}]
+    } elseif {[string match "-sh *" $target]} {
+        set red [expr {$rc && [regexp -line {^FAIL (the installer|inspection|opening the userland)} $out]}]
     } else {
         set red [expr {$rc && [regexp {test result: FAILED} $out]
             && [regexp "test [regsub -all {[^a-zA-Z0-9_]} $test .] \\.\\.\\. FAILED" $out]}]

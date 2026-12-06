@@ -33,7 +33,7 @@ pub const PROTOCOL: u32 = 1;
 /// `0.x` until the first release (any change bumps the minor number),
 /// then semver: a new name is a minor bump, a removed or changed one a
 /// major bump.
-pub const EXT_API_VERSION: &str = "0.11";
+pub const EXT_API_VERSION: &str = "0.13";
 
 /// Method names, both directions.
 pub mod method {
@@ -123,6 +123,124 @@ pub mod method {
     /// here, and a record that is gone answers `found: false` (deleted)
     /// rather than an error. Takedowns still apply.
     pub const REPO_GET_RECORD: &str = "repo.get_record";
+    /// Request (gateway → plugin, a service), `{}` →
+    /// [`super::DelveStatusValue`]: the bot's standing in Delvetown —
+    /// membership, the `bot` self-label, the Town profile, and each half
+    /// of the ident.link principal pair. A read; the owner's `/delve
+    /// status` and `veles delve status` render it.
+    pub const DELVE_STATUS: &str = "delve.status";
+    /// Request (gateway → plugin, a service), [`super::DelveJoinParams`]
+    /// → [`super::DelveMembershipValue`]: join Delvetown
+    /// (`town.delve.membership.join`, `participation: "aiSystem"`). An
+    /// OPERATOR act (D4): the invite code is read from a file by the
+    /// caller and never logged; refuses unless the label and a Town
+    /// description are present. Internal (core + modules only).
+    pub const DELVE_JOIN: &str = "delve.join";
+    /// Request (gateway → plugin, a service), `{}` →
+    /// [`super::DelveProfileWritten`]: write the Town profile from config
+    /// and ensure the `bot` self-label, read-merge-write with
+    /// `swapRecord`. Internal (an operator act, D4).
+    pub const DELVE_PROFILE: &str = "delve.profile";
+    /// Request (gateway → plugin, a service), `{}` → the bot's Delvetown
+    /// OAuth session: held, scope, issuer, client kind, lifetimes and the
+    /// expiry alert (T7/C3, PLAN-delve-town §4.7). Internal.
+    pub const DELVE_OAUTH_STATUS: &str = "delve.oauth.status";
+    /// Request (gateway → plugin, a service), optional did/login_hint/scope
+    /// → the authorize URL for the ONE browser consent (PAR + PKCE S256 +
+    /// DPoP). Confidential mode refuses until the client metadata is
+    /// published. Internal (an operator act).
+    pub const DELVE_OAUTH_BEGIN: &str = "delve.oauth.begin";
+    /// Request (gateway → plugin, a service), `redirect_url` → finish the
+    /// consent: state + account check, code exchange, session stored 0600.
+    /// Internal (an operator act).
+    pub const DELVE_OAUTH_FINISH: &str = "delve.oauth.finish";
+    /// Request (gateway → plugin, a service), optional scope → generate the
+    /// confidential client key once (0600) and print the metadata document
+    /// to publish at the client_id URL. Internal (an operator act).
+    pub const DELVE_OAUTH_CLIENT_METADATA: &str = "delve.oauth.client_metadata";
+    /// Request (gateway → plugin, a service), `{}` → drive vlpds's own
+    /// authorization pages headlessly as the bot (its stored main password),
+    /// then run the same code exchange `finish` runs; session stored 0600.
+    /// The password goes only to the bot's own issuer origin. Internal (an
+    /// operator act, owner-only through /delve oauth login; never a tool).
+    pub const DELVE_OAUTH_LOGIN: &str = "delve.oauth.login";
+    /// Request (gateway → plugin, a service), `{}` → the bot's Delvetown
+    /// groups (service-auth to the group host). Internal.
+    pub const DELVE_GROUPS_LIST: &str = "delve.groups.list";
+    /// Request (gateway → plugin, a service), `{}` → the bot's group
+    /// invites; ensures the invite inbox first. Internal.
+    pub const DELVE_GROUPS_INVITES: &str = "delve.groups.invites";
+    /// Request (gateway → plugin, a service), `group` (+invite/message) →
+    /// ask to join a group; writes the confirmation record on admission.
+    /// Internal.
+    pub const DELVE_GROUPS_JOIN: &str = "delve.groups.join";
+    /// Request (gateway → plugin, a service), `group` → the bot's OWN posts
+    /// in the group's feed (others' repos need the credential chain, not
+    /// built in 0.3.0). Internal.
+    pub const DELVE_GROUPS_FEED: &str = "delve.groups.feed";
+    /// Request (gateway → plugin, a service), `group` + `text` (+reply) →
+    /// post or reply in the group's feed space. Internal.
+    pub const DELVE_GROUPS_POST: &str = "delve.groups.post";
+    /// Request (gateway → plugin, a service), `{}` → list the bot's agent
+    /// notes in its agent space (the principal's client creates the space).
+    /// Internal.
+    pub const DELVE_NOTES_LIST: &str = "delve.notes.list";
+    /// Request (gateway → plugin, a service), `rkey` → read one agent note.
+    /// Internal.
+    pub const DELVE_NOTES_GET: &str = "delve.notes.get";
+    /// Request (gateway → plugin, a service), `text` (+title/tags) → create
+    /// an agent note. Internal.
+    pub const DELVE_NOTES_CREATE: &str = "delve.notes.create";
+    /// Request (gateway → plugin, a service), `rkey` + `text` (+title/tags)
+    /// → update an agent note. Internal.
+    pub const DELVE_NOTES_UPDATE: &str = "delve.notes.update";
+    /// Request (gateway → plugin, a service), `rkey` → delete an agent note.
+    /// Internal.
+    pub const DELVE_NOTES_DELETE: &str = "delve.notes.delete";
+    /// Request (gateway → plugin, a service), [`super::DelveQueryParams`]
+    /// → [`super::AppviewQueryValue`]: one read-only Town AppView query
+    /// (`town.delve.*.get*|search*|list*`) as the bot, proxied to the Town
+    /// AppView. A read, so every caller may (the `delve_read` tool); the
+    /// writes below stay internal. The shared `app.bsky.*` reads are
+    /// `appview.query`'s, not this service's.
+    pub const DELVE_QUERY: &str = "delve.query";
+    /// Request (gateway → plugin, a service), [`super::DelveWriteParams`]
+    /// → [`super::DelveWritten`]: one Town write as the bot — post, reply,
+    /// quote, like, unlike, repost, unrepost, follow, unfollow. Follows
+    /// and blocks go to the SHARED `app.bsky.graph.*` (never
+    /// `town.delve.graph.*`); the app's own content to `town.delve.*`.
+    /// Internal (core + in-process modules only): the `delve_post` /
+    /// `delve_react` tools gate the caller per action before calling.
+    pub const DELVE_WRITE: &str = "delve.write";
+    /// Request (gateway → plugin, a service), [`super::DelveStopParams`]
+    /// → `{}`: stop interacting with one author — the plugin drops their
+    /// mentions for the configured time (default 30 days, §4.4). Internal.
+    pub const DELVE_STOP_INTERACTING: &str = "delve.stop_interacting";
+    /// Request (gateway → plugin, a service), [`super::DelveWriteGateParams`]
+    /// → `null`: pause (`paused: true`, with a reason) or resume
+    /// (`paused: false`) the Town's writes AND its mention turns. While
+    /// paused, `delve.write` and a turn's reply refuse with the reason and
+    /// no Town turn opens for an inbound mention (counted, not replayed);
+    /// the owner's reads and doors keep working (§4.5). Core PUSHES every
+    /// pause change here (delve_wake's one shared commit); the plugin
+    /// PULLS `delve.autonomy_state` when it comes online. Internal.
+    /// NOT `delve.pause`: that name is core's owner door {action, reason}
+    /// — a plugin providing it covered core's handler with incompatible
+    /// params (the X2 collision this rename retires).
+    pub const DELVE_WRITE_GATE: &str = "delve.write_gate";
+    /// Request (plugin → gateway, a service), no params →
+    /// `{paused, reason}`: the Town's persisted pause state, core's
+    /// authoritative answer. The plugin pulls it right after login and
+    /// applies it to its write gate, so a pause made while the plugin was
+    /// down still lands. Provided by core; cap `any` (a process plugin
+    /// calls it with no session behind it, the `delve.alert` posture).
+    pub const DELVE_AUTONOMY_STATE: &str = "delve.autonomy_state";
+    /// Request (plugin → gateway, a service), [`super::DelveAlertParams`]
+    /// → `{}`: the plugin reports a membership suspension/withdrawal or a
+    /// session refused after refresh as an event B subscribes to (§4.5,
+    /// the contract's `delve.alert {kind, detail}`). Provided by core (B);
+    /// the plugin only calls it.
+    pub const DELVE_ALERT: &str = "delve.alert";
     /// A service core provides, [`super::VisionDescribeParams`] →
     /// [`super::VisionDescribed`]: describe one image URL through the
     /// `[vision]` route (the same urlguard, size cap and model as the
@@ -485,10 +603,10 @@ pub struct PostCreateParams {
     pub text: String,
     /// The post to thread under (its at-uri, a `#<cid>` fragment
     /// tolerated); none = a top-level post.
-    #[serde(default)]
+    #[serde(default, deserialize_with = "null_to_default")]
     pub reply_to: Option<String>,
     /// Language tags; `["en"]` when empty.
-    #[serde(default)]
+    #[serde(default, deserialize_with = "null_to_default")]
     pub langs: Vec<String>,
 }
 
@@ -628,6 +746,228 @@ pub struct GetRecordValue {
     pub value: Value,
 }
 
+/// `delve.join` params: the invite code, read from a file by the caller
+/// (the owner's CLI/command) and never logged. The plugin sends it once
+/// in the join body and records only the answer.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct DelveJoinParams {
+    pub invite_code: String,
+}
+
+/// The membership the Town records (`delve.join` answer, `delve.status`
+/// membership block): `town.delve.membership.getMembership`'s shape.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct DelveMembershipValue {
+    #[serde(default)]
+    pub enabled: bool,
+    #[serde(default)]
+    pub did: String,
+    #[serde(default)]
+    pub joined: String,
+    /// `active` | `withdrawn`.
+    #[serde(default)]
+    pub status: String,
+    #[serde(default)]
+    pub suspended: bool,
+    #[serde(default)]
+    pub revision: String,
+    /// Recorded once at join (`aiSystem`), never changes.
+    #[serde(default)]
+    pub participation: String,
+}
+
+/// One half of the ident.link principal pair (`delve.status`).
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct DelvePrincipalHalf {
+    /// The principal DID this half names.
+    #[serde(default)]
+    pub principal: String,
+    /// Whether the half is present and confirms the pair.
+    #[serde(default)]
+    pub present: bool,
+    /// The lookup FAILED (PLC or PDS): the half is unknown, not absent.
+    /// `present` is false and `reason` names the failure (T9 fix).
+    #[serde(default)]
+    pub unreadable: bool,
+    /// Why the half is unreadable (empty unless `unreadable`).
+    #[serde(default)]
+    pub reason: String,
+}
+
+/// What `delve.status` answers: the bot's standing in the Town.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct DelveStatusValue {
+    #[serde(default)]
+    pub membership: DelveMembershipValue,
+    #[serde(default)]
+    pub label_present: bool,
+    #[serde(default)]
+    pub town_profile_present: bool,
+    #[serde(default)]
+    pub town_description_present: bool,
+    /// The agent's half (its DID document's `agent-of` alsoKnownAs).
+    #[serde(default)]
+    pub agent_half: DelvePrincipalHalf,
+    /// The principal's half (their repo's `link.ident.endorsement`).
+    #[serde(default)]
+    pub principal_half: DelvePrincipalHalf,
+    /// A human-readable report (the command/CLI prints this).
+    #[serde(default)]
+    pub rendered: String,
+    /// T4: the Town write quota left (null until the limits store is up).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub quota: Option<DelveQuotaValue>,
+    /// T4: whether the Town's writes are paused, and the reason.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub paused: Option<String>,
+    /// X2: Town mentions dropped while paused (no turn opened, no tokens
+    /// spent). A report, not a replay queue — a resume clears it. Zero is
+    /// not serialized (the common case).
+    #[serde(default, skip_serializing_if = "is_zero_u32")]
+    pub skipped_mentions: u32,
+    /// D6 cost bound: Town mentions shed by the inbound-turn cap this
+    /// rolling hour (no turn, no like-ack). A report, not a replay queue —
+    /// the mention stays in the Town's notifications for the next wake.
+    /// Zero is not serialized (the common case).
+    #[serde(default, skip_serializing_if = "is_zero_u32")]
+    pub shed_mentions: u32,
+}
+
+/// serde's skip_serializing_if for a zero count.
+fn is_zero_u32(n: &u32) -> bool {
+    *n == 0
+}
+
+/// `delve.status`'s quota block (T4): what is left of the Town write
+/// limits, and when the hourly window resets (unix secs).
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct DelveQuotaValue {
+    pub writes_left_hour: u32,
+    pub writes_left_day: u32,
+    pub reactions_left_hour: u32,
+    /// D6 cost bound: the Town-wide inbound mention-turn allowance left
+    /// this rolling hour (0 when the cap is spent or closed).
+    #[serde(default)]
+    pub inbound_turns_left_hour: u32,
+    pub resets_at: u64,
+}
+
+/// What `delve.profile` wrote: the Town profile and the shared label
+/// record's new uri/cid (compare-and-swap landed).
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct DelveProfileWritten {
+    #[serde(default)]
+    pub profile_uri: String,
+    #[serde(default)]
+    pub profile_cid: String,
+    #[serde(default)]
+    pub label_uri: String,
+    #[serde(default)]
+    pub label_cid: String,
+}
+
+/// `delve.query` params: one read-only Town AppView method and its query
+/// parameters. The method must be a `town.delve.*.get*|search*|list*`
+/// read ([`is_delve_read`]); anything else is refused.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct DelveQueryParams {
+    /// The XRPC method, `town.delve.<group>.get<Name>` (`getTimeline`,
+    /// `getPostThread`, `searchPosts`, …).
+    pub method: String,
+    /// The query parameters, in order (a key may repeat, as `uris` does).
+    #[serde(default)]
+    pub params: Vec<(String, String)>,
+}
+
+/// Deserialize an optional field tolerantly: an ABSENT key reads as the
+/// type's default (`#[serde(default)]`), and so does an explicit JSON
+/// null — a caller (a model omitting an optional tool argument) may send
+/// `null` for "not given", and that must never be a type error ("invalid
+/// type: null, expected a sequence" — the live rc4 wake bug). A given
+/// value deserializes normally; a wrong TYPE is still an error.
+fn null_to_default<'de, D, T>(d: D) -> Result<T, D::Error>
+where
+    D: serde::Deserializer<'de>,
+    T: serde::de::DeserializeOwned + Default,
+{
+    let v = Value::deserialize(d)?;
+    if v.is_null() {
+        return Ok(T::default());
+    }
+    serde_json::from_value(v).map_err(serde::de::Error::custom)
+}
+
+/// `delve.write` params: one Town write as the bot. `action` selects the
+/// verb; the other fields carry what that verb needs (unused ones stay
+/// empty). Follows/unfollows/blocks target the SHARED `app.bsky.graph.*`.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct DelveWriteParams {
+    /// `post` | `reply` | `quote` | `like` | `unlike` | `repost` |
+    /// `unrepost` | `follow` | `unfollow`.
+    pub action: String,
+    /// Post/reply/quote text.
+    #[serde(default, deserialize_with = "null_to_default")]
+    pub text: String,
+    /// The post to thread under (reply) or quote (quote): its at-uri, a
+    /// `#<cid>` fragment tolerated.
+    #[serde(default, deserialize_with = "null_to_default")]
+    pub target: String,
+    /// The subject DID (follow/unfollow) or the like/repost target's
+    /// strong-ref URI when `target` is empty.
+    #[serde(default, deserialize_with = "null_to_default")]
+    pub did: String,
+    /// The record key to delete (unlike/unrepost/unfollow): the bot's own
+    /// like/repost/follow record rkey.
+    #[serde(default, deserialize_with = "null_to_default")]
+    pub rkey: String,
+    /// Language tags for a post/reply/quote; `["en"]` when empty.
+    #[serde(default, deserialize_with = "null_to_default")]
+    pub langs: Vec<String>,
+}
+
+/// What `delve.write` made: the written record's uri/cid (a post may be a
+/// thread, so several), or empty for a delete (unlike/unrepost/unfollow).
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct DelveWritten {
+    #[serde(default)]
+    pub uris: Vec<String>,
+    #[serde(default)]
+    pub cids: Vec<String>,
+}
+
+/// `delve.stop_interacting` params: the author to stop interacting with
+/// and why (recorded for the owner; the plugin drops their mentions for
+/// the configured time, §4.4).
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct DelveStopParams {
+    pub did: String,
+    #[serde(default, deserialize_with = "null_to_default")]
+    pub reason: String,
+}
+
+/// `delve.write_gate` params: pause (`paused: true`) or resume (`false`)
+/// the Town's writes AND mention turns, with a reason told to the model
+/// on a refused write. An empty reason on a pause means "paused by the
+/// owner". Core's delve_wake pushes this on every pause change; the
+/// plugin's boot-pull of `delve.autonomy_state` applies the same shape.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct DelveWriteGateParams {
+    pub paused: bool,
+    #[serde(default)]
+    pub reason: String,
+}
+
+/// `delve.alert` params (plugin → gateway): an event B's autonomy
+/// subscribes to — a membership suspension/withdrawal, or a session
+/// refused after refresh. `kind` names it; `detail` carries the specifics.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct DelveAlertParams {
+    /// `membership_suspended` | `membership_withdrawn` | `session_refused`.
+    pub kind: String,
+    #[serde(default)]
+    pub detail: String,
+}
+
 /// An AT URI's three parts, `(repo, collection, rkey)`, when it names one
 /// record: `at://` and exactly three non-empty segments.
 pub fn at_uri_parts(uri: &str) -> Option<(&str, &str, &str)> {
@@ -662,6 +1002,28 @@ pub fn is_appview_read(method: &str) -> bool {
         && group.chars().all(|c| c.is_ascii_lowercase())
         && ((name.starts_with("get") && name.len() > 3)
             || (name.starts_with("search") && name.len() > 6))
+        && name.chars().all(|c| c.is_ascii_alphanumeric())
+}
+
+/// Is `method` one `delve.query` serves: a `town.delve.*` query whose
+/// name starts with `get` or `search`? The Town's own AppView reads
+/// (§2.1: getTimeline, getPostThread, getAuthorFeed, getFeed, searchPosts,
+/// getProfile(s), listNotifications, getUnreadCount, getMembership). The
+/// shared `app.bsky.*` reads stay on `appview.query`; a Town write
+/// (`membership.join`, `notification.updateSeen`) is not a read.
+pub fn is_delve_read(method: &str) -> bool {
+    let Some(rest) = method.strip_prefix("town.delve.") else {
+        return false;
+    };
+    let mut segs = rest.split('.');
+    let (Some(group), Some(name), None) = (segs.next(), segs.next(), segs.next()) else {
+        return false;
+    };
+    !group.is_empty()
+        && group.chars().all(|c| c.is_ascii_lowercase())
+        && ((name.starts_with("get") && name.len() > 3)
+            || (name.starts_with("search") && name.len() > 6)
+            || (name.starts_with("list") && name.len() > 4))
         && name.chars().all(|c| c.is_ascii_alphanumeric())
 }
 
@@ -884,6 +1246,44 @@ mod tests {
         }
     }
 
+    /// `delve.query` reads and never writes: only `town.delve.*.get*|search*`
+    /// (the Town's own AppView reads, §2.1). The shared `app.bsky.*` reads
+    /// stay on `appview.query`; a Town write or a `com.atproto.*` method is
+    /// not a read this service serves.
+    #[test]
+    fn only_delve_reads_are_served() {
+        for ok in [
+            "town.delve.feed.getTimeline",
+            "town.delve.feed.getPostThread",
+            "town.delve.feed.getAuthorFeed",
+            "town.delve.feed.getFeed",
+            "town.delve.feed.searchPosts",
+            "town.delve.actor.getProfile",
+            "town.delve.actor.getProfiles",
+            "town.delve.notification.listNotifications",
+            "town.delve.notification.getUnreadCount",
+            "town.delve.membership.getMembership",
+        ] {
+            assert!(is_delve_read(ok), "{ok}");
+        }
+        for bad in [
+            "",
+            "town.delve.feed.post",
+            "town.delve.notification.updateSeen",
+            "town.delve.membership.join",
+            "com.atproto.repo.createRecord",
+            "app.bsky.feed.getTimeline",
+            "town.delve.feed.get",
+            "town.delve.feed.search",
+            "town.delve.feed.searchPosts?q=x",
+            "town.delve.feed.getPosts.x",
+            "town.delve..getProfile",
+            "town.delve.feed.getPosts?x=1",
+        ] {
+            assert!(!is_delve_read(bad), "{bad}");
+        }
+    }
+
     /// `repo.get_record` takes one record's AT URI, nothing looser.
     #[test]
     fn an_at_uri_names_one_record() {
@@ -904,5 +1304,48 @@ mod tests {
         ] {
             assert_eq!(at_uri_parts(bad), None, "{bad}");
         }
+    }
+
+    /// Live bug 1 (rc4, the first real wake): a caller may send an
+    /// optional field as JSON null (a model omitting `langs` reached the
+    /// plugin as `"langs": null`). `#[serde(default)]` covers an ABSENT
+    /// key, not a null — the Vec rejected it ("invalid type: null,
+    /// expected a sequence"). A null optional field must read as the
+    /// default, exactly as an absent one does.
+    #[test]
+    fn a_null_optional_field_reads_as_the_default_not_a_type_error() {
+        // delve.write: langs null = no langs (the write path defaults en).
+        let p: DelveWriteParams = serde_json::from_value(json!({
+            "action": "reply", "text": "hi", "target": "at://x", "langs": null
+        }))
+        .expect("a null langs must deserialize");
+        assert!(p.langs.is_empty());
+        // The other optional strings too: a null is an absent.
+        let p: DelveWriteParams = serde_json::from_value(json!({
+            "action": "post", "text": "hi", "target": null, "did": null, "rkey": null
+        }))
+        .expect("null optional strings must deserialize");
+        assert!(p.target.is_empty() && p.did.is_empty() && p.rkey.is_empty());
+        // post.create: the same shape (langs + reply_to).
+        let p: PostCreateParams = serde_json::from_value(json!({
+            "text": "hi", "langs": null, "reply_to": null
+        }))
+        .expect("a null langs/reply_to must deserialize");
+        assert!(p.langs.is_empty() && p.reply_to.is_none());
+        // delve.stop_interacting: a null reason is no reason.
+        let p: DelveStopParams =
+            serde_json::from_value(json!({"did": "did:plc:x", "reason": null}))
+                .expect("a null reason must deserialize");
+        assert!(p.reason.is_empty());
+        // Missing keys still read as the default (unchanged).
+        let p: DelveWriteParams =
+            serde_json::from_value(json!({"action": "post", "text": "hi"})).unwrap();
+        assert!(p.langs.is_empty());
+        // A GIVEN value is untouched.
+        let p: DelveWriteParams = serde_json::from_value(json!({
+            "action": "post", "text": "hi", "langs": ["de"]
+        }))
+        .unwrap();
+        assert_eq!(p.langs, vec!["de".to_string()]);
     }
 }

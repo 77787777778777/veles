@@ -58,6 +58,7 @@ package require msgcat
 ::msgcat::mcset so {%1$s is set to something this box cannot edit (%2$s)} {%1$s waxaa loo dhigay wax aan kombiyuutarkani beddeli karin (%2$s)}
 ::msgcat::mcset so {%1$s is unreachable: %2$s} {%1$s lama gaari karo: %2$s}
 ::msgcat::mcset so {%1$s is up, but its node binding is wrong: %2$s} {%1$s waa shaqeeyaa, laakiin xidhiidhka node-keeda waa khalad: %2$s}
+::msgcat::mcset so {%1$s left this hour · %2$s left today · reactions: %3$s left this hour} {%1$s ayaa haray saacaddan · %2$s ayaa haray maanta · falcelinno: %3$s ayaa haray saacaddan}
 ::msgcat::mcset so {%1$s not compared: %2$s} {%1$s lama barbardhigin: %2$s}
 ::msgcat::mcset so {%1$s of %2$s characters} {%1$s ee %2$s xarfo}
 ::msgcat::mcset so {%1$s of %2$s sessions} {%1$s ka mid ah %2$s kalfadhi}
@@ -365,6 +366,7 @@ package require msgcat
 ::msgcat::mcset so {Delete trigger %s?} {Ma tirtirayaa kiciyaha %s?}
 ::msgcat::mcset so {Delete user} {Tirtir isticmaalaha}
 ::msgcat::mcset so {Delete workspace?} {Ma tirtirayaa goobta shaqada?}
+::msgcat::mcset so Delvetown Delvetown
 ::msgcat::mcset so Deop {Ka qaad op}
 ::msgcat::mcset so {Deployment consistency unknown: %s node(s) could not be compared.} {Isku-xirnaanta daabacaadda lama garanayo: %s node lama barbardhigi karin.}
 ::msgcat::mcset so {Deployment consistency: not checked yet (Drift… compares every node).} {Isku-xirnaanta daabacaadda: weli lama hubin (Drift… wuxuu barbardhigaa node kasta).}
@@ -703,6 +705,7 @@ package require msgcat
 ::msgcat::mcset so Paste Dheji
 ::msgcat::mcset so {Paste the API key below: it goes into the encrypted vault on the gateway's machine, never into config.toml, and the agent can use it without ever seeing it.} {Hoos ku dheji furaha API: wuxuu galayaa khasnadda la sireeyay ee mashiinka gateway-ga, weligiis ma galo config.toml, wakiilkuna wuu isticmaali karaa isagoon weligiis arkin.}
 ::msgcat::mcset so {Paste the code instead} {Halkii ku dheji koodka}
+::msgcat::mcset so {Pause Town} {Haki Town}
 ::msgcat::mcset so {Pause scheduler} {Jooji scheduler-ka}
 ::msgcat::mcset so {Peek (C-c C-p)} {Fiiri (C-c C-p)}
 ::msgcat::mcset so {Peek definition} {Eeg qeexidda}
@@ -713,6 +716,7 @@ package require msgcat
 ::msgcat::mcset so {Phones made by %s also stop apps on their own. In veles' app settings, let it start by itself and run in the background.} {Taleefannada %s sameeyo sidoo kale iyagaa joojiya abka. Dejinta abka veles, u oggolow inuu iskiis u bilaabmo oo uu gadaasha ka shaqeeyo.}
 ::msgcat::mcset so {Pin / unpin} {Ku qabo / ka sii daa}
 ::msgcat::mcset so {Pin to home screen} {Ku dheji shaashadda hore}
+::msgcat::mcset so Platforms Platformyada
 ::msgcat::mcset so {Plugin author guide} {Hagaha qoraaga plugin-ka}
 ::msgcat::mcset so {Plugin history} {Taariikhda plugin}
 ::msgcat::mcset so Plugins Plugins
@@ -811,6 +815,7 @@ package require msgcat
 ::msgcat::mcset so {Restore selected} {Soo celi kan la doortay}
 ::msgcat::mcset so {Restore this commit} {Soo celi commit-kan}
 ::msgcat::mcset so {Restore this revision} {Soo celi dib-u-eegistan}
+::msgcat::mcset so {Resume Town} {Dib u bilow Town}
 ::msgcat::mcset so {Resume scheduler} {Wadi scheduler-ka}
 ::msgcat::mcset so {Resume unfinished operation} {Sii wad hawlgalka aan dhammaan}
 ::msgcat::mcset so Revert {Dib u celi}
@@ -1002,7 +1007,7 @@ package require msgcat
 ::msgcat::mcset so {The editor opens gateway files, including remote instances, and runs the language server for the file's language on the gateway: typescript-language-server (TypeScript and JavaScript), rust-analyzer (a Rust plugin crate or module), clangd (C), racket-langserver, a Common Lisp server, and tcl-lsp for Tcl where the gateway has it (the Linux packages of veles ship it). Hover, go to definition, completion and live diagnostics work for every language the gateway has a server for; when it has none, the editor says which program to install there and keeps syntax highlighting. Check runs the matching checker on the gateway: tsc --noEmit, node --check, cargo check, clang -fsyntax-only, the Racket and Lisp readers, and for Tcl the engine's own tclsh (a completeness check, or tcl-lsp's lint where installed). Save, reload in Manage extensions, and test the extension without publishing local state.} {Tafatiraha wuxuu furaa faylasha gateway-ga, oo ay ku jiraan instance-yada fog, wuxuuna ku socodsiiyaa server-ka luqadeed ee luqadda faylka gateway-ga: typescript-language-server (TypeScript iyo JavaScript), rust-analyzer (crate ama module plugin Rust), clangd (C), racket-langserver, server Common Lisp, iyo tcl-lsp oo Tcl ah halka uu gateway-gu haysto (baakadaha Linux ee veles ayaa ku jira). Hover, tag meesha qeexidda, dhammaystir iyo baaritaanno toos ah waxay u shaqeeyaan luqad kasta oo gateway-gu server u leeyahay; marka uusan midna lahayn, tafatirahu wuxuu sheegaa barnaamijka laga rakibayo halkaas wuuna hayaa iftiiminta syntax-ka. Hubi wuxuu ku socodsiiyaa hubiyaha u dhigma gateway-ga: tsc --noEmit, node --check, cargo check, clang -fsyntax-only, akhristayaasha Racket iyo Lisp, iyo Tcl ahaan tclsh-ga engine-ka laftiisa (hubin buuxnaan, ama lint-ka tcl-lsp halka uu ku rakiban yahay). Badbaadi, dib u soo shub Manage extensions, oo tijaabi extension-ka adigoon daabicin xaaladda maxalliga ah.}
 ::msgcat::mcset so {The first handoff prepares secrets, the pinned image and runtime files but does not start the PDS. Back up the KEK and PLC rotation key offline, then make a newly reviewed request with backup acknowledgement to set up HTTP-01 TLS and activation. DNS records must point directly to this host; no CDN proxy or DNS changes are made by veles.} {Handoff-ka koowaad wuxuu diyaariyaa siraha, sawirka la dhejiyay iyo faylasha runtime-ka laakiin ma bilowdo PDS-ka. Kaydi KEK iyo furaha rogaalka PLC meel offline ah, kadibna samee codsi cusub oo dib loo eegay oo leh xaqiijinta kaydka si loo dejiyo TLS HTTP-01 iyo firfircoonida. Diiwaannada DNS waa inay si toos ah u tilmaamaan host-kan; veles ma sameeyo proxy CDN ama isbeddel DNS.}
 ::msgcat::mcset so {The fleet is NOT consistent: %s node(s) differ.} {Fleet-ku isku mid MA aha: %s node way kala duwan yihiin.}
-::msgcat::mcset so {The fleet is consistent: %s node(s) run the same release and commit.} {Kooxdu waa isku mid: %s node ayaa wadaaga isla daabacaadda iyo commit-ka.}
+::msgcat::mcset so {The fleet is consistent: %s node(s) run the same release version.} {Fleet-ku waa isku mid: %s node ayaa isticmaala isla nooca daabacaadda.}
 ::msgcat::mcset so {The form changed since the extension was generated. Generate again, or preview the plain scaffold.} {Foomku wuu isbeddelay tan iyo markii extension-ka la soo saaray. Mar kale soo saar, ama hor-arag scaffold-ka cad.}
 ::msgcat::mcset so {The gateway did not receive the purpose as written. Nothing was created.} {Gateway-ga ma helin ujeeddada sidii la qoray. Waxba lama abuurin.}
 ::msgcat::mcset so {The gateway does not serve the extension guides (it is older than 0.2.2), and this desktop has no copy of them.} {Gateway-ga ma bixiyo hagayaasha extension-ka (waa ka duqsan 0.2.2), desktop-kanna koobkooda ma hayo.}
@@ -1062,6 +1067,9 @@ package require msgcat
 ::msgcat::mcset so {Topic for %s} {Mowduuca %s}
 ::msgcat::mcset so {Touch and hold a session, or anything else that has a menu, to open the menu. A tap outside it, or Back, closes it.} {Taabo oo hay kalfadhi, ama wax kale oo menu leh, si aad u furto menu-ga. Taabasho ka baxsan, ama Dib, ayaa xirta.}
 ::msgcat::mcset so {Touch and hold a word to select it. When you lift your finger, its menu opens, with Copy at the top.} {Taabo oo hay eray si aad u doorato. Markaad farta kor u qaaddo, menu-giisa ayaa furma, iyadoo Nuqul ay sare ku jirto.}
+::msgcat::mcset so {Town paused} {Town waa la hakiyay}
+::msgcat::mcset so {Town resumed} {Town waa dib loo bilaabay}
+::msgcat::mcset so {Town writes} {Town wuu qoraa}
 ::msgcat::mcset so Translate Tarjum
 ::msgcat::mcset so {Translate selection} {Tarjum xulashada}
 ::msgcat::mcset so Translating… {Waa la tarjumayaa…}
@@ -1149,11 +1157,13 @@ package require msgcat
 ::msgcat::mcset so {a keyboard} kiiboord
 ::msgcat::mcset so {a plugin} palug
 ::msgcat::mcset so {a server} server
+::msgcat::mcset so {a surface's default route (owner)} {route-ka caadiga ah ee surface (mulkiile)}
 ::msgcat::mcset so {a trigger needs a name} {kiciyuhu wuxuu u baahan yahay magac}
 ::msgcat::mcset so {a turn finished in another session} {dawrad kalfad kale ayaa ku dhammaatay}
 ::msgcat::mcset so {a turn is running — /cancel first} {dawrad waa socotaa — /cancel marka hore}
 ::msgcat::mcset so {a turn is running — /queue parks text, /steer redirects it} {dawrad waa socotaa — /queue qoraalka wuu xajistaa, /steer wuu leexiyaa}
 ::msgcat::mcset so {abort / cancel (emacs law)} {jooji / tirtir (sharciga emacs)}
+::msgcat::mcset so absent maqan
 ::msgcat::mcset so {acl not configured (legacy mode)} {acl lama qaban (qaab legacy ah)}
 ::msgcat::mcset so {acl: %s → %s%s} {acl: %s → %s%s}
 ::msgcat::mcset so {acl: grant failed: %s} {acl: oggolaanshadu way fashilantay: %s}
@@ -1220,6 +1230,7 @@ package require msgcat
 ::msgcat::mcset so {attached to %s} {waxaa lagu xidhay %s}
 ::msgcat::mcset so {attached to child session %1$s} {waxaa lagu xidhay kalfadka ilma %1$s}
 ::msgcat::mcset so automatic {toos ah}
+::msgcat::mcset so autonomy is-maamul
 ::msgcat::mcset so {aux model} {model-ka aux}
 ::msgcat::mcset so {aux provider} {bixiyaha aux}
 ::msgcat::mcset so available {la heli karo}
@@ -1454,6 +1465,7 @@ package require msgcat
 ::msgcat::mcset so failover_next_route {  waddada xigta waxay noqon lahayd: %{provider} (%{model})}
 ::msgcat::mcset so failover_no_more_routes {  waddooyin kale lama habeyn}
 ::msgcat::mcset so failover_what_next {maxaan sameeyaa?}
+::msgcat::mcset so fallback kab
 ::msgcat::mcset so {fetch from %s} {ka soo qaado %s}
 ::msgcat::mcset so {field: %s} {goob: %s}
 ::msgcat::mcset so file fayl
@@ -1561,6 +1573,7 @@ package require msgcat
 ::msgcat::mcset so {join rollback on %s failed: %s} {dib-u-celinta ku-biirista ee %s waa fashilantay: %s}
 ::msgcat::mcset so {join someone's session: what you write goes there and runs with your rights} {ku biir kalfadhiga qof kale: waxa aad qorto halkaas ayay aadaan oo waxay ku shaqeeyaan xuquuqdaada}
 ::msgcat::mcset so {join: attach to %s failed; previous view kept} {ku biir: ku-xidhka %s waa fashilantay; muuqaalkii hore waa la hayay}
+::msgcat::mcset so joined {ku biiray}
 ::msgcat::mcset so {joined %s on %s with owner rights; /leave returns to %s/%s} {waxaa la biiray %s ee %s oo leh xuquuqda mulkiilaha; /leave wuxuu ku celinayaa %s/%s}
 ::msgcat::mcset so {jump to the latest output and keep following} {u bood wax-soo-saarkii ugu dambeeyay oo sii raac}
 ::msgcat::mcset so {jump to transcript} {u bood qoraalka}
@@ -1606,6 +1619,7 @@ package require msgcat
 ::msgcat::mcset so {list skills} {liis garee xirfadaha}
 ::msgcat::mcset so {list tools} {liis garee aaladaha}
 ::msgcat::mcset so {listed here only; [notify] fleet_alerts is off} {halkan kaliya ayaa lagu liisay; [notify] fleet_alerts waa la damiyay}
+::msgcat::mcset so live toos
 ::msgcat::mcset so {live patching ARMED} {live patching HUBAN}
 ::msgcat::mcset so {live patching ARMED — an agent can now redefine procs in this window} {live patching HUBAN — wakiil hadda wuxuu dib u qeexi karaa procs-ka daaqaddan}
 ::msgcat::mcset so {live patching disarmed} {live patching waa la damiyay}
@@ -1634,6 +1648,7 @@ package require msgcat
 ::msgcat::mcset so {mechanism %1$s failed: %2$s} {habka %1$s fashilmay: %2$s}
 ::msgcat::mcset so {mechanisms failed: %s} {farsamadha wayo: %s}
 ::msgcat::mcset so {mechanisms unreachable: %s} {hababka la gaari maayo: %s}
+::msgcat::mcset so membership xubin-nimo
 ::msgcat::mcset so {memory entries} {qaybaha xusuusta}
 ::msgcat::mcset so {memory files} {faylasha xusuusta}
 ::msgcat::mcset so {memory stats} {tirakoobka xusuusta}
@@ -1679,6 +1694,7 @@ package require msgcat
 ::msgcat::mcset so {next buffer} {buffer-ka xiga}
 ::msgcat::mcset so {next match} {kan xiga}
 ::msgcat::mcset so {next session} {kulkan xiga}
+::msgcat::mcset so {next wake} {toosinta xigta}
 ::msgcat::mcset so {no IRC buffer selected} {ma jiro buffer IRC oo la doortay}
 ::msgcat::mcset so {no MCP servers configured — Add server… writes one into config.toml} {ma jiraan MCP servers oo la habeeyay — Ku dar server… mid wuxuu ku qoraa config.toml}
 ::msgcat::mcset so {no URLs in this buffer} {buffer-kan URL-yo kuma jiraan}
@@ -1720,7 +1736,9 @@ package require msgcat
 ::msgcat::mcset so {no plugins yet — New… scaffolds one} {weli ma jiraan plugins — Cusub… mid wuu samaynayaa}
 ::msgcat::mcset so {no program to open URLs} {ma jiro barnaamij ku fura URL-yada}
 ::msgcat::mcset so {no provider is configured — add a [[custom_providers]] entry and set the [model] pair before running a turn} {bixiye lama dejin — ku dar gelid [[custom_providers]] oo dhig lammaanaha [model] ka hor inta aadan wareeg socodsiin}
+::msgcat::mcset so {no reading} {akhris ma jiro}
 ::msgcat::mcset so {no reading yet — press Refresh} {weli wax lama akhriyin — taabo Cusboonaysii}
+::msgcat::mcset so {no reading — staying on the base route} {akhris ma jiro — waxaa lagu sii hadhayaa route-ka saldhigga}
 ::msgcat::mcset so {no sample available} {ma jiro muunad la heli karo}
 ::msgcat::mcset so {no search bar on this surface} {ma jiro search bar dusha kaan}
 ::msgcat::mcset so {no session matching %s} {ma jiro kalfadhi ku habboon %s}
@@ -1762,9 +1780,12 @@ package require msgcat
 ::msgcat::mcset so {not allowlisted} {liiska oggolaanshaha kuma jiro}
 ::msgcat::mcset so {not attached} {ma ku xirna}
 ::msgcat::mcset so {not attached to a gateway} {gateway ma ku xirna}
+::msgcat::mcset so {not available} {lama heli karo}
+::msgcat::mcset so {not available — %s} {lama heli karo — %s}
 ::msgcat::mcset so {not configured} {lama habeeyin}
 ::msgcat::mcset so {not ignoring %s} {%s lama iska indhatirayo}
 ::msgcat::mcset so {not installed} {lama rakibin}
+::msgcat::mcset so {not joined} {lama biirin}
 ::msgcat::mcset so {not reported} {lama soo sheegeyn}
 ::msgcat::mcset so {not running} {ma socdo}
 ::msgcat::mcset so {not saved: drafting the change as an extension} {lama kaydin: isbeddelka waxaa laga dhigayaa extension}
@@ -1833,6 +1854,7 @@ package require msgcat
 ::msgcat::mcset so {patches reloaded} {patches-ka dib baa loo soo raray}
 ::msgcat::mcset so patches.tcl patches.tcl
 ::msgcat::mcset so {path, e.g. reference/topic.md} {waddo, tusaale reference/topic.md}
+::msgcat::mcset so paused {la hakiyay}
 ::msgcat::mcset so {peek the definition} {eeg qeexitaanka}
 ::msgcat::mcset so {pick a binding scheme (↑↓ Enter · Esc)} {dooro qaabka xirarka (↑↓ Enter · Esc)}
 ::msgcat::mcset so {pick a language (↑↓ Enter · Esc) · ◆ active · ★ default · ⇄ swap target} {dooro luqad (↑↓ Enter · Esc) · ◆ firfircoon · ★ caadi · ⇄ luqadda beddelka}
@@ -1867,6 +1889,7 @@ package require msgcat
 ::msgcat::mcset so {previous command was not a yank} {amar hore yank ma ahayn}
 ::msgcat::mcset so {previous match} {waafaqidii hore}
 ::msgcat::mcset so {previous session} {kulkan hore}
+::msgcat::mcset so {principal pair} {lammaanaha principal}
 ::msgcat::mcset so {probing %s…} {%s waa la baarayaa…}
 ::msgcat::mcset so {proc body} {jirka proc-ka}
 ::msgcat::mcset so {profile unavailable: %s} {profile lahelahayn: %s}
@@ -1884,6 +1907,8 @@ package require msgcat
 ::msgcat::mcset so {queue failed: %{e}} {safku waa fashilmay: %{e}}
 ::msgcat::mcset so {queued #%{seq} — runs when this turn ends (/queue to see or cancel)} {#%{seq} baa safka galay — waxay ordaa markay wareeggan dhammaado (/queue: fiiri ama jooji)}
 ::msgcat::mcset so quit bax
+::msgcat::mcset so quota qoondada
+::msgcat::mcset so {re-read the platform rows} {dib u akhri safafka platformyada}
 ::msgcat::mcset so {re-source every plugin} {plugin kasta dib u soo xigso}
 ::msgcat::mcset so {re-sync the slopdrop state mirror} {Dib u isku-dubbarid muraayadda xaaladda slopdrop}
 ::msgcat::mcset so {read and set the clipboard} {akhrinta iyo dejinta sabuuradda}
@@ -1929,6 +1954,8 @@ package require msgcat
 ::msgcat::mcset so {repaired desktop state — %s} {xaaladda desktop-ka waa la hagaajiyay — %s}
 ::msgcat::mcset so {research freely, change nothing · /plan show|tasks|status [session]} {si xor ah u baadh, waxba ha beddelin · /plan show|tasks|status [session]}
 ::msgcat::mcset so {resend the last prompt} {dib u dir weydiintii ugu dambeysay}
+::msgcat::mcset so resets {dib u bilaabmaa}
+::msgcat::mcset so {restart the Town's turns and writes (owner)} {dib u bilaaw jeelasha iyo qoraallada Town (mulkiile)}
 ::msgcat::mcset so {restore a checkpoint} {soo celi barta hubinta}
 ::msgcat::mcset so {restore failed: %s} {soo-celintu waa fashilantay: %s}
 ::msgcat::mcset so {restored %s window(s)} {%s daaqadood ayaa la soo celiyay}
@@ -1947,6 +1974,7 @@ package require msgcat
 ::msgcat::mcset so {roles and capabilities explained} {doorka iyo awoodaha: sharaxaad}
 ::msgcat::mcset so {roll back one revision} {hal dib-u-eegis dib u laab}
 ::msgcat::mcset so {rolled back to %s} {dib baa loo laabay %s}
+::msgcat::mcset so route route
 ::msgcat::mcset so {route removed — Save globally to keep it} {rote waa laga saaray — Save guud si loo sii hayo}
 ::msgcat::mcset so {routes NEW sessions start on; /model is this session only} {waddooyinka kalfadhiyada CUSUB ku bilowdaan; /model waa kalfadhigan oo keliya}
 ::msgcat::mcset so {run a command as a background shell} {u socodsii amar sida shell gadaal ah}
@@ -2069,6 +2097,7 @@ package require msgcat
 ::msgcat::mcset so {steer queued: %s} {steer waa la safay: %s}
 ::msgcat::mcset so {steer queued: '%{msg}' — will inject after the next tool call} {steer waa la safay: '%{msg}' — waxaa la gelin doonaa wicitaanka aaladda xiga ka dib}
 ::msgcat::mcset so {stop requested…} {joojinta waa la codsaday…}
+::msgcat::mcset so {stop the Town's turns and writes (owner)} {jooji jeelasha iyo qoraallada Town (mulkiile)}
 ::msgcat::mcset so {stop the running turn} {jooji wareegga socda}
 ::msgcat::mcset so {stop the turn} {gacan-siinta jooji}
 ::msgcat::mcset so {stop writing into the session you joined} {jooji ku qorista kalfadhiga aad ku biirtay}
@@ -2115,6 +2144,7 @@ package require msgcat
 ::msgcat::mcset so {the TODO list (same as /tasks)} {liiska TODO (la mid ah /tasks)}
 ::msgcat::mcset so {the TODO list (same as /todos)} {liiska TODO (la mid ah /todos)}
 ::msgcat::mcset so {the TUI has no '%{other}' pane — /help lists what it does have} {TUI-gu ma laha goob '%{other}' — /help wuxuu liis garayaa waxa uu leeyahay}
+::msgcat::mcset so {the Town's surface route (owner)} {route-ka dusha ee Town (mulkiile)}
 ::msgcat::mcset so {the agent's task list and plan} {liiska hawsha wakiilka iyo qorshihiisa}
 ::msgcat::mcset so {the agent's todo list and its plan} {todo liiska wakaaladda iyo qorshaha}
 ::msgcat::mcset so {the answers changed, so that is a fresh preview — press “Write it” again to write it} {jawaabahu way isbeddeleen, sidaas darteed kani waa preview cusub — taabo “Qor” mar kale si loo qoro}
@@ -2208,6 +2238,7 @@ package require msgcat
 ::msgcat::mcset so {unknown theme '%{name}'} {mawduuc aan la aqoon '%{name}'}
 ::msgcat::mcset so {unknown theme '%{rest}' · /themes to list} {mawduuc aan la aqoon '%{rest}' · /themes si aad liiska u aragto}
 ::msgcat::mcset so {unloaded %1$s (%2$s kept)} {%1$s waa laga raray (%2$s waa la hayay)}
+::msgcat::mcset so {unreachable — is the gateway up?} {lama gaari karo — gateway-ga ma shaqeynayaa?}
 ::msgcat::mcset so {unreachable: %s} {lama gaari karo: %s}
 ::msgcat::mcset so {upstream plan credits and windows — /usage is the local ledger} {dhibcaha iyo daaqadaha qorshaha sare — /usage waa buugga xisaabta maxalliga ah}
 ::msgcat::mcset so {upstream plan quota} {xadka qorshaha upstream}
@@ -2249,6 +2280,7 @@ package require msgcat
 ::msgcat::mcset so {wait (seconds)} {sug (ilbiriqsi)}
 ::msgcat::mcset so {waiting for first poll…} {sugaya soo-qaadista koowaad…}
 ::msgcat::mcset so {wake session} {soo toos fadhiga}
+::msgcat::mcset so {wakes today} {toosinno maanta}
 ::msgcat::mcset so {warn after N identical calls} {ku diiwaangeli ka dib N cod oo isku mid ah}
 ::msgcat::mcset so what maxay
 ::msgcat::mcset so {what promote would do, in the engine's words} {waxa promote qaban doono, afka mashiinka}

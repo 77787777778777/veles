@@ -43,6 +43,17 @@ pub(crate) fn resolve(path: &str) -> PathBuf {
 
 // ── read_file ──────────────────────────────────────────────────────────
 
+/// The live `[agent] tool_output_cap`, read per call.
+///
+/// `render_read` needs it to size its window: this tool is the one place
+/// where a head+tail chop is the WRONG shape, because a tail it never
+/// asked for is a window it cannot page from. Read per call rather than
+/// captured, so a config edit takes effect without a restart, and 0 keeps
+/// meaning "no cap" identically in both places.
+fn cap() -> usize {
+    crate::config::live().agent.tool_output_cap
+}
+
 /// `session` routes the call: a below-admin session resolves to its
 /// user env (`user_envs::zone_for`) and the read happens INSIDE the
 /// container; None / owner sessions read the host, as always.
@@ -106,7 +117,7 @@ default 2000) for large files. Cannot read binary files."
             crate::user_envs::record_read(&key, &cpath, &content);
             return crate::user_envs::annotate(
                 &name,
-                render_read(&cpath, &content, offset, limit, None),
+                render_read(&cpath, &content, offset, limit, cap(), None),
             );
         }
 
@@ -125,7 +136,14 @@ default 2000) for large files. Cannot read binary files."
             .lock()
             .unwrap()
             .hint_for(path, crate::harness::CONTEXT_FILE_NAMES);
-        render_read(&p.display().to_string(), &content, offset, limit, hint)
+        render_read(
+            &p.display().to_string(),
+            &content,
+            offset,
+            limit,
+            cap(),
+            hint,
+        )
     }
 }
 
@@ -140,6 +158,7 @@ pub(crate) fn render_read(
     content: &[u8],
     offset: usize,
     limit: usize,
+    cap: usize,
     hint: Option<std::path::PathBuf>,
 ) -> String {
     // Binary sniff: NUL byte in the first 8KB.
@@ -164,15 +183,60 @@ pub(crate) fn render_read(
         return format!("error: offset {offset} beyond end of file ({total_display} lines)");
     }
 
-    let end = (offset - 1 + limit).min(total_display);
+    // The window is chosen HERE, by whole lines, against `cap` — not
+    // left for `agent::cap_tool_output` to head+tail afterwards.
+    //
+    // That chop was the bug: it kept 60% of the head and 40% of the
+    // TAIL, then this footer still said "read lines {offset}-{end} of
+    // {total}" with no next offset, because `end` was computed before
+    // the cut. A 1,000-line read reported "lines 1-1000 of 1000" while
+    // 545 of them were gone from the middle, which is the exact shape
+    // of silent truncation this file's siblings were fixed for.
+    // Head+tail is right for a build log (the exit code is at the
+    // END); for a PAGED read it is wrong, because the tail is a
+    // window the caller never asked for and the fix is one parameter
+    // away. So: shrink the window, then tell the truth about it.
+    let budget = if cap == 0 { usize::MAX } else { cap };
+    // The footer is written after the body and must fit in the same
+    // budget. Reserve generously: it names the range, the byte count,
+    // the next offset and possibly a context-file line.
+    let reserve = 260
+        + hint
+            .as_ref()
+            .map(|c| c.display().to_string().len() + 100)
+            .unwrap_or(0);
+    let body_budget = budget.saturating_sub(reserve);
+
+    let wanted_end = (offset - 1 + limit).min(total_display);
     let mut out = String::new();
-    for (i, line) in lines.iter().enumerate().take(end).skip(offset - 1) {
-        out.push_str(&format!("{}|{}\n", i + 1, line));
+    let mut used = 0usize;
+    let mut end = offset.saturating_sub(1);
+    let mut cut_by_cap = false;
+    for (i, line) in lines.iter().enumerate().take(wanted_end).skip(offset - 1) {
+        let row = format!("{}|{}\n", i + 1, line);
+        let row_len = row.chars().count();
+        // Always emit at least one line: a cap smaller than the
+        // reservation must not produce an empty window that no
+        // offset can advance past.
+        if used + row_len > body_budget && !out.is_empty() {
+            cut_by_cap = true;
+            break;
+        }
+        used += row_len;
+        out.push_str(&row);
+        end = i + 1;
     }
+
     let mut footer = format!(
         "(read lines {offset}-{end} of {total_display}; {} bytes)",
         text.len()
     );
+    if cut_by_cap {
+        footer.push_str(&format!(
+            "; the window was shortened to fit [agent] tool_output_cap={cap} chars — \
+             line {end} is where it stops, not the end of your request"
+        ));
+    }
     if end < total_display {
         footer.push_str(&format!("; more available — next offset={}", end + 1));
     }
@@ -681,7 +745,7 @@ and line numbers (content mode) or matching paths (files mode)."
                 "pattern": {"type": "string", "description": "Regex (content) or glob (files)"},
                 "path": {"type": "string", "description": "Directory/file to search (default '.')"},
                 "target": {"type": "string", "enum": ["content", "files"], "description": "content=search inside files, files=find by name"},
-                "limit": {"type": "integer", "description": "Max results (default 50)"},
+                "limit": {"type": "integer", "description": "Max results (default 50); 5 per file for content"},
                 "host": {"type": "boolean", "description": "Search on the HOST instead of a sandbox. Admin/owner only and ignored below that; omit it and the call is sandboxed."}, "sandbox": {"type": "string", "description": "Name of a sandbox to search in instead of this session's — one you may reach."}
             },
             "required": ["pattern"]
@@ -719,12 +783,12 @@ and line numbers (content mode) or matching paths (files mode)."
                     "-n".into(),
                     "--no-heading".into(),
                     "--max-count".into(),
-                    "5".into(),
+                    MAX_PER_FILE.to_string(),
                     pattern.to_string(),
-                    root,
+                    root.clone(),
                 ]
             } else {
-                vec!["rg".into(), "--files".into(), root]
+                vec!["rg".into(), "--files".into(), root.clone()]
             };
             let out = match crate::user_envs::exec_argv(&key, &argv, 120).await {
                 Ok(o) => o,
@@ -738,7 +802,7 @@ and line numbers (content mode) or matching paths (files mode)."
                 return crate::user_envs::annotate(
                     &name,
                     with_skips(
-                        search_body(&out.stdout, target, pattern, limit),
+                        search_body(&out.stdout, target, pattern, limit, &root),
                         summarize_rg_stderr(&out.stderr),
                     ),
                 );
@@ -762,7 +826,14 @@ and line numbers (content mode) or matching paths (files mode)."
         let rg = rg_path();
         let output = if target == "content" {
             std::process::Command::new(&rg)
-                .args(["-n", "--no-heading", "--max-count", "5", pattern, &root_str])
+                .args([
+                    "-n",
+                    "--no-heading",
+                    "--max-count",
+                    &MAX_PER_FILE.to_string(),
+                    pattern,
+                    &root_str,
+                ])
                 .output()
         } else {
             std::process::Command::new(&rg)
@@ -783,7 +854,10 @@ and line numbers (content mode) or matching paths (files mode)."
             Ok(o) if o.status.success() || o.status.code() == Some(1) || !o.stdout.is_empty() => {
                 let stdout = String::from_utf8_lossy(&o.stdout);
                 let skipped = summarize_rg_stderr(&String::from_utf8_lossy(&o.stderr));
-                with_skips(search_body(&stdout, target, pattern, limit), skipped)
+                with_skips(
+                    search_body(&stdout, target, pattern, limit, &root_str),
+                    skipped,
+                )
             }
             Ok(o) => format!(
                 "rg error: {}",
@@ -795,9 +869,26 @@ and line numbers (content mode) or matching paths (files mode)."
     }
 }
 
+/// How many matching lines `rg` prints per FILE.
+///
+/// It was a bare `5` inline, and it truncated silentlY: a file with
+/// twenty matching lines returned five and the result said nothing, so a
+/// search that found the needle at line 12 reported "no match" as far as
+/// the model could tell. The number stays (one noisy file must not eat
+/// the whole budget and hide every other file) but it is now NAMED, and
+/// `search_body` announces which files hit the ceiling.
+const MAX_PER_FILE: usize = 5;
+
 /// The shared result shaper for both zones: content lines or glob
-/// hits, capped at `limit`.
-fn search_body(stdout: &str, target: &str, pattern: &str, limit: usize) -> String {
+/// hits, capped at `limit` — and the cap is STATED.
+///
+/// Both ceilings used to be silent: `.take(limit)` dropped rows with no
+/// word, and `--max-count` dropped lines inside a file with no word. An
+/// agent then reasoned about a result set it believed was complete,
+/// which is worse than a short one it knows is short. So this asks for
+/// ONE row more than it will show — the extra row is how it knows there
+/// are more — and names both cuts when they happen.
+fn search_body(stdout: &str, target: &str, pattern: &str, limit: usize, searched: &str) -> String {
     if target == "files" {
         // glob match against basenames
         let glob = glob_to_regex(pattern);
@@ -813,7 +904,8 @@ fn search_body(stdout: &str, target: &str, pattern: &str, limit: usize) -> Strin
                 .unwrap_or_default();
             if re.is_match(&base) {
                 hits.push(line.to_string());
-                if hits.len() >= limit {
+                // One past the limit: the surplus row is the proof.
+                if hits.len() > limit {
                     break;
                 }
             }
@@ -821,16 +913,96 @@ fn search_body(stdout: &str, target: &str, pattern: &str, limit: usize) -> Strin
         if hits.is_empty() {
             format!("no files matching {pattern}")
         } else {
-            hits.join("\n")
+            let mut out = hits
+                .iter()
+                .take(limit)
+                .cloned()
+                .collect::<Vec<_>>()
+                .join("\n");
+            if hits.len() > limit {
+                out.push_str(&format!(
+                    "\n[showing the first {limit} of more files that match {pattern:?} — \
+                     raise `limit` or narrow `path`/`pattern` to see the rest]"
+                ));
+            }
+            out
         }
     } else {
-        let lines: Vec<&str> = stdout.lines().take(limit).collect();
-        if lines.is_empty() {
-            format!("no matches for {pattern}")
-        } else {
-            lines.join("\n")
+        let all: Vec<&str> = stdout.lines().collect();
+        let shown: Vec<&str> = all.iter().take(limit).copied().collect();
+        if shown.is_empty() {
+            return format!("no matches for {pattern}");
+        }
+        let mut out = shown.join("\n");
+        if all.len() > limit {
+            out.push_str(&format!(
+                "\n[showing the first {limit} of more matches — raise `limit`, or narrow \
+                 `path`/`pattern`, to see the rest; this is not the whole match set]"
+            ));
+        }
+        // Per-file saturation. `--max-count` is per FILE, so a file whose
+        // matches stopped at MAX_PER_FILE may hold more that rg never
+        // printed; the overall count above cannot reveal that, because
+        // the cut happened before the rows existed.
+        //
+        // The row shape depends on the argument: searching a DIRECTORY
+        // prefixes `path:line:content`, but searching one FILE omits the
+        // path entirely and emits `line:content` — so a fixed
+        // `splitn(3, ':')` silently found nothing to count on the
+        // single-file form, which is exactly the case where every hit
+        // is in the one file and the cap bites hardest. The key is
+        // therefore "<the searched file>" for that shape, and the note
+        // then names the file the caller actually passed.
+        let mut counted: std::collections::BTreeMap<String, usize> = Default::default();
+        for line in &all {
+            if let Some(owner) = row_path(line, searched) {
+                *counted.entry(owner).or_default() += 1;
+            }
+        }
+        let mut saturated: Vec<String> = counted
+            .into_iter()
+            .filter(|(_, n)| *n >= MAX_PER_FILE)
+            .map(|(p, _)| p)
+            .collect();
+        if !saturated.is_empty() {
+            saturated.sort();
+            out.push_str(&format!(
+                "\n[per-file cap: {MAX_PER_FILE} matching lines per file — {} file(s) hit it \
+                 and may hold more matches ({})]",
+                saturated.len(),
+                saturated
+                    .iter()
+                    .take(3)
+                    .cloned()
+                    .collect::<Vec<_>>()
+                    .join(", ")
+            ));
+        }
+        out
+    }
+}
+
+/// Which file a `rg -n --no-heading` row belongs to.
+///
+/// Two shapes, decided by whether the searched root is a file or a
+/// directory: `dir/file.txt:12:content` and, for a single-file operand,
+/// `12:content`. Returns `None` for a row that parses as neither, so an
+/// unexpected shape is ignored rather than miscounted as one big file.
+fn row_path<'a>(line: &'a str, root: &'a str) -> Option<String> {
+    // Directory shape: the second colon-separated field is the line no.
+    let mut it = line.splitn(3, ':');
+    if let (Some(maybe_path), Some(num)) = (it.next(), it.next()) {
+        if num.parse::<u64>().is_ok() && it.next().is_some() {
+            return Some(maybe_path.to_string());
         }
     }
+    // Single-file shape: the FIRST field is the line number.
+    if let Some((num, _rest)) = line.split_once(':') {
+        if num.parse::<u64>().is_ok() {
+            return Some(root.to_string());
+        }
+    }
+    None
 }
 
 /// Append the skip note to a search result, if there is one.
@@ -910,6 +1082,267 @@ pub(crate) fn glob_to_regex(glob: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// THE BUG, reproduced: a read that the output cap would have
+    /// chopped was still reporting a COMPLETE window.
+    ///
+    /// `render_read` computed its range from `offset`/`limit` and the
+    /// cap was applied later, head+tail, by `cap_tool_output`. So a
+    /// 1,000-line read at the default 30,000 cap rendered "read lines
+    /// 1-1000 of 1000" with no next offset while 545 lines were gone
+    /// from the MIDDLE — an agent told it had the whole file. Now the
+    /// window is chosen against the cap, so the footer can only ever
+    /// describe rows that are actually present.
+    #[test]
+    fn a_capped_read_never_claims_a_window_it_did_not_emit() {
+        let mut body = String::new();
+        for i in 1..=1000 {
+            body.push_str(&format!("LINE{i:04} {}\n", "x".repeat(51)));
+        }
+        let out = render_read("big.txt", body.as_bytes(), 1, 1000, 30_000, None);
+
+        // Under the cap, as promised — so the later head+tail chop,
+        // which would have destroyed the middle, cannot fire.
+        assert!(
+            crate::agent::cap_tool_output(&out, 30_000).is_none(),
+            "the renderer must fit the cap, not be chopped afterwards"
+        );
+        assert!(
+            !out.contains("lines / ") || !out.contains("elided"),
+            "no head+tail elision marker in a paged read: {out:.300}"
+        );
+
+        // The footer must name a range that is genuinely all present.
+        let footer = out.rsplit('(').next().expect("a footer");
+        assert!(
+            footer.contains("of 1000"),
+            "the file is named as 1000 lines"
+        );
+        assert!(
+            footer.contains("more available — next offset="),
+            "a partial window must offer the next offset: {footer}"
+        );
+        assert!(
+            footer.contains("shortened to fit"),
+            "and must say WHY the window is short: {footer}"
+        );
+
+        // Every line the footer claims is really in the output.
+        let claimed_end: usize = footer
+            .split("read lines 1-")
+            .nth(1)
+            .and_then(|r| r.split(' ').next())
+            .and_then(|n| n.parse().ok())
+            .expect("a claimed end line");
+        assert!(out.contains(&format!("{claimed_end}|LINE{claimed_end:04}")));
+        assert!(
+            !out.contains(&format!("{}|LINE{:04}", claimed_end + 1, claimed_end + 1)),
+            "no row past the claimed end"
+        );
+    }
+
+    /// Paging forward from the footer's own advice reaches the last
+    /// line — the property the old footer broke by claiming the end.
+    #[test]
+    fn paging_from_the_footer_reaches_the_end_of_the_file() {
+        let mut body = String::new();
+        for i in 1..=1000 {
+            body.push_str(&format!("LINE{i:04} {}\n", "x".repeat(51)));
+        }
+        let mut offset = 1usize;
+        let mut seen_last = false;
+        for _ in 0..40 {
+            let out = render_read("big.txt", body.as_bytes(), offset, 1000, 30_000, None);
+            let footer = out.rsplit('(').next().unwrap().to_string();
+            if let Some(rest) = footer.split("next offset=").nth(1) {
+                offset = rest
+                    .split(|c: char| !c.is_ascii_digit())
+                    .next()
+                    .and_then(|n| n.parse().ok())
+                    .expect("a parseable next offset");
+                assert!(offset > 1, "the offset must advance, or paging loops");
+            } else {
+                assert!(
+                    out.contains("1000|LINE1000"),
+                    "the last page must actually contain the last line: {footer}"
+                );
+                seen_last = true;
+                break;
+            }
+        }
+        assert!(seen_last, "paging never terminated at the end of the file");
+    }
+
+    /// A small file is untouched: same rows, same footer shape, no
+    /// apology. The cap must change nothing when it does not bite.
+    #[test]
+    fn an_uncapped_read_is_byte_identical_to_the_old_shape() {
+        let body = "alpha\nbeta\ngamma\n";
+        let out = render_read("f.txt", body.as_bytes(), 1, 2000, 30_000, None);
+        assert!(out.starts_with("1|alpha\n2|beta\n3|gamma\n"), "{out}");
+        assert!(out.contains("(read lines 1-3 of 3; 17 bytes)"), "{out}");
+        assert!(!out.contains("more available"), "nothing more to read");
+        assert!(!out.contains("shortened"), "nothing was shortened");
+    }
+
+    /// `limit` still means limit, and the cap must not silently shrink
+    /// an explicit small request further than it needs to.
+    #[test]
+    fn an_explicit_limit_is_honoured_when_it_fits() {
+        let mut body = String::new();
+        for i in 1..=100 {
+            body.push_str(&format!("L{i}\n"));
+        }
+        let out = render_read("f.txt", body.as_bytes(), 1, 10, 30_000, None);
+        assert!(out.contains("(read lines 1-10 of 100"), "{out}");
+        assert!(out.contains("next offset=11"), "{out}");
+        assert!(!out.contains("shortened"), "the cap never bit here");
+    }
+
+    // ── search_files: both ceilings now speak ────────────────────────
+
+    /// `limit` used to be a silent `.take()`: 100 matches came back as
+    /// 10 rows with no indication that 90 existed.
+    #[test]
+    fn the_row_limit_says_how_many_it_withheld() {
+        let stdout: String = (0..100).map(|i| format!("f{i}.txt:{i}:needle\n")).collect();
+        let out = search_body(&stdout, "content", "needle", 10, "/d");
+        assert!(
+            out.contains("showing the first 10 of more matches"),
+            "{out}"
+        );
+        assert!(out.contains("not the whole match set"), "{out}");
+        assert_eq!(
+            out.lines().filter(|l| l.contains("needle")).count(),
+            10,
+            "still only 10 rows of body"
+        );
+    }
+
+    /// The other direction: a result set that FITS must not be
+    /// mislabelled as truncated. A note on every search is noise.
+    #[test]
+    fn a_result_that_fits_is_not_labelled_truncated() {
+        let stdout = "a.txt:1:x\nb.txt:2:x\n";
+        let out = search_body(stdout, "content", "x", 50, "/d");
+        assert!(!out.contains("showing the first"), "{out}");
+        assert!(!out.contains("per-file cap"), "{out}");
+    }
+
+    /// `rg --max-count 5` is PER FILE and used to be invisible: a file
+    /// with 20 matching lines returned 5 and the model was never told
+    /// its search had stopped early inside that file. The overall count
+    /// cannot reveal it, because the cut happens before those rows
+    /// exist.
+    #[test]
+    fn a_file_that_hit_the_per_file_cap_is_named() {
+        let stdout: String = (1..=5).map(|i| format!("noisy.txt:{i}:needle\n")).collect();
+        let out = search_body(&stdout, "content", "needle", 50, "/d");
+        assert!(
+            out.contains("per-file cap: 5 matching lines per file"),
+            "the per-file ceiling must be stated: {out}"
+        );
+        assert!(out.contains("noisy.txt"), "and the file named: {out}");
+    }
+
+    /// Exactly at the cap is indistinguishable from "more exist" using
+    /// rg's own output, so the note fires — the safe direction. A file
+    /// UNDER the cap must stay out of the list.
+    #[test]
+    fn only_files_at_the_cap_are_named() {
+        let mut stdout = String::new();
+        for i in 1..=5 {
+            stdout.push_str(&format!("saturated.txt:{i}:needle\n"));
+        }
+        for i in 1..=4 {
+            stdout.push_str(&format!("under.txt:{i}:needle\n"));
+        }
+        let out = search_body(&stdout, "content", "needle", 50, "/d");
+        assert!(out.contains("saturated.txt"), "{out}");
+        // `under.txt` is named only if it saturated; it has 4 of 5.
+        let note = out.split("[per-file cap").nth(1).unwrap_or("");
+        assert!(
+            !note.contains("under.txt"),
+            "a file below the cap is not reported: {note}"
+        );
+    }
+
+    /// The `files` target has its own limit path, and it was silent too.
+    #[test]
+    fn the_file_glob_limit_says_how_many_it_withheld() {
+        let stdout: String = (0..100).map(|i| format!("/d/f{i}.txt\n")).collect();
+        let out = search_body(&stdout, "files", "*.txt", 3, "/d");
+        assert!(out.contains("showing the first 3 of more files"), "{out}");
+        assert_eq!(out.lines().filter(|l| l.starts_with("/d/")).count(), 3);
+    }
+
+    /// Searching ONE FILE makes rg drop the path prefix: rows arrive as
+    /// `line:content`, not `path:line:content`.
+    ///
+    /// The first cut of the per-file note split on `path:line:` and so
+    /// found nothing to count in exactly the case where the cap matters
+    /// most — every hit is in the one file you named. Verified against
+    /// the real binary: `needle` in a 200-hit file reported five rows
+    /// and no note.
+    #[test]
+    fn a_single_file_operand_still_reports_saturation() {
+        // rg's single-file shape: no path.
+        let stdout: String = (1..=5).map(|i| format!("{i}:needle\n")).collect();
+        let out = search_body(&stdout, "content", "needle", 50, "/d/one.txt");
+        assert!(
+            out.contains("per-file cap: 5 matching lines per file"),
+            "the cap must be reported for a single-file search: {out}"
+        );
+        assert!(
+            out.contains("/d/one.txt"),
+            "and it must name the file the caller passed: {out}"
+        );
+    }
+
+    /// The directory shape must still count per FILE, not lump every
+    /// row under one key.
+    #[test]
+    fn the_directory_shape_counts_each_file_separately() {
+        let mut stdout = String::new();
+        for i in 1..=5 {
+            stdout.push_str(&format!("/d/a.txt:{i}:needle\n"));
+        }
+        for i in 1..=2 {
+            stdout.push_str(&format!("/d/b.txt:{i}:needle\n"));
+        }
+        let out = search_body(&stdout, "content", "needle", 50, "/d");
+        let note = out.split("[per-file cap").nth(1).unwrap_or("");
+        assert!(note.contains("a.txt"), "{note}");
+        assert!(
+            !note.contains("b.txt"),
+            "b.txt has 2 of 5 and is not saturated: {note}"
+        );
+        assert!(
+            note.contains("1 file(s)"),
+            "exactly one file saturated: {note}"
+        );
+    }
+
+    /// A row that parses as neither shape is skipped, not counted as
+    /// part of some phantom file.
+    #[test]
+    fn an_unparseable_row_is_not_counted() {
+        assert_eq!(row_path("no colon at all", "/d"), None);
+        assert_eq!(row_path("/d/a.txt:notanumber:x", "/d"), None);
+        assert_eq!(
+            row_path("/d/a.txt:12:content", "/d").as_deref(),
+            Some("/d/a.txt")
+        );
+        assert_eq!(
+            row_path("12:content", "/d/one.txt").as_deref(),
+            Some("/d/one.txt")
+        );
+        // Content containing colons must not confuse the directory shape.
+        assert_eq!(
+            row_path("/d/a.txt:12:key: value", "/d").as_deref(),
+            Some("/d/a.txt")
+        );
+    }
 
     /// ripgrep exits 2 when it cannot read something — a root-owned
     /// build tree, a locked directory — and prints its findings on

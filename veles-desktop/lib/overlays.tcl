@@ -80,6 +80,7 @@ proc ::voverlay::open {which} {
         phone   { ::vphone::build $w }
         settings { ::vsettings::build $w }
         apps    { ::vapps::launcher $w }
+        platforms { ::vplatforms::build $w ; ::vplatforms::fill $w }
     }
 }
 

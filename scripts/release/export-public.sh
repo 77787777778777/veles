@@ -67,7 +67,8 @@ cp -a "$tmp"/. "$dest"/
 # The snapshot names the commit it was made from. The public tree has
 # commit ids of its own, so a published build reports a revision no
 # build of this tree can share; the build stamps this id beside its own
-# (crates/veles-frontends/build.rs) and the fleet's consistency check
-# compares builds by it (fleet_obs::consistency). The full id, one line.
+# (crates/veles-frontends/build.rs). The fleet reports this provenance
+# beside the revision; its release-consistency verdict compares versions.
+# The full id, one line.
 git -C "$root" rev-parse "$commit^{commit}" >"$dest/SNAPSHOT_OF"
 echo "export-public: written to $dest (SNAPSHOT_OF $(cut -c1-12 "$dest/SNAPSHOT_OF"))"

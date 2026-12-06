@@ -322,6 +322,8 @@ impl Scheduler {
                     .collect::<Vec<_>>();
                 self.fire_due(jobs, sem, now).await?;
                 self.maybe_dream(now).await;
+                self.maybe_delve_wake(now).await;
+                self.maybe_delve_daily_note(now);
                 return Ok(());
             }
         }
@@ -334,6 +336,8 @@ impl Scheduler {
             .collect::<Vec<_>>();
         self.fire_due(jobs, sem, now).await?;
         self.maybe_dream(now).await;
+        self.maybe_delve_wake(now).await;
+        self.maybe_delve_daily_note(now);
         Ok(())
     }
 
@@ -433,6 +437,297 @@ impl Scheduler {
                 Err(e) => tracing::error!("dream failed: {e:#}"),
             }
         });
+    }
+
+    /// T5: the Town's OWN wake — a scheduler entry kind, NOT a cron job
+    /// and NOT `run_session_wakeup_job` (that one runs with owner-class
+    /// privileges and no principal). This wakes `delve:town` AS
+    /// `delve:self`: the restricted allowlist principal, bounded by its
+    /// per-turn caps. Its turn text is a log line, never posted — only
+    /// `delve_post` publishes.
+    ///
+    /// Node-local duty: the Town lives on the node whose gateway holds
+    /// its session, so this fires whenever this process is up (like a
+    /// pinned cron), not behind the floating-job lease. The exactly-once
+    /// claim ledger plus the wake claim keep two ticks/processes from
+    /// double-firing one wake.
+    async fn maybe_delve_wake(self: &Arc<Self>, now: DateTime<Utc>) {
+        use crate::delve_wake as dw;
+        let cfg = crate::config::live();
+        let Some(a) = cfg
+            .surfaces
+            .get("delve")
+            .and_then(|r| r.autonomy.clone())
+            .filter(|a| a.enabled)
+        else {
+            return;
+        };
+        let sid = crate::delve_self::TOWN_SESSION;
+        let mut state = {
+            let store = self.store.lock_ok();
+            dw::load(&store, "delve")
+        };
+        // A pause stops own wakes; reads and the door keep working.
+        if state.paused {
+            return;
+        }
+        // Arm the FIRST wake of a fresh state, once, PERSISTENTLY. With
+        // neither a request nor a previous fire, next_wake_time anchors
+        // at `now` — so the due time slid forward on every tick and the
+        // first wake never fired (the rc3 live bug). Saving the armed
+        // time fixes it across later ticks, status reads and restarts.
+        if dw::arm_first_wake(&mut state, &a, now) {
+            let _ = dw::save(&self.store.lock_ok(), "delve", &state);
+        }
+        // Auto-pause: the day's token budget is spent. Checked before the
+        // turn so a spent budget never spends more.
+        {
+            let who = crate::delve_self::self_principal();
+            let acl = crate::acl::live_limits_config(&cfg.acl, &self.store);
+            let ceiling =
+                acl.limits
+                    .tokens_per_day_for_subject(who.role, &who.subject, &who.budget_key());
+            let spent = self
+                .store
+                .lock_ok()
+                .tokens_spent_since(&who.budget_key(), crate::agent::SPEND_WINDOW_SECS)
+                .unwrap_or(0);
+            if dw::budget_spent(spent, ceiling) {
+                let changed = dw::pause(&mut state, dw::PAUSE_BUDGET_SPENT);
+                // X2: the ONE shared commit — persist, alert, and push the
+                // pause to the plugin's write gate (turns AND writes stop).
+                let _ = dw::commit_pause_change(
+                    &self.store,
+                    &state,
+                    changed,
+                    "delve.pause",
+                    &format!(
+                        "Town paused: the day's token budget is spent ({}k of {}k). \
+                         The Town's turns and writes stop until it refills or /delve resume.",
+                        spent / 1000,
+                        ceiling / 1000
+                    ),
+                );
+                return;
+            }
+        }
+        // When is the next wake? None = the day cap is spent (retry next
+        // tick; the window rolls). A due time at/after now fires.
+        let Some(at) = dw::next_wake_time(&state, &a, now) else {
+            return;
+        };
+        if at > now {
+            return;
+        }
+        // The turns-per-hour brake (§4.5). The gateway claims this for
+        // inbound turns, but a self-wake bypasses the gateway, so the
+        // scheduler must claim it here too — otherwise delve:self's own
+        // wakes are exempt from the very budget the plan names. A refused
+        // claim means the hour's allowance is spent: stand down and retry
+        // next tick (the rolling window ages out). 0 = unlimited.
+        {
+            let who = crate::delve_self::self_principal();
+            let acl = crate::acl::live_limits_config(&cfg.acl, &self.store);
+            let rate =
+                acl.limits
+                    .turns_per_hour_for_subject(who.role, &who.subject, &who.budget_key());
+            let refused = self
+                .store
+                .lock_ok()
+                .claim_turn(&who.budget_key(), rate, crate::agent::TURN_RATE_WINDOW_SECS)
+                .unwrap_or(None);
+            if refused.is_some() {
+                tracing::info!("delve:town self-wake deferred: turns-per-hour allowance spent");
+                return;
+            }
+        }
+        // Exactly-once: claim this wake's slot. The slot is the due time
+        // itself, so a restart that re-reads the same due time does not
+        // fire twice.
+        let slot = format!("delvewake:delve:{}", at.to_rfc3339());
+        if !self.store.lock_ok().claim_inbound(&slot).unwrap_or(false) {
+            return;
+        }
+        // The wake claim serializes against completion-wakers and other
+        // ticks; if it is held, stand down (the slot is already claimed,
+        // but a concurrent waker owns the turn).
+        let Some(_claim) = crate::delegate::try_claim_wake(sid) else {
+            return;
+        };
+        // Busy under any surface → park, do not race. The Town's own
+        // event turns may be mid-flight; this wake retries next tick.
+        {
+            let store = self.store.lock_ok();
+            let busy = store
+                .runs_live(30)
+                .unwrap_or_default()
+                .iter()
+                .any(|r| r.session_id == sid);
+            if busy {
+                return;
+            }
+        }
+        // Record the fire BEFORE the turn (the anchor must not stay stale
+        // if the turn outruns the tick). Keep the streak intact here — a
+        // fire is only a SUCCESS once the turn lands; record_failure below
+        // bumps it otherwise. Resetting it here would erase every failure.
+        let reason = state.reason.clone();
+        state.last_wake = Some(now.to_rfc3339());
+        state.next_at = None;
+        state.reason = None;
+        let cutoff = now - chrono::Duration::hours(24);
+        state
+            .wakes
+            .retain(|s| DateTime::parse_from_rfc3339(s).is_ok_and(|t| t > cutoff));
+        state.wakes.push(now.to_rfc3339());
+        let _ = dw::save(&self.store.lock_ok(), "delve", &state);
+        tracing::info!(
+            "delve:town self-wake firing (reason: {})",
+            reason.as_deref().unwrap_or("default interval")
+        );
+        let outcome = self.run_delve_wake(sid, &a, reason.as_deref()).await;
+        // A failed wake bumps the streak; three in a row auto-pause. A
+        // success resets it (the fire only now counts as landed).
+        let mut st = dw::load(&self.store.lock_ok(), "delve");
+        if st.paused {
+            // The wake itself paused the Town (the no-usable-route
+            // auto-pause commits inside run_delve_wake). The pause already
+            // stops further wakes; counting this as a failed wake too would
+            // double-alert when the streak is at two, and resetting the
+            // streak would erase a genuine failure run. Leave the state as
+            // the pause committed it.
+            return;
+        }
+        if matches!(outcome, JobOutcome::Failed(_)) {
+            if dw::record_failure(&mut st) {
+                let changed = dw::pause(&mut st, dw::PAUSE_FAILED_WAKES);
+                // X2: the ONE shared commit — persist, alert, push the gate.
+                let _ = dw::commit_pause_change(
+                    &self.store,
+                    &st,
+                    changed,
+                    "delve.pause",
+                    "Town paused: three self-wakes failed in a row. The Town's turns and \
+                     writes stop; /delve resume to restart once the cause is fixed.",
+                );
+            } else {
+                let _ = dw::save(&self.store.lock_ok(), "delve", &st);
+            }
+        } else {
+            st.failed_wakes = 0;
+            let _ = dw::save(&self.store.lock_ok(), "delve", &st);
+        }
+    }
+
+    /// T5d: the daily owner note, once per calendar day (gateway machine
+    /// zone). Only when autonomy is enabled — a Town that never wakes
+    /// has nothing to report. The note is a desktop alert (and the ops
+    /// chat when configured), never a Town post.
+    fn maybe_delve_daily_note(self: &Arc<Self>, now: DateTime<Utc>) {
+        let cfg = crate::config::live();
+        let enabled = cfg
+            .surfaces
+            .get("delve")
+            .and_then(|r| r.autonomy.as_ref())
+            .is_some_and(|a| a.enabled);
+        if !enabled {
+            return;
+        }
+        let store = self.store.lock_ok();
+        crate::delve_wake::maybe_daily_note(&store, &cfg, now);
+    }
+
+    /// Run one self-driven turn in `delve:town` as `delve:self`. The
+    /// session is created if absent (the first wake), the autonomy route
+    /// applied, the principal bound (allowlist + per-turn caps), and the
+    /// turn run with the wake prompt. The reply is logged, never posted.
+    async fn run_delve_wake(
+        self: &Arc<Self>,
+        sid: &str,
+        a: &crate::config::SurfaceAutonomy,
+        reason: Option<&str>,
+    ) -> JobOutcome {
+        {
+            let store = self.store.lock_ok();
+            if let Err(e) = store.create_session(sid) {
+                return JobOutcome::Failed(anyhow!("town session create failed: {e}"));
+            }
+            let _ = store.set_title(sid, "delve:town (self-driven)");
+        }
+        let registry = Arc::new(tools::delve_wake_registry(self.store.clone(), sid));
+        // The live config, not the scheduler's birth snapshot: the owner
+        // may have edited the route/autonomy since the gateway started,
+        // and maybe_delve_wake already judged against live().
+        let agent = match Agent::new(
+            crate::config::live(),
+            self.hooks.clone(),
+            registry,
+            self.store.clone(),
+            sid.to_string(),
+        )
+        .map(|a| {
+            a.with_surface("delve")
+                .with_principal(crate::delve_self::self_principal())
+        }) {
+            Ok(a) => {
+                // The autonomy route (inherits the surface's where absent),
+                // then the quota fallbacks on top. A hand override stays.
+                a.apply_autonomy_route("delve");
+                // §4.5's third auto-pause, made real: no usable provider on
+                // the resolved route → pause the Town DIRECTLY with
+                // no-usable-route (the provider named), push the gate, alert
+                // the owner once, and open no turn. It used to return Failed,
+                // so the Town kept waking until the THIRD failure paused it
+                // under failed-wakes — hiding the cause. Silent, not Failed:
+                // the pause already stops further wakes, and counting it as a
+                // failure too would double-alert when the streak is at two.
+                let (provider, _model, _, _) = a.effective_model();
+                if provider.is_empty() || crate::config::live().provider(&provider).is_none() {
+                    let mut state = {
+                        let store = self.store.lock_ok();
+                        crate::delve_wake::load(&store, "delve")
+                    };
+                    let reason = format!("{}: {provider:?}", crate::delve_wake::PAUSE_NO_ROUTE);
+                    let changed = crate::delve_wake::pause(&mut state, &reason);
+                    let _ = crate::delve_wake::commit_pause_change(
+                        &self.store,
+                        &state,
+                        changed,
+                        "delve.pause",
+                        &format!(
+                            "Town paused: the model route has no usable provider ({provider:?}). \
+                             The Town's turns and writes stop; fix [surfaces.delve] (or /delve \
+                             model) and /delve resume to restart."
+                        ),
+                    );
+                    return JobOutcome::Silent;
+                }
+                a
+            }
+            Err(e) => return JobOutcome::Failed(anyhow!("town agent boot failed: {e}")),
+        };
+        let prompt = crate::delve_wake::wake_prompt(a, reason);
+        let mut history = self.store.lock_ok().load_history(sid).unwrap_or_default();
+        let turn = tokio::time::timeout(
+            Duration::from_secs(AGENT_JOB_TIMEOUT_SECS),
+            agent.run_turn(&mut history, &prompt, None, |_ev| {}),
+        )
+        .await;
+        match turn {
+            Ok(Ok(tr)) => {
+                // A self-driven turn's text is a LOG LINE, never posted.
+                let first = tr.reply.lines().next().unwrap_or("").trim();
+                tracing::info!("delve:town wake finished: {first}");
+                JobOutcome::Delivered {
+                    text: tr.reply,
+                    detail: format!("in session {sid} | local (self-wake, not posted)"),
+                }
+            }
+            Ok(Err(e)) => JobOutcome::Failed(anyhow!("town wake turn failed: {e:#}")),
+            Err(_) => JobOutcome::Failed(anyhow!(
+                "town wake timed out after {AGENT_JOB_TIMEOUT_SECS}s"
+            )),
+        }
     }
 
     /// Execute one claimed slot end-to-end and record bookkeeping.
@@ -2737,6 +3032,19 @@ mod b3a_cron_pins {
     /// A guard past its expiry is the suspended-laptop case.
     #[tokio::test]
     async fn cron_tick_skips_without_a_lease() {
+        // A tick also reads the PROCESS-global live config (the Town's
+        // wake and its daily note). Without a scratch home of its own this
+        // test read whatever config a concurrent Town test had written
+        // under the shared VELES_HOME — autonomy enabled — so its tick
+        // raised a `delve.daily` owner alert INTO that test's alert count
+        // (`recent().len() == before + 1` saw one too many; 3 of 15 runs of
+        // this module failed, and the full gate hit it once). The scratch
+        // home serialises this test with the Town tests on the env guard
+        // and gives it an empty config; the alert lock is taken in the
+        // Town tests' order (home first) so the count below is its own.
+        let (_home, _env) = crate::testenv::scratch_home();
+        let _lock = crate::owner_alert::test_lock_async().await;
+        let alerts_before = crate::owner_alert::recent().len();
         let dir = tempfile::tempdir().unwrap();
         let store = Arc::new(std::sync::Mutex::new(
             Store::open(&dir.path().join("c.db")).unwrap(),
@@ -2798,5 +3106,803 @@ mod b3a_cron_pins {
             n
         };
         assert!(claimed2 > 0, "ungated claims the due slot (sanity)");
+        // No Town is configured in this scratch home, so neither tick
+        // may have woken it or sent its daily note.
+        assert_eq!(
+            crate::owner_alert::recent().len(),
+            alerts_before,
+            "a tick with no Town configured raises no owner alert"
+        );
+    }
+
+    // ── T5: the Town's own self-wake ──
+
+    /// Write a config.toml into the scratch home so config::live() reads
+    /// the autonomy block, and invalidate the ACL cache.
+    fn town_config(url: &str, autonomy_extra: &str) {
+        // `enabled` is part of autonomy_extra so a caller can set it false
+        // without a duplicate key (a duplicate fails the parse and live()
+        // keeps the last good config).
+        let cfg = format!(
+            "[model]\nprovider = \"mock\"\ndefault = \"mock-model\"\n\n\
+             [[custom_providers]]\nname = \"mock\"\nbase_url = \"{url}\"\napi_mode = \"chat_completions\"\n\n\
+             [surfaces.delve]\nprovider = \"mock\"\nmodel = \"mock-model\"\n\n\
+             [surfaces.delve.autonomy]\n{autonomy_extra}\n"
+        );
+        std::fs::write(crate::config::config_dir().join("config.toml"), cfg).unwrap();
+        crate::acl::invalidate_live_config();
+    }
+
+    fn town_sched(store: Arc<std::sync::Mutex<Store>>) -> Arc<Scheduler> {
+        Scheduler::new(
+            store,
+            Arc::new(VelesConfig::default()),
+            crate::hooks::HookBus::new(None),
+            None,
+        )
+    }
+
+    /// A due self-wake fires delve:town AS delve:self (never the owner
+    /// path): the session is created, the turn runs, the reply is logged
+    /// not posted, and the fire is recorded. The principal published for
+    /// the session is the restricted self.
+    #[tokio::test]
+    async fn a_due_wake_runs_the_town_as_delve_self() {
+        let (_home, _env) = crate::testenv::scratch_home();
+        let _lock = crate::owner_alert::test_lock_async().await;
+        let dir = tempfile::tempdir().unwrap();
+        let store = Arc::new(std::sync::Mutex::new(
+            Store::open(&dir.path().join("state.db")).unwrap(),
+        ));
+        let reply = concat!(
+            "data: {\"choices\":[{\"delta\":{\"content\":\"read the town, nothing to post\"}}]}\n\n",
+            "data: [DONE]\n\n",
+        );
+        let (url, _cap) =
+            crate::providers::tests::sse_server_seq_capture(vec![reply.to_string()]).await;
+        town_config(&url, "enabled = true\ndefault_interval_minutes = 30\n");
+        // A request already due (in the past) → fires now.
+        {
+            let st = crate::delve_wake::WakeState {
+                next_at: Some((Utc::now() - chrono::Duration::minutes(5)).to_rfc3339()),
+                reason: Some("check the thread".into()),
+                ..Default::default()
+            };
+            crate::delve_wake::save(&store.lock_ok(), "delve", &st).unwrap();
+        }
+        let sched = town_sched(store.clone());
+        sched.maybe_delve_wake(Utc::now()).await;
+        assert!(store
+            .lock_ok()
+            .session_exists(crate::delve_self::TOWN_SESSION)
+            .unwrap());
+        let hist = store
+            .lock_ok()
+            .load_history(crate::delve_self::TOWN_SESSION)
+            .unwrap();
+        assert!(!hist.is_empty(), "the wake turn ran");
+        // The fire was recorded; the request consumed.
+        let st = crate::delve_wake::load(&store.lock_ok(), "delve");
+        assert!(st.last_wake.is_some());
+        assert!(st.next_at.is_none(), "the request was consumed");
+        assert_eq!(st.wakes.len(), 1);
+        assert!(!st.paused);
+        // The principal published for the session is the restricted self.
+        let who = crate::acl::session_principal(crate::delve_self::TOWN_SESSION).unwrap();
+        assert_eq!(who.subject, crate::delve_self::SELF_SUBJECT);
+        assert_ne!(who.role, crate::acl::Role::Owner, "never the owner path");
+    }
+
+    /// A paused Town does not wake; a disabled autonomy does not wake;
+    /// a future request does not wake yet.
+    #[tokio::test]
+    async fn paused_disabled_and_future_wakes_do_not_fire() {
+        let (_home, _env) = crate::testenv::scratch_home();
+        // Serialize with the other wake tests: maybe_delve_wake reads the
+        // process-global live config and can auto-pause (alert), so a
+        // concurrent wake test's config/alert otherwise leaks into this
+        // one's window (the b3a alert-count race).
+        let _lock = crate::owner_alert::test_lock_async().await;
+        let dir = tempfile::tempdir().unwrap();
+        let store = Arc::new(std::sync::Mutex::new(
+            Store::open(&dir.path().join("state.db")).unwrap(),
+        ));
+        let (url, _cap) = crate::providers::tests::sse_server_seq_capture(vec![]).await;
+        town_config(&url, "enabled = true\n");
+        let sched = town_sched(store.clone());
+        // Paused.
+        {
+            let mut st = crate::delve_wake::WakeState {
+                next_at: Some((Utc::now() - chrono::Duration::minutes(5)).to_rfc3339()),
+                ..Default::default()
+            };
+            crate::delve_wake::pause(&mut st, "owner pause");
+            crate::delve_wake::save(&store.lock_ok(), "delve", &st).unwrap();
+        }
+        sched.maybe_delve_wake(Utc::now()).await;
+        assert!(!store
+            .lock_ok()
+            .session_exists(crate::delve_self::TOWN_SESSION)
+            .unwrap());
+        // Resume, but the request is in the FUTURE.
+        {
+            let mut st = crate::delve_wake::load(&store.lock_ok(), "delve");
+            crate::delve_wake::resume(&mut st);
+            st.next_at = Some((Utc::now() + chrono::Duration::minutes(30)).to_rfc3339());
+            crate::delve_wake::save(&store.lock_ok(), "delve", &st).unwrap();
+        }
+        sched.maybe_delve_wake(Utc::now()).await;
+        assert!(!store
+            .lock_ok()
+            .session_exists(crate::delve_self::TOWN_SESSION)
+            .unwrap());
+        // Disabled autonomy: even a due request does not fire.
+        town_config(&url, "enabled = false\n");
+        {
+            let mut st = crate::delve_wake::load(&store.lock_ok(), "delve");
+            st.next_at = Some((Utc::now() - chrono::Duration::minutes(5)).to_rfc3339());
+            crate::delve_wake::save(&store.lock_ok(), "delve", &st).unwrap();
+        }
+        sched.maybe_delve_wake(Utc::now()).await;
+        assert!(!store
+            .lock_ok()
+            .session_exists(crate::delve_self::TOWN_SESSION)
+            .unwrap());
+    }
+
+    /// The day cap: once wakes_per_day fires are in the rolling window,
+    /// no further wake fires (next_wake_time returns None).
+    #[tokio::test]
+    async fn the_day_cap_stops_further_wakes() {
+        let (_home, _env) = crate::testenv::scratch_home();
+        let _lock = crate::owner_alert::test_lock_async().await;
+        let dir = tempfile::tempdir().unwrap();
+        let store = Arc::new(std::sync::Mutex::new(
+            Store::open(&dir.path().join("state.db")).unwrap(),
+        ));
+        let (url, _cap) = crate::providers::tests::sse_server_seq_capture(vec![]).await;
+        town_config(&url, "enabled = true\nwakes_per_day = 2\n");
+        let now = Utc::now();
+        {
+            let st = crate::delve_wake::WakeState {
+                next_at: Some((now - chrono::Duration::minutes(5)).to_rfc3339()),
+                wakes: vec![
+                    (now - chrono::Duration::hours(1)).to_rfc3339(),
+                    (now - chrono::Duration::hours(2)).to_rfc3339(),
+                ],
+                ..Default::default()
+            };
+            crate::delve_wake::save(&store.lock_ok(), "delve", &st).unwrap();
+        }
+        let sched = town_sched(store.clone());
+        sched.maybe_delve_wake(now).await;
+        assert!(
+            !store
+                .lock_ok()
+                .session_exists(crate::delve_self::TOWN_SESSION)
+                .unwrap(),
+            "the cap is spent — no wake"
+        );
+    }
+
+    /// The day's token budget spent → auto-pause before any turn, and
+    /// the owner is told. A due request does not spend more.
+    #[tokio::test]
+    async fn a_spent_budget_auto_pauses_the_town() {
+        let (_home, _env) = crate::testenv::scratch_home();
+        let _lock = crate::owner_alert::test_lock_async().await;
+        let dir = tempfile::tempdir().unwrap();
+        let store = Arc::new(std::sync::Mutex::new(
+            Store::open(&dir.path().join("state.db")).unwrap(),
+        ));
+        let (url, _cap) = crate::providers::tests::sse_server_seq_capture(vec![]).await;
+        // A tiny ceiling for delve:self, and spend past it.
+        let cfg = format!(
+            "[model]\nprovider = \"mock\"\ndefault = \"mock-model\"\n\n\
+             [[custom_providers]]\nname = \"mock\"\nbase_url = \"{url}\"\napi_mode = \"chat_completions\"\n\n\
+             [surfaces.delve]\nprovider = \"mock\"\nmodel = \"mock-model\"\n\n\
+             [surfaces.delve.autonomy]\nenabled = true\n\n\
+             [acl.limits.by_subject.\"delve:self\"]\ntokens_per_day = 1000\n"
+        );
+        std::fs::write(crate::config::config_dir().join("config.toml"), cfg).unwrap();
+        crate::acl::invalidate_live_config();
+        {
+            let st = store.lock_ok();
+            st.record_usage_for(
+                crate::delve_self::TOWN_SESSION,
+                Some(crate::delve_self::SELF_SUBJECT),
+                "mock",
+                "mock-model",
+                crate::store::CallTokens {
+                    prompt_tokens: 2000,
+                    completion_tokens: 0,
+                    ..Default::default()
+                },
+            )
+            .unwrap();
+            let ws = crate::delve_wake::WakeState {
+                next_at: Some((Utc::now() - chrono::Duration::minutes(5)).to_rfc3339()),
+                ..Default::default()
+            };
+            crate::delve_wake::save(&st, "delve", &ws).unwrap();
+        }
+        let before = crate::owner_alert::recent().len();
+        // F1 probe (B's core review): the shared store lock must be FREE
+        // while the budget auto-pause's write-gate push runs. RED on the
+        // current code: the commit is passed a temporary guard.
+        let free = Arc::new(std::sync::Mutex::new(Vec::<bool>::new()));
+        let (s, f) = (store.clone(), free.clone());
+        crate::services::register(
+            crate::services::ServiceDecl {
+                name: "delve.write_gate".into(),
+                description: "probe: try_lock the shared store during the push".into(),
+                cap: Some(crate::services::SERVICE_CAP_ANY.into()),
+            },
+            crate::services::handler(move |_p, _cx| {
+                let (s, f) = (s.clone(), f.clone());
+                async move {
+                    let was_free = s.try_lock_ok().is_some();
+                    f.lock().unwrap().push(was_free);
+                    Ok(serde_json::Value::Null)
+                }
+            }),
+        )
+        .expect("probe gate");
+        let sched = town_sched(store.clone());
+        sched.maybe_delve_wake(Utc::now()).await;
+        let st = crate::delve_wake::load(&store.lock_ok(), "delve");
+        assert!(st.paused, "the spent budget pauses");
+        assert_eq!(
+            free.lock().unwrap().as_slice(),
+            &[true],
+            "the budget auto-pause must leave the shared store lock free during the push"
+        );
+        crate::services::withdraw("delve.write_gate");
+        assert_eq!(
+            st.pause_reason.as_deref(),
+            Some(crate::delve_wake::PAUSE_BUDGET_SPENT)
+        );
+        assert!(
+            !store
+                .lock_ok()
+                .session_exists(crate::delve_self::TOWN_SESSION)
+                .unwrap(),
+            "no turn ran on a spent budget"
+        );
+        assert_eq!(crate::owner_alert::recent().len(), before + 1);
+    }
+
+    /// Three failed wakes in a row auto-pause; the owner is told. A
+    /// failing provider (connection refused) makes each wake fail.
+    #[tokio::test]
+    async fn three_failed_wakes_auto_pause() {
+        let (_home, _env) = crate::testenv::scratch_home();
+        let _lock = crate::owner_alert::test_lock_async().await;
+        let dir = tempfile::tempdir().unwrap();
+        let store = Arc::new(std::sync::Mutex::new(
+            Store::open(&dir.path().join("state.db")).unwrap(),
+        ));
+        // A provider whose port refuses connections → every turn fails.
+        town_config("http://127.0.0.1:1/v1", "enabled = true\n");
+        let sched = town_sched(store.clone());
+        let before = crate::owner_alert::recent().len();
+        // F1 probe (B's core review): the shared store lock must be FREE
+        // while the failed-streak auto-pause's write-gate push runs.
+        let free = Arc::new(std::sync::Mutex::new(Vec::<bool>::new()));
+        let (s, f) = (store.clone(), free.clone());
+        crate::services::register(
+            crate::services::ServiceDecl {
+                name: "delve.write_gate".into(),
+                description: "probe: try_lock the shared store during the push".into(),
+                cap: Some(crate::services::SERVICE_CAP_ANY.into()),
+            },
+            crate::services::handler(move |_p, _cx| {
+                let (s, f) = (s.clone(), f.clone());
+                async move {
+                    let was_free = s.try_lock_ok().is_some();
+                    f.lock().unwrap().push(was_free);
+                    Ok(serde_json::Value::Null)
+                }
+            }),
+        )
+        .expect("probe gate");
+        for i in 0..3 {
+            {
+                let st = store.lock_ok();
+                let mut ws = crate::delve_wake::load(&st, "delve");
+                ws.next_at = Some((Utc::now() - chrono::Duration::minutes(5)).to_rfc3339());
+                crate::delve_wake::save(&st, "delve", &ws).unwrap();
+            }
+            sched.maybe_delve_wake(Utc::now()).await;
+            let ws = crate::delve_wake::load(&store.lock_ok(), "delve");
+            if i < 2 {
+                assert!(!ws.paused, "not paused after {} failures", i + 1);
+                assert_eq!(ws.failed_wakes, (i + 1) as u32);
+            } else {
+                assert!(ws.paused, "paused after three");
+                assert_eq!(
+                    ws.pause_reason.as_deref(),
+                    Some(crate::delve_wake::PAUSE_FAILED_WAKES)
+                );
+            }
+        }
+        assert_eq!(
+            free.lock().unwrap().as_slice(),
+            &[true],
+            "the streak auto-pause must leave the shared store lock free during the push"
+        );
+        crate::services::withdraw("delve.write_gate");
+        assert_eq!(crate::owner_alert::recent().len(), before + 1);
+    }
+
+    /// §4.5's THIRD auto-pause, made real: a wake whose resolved route
+    /// names no configured provider pauses the Town DIRECTLY with
+    /// `no-usable-route` (the provider named in the reason), pushes
+    /// paused=true to the plugin's write gate, alerts the owner ONCE, and
+    /// opens no turn. RED on the current code: the no-provider case only
+    /// returns JobOutcome::Failed, so the Town keeps waking (and failing)
+    /// until the THIRD one pauses it under `failed-wakes` — hiding the
+    /// cause from the owner. The pause must not also count as a failed
+    /// wake (that would double-alert when the streak is already at two).
+    #[tokio::test]
+    async fn a_wake_with_no_usable_route_pauses_the_town_directly() {
+        let (_home, _env) = crate::testenv::scratch_home();
+        let _lock = crate::owner_alert::test_lock_async().await;
+        let dir = tempfile::tempdir().unwrap();
+        let store = Arc::new(std::sync::Mutex::new(
+            Store::open(&dir.path().join("state.db")).unwrap(),
+        ));
+        // The Town session carries a HAND override naming a provider that
+        // is no longer configured (the owner set it, then it was removed).
+        // effective_routes uses the override's provider without re-validating
+        // it, and the hand guard keeps apply_autonomy_route from replacing it
+        // — so the resolved route names no usable provider. (A ghost SURFACE
+        // route would not reach here: apply_route_fields warns and keeps the
+        // usable base route, agent.rs:1727.)
+        let cfg = "[model]\nprovider = \"mock\"\ndefault = \"mock-model\"\n\n\
+             [[custom_providers]]\nname = \"mock\"\nbase_url = \"http://127.0.0.1:1/v1\"\napi_mode = \"chat_completions\"\n\n\
+             [surfaces.delve]\nprovider = \"mock\"\nmodel = \"mock-model\"\n\n\
+             [surfaces.delve.autonomy]\nenabled = true\n";
+        std::fs::write(crate::config::config_dir().join("config.toml"), cfg).unwrap();
+        crate::acl::invalidate_live_config();
+        {
+            let st = store.lock_ok();
+            st.override_replace_with_origin(
+                crate::delve_self::TOWN_SESSION,
+                Some("ghost-provider"),
+                Some("ghost-model"),
+                None,
+                Some("hand"),
+            )
+            .unwrap();
+            let ws = crate::delve_wake::WakeState {
+                next_at: Some((Utc::now() - chrono::Duration::minutes(5)).to_rfc3339()),
+                // A streak of two: the no-route pause must NOT bump it to
+                // three and fire the failed-wakes alert on top.
+                failed_wakes: 2,
+                ..Default::default()
+            };
+            crate::delve_wake::save(&st, "delve", &ws).unwrap();
+        }
+        // The write-gate probe: records the push, try_locks the store (F1).
+        let seen = Arc::new(std::sync::Mutex::new(Vec::<(bool, String)>::new()));
+        let free = Arc::new(std::sync::Mutex::new(Vec::<bool>::new()));
+        let (s, f, st) = (seen.clone(), free.clone(), store.clone());
+        crate::services::register(
+            crate::services::ServiceDecl {
+                name: "delve.write_gate".into(),
+                description: "probe: the no-route pause push".into(),
+                cap: Some(crate::services::SERVICE_CAP_ANY.into()),
+            },
+            crate::services::handler(move |p, _cx| {
+                let (s, f, st) = (s.clone(), f.clone(), st.clone());
+                async move {
+                    let paused = p.get("paused").and_then(|v| v.as_bool()).unwrap_or(false);
+                    let reason = p
+                        .get("reason")
+                        .and_then(|v| v.as_str())
+                        .unwrap_or("")
+                        .to_string();
+                    s.lock().unwrap().push((paused, reason));
+                    f.lock().unwrap().push(st.try_lock_ok().is_some());
+                    Ok(serde_json::Value::Null)
+                }
+            }),
+        )
+        .expect("probe gate");
+        let before = crate::owner_alert::recent().len();
+        let sched = town_sched(store.clone());
+        sched.maybe_delve_wake(Utc::now()).await;
+        let ws = crate::delve_wake::load(&store.lock_ok(), "delve");
+        assert!(ws.paused, "the no-route wake pauses the Town directly");
+        let reason = ws.pause_reason.as_deref().unwrap_or("");
+        assert!(
+            reason.starts_with(crate::delve_wake::PAUSE_NO_ROUTE),
+            "the reason is no-usable-route, not failed-wakes: {reason}"
+        );
+        assert!(
+            reason.contains("ghost-provider"),
+            "the reason names the provider: {reason}"
+        );
+        assert_eq!(
+            ws.failed_wakes, 2,
+            "the pause does not also count as a failed wake"
+        );
+        assert_eq!(
+            seen.lock().unwrap().as_slice(),
+            &[(true, reason.to_string())],
+            "the pause pushed paused=true to the plugin's write gate"
+        );
+        assert_eq!(
+            free.lock().unwrap().as_slice(),
+            &[true],
+            "the push leaves the shared store lock free (F1)"
+        );
+        assert_eq!(
+            crate::owner_alert::recent().len(),
+            before + 1,
+            "ONE alert (the no-route pause), not a second failed-wakes one"
+        );
+        // No TURN ran: the session row is created at the top of
+        // run_delve_wake (before the route check), so the proof is an empty
+        // history, not session_exists (the same check a_due_wake uses).
+        let hist = store
+            .lock_ok()
+            .load_history(crate::delve_self::TOWN_SESSION)
+            .unwrap();
+        assert!(
+            hist.is_empty(),
+            "no turn opened on a route with no usable provider"
+        );
+        crate::services::withdraw("delve.write_gate");
+    }
+
+    /// The other half: a resume followed by a FIXED route lets the next
+    /// wake run. The pause is a state, not a life sentence — the owner
+    /// repairs the route, resumes, and the Town wakes again.
+    #[tokio::test]
+    async fn a_resume_and_a_fixed_route_let_the_next_wake_run() {
+        let (_home, _env) = crate::testenv::scratch_home();
+        let _lock = crate::owner_alert::test_lock_async().await;
+        let dir = tempfile::tempdir().unwrap();
+        let store = Arc::new(std::sync::Mutex::new(
+            Store::open(&dir.path().join("state.db")).unwrap(),
+        ));
+        let reply = concat!(
+            "data: {\"choices\":[{\"delta\":{\"content\":\"route fixed, reading the town\"}}]}\n\n",
+            "data: [DONE]\n\n",
+        );
+        let (url, _cap) =
+            crate::providers::tests::sse_server_seq_capture(vec![reply.to_string()]).await;
+        // Start paused under no-usable-route, with a due request waiting.
+        town_config(&url, "enabled = true\n");
+        {
+            let st = store.lock_ok();
+            let mut ws = crate::delve_wake::WakeState {
+                next_at: Some((Utc::now() - chrono::Duration::minutes(5)).to_rfc3339()),
+                failed_wakes: 2,
+                ..Default::default()
+            };
+            crate::delve_wake::pause(&mut ws, "no-usable-route: ghost-provider");
+            crate::delve_wake::save(&st, "delve", &ws).unwrap();
+        }
+        let sched = town_sched(store.clone());
+        // Paused: the due wake does not fire.
+        sched.maybe_delve_wake(Utc::now()).await;
+        assert!(
+            !store
+                .lock_ok()
+                .session_exists(crate::delve_self::TOWN_SESSION)
+                .unwrap(),
+            "a paused Town does not wake"
+        );
+        // The owner resumes (the route is already fixed in config).
+        {
+            let st = store.lock_ok();
+            let mut ws = crate::delve_wake::load(&st, "delve");
+            let changed = crate::delve_wake::resume(&mut ws);
+            assert!(changed);
+            crate::delve_wake::save(&st, "delve", &ws).unwrap();
+        }
+        sched.maybe_delve_wake(Utc::now()).await;
+        let ws = crate::delve_wake::load(&store.lock_ok(), "delve");
+        assert!(!ws.paused, "still resumed");
+        assert_eq!(ws.failed_wakes, 0, "the successful wake reset the streak");
+        assert!(
+            store
+                .lock_ok()
+                .session_exists(crate::delve_self::TOWN_SESSION)
+                .unwrap(),
+            "the next wake ran on the fixed route"
+        );
+        let hist = store
+            .lock_ok()
+            .load_history(crate::delve_self::TOWN_SESSION)
+            .unwrap();
+        assert!(!hist.is_empty(), "the wake turn ran");
+    }
+
+    /// The turns-per-hour brake applies to a self-wake too (§4.5): the
+    /// gateway claims it for inbound turns, but the wake bypasses the
+    /// gateway, so the scheduler claims it. With the hour's allowance
+    /// spent, a due wake stands down (no turn, no fire recorded).
+    #[tokio::test]
+    async fn a_self_wake_claims_the_turns_per_hour_brake() {
+        let (_home, _env) = crate::testenv::scratch_home();
+        let _lock = crate::owner_alert::test_lock_async().await;
+        let dir = tempfile::tempdir().unwrap();
+        let store = Arc::new(std::sync::Mutex::new(
+            Store::open(&dir.path().join("state.db")).unwrap(),
+        ));
+        let (url, _cap) = crate::providers::tests::sse_server_seq_capture(vec![]).await;
+        // One turn per hour for delve:self.
+        let cfg = format!(
+            "[model]\nprovider = \"mock\"\ndefault = \"mock-model\"\n\n\
+             [[custom_providers]]\nname = \"mock\"\nbase_url = \"{url}\"\napi_mode = \"chat_completions\"\n\n\
+             [surfaces.delve]\nprovider = \"mock\"\nmodel = \"mock-model\"\n\n\
+             [surfaces.delve.autonomy]\nenabled = true\n\n\
+             [acl.limits.by_subject.\"delve:self\"]\nturns_per_hour = 1\n"
+        );
+        std::fs::write(crate::config::config_dir().join("config.toml"), cfg).unwrap();
+        crate::acl::invalidate_live_config();
+        // Spend the hour's allowance directly (as an inbound turn would).
+        {
+            let who = crate::delve_self::self_principal();
+            let claimed = store
+                .lock_ok()
+                .claim_turn(&who.budget_key(), 1, crate::agent::TURN_RATE_WINDOW_SECS)
+                .unwrap();
+            assert!(claimed.is_none(), "the first claim is allowed");
+        }
+        {
+            let st = store.lock_ok();
+            let ws = crate::delve_wake::WakeState {
+                next_at: Some((Utc::now() - chrono::Duration::minutes(5)).to_rfc3339()),
+                ..Default::default()
+            };
+            crate::delve_wake::save(&st, "delve", &ws).unwrap();
+        }
+        let sched = town_sched(store.clone());
+        sched.maybe_delve_wake(Utc::now()).await;
+        // The allowance is spent: no turn ran, no fire recorded.
+        assert!(
+            !store
+                .lock_ok()
+                .session_exists(crate::delve_self::TOWN_SESSION)
+                .unwrap(),
+            "the brake defers the wake"
+        );
+        let ws = crate::delve_wake::load(&store.lock_ok(), "delve");
+        assert!(ws.last_wake.is_none(), "no fire recorded under the brake");
+        assert!(
+            ws.next_at.is_some(),
+            "the request is kept for the next tick"
+        );
+    }
+
+    /// The rc3 first-wake bug, driven through the SCHEDULER over ticks: on
+    /// a fresh state the due time slid to now+6h every tick, so the wake
+    /// never came due. Arming once fixes the anchor; a restart (a fresh
+    /// scheduler + a re-read of the store) keeps it; at t0+6h it fires
+    /// exactly once. RED on 918e0b39: nothing armed, so t0+6h saw
+    /// now+6h again and never fired.
+    #[tokio::test]
+    async fn a_fresh_state_arms_once_and_fires_at_the_fixed_time() {
+        let (_home, _env) = crate::testenv::scratch_home();
+        let _lock = crate::owner_alert::test_lock_async().await;
+        let dir = tempfile::tempdir().unwrap();
+        let store = Arc::new(std::sync::Mutex::new(
+            Store::open(&dir.path().join("state.db")).unwrap(),
+        ));
+        let reply = concat!(
+            "data: {\"choices\":[{\"delta\":{\"content\":\"first wake, read the town\"}}]}\n\n",
+            "data: [DONE]\n\n",
+        );
+        let (url, _cap) =
+            crate::providers::tests::sse_server_seq_capture(vec![reply.to_string()]).await;
+        town_config(&url, "enabled = true\n");
+        let t0 = Utc::now();
+        let sched = town_sched(store.clone());
+        // t0: a fresh state arms next_at = t0+6h and PERSISTS it.
+        sched.maybe_delve_wake(t0).await;
+        let armed = crate::delve_wake::load(&store.lock_ok(), "delve").next_at;
+        assert!(armed.is_some(), "the first tick arms a fixed time");
+        assert!(
+            !store
+                .lock_ok()
+                .session_exists(crate::delve_self::TOWN_SESSION)
+                .unwrap(),
+            "arming is not a fire"
+        );
+        // t0+1min and t0+5h: not due, and the anchor does NOT slide.
+        for mins in [1, 5 * 60] {
+            sched
+                .maybe_delve_wake(t0 + chrono::Duration::minutes(mins))
+                .await;
+            let st = crate::delve_wake::load(&store.lock_ok(), "delve");
+            assert_eq!(st.next_at, armed, "the anchor is fixed across ticks");
+            assert!(st.last_wake.is_none(), "not due yet");
+        }
+        // A "restart": a fresh scheduler reading the same store at t0+5h.
+        let sched2 = town_sched(store.clone());
+        sched2
+            .maybe_delve_wake(t0 + chrono::Duration::minutes(5 * 60))
+            .await;
+        assert_eq!(
+            crate::delve_wake::load(&store.lock_ok(), "delve").next_at,
+            armed,
+            "a restart keeps the armed time"
+        );
+        // t0+6h: DUE — fires exactly once.
+        let due = t0 + chrono::Duration::hours(6);
+        sched2.maybe_delve_wake(due).await;
+        assert!(
+            store
+                .lock_ok()
+                .session_exists(crate::delve_self::TOWN_SESSION)
+                .unwrap(),
+            "the first wake fired at the fixed time"
+        );
+        let st = crate::delve_wake::load(&store.lock_ok(), "delve");
+        assert_eq!(st.wakes.len(), 1, "exactly one fire");
+        assert!(st.last_wake.is_some());
+        assert!(st.next_at.is_none(), "the armed request was consumed");
+        // A second tick at the same instant does not fire again.
+        sched2.maybe_delve_wake(due).await;
+        assert_eq!(
+            crate::delve_wake::load(&store.lock_ok(), "delve")
+                .wakes
+                .len(),
+            1,
+            "exactly once"
+        );
+    }
+
+    /// The rc3 wake-registry bug, end to end: a fresh state, the wake
+    /// fires, the stub model calls delve_read by name, and the call LANDS
+    /// on the registered module tool (not "Unknown deferred tool"). The
+    /// request body must carry delve_read in the model-facing schema.
+    #[tokio::test]
+    async fn a_first_wake_can_call_a_town_tool_by_name() {
+        use serde_json::Value;
+        let (_home, _env) = crate::testenv::scratch_home();
+        let _lock = crate::owner_alert::test_lock_async().await;
+        // The module tool, registered the way the plugin registers it.
+        struct StubRead;
+        #[async_trait::async_trait]
+        impl crate::tools::Tool for StubRead {
+            fn name(&self) -> &str {
+                "delve_read"
+            }
+            fn description(&self) -> &str {
+                "stub Town read"
+            }
+            fn schema(&self) -> Value {
+                serde_json::json!({"type": "object", "properties": {"action": {"type": "string"}}})
+            }
+            async fn call(&self, args: Value) -> String {
+                format!("STUB-READ-LANDED:{}", args["action"].as_str().unwrap_or(""))
+            }
+        }
+        let owner = "module:first-wake-e2e";
+        let prev = crate::lifecycle::thread_owner();
+        crate::lifecycle::set_thread_owner(owner);
+        crate::tools::register_global_tool(Arc::new(StubRead));
+        crate::acl::declare_self_gated("delve_read");
+        crate::lifecycle::clear_thread_owner_for_test(prev);
+
+        let dir = tempfile::tempdir().unwrap();
+        let store = Arc::new(std::sync::Mutex::new(
+            Store::open(&dir.path().join("state.db")).unwrap(),
+        ));
+        // Round 1: the model calls delve_read directly. Round 2: it logs.
+        let round1 = concat!(
+            r#"data: {"choices":[{"delta":{"role":"assistant"}}]}"#,
+            "\n\n",
+            r#"data: {"choices":[{"delta":{"tool_calls":[{"index":0,"id":"c1","function":{"name":"delve_read","arguments":"{\"action\":\"notifications\"}"}}]}}]}"#,
+            "\n\n",
+            "data: [DONE]\n\n",
+        )
+        .to_string();
+        let round2 = concat!(
+            "data: {\"choices\":[{\"delta\":{\"content\":\"read the notifications, nothing to post\"}}]}\n\n",
+            "data: [DONE]\n\n",
+        )
+        .to_string();
+        let (url, cap) =
+            crate::providers::tests::sse_server_seq_capture(vec![round1, round2]).await;
+        town_config(&url, "enabled = true\ndefault_interval_minutes = 30\n");
+        // A request already due → fires now (the first-wake path).
+        {
+            let st = crate::delve_wake::WakeState {
+                next_at: Some((Utc::now() - chrono::Duration::minutes(5)).to_rfc3339()),
+                ..Default::default()
+            };
+            crate::delve_wake::save(&store.lock_ok(), "delve", &st).unwrap();
+        }
+        let sched = town_sched(store.clone());
+        sched.maybe_delve_wake(Utc::now()).await;
+        // The turn ran two rounds: the tool call happened. The tool result
+        // is a role="tool" message whose content is the stub's answer.
+        let hist = store
+            .lock_ok()
+            .load_history(crate::delve_self::TOWN_SESSION)
+            .unwrap();
+        let joined: String = hist
+            .iter()
+            .map(|m| m.content.clone())
+            .collect::<Vec<_>>()
+            .join("\n");
+        assert!(
+            joined.contains("STUB-READ-LANDED:notifications"),
+            "the delve_read call reached the module tool: {joined}"
+        );
+        // The model-facing schema carried delve_read (resident, not deferred).
+        let bodies = cap.lock().unwrap();
+        assert!(
+            bodies.iter().any(|b| b.contains("\"delve_read\"")),
+            "delve_read is in the request's tool schema"
+        );
+        crate::tools::purge_owner_tools(Some(owner));
+        crate::acl::purge_owner_self_gated(Some(owner));
+    }
+
+    /// The autonomous wake's final text is a SUMMARY and must never be
+    /// posted: the wake runs as delve:self with no delivery, so nothing
+    /// reaches the outbound bus (the adapter's deliver_reply is never
+    /// called for a wake). A due wake fires, the turn lands in the
+    /// transcript, and the delve outbound channel stays empty.
+    #[tokio::test]
+    async fn a_wake_turns_final_text_is_never_posted() {
+        let (_home, _env) = crate::testenv::scratch_home();
+        let _lock = crate::owner_alert::test_lock_async().await;
+        let dir = tempfile::tempdir().unwrap();
+        let store = Arc::new(std::sync::Mutex::new(
+            Store::open(&dir.path().join("state.db")).unwrap(),
+        ));
+        let reply = concat!(
+            "data: {\"choices\":[{\"delta\":{\"content\":\"read the town, nothing to post\"}}]}\n\n",
+            "data: [DONE]\n\n",
+        );
+        let (url, _cap) =
+            crate::providers::tests::sse_server_seq_capture(vec![reply.to_string()]).await;
+        town_config(&url, "enabled = true\ndefault_interval_minutes = 30\n");
+        // A request already due → fires now.
+        {
+            let st = crate::delve_wake::WakeState {
+                next_at: Some((Utc::now() - chrono::Duration::minutes(5)).to_rfc3339()),
+                ..Default::default()
+            };
+            crate::delve_wake::save(&store.lock_ok(), "delve", &st).unwrap();
+        }
+        // A bus with a delve outbound channel: if the wake posted its final
+        // text, it would land here.
+        let (itx, _irx) = tokio::sync::mpsc::unbounded_channel();
+        let (otx, mut orx) = tokio::sync::mpsc::unbounded_channel();
+        let bus = crate::bus::GatewayBus {
+            inbound: itx,
+            outbound: Arc::new(std::sync::Mutex::new(std::collections::HashMap::new())),
+            last_chat: Arc::new(std::sync::Mutex::new(std::collections::HashMap::new())),
+            state_path: dir.path().join("gateway-state.json"),
+        };
+        bus.register_outbound("delve", otx);
+        let sched = Scheduler::new(
+            store.clone(),
+            Arc::new(VelesConfig::default()),
+            crate::hooks::HookBus::new(None),
+            Some(bus),
+        );
+        sched.maybe_delve_wake(Utc::now()).await;
+        // The turn ran (the transcript has it) …
+        let hist = store
+            .lock_ok()
+            .load_history(crate::delve_self::TOWN_SESSION)
+            .unwrap();
+        assert!(!hist.is_empty(), "the wake turn ran");
+        // … but nothing was delivered to the delve adapter.
+        assert!(
+            orx.try_recv().is_err(),
+            "the wake's final text is never posted"
+        );
     }
 }

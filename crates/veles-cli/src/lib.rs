@@ -16,6 +16,7 @@
 use veles_runtime::veles_core;
 use veles_runtime::veles_frontends;
 
+pub mod delve;
 pub mod extapi;
 #[cfg(unix)]
 pub mod modulehosttest;
@@ -371,6 +372,12 @@ fn run_gateway_inner() -> anyhow::Result<()> {
         // first caller finds them.
         if let Err(e) = veles_core::vision::register_service() {
             tracing::warn!("vision.describe: {e}");
+        }
+        // The Town's autonomy services (delve.alert, delve.pause,
+        // delve.autonomy_state) — A's T3/T4 callers find them before the
+        // first event, and the plugin's boot-pull finds autonomy_state.
+        if let Err(e) = veles_core::delve_wake::register_services() {
+            tracing::warn!("delve services: {e}");
         }
 
         // Process plugins (PLAN-plugins-installer.md): each instance a

@@ -58,6 +58,7 @@ package require msgcat
 ::msgcat::mcset th {%1$s is set to something this box cannot edit (%2$s)} {%1$s ตั้งค่าเป็นสิ่งที่เครื่องนี้แก้ไม่ได้ (%2$s)}
 ::msgcat::mcset th {%1$s is unreachable: %2$s} {%1$s เชื่อมต่อไม่ได้: %2$s}
 ::msgcat::mcset th {%1$s is up, but its node binding is wrong: %2$s} {%1$s ทำงานอยู่ แต่การผูกกับโหนดผิด: %2$s}
+::msgcat::mcset th {%1$s left this hour · %2$s left today · reactions: %3$s left this hour} {เหลือ %1$s ครั้งในชั่วโมงนี้ · เหลือ %2$s ครั้งวันนี้ · รีแอ็กชัน: เหลือ %3$s ครั้งในชั่วโมงนี้}
 ::msgcat::mcset th {%1$s not compared: %2$s} {ไม่ได้เปรียบเทียบ %1$s: %2$s}
 ::msgcat::mcset th {%1$s of %2$s characters} {%1$s จาก %2$s ตัวอักษร}
 ::msgcat::mcset th {%1$s of %2$s sessions} {%1$s จาก %2$s เซสชัน}
@@ -365,6 +366,7 @@ package require msgcat
 ::msgcat::mcset th {Delete trigger %s?} {ลบทริกเกอร์ %s?}
 ::msgcat::mcset th {Delete user} ลบผู้ใช้
 ::msgcat::mcset th {Delete workspace?} ลบเวิร์กสเปซ?
+::msgcat::mcset th Delvetown Delvetown
 ::msgcat::mcset th Deop {ถอด op}
 ::msgcat::mcset th {Deployment consistency unknown: %s node(s) could not be compared.} {ไม่ทราบความสอดคล้องของการติดตั้งใช้งาน: เปรียบเทียบ %s โหนดไม่ได้}
 ::msgcat::mcset th {Deployment consistency: not checked yet (Drift… compares every node).} {ความสอดคล้องของการติดตั้งใช้งาน: ยังไม่ได้ตรวจ (Drift… เปรียบเทียบทุกโหนด)}
@@ -703,6 +705,7 @@ package require msgcat
 ::msgcat::mcset th Paste วาง
 ::msgcat::mcset th {Paste the API key below: it goes into the encrypted vault on the gateway's machine, never into config.toml, and the agent can use it without ever seeing it.} {วางคีย์ API ด้านล่าง: คีย์จะเข้าไปอยู่ในตู้นิรภัยที่เข้ารหัสบนเครื่องของเกตเวย์ ไม่มีวันเข้าไปใน config.toml และเอเจนต์ใช้มันได้โดยไม่เคยเห็นมันเลย}
 ::msgcat::mcset th {Paste the code instead} วางโค้ดแทน
+::msgcat::mcset th {Pause Town} {หยุด Town ชั่วคราว}
 ::msgcat::mcset th {Pause scheduler} หยุดตัวจัดคิวชั่วคราว
 ::msgcat::mcset th {Peek (C-c C-p)} {ดูตัวอย่าง (C-c C-p)}
 ::msgcat::mcset th {Peek definition} ดูนิยามแบบเร็ว
@@ -713,6 +716,7 @@ package require msgcat
 ::msgcat::mcset th {Phones made by %s also stop apps on their own. In veles' app settings, let it start by itself and run in the background.} {โทรศัพท์ของ %s ยังหยุดแอปเองด้วย ในการตั้งค่าแอปของ veles ให้อนุญาตให้เริ่มทำงานเองและทำงานเบื้องหลัง}
 ::msgcat::mcset th {Pin / unpin} {ปักหมุด / เลิกปักหมุด}
 ::msgcat::mcset th {Pin to home screen} ปักหมุดไว้ที่หน้าจอหลัก
+::msgcat::mcset th Platforms แพลตฟอร์ม
 ::msgcat::mcset th {Plugin author guide} {คู่มือผู้เขียน plugin}
 ::msgcat::mcset th {Plugin history} {ประวัติ plugin}
 ::msgcat::mcset th Plugins Plugins
@@ -811,6 +815,7 @@ package require msgcat
 ::msgcat::mcset th {Restore selected} กู้คืนที่เลือกไว้
 ::msgcat::mcset th {Restore this commit} กู้คืนคอมมิตนี้
 ::msgcat::mcset th {Restore this revision} กู้คืนรีวิชันนี้
+::msgcat::mcset th {Resume Town} {ทำ Town ต่อ}
 ::msgcat::mcset th {Resume scheduler} เรียกตัวจัดคิวต่อ
 ::msgcat::mcset th {Resume unfinished operation} ดำเนินการต่อจากที่ค้างไว้
 ::msgcat::mcset th Revert ย้อนกลับ
@@ -1002,7 +1007,7 @@ package require msgcat
 ::msgcat::mcset th {The editor opens gateway files, including remote instances, and runs the language server for the file's language on the gateway: typescript-language-server (TypeScript and JavaScript), rust-analyzer (a Rust plugin crate or module), clangd (C), racket-langserver, a Common Lisp server, and tcl-lsp for Tcl where the gateway has it (the Linux packages of veles ship it). Hover, go to definition, completion and live diagnostics work for every language the gateway has a server for; when it has none, the editor says which program to install there and keeps syntax highlighting. Check runs the matching checker on the gateway: tsc --noEmit, node --check, cargo check, clang -fsyntax-only, the Racket and Lisp readers, and for Tcl the engine's own tclsh (a completeness check, or tcl-lsp's lint where installed). Save, reload in Manage extensions, and test the extension without publishing local state.} {ตัวแก้ไขเปิดไฟล์ของเกตเวย์ รวมถึงอินสแตนซ์ระยะไกล และรันเซิร์ฟเวอร์ภาษาสำหรับภาษาของไฟล์นั้นบนเกตเวย์: typescript-language-server (TypeScript และ JavaScript), rust-analyzer (crate หรือ module ของ plugin Rust), clangd (C), racket-langserver, เซิร์ฟเวอร์ Common Lisp และ tcl-lsp สำหรับ Tcl ในที่ที่เกตเวย์มี (แพ็กเกจ Linux ของ veles มี tcl-lsp มาให้) การชี้hover, ไปยังนิยาม, การเติมอัตโนมัติ และการวินิจฉัยสด ทำงานได้ทุกภาษาที่เกตเวย์มีเซิร์ฟเวอร์ให้ เมื่อไม่มี ตัวแก้ไขจะบอกว่าควรติดตั้งโปรแกรมใดที่นั่น และยังคงไฮไลต์ไวยากรณ์ไว้ ตรวจสอบจะรันตัวตรวจที่ตรงกันบนเกตเวย์: tsc --noEmit, node --check, cargo check, clang -fsyntax-only, ตัวอ่าน Racket และ Lisp และสำหรับ Tcl จะใช้ tclsh ของเอนจินเอง (การตรวจความครบถ้วน หรือ lint ของ tcl-lsp ในที่ที่ติดตั้งไว้) บันทึก โหลดใหม่ในจัดการส่วนขยาย แล้วทดสอบส่วนขยายโดยไม่เผยแพร่สถานะในเครื่อง}
 ::msgcat::mcset th {The first handoff prepares secrets, the pinned image and runtime files but does not start the PDS. Back up the KEK and PLC rotation key offline, then make a newly reviewed request with backup acknowledgement to set up HTTP-01 TLS and activation. DNS records must point directly to this host; no CDN proxy or DNS changes are made by veles.} {handoff ครั้งแรกจะเตรียมค่าความลับ image ที่ล็อกเวอร์ชัน และไฟล์รันไทม์ไว้ แต่จะยังไม่เริ่มทำงาน PDS สำรอง KEK และคีย์หมุนเวียน PLC ไว้แบบออฟไลน์ จากนั้นส่งคำขอที่ผ่านการรีวิวใหม่พร้อมยืนยันว่าสำรองข้อมูลแล้ว เพื่อตั้งค่า TLS แบบ HTTP-01 และการเปิดใช้งาน เรกคอร์ด DNS ต้องชี้มาที่โฮสต์นี้โดยตรง veles จะไม่ตั้งค่าพร็อกซี CDN และไม่เปลี่ยนแปลง DNS แต่อย่างใด}
 ::msgcat::mcset th {The fleet is NOT consistent: %s node(s) differ.} {ฟลีตไม่สอดคล้องกัน: %s โหนดแตกต่างกัน}
-::msgcat::mcset th {The fleet is consistent: %s node(s) run the same release and commit.} {ฟลีตสอดคล้องกัน: %s โหนดรันรีลีสและคอมมิตชุดเดียวกัน}
+::msgcat::mcset th {The fleet is consistent: %s node(s) run the same release version.} {ทั้งฟลีตสอดคล้องกัน: %s โหนดใช้เวอร์ชันรีลีสเดียวกัน}
 ::msgcat::mcset th {The form changed since the extension was generated. Generate again, or preview the plain scaffold.} {แบบฟอร์มเปลี่ยนไปตั้งแต่สร้างส่วนขยาย สร้างอีกครั้ง หรือดูตัวอย่างโครงร่างเปล่า}
 ::msgcat::mcset th {The gateway did not receive the purpose as written. Nothing was created.} {เกตเวย์ไม่ได้รับวัตถุประสงค์ตามที่เขียนไว้ ไม่มีอะไรถูกสร้าง}
 ::msgcat::mcset th {The gateway does not serve the extension guides (it is older than 0.2.2), and this desktop has no copy of them.} {เกตเวย์ไม่ได้ให้บริการคู่มือส่วนขยาย (เก่ากว่า 0.2.2) และเดสก์ท็อปนี้ไม่มีสำเนาของคู่มือเหล่านั้น}
@@ -1062,6 +1067,9 @@ package require msgcat
 ::msgcat::mcset th {Topic for %s} {หัวข้อสำหรับ %s}
 ::msgcat::mcset th {Touch and hold a session, or anything else that has a menu, to open the menu. A tap outside it, or Back, closes it.} {แตะค้างที่เซสชัน หรือสิ่งอื่นใดที่มีเมนู เพื่อเปิดเมนู แตะนอกเมนูหรือกดย้อนกลับเพื่อปิด}
 ::msgcat::mcset th {Touch and hold a word to select it. When you lift your finger, its menu opens, with Copy at the top.} {แตะค้างที่คำเพื่อเลือกคำนั้น เมื่อยกนิ้วขึ้น เมนูของคำจะเปิดขึ้น โดยมีคัดลอกอยู่บนสุด}
+::msgcat::mcset th {Town paused} {Town หยุดชั่วคราว}
+::msgcat::mcset th {Town resumed} {Town กลับมาทำงานต่อแล้ว}
+::msgcat::mcset th {Town writes} {การเขียนของ Town}
 ::msgcat::mcset th Translate แปล
 ::msgcat::mcset th {Translate selection} แปลข้อความที่เลือก
 ::msgcat::mcset th Translating… กำลังแปล…
@@ -1149,11 +1157,13 @@ package require msgcat
 ::msgcat::mcset th {a keyboard} แป้นพิมพ์
 ::msgcat::mcset th {a plugin} ปลั๊กอิน
 ::msgcat::mcset th {a server} เซิร์ฟเวอร์
+::msgcat::mcset th {a surface's default route (owner)} {route เริ่มต้นของแต่ละแพลตฟอร์ม (เจ้าของ)}
 ::msgcat::mcset th {a trigger needs a name} ทริกเกอร์ต้องมีชื่อ
 ::msgcat::mcset th {a turn finished in another session} เทิร์นหนึ่งจบลงในอีกเซสชัน
 ::msgcat::mcset th {a turn is running — /cancel first} {เทิร์นกำลังรันอยู่ — /cancel ก่อน}
 ::msgcat::mcset th {a turn is running — /queue parks text, /steer redirects it} {เทิร์นกำลังรันอยู่ — /queue พักข้อความไว้, /steer เปลี่ยนเส้นทาง}
 ::msgcat::mcset th {abort / cancel (emacs law)} {ยกเลิก (กฎ emacs)}
+::msgcat::mcset th absent ไม่มีข้อมูล
 ::msgcat::mcset th {acl not configured (legacy mode)} {acl ไม่ได้กำหนดค่า (โหมดเดิม)}
 ::msgcat::mcset th {acl: %s → %s%s} {acl: %s → %s%s}
 ::msgcat::mcset th {acl: grant failed: %s} {acl: ให้สิทธิ์ไม่สำเร็จ: %s}
@@ -1220,6 +1230,7 @@ package require msgcat
 ::msgcat::mcset th {attached to %s} {แนบกับ %s แล้ว}
 ::msgcat::mcset th {attached to child session %1$s} {แนบกับเซสชันย่อย %1$s แล้ว}
 ::msgcat::mcset th automatic อัตโนมัติ
+::msgcat::mcset th autonomy การตื่นเอง
 ::msgcat::mcset th {aux model} โมเดลเสริม
 ::msgcat::mcset th {aux provider} ผู้ให้บริการเสริม
 ::msgcat::mcset th available พร้อมใช้งาน
@@ -1454,6 +1465,7 @@ package require msgcat
 ::msgcat::mcset th failover_next_route {  เส้นทางถัดไปจะเป็น: %{provider} (%{model})}
 ::msgcat::mcset th failover_no_more_routes {  ไม่มีเส้นทางอื่นที่ตั้งค่าไว้}
 ::msgcat::mcset th failover_what_next ให้ทำอย่างไรต่อ?
+::msgcat::mcset th fallback เส้นทางสำรอง
 ::msgcat::mcset th {fetch from %s} {ดึงข้อมูลจาก %s}
 ::msgcat::mcset th {field: %s} {ช่อง: %s}
 ::msgcat::mcset th file ไฟล์
@@ -1561,6 +1573,7 @@ package require msgcat
 ::msgcat::mcset th {join rollback on %s failed: %s} {โรลแบ็กการเข้าร่วมบน %s ล้มเหลว: %s}
 ::msgcat::mcset th {join someone's session: what you write goes there and runs with your rights} {เข้าร่วมเซสชันของผู้อื่น: สิ่งที่คุณเขียนจะไปที่นั่นและทำงานด้วยสิทธิ์ของคุณ}
 ::msgcat::mcset th {join: attach to %s failed; previous view kept} {เข้าร่วม: แนบกับ %s ไม่สำเร็จ; คงมุมมองก่อนหน้าไว้}
+::msgcat::mcset th joined เข้าร่วมแล้ว
 ::msgcat::mcset th {joined %s on %s with owner rights; /leave returns to %s/%s} {เข้าร่วม %s บน %s ด้วยสิทธิ์เจ้าของแล้ว; /leave จะกลับไปที่ %s/%s}
 ::msgcat::mcset th {jump to the latest output and keep following} ข้ามไปผลลัพธ์ล่าสุดและติดตามต่อ
 ::msgcat::mcset th {jump to transcript} ไปที่บทสนทนา
@@ -1606,6 +1619,7 @@ package require msgcat
 ::msgcat::mcset th {list skills} แสดงรายการสกิล
 ::msgcat::mcset th {list tools} แสดงรายการเครื่องมือ
 ::msgcat::mcset th {listed here only; [notify] fleet_alerts is off} {แสดงที่นี่เท่านั้น; [notify] fleet_alerts ปิดอยู่}
+::msgcat::mcset th live ที่ใช้งานอยู่
 ::msgcat::mcset th {live patching ARMED} {live patching พร้อมทำงาน}
 ::msgcat::mcset th {live patching ARMED — an agent can now redefine procs in this window} {live patching พร้อม — เอเจนต์นิยาม proc ใหม่ในหน้าต่างนี้ได้แล้ว}
 ::msgcat::mcset th {live patching disarmed} {ปิด live patching แล้ว}
@@ -1634,6 +1648,7 @@ package require msgcat
 ::msgcat::mcset th {mechanism %1$s failed: %2$s} {กลไก %1$s ล้มเหลว: %2$s}
 ::msgcat::mcset th {mechanisms failed: %s} {mechanisms ล้มเหลว: %s}
 ::msgcat::mcset th {mechanisms unreachable: %s} {เข้าไม่ถึงกลไก: %s}
+::msgcat::mcset th membership สมาชิกภาพ
 ::msgcat::mcset th {memory entries} รายการหน่วยความจำ
 ::msgcat::mcset th {memory files} ไฟล์ความจำ
 ::msgcat::mcset th {memory stats} สถิติหน่วยความจำ
@@ -1679,6 +1694,7 @@ package require msgcat
 ::msgcat::mcset th {next buffer} บัฟเฟอร์ถัดไป
 ::msgcat::mcset th {next match} ตรงถัดไป
 ::msgcat::mcset th {next session} เซสชันถัดไป
+::msgcat::mcset th {next wake} การตื่นครั้งถัดไป
 ::msgcat::mcset th {no IRC buffer selected} {ยังไม่ได้เลือกบัฟเฟอร์ IRC}
 ::msgcat::mcset th {no MCP servers configured — Add server… writes one into config.toml} {ยังไม่ได้ตั้งค่าเซิร์ฟเวอร์ MCP — Add server… เขียนหนึ่งรายการลง config.toml}
 ::msgcat::mcset th {no URLs in this buffer} {ไม่มี URL ในบัฟเฟอร์นี้}
@@ -1720,7 +1736,9 @@ package require msgcat
 ::msgcat::mcset th {no plugins yet — New… scaffolds one} {ยังไม่มีปลั๊กอิน — New… สร้างโครงหนึ่งตัว}
 ::msgcat::mcset th {no program to open URLs} {ไม่มีโปรแกรมเปิด URL}
 ::msgcat::mcset th {no provider is configured — add a [[custom_providers]] entry and set the [model] pair before running a turn} {ยังไม่ได้ตั้งค่าผู้ให้บริการ — เพิ่มรายการ [[custom_providers]] และตั้งคู่ [model] ก่อนรันเทิร์น}
+::msgcat::mcset th {no reading} ยังไม่มีค่าที่อ่านได้
 ::msgcat::mcset th {no reading yet — press Refresh} {ยังไม่ได้อ่าน — กด Refresh}
+::msgcat::mcset th {no reading — staying on the base route} {ยังไม่มีค่าที่อ่านได้ — ใช้เส้นทางพื้นฐานต่อไป}
 ::msgcat::mcset th {no sample available} ไม่มีตัวอย่าง
 ::msgcat::mcset th {no search bar on this surface} พื้นผิวนี้ไม่มีแถบค้นหา
 ::msgcat::mcset th {no session matching %s} {ไม่มีเซสชันที่ตรงกับ %s}
@@ -1762,9 +1780,12 @@ package require msgcat
 ::msgcat::mcset th {not allowlisted} ไม่อยู่ในบัญชีขาว
 ::msgcat::mcset th {not attached} ยังไม่ได้แนบ
 ::msgcat::mcset th {not attached to a gateway} ยังไม่ได้แนบกับเกตเวย์
+::msgcat::mcset th {not available} ไม่พร้อมใช้งาน
+::msgcat::mcset th {not available — %s} {ไม่พร้อมใช้งาน — %s}
 ::msgcat::mcset th {not configured} ยังไม่ได้ตั้งค่า
 ::msgcat::mcset th {not ignoring %s} {ไม่ละเว้น %s}
 ::msgcat::mcset th {not installed} ยังไม่ได้ติดตั้ง
+::msgcat::mcset th {not joined} ยังไม่เข้าร่วม
 ::msgcat::mcset th {not reported} ไม่ได้รายงาน
 ::msgcat::mcset th {not running} ไม่ได้รัน
 ::msgcat::mcset th {not saved: drafting the change as an extension} {ยังไม่บันทึก: กำลังร่างการเปลี่ยนแปลงเป็นส่วนขยาย}
@@ -1833,6 +1854,7 @@ package require msgcat
 ::msgcat::mcset th {patches reloaded} โหลดแพตช์ใหม่แล้ว
 ::msgcat::mcset th patches.tcl patches.tcl
 ::msgcat::mcset th {path, e.g. reference/topic.md} {พาธ เช่น reference/topic.md}
+::msgcat::mcset th paused หยุดชั่วคราว
 ::msgcat::mcset th {peek the definition} ดูนิยาม
 ::msgcat::mcset th {pick a binding scheme (↑↓ Enter · Esc)} {เลือกรูปแบบคีย์ (↑↓ Enter · Esc)}
 ::msgcat::mcset th {pick a language (↑↓ Enter · Esc) · ◆ active · ★ default · ⇄ swap target} {เลือกภาษา (↑↓ Enter · Esc) · ◆ ใช้อยู่ · ★ ค่าเริ่มต้น · ⇄ ภาษาที่จะสลับไป}
@@ -1867,6 +1889,7 @@ package require msgcat
 ::msgcat::mcset th {previous command was not a yank} {คำสั่งก่อนหน้าไม่ใช่ yank}
 ::msgcat::mcset th {previous match} ผลก่อนหน้า
 ::msgcat::mcset th {previous session} เซสชันก่อนหน้า
+::msgcat::mcset th {principal pair} คู่ผู้มอบสิทธิ์
 ::msgcat::mcset th {probing %s…} {กำลังตรวจ %s…}
 ::msgcat::mcset th {proc body} {เนื้อความ proc}
 ::msgcat::mcset th {profile unavailable: %s} {profile ใช้ไม่ได้: %s}
@@ -1884,6 +1907,8 @@ package require msgcat
 ::msgcat::mcset th {queue failed: %{e}} {เข้าคิวไม่สำเร็จ: %{e}}
 ::msgcat::mcset th {queued #%{seq} — runs when this turn ends (/queue to see or cancel)} {เข้าคิว #%{seq} แล้ว — จะรันเมื่อเทิร์นนี้จบ (/queue เพื่อดูหรือยกเลิก)}
 ::msgcat::mcset th quit ออก
+::msgcat::mcset th quota โควตา
+::msgcat::mcset th {re-read the platform rows} อ่านแถวแพลตฟอร์มใหม่
 ::msgcat::mcset th {re-source every plugin} โหลดซอร์สปลั๊กอินทุกตัวใหม่
 ::msgcat::mcset th {re-sync the slopdrop state mirror} {รีซิงก์มิเรอร์สถานะของ slopdrop}
 ::msgcat::mcset th {read and set the clipboard} อ่านและตั้งค่าคลิปบอร์ด
@@ -1929,6 +1954,8 @@ package require msgcat
 ::msgcat::mcset th {repaired desktop state — %s} {ซ่อมสถานะเดสก์ท็อปแล้ว — %s}
 ::msgcat::mcset th {research freely, change nothing · /plan show|tasks|status [session]} {ค้นคว้าได้อิสระ ไม่เปลี่ยนแปลงอะไร · /plan show|tasks|status [session]}
 ::msgcat::mcset th {resend the last prompt} ส่งพรอมต์ล่าสุดอีกครั้ง
+::msgcat::mcset th resets รีเซ็ต
+::msgcat::mcset th {restart the Town's turns and writes (owner)} {เริ่มเทิร์นและการโพสต์/ตอบกลับของ Town อีกครั้ง (เจ้าของ)}
 ::msgcat::mcset th {restore a checkpoint} กู้คืนเช็กพอยต์
 ::msgcat::mcset th {restore failed: %s} {กู้คืนไม่สำเร็จ: %s}
 ::msgcat::mcset th {restored %s window(s)} {กู้คืน %s หน้าต่างแล้ว}
@@ -1947,6 +1974,7 @@ package require msgcat
 ::msgcat::mcset th {roles and capabilities explained} อธิบายบทบาทและความสามารถ
 ::msgcat::mcset th {roll back one revision} ย้อนกลับหนึ่งรีวิชัน
 ::msgcat::mcset th {rolled back to %s} {ย้อนกลับไปที่ %s แล้ว}
+::msgcat::mcset th route เส้นทาง
 ::msgcat::mcset th {route removed — Save globally to keep it} {ลบเส้นทางแล้ว — Save แบบ global เพื่อคงไว้}
 ::msgcat::mcset th {routes NEW sessions start on; /model is this session only} {เส้นทางที่เซสชันใหม่เริ่มใช้; /model มีผลกับเซสชันนี้เท่านั้น}
 ::msgcat::mcset th {run a command as a background shell} รันคำสั่งเป็นเชลล์เบื้องหลัง
@@ -2069,6 +2097,7 @@ package require msgcat
 ::msgcat::mcset th {steer queued: %s} {steer เข้าคิวแล้ว: %s}
 ::msgcat::mcset th {steer queued: '%{msg}' — will inject after the next tool call} {steer เข้าคิวแล้ว: '%{msg}' — จะแทรกหลัง tool call ถัดไป}
 ::msgcat::mcset th {stop requested…} ขอหยุดแล้ว…
+::msgcat::mcset th {stop the Town's turns and writes (owner)} {หยุดเทิร์นและการโพสต์/ตอบกลับของ Town (เจ้าของ)}
 ::msgcat::mcset th {stop the running turn} หยุดเทิร์นที่กำลังรัน
 ::msgcat::mcset th {stop the turn} หยุดเทิร์น
 ::msgcat::mcset th {stop writing into the session you joined} หยุดเขียนลงในเซสชันที่คุณเข้าร่วม
@@ -2115,6 +2144,7 @@ package require msgcat
 ::msgcat::mcset th {the TODO list (same as /tasks)} {รายการ TODO (เหมือน /tasks)}
 ::msgcat::mcset th {the TODO list (same as /todos)} {รายการ TODO (เหมือน /todos)}
 ::msgcat::mcset th {the TUI has no '%{other}' pane — /help lists what it does have} {TUI ไม่มีเพน '%{other}' — /help แสดงสิ่งที่มันมี}
+::msgcat::mcset th {the Town's surface route (owner)} {เส้นทางพื้นผิวของ Town (เจ้าของ)}
 ::msgcat::mcset th {the agent's task list and plan} รายการงานและแผนของเอเจนต์
 ::msgcat::mcset th {the agent's todo list and its plan} รายการสิ่งที่ต้องทำและแผนของเอเจนต์
 ::msgcat::mcset th {the answers changed, so that is a fresh preview — press “Write it” again to write it} {คำตอบเปลี่ยนไป ดังนั้นนี่คือพรีวิวสด — กด “เขียนเลย” อีกครั้งเพื่อเขียน}
@@ -2208,6 +2238,7 @@ package require msgcat
 ::msgcat::mcset th {unknown theme '%{name}'} {ธีม '%{name}' ไม่รู้จัก}
 ::msgcat::mcset th {unknown theme '%{rest}' · /themes to list} {ไม่รู้จักธีม '%{rest}' · ดูรายการด้วย /themes}
 ::msgcat::mcset th {unloaded %1$s (%2$s kept)} {เลิกโหลด %1$s แล้ว (เก็บ %2$s ไว้)}
+::msgcat::mcset th {unreachable — is the gateway up?} {เชื่อมต่อไม่ได้ — เกตเวย์ทำงานอยู่หรือไม่?}
 ::msgcat::mcset th {unreachable: %s} {เข้าถึงไม่ได้: %s}
 ::msgcat::mcset th {upstream plan credits and windows — /usage is the local ledger} {เครดิตและช่วงเวลาของแพ็กเกจต้นทาง — /usage คือบัญชีในเครื่อง}
 ::msgcat::mcset th {upstream plan quota} {โควตาแผน upstream}
@@ -2249,6 +2280,7 @@ package require msgcat
 ::msgcat::mcset th {wait (seconds)} {รอ (วินาที)}
 ::msgcat::mcset th {waiting for first poll…} รอการดึงข้อมูลครั้งแรก…
 ::msgcat::mcset th {wake session} ปลุกเซสชัน
+::msgcat::mcset th {wakes today} การตื่นวันนี้
 ::msgcat::mcset th {warn after N identical calls} {เตือนหลังเรียกซ้ำเหมือนกัน N ครั้ง}
 ::msgcat::mcset th what อะไร
 ::msgcat::mcset th {what promote would do, in the engine's words} {สิ่งที่ promote จะทำ ในคำพูดของเอนจิน}

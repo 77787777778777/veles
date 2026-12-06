@@ -589,9 +589,9 @@ proc ::vfleetmanage::notify {text} {
 # ── deployment consistency ───────────────────────────────────────────
 
 # The deployment-consistency verdict (/api/fleet and /api/fleet/drift
-# `consistency`): do the nodes run the same point release at the same
-# commit. The gateway compares version and commit, the version of each
-# module, plugin and driver among the nodes that load it, and user
+# `consistency`): do the nodes run the same release version. The gateway
+# compares the actual release version, the version
+# of each module, plugin and driver among the nodes that load it, and user
 # plugins shadowing bundled ones. With a node id, only what concerns
 # that node follows the verdict. "The fleet is consistent" is said only
 # when the gateway said so: every node was compared and none differs.
@@ -613,7 +613,7 @@ proc ::vfleetmanage::consistency_lines {c {node_id ""}} {
     } elseif {[llength $unknown] || !$agreed} {
         set lines [list [format [::vi18n::mc {Deployment consistency unknown: %s node(s) could not be compared.}] [llength $unknown]]]
     } else {
-        set lines [list [format [::vi18n::mc {The fleet is consistent: %s node(s) run the same release and commit.}] \
+        set lines [list [format [::vi18n::mc {The fleet is consistent: %s node(s) run the same release version.}] \
             [::vapi::field $c compared 0]]]
     }
     foreach f $flagged {

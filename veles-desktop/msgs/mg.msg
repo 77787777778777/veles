@@ -58,6 +58,7 @@ package require msgcat
 ::msgcat::mcset mg {%1$s is set to something this box cannot edit (%2$s)} {Voapetraka amin'ny zavatra tsy azon'ity solosaina ity ovaina ny %1$s (%2$s)}
 ::msgcat::mcset mg {%1$s is unreachable: %2$s} {Tsy azo tratrarina ny %1$s: %2$s}
 ::msgcat::mcset mg {%1$s is up, but its node binding is wrong: %2$s} {Miasa ny %1$s, saingy diso ny fampifandraisany amin'ny node: %2$s}
+::msgcat::mcset mg {%1$s left this hour · %2$s left today · reactions: %3$s left this hour} {%1$s sisa amin'ity ora ity · %2$s sisa anio · fanehoan-kevitra: %3$s sisa amin'ity ora ity}
 ::msgcat::mcset mg {%1$s not compared: %2$s} {Tsy nampitahaina ny %1$s: %2$s}
 ::msgcat::mcset mg {%1$s of %2$s characters} {%1$s amin'ny %2$s tarehintsoratra}
 ::msgcat::mcset mg {%1$s of %2$s sessions} {%1$s amin'ny fivoriana %2$s}
@@ -365,6 +366,7 @@ package require msgcat
 ::msgcat::mcset mg {Delete trigger %s?} {Fafao ny fampihetsika %s?}
 ::msgcat::mcset mg {Delete user} {Fafao ny mpampiasa}
 ::msgcat::mcset mg {Delete workspace?} {Fafao ny toeram-piasana?}
+::msgcat::mcset mg Delvetown Delvetown
 ::msgcat::mcset mg Deop {Esory ny op}
 ::msgcat::mcset mg {Deployment consistency unknown: %s node(s) could not be compared.} {Tsy fantatra ny fifanarahan'ny fametrahana: tsy nampitahaina ny node %s.}
 ::msgcat::mcset mg {Deployment consistency: not checked yet (Drift… compares every node).} {Fifanarahan'ny fametrahana: tsy mbola nojerena (ny Fahasamihafana… dia mampitaha ny node rehetra).}
@@ -703,6 +705,7 @@ package require msgcat
 ::msgcat::mcset mg Paste Apetaho
 ::msgcat::mcset mg {Paste the API key below: it goes into the encrypted vault on the gateway's machine, never into config.toml, and the agent can use it without ever seeing it.} {Apetaho eto ambany ny API key: miditra ao amin'ny vata fitehirizana voaraikitra amin'ny milin'ny gateway izy, tsy miditra ao amin'ny config.toml mihitsy, ary afaka mampiasa azy ny mpandraharaha nefa tsy mahita azy mihitsy.}
 ::msgcat::mcset mg {Paste the code instead} {Apetaho kosa ny kaody}
+::msgcat::mcset mg {Pause Town} {Ajanony ny Town}
 ::msgcat::mcset mg {Pause scheduler} {Atsahalo ny scheduler}
 ::msgcat::mcset mg {Peek (C-c C-p)} {Tsikiloy (C-c C-p)}
 ::msgcat::mcset mg {Peek definition} {Jereo ny definition}
@@ -713,6 +716,7 @@ package require msgcat
 ::msgcat::mcset mg {Phones made by %s also stop apps on their own. In veles' app settings, let it start by itself and run in the background.} {Ny finday namboarin'i %s koa dia mampiato rindranasa ho azy. Ao amin'ny fandrindrana rindranasan'ny veles, avelao izy hanomboka ho azy sy handeha ao ambadika.}
 ::msgcat::mcset mg {Pin / unpin} {Apetaho / esory ny pin}
 ::msgcat::mcset mg {Pin to home screen} {Apetaho eo amin'ny efijery fandraisana}
+::msgcat::mcset mg Platforms Sehatra
 ::msgcat::mcset mg {Plugin author guide} {Torolalana ho an'ny mpanoratra plugin}
 ::msgcat::mcset mg {Plugin history} {Tantaran'ny plugin}
 ::msgcat::mcset mg Plugins Plugin
@@ -811,6 +815,7 @@ package require msgcat
 ::msgcat::mcset mg {Restore selected} {Ampodio ny voafidy}
 ::msgcat::mcset mg {Restore this commit} {Ampodio ity commit ity}
 ::msgcat::mcset mg {Restore this revision} {Avereno ity fanitsiana ity}
+::msgcat::mcset mg {Resume Town} {Avereno ny Town}
 ::msgcat::mcset mg {Resume scheduler} {Avereno ny scheduler}
 ::msgcat::mcset mg {Resume unfinished operation} {Hanohy ny asa tsy vita}
 ::msgcat::mcset mg Revert Miverina
@@ -1002,7 +1007,7 @@ package require msgcat
 ::msgcat::mcset mg {The editor opens gateway files, including remote instances, and runs the language server for the file's language on the gateway: typescript-language-server (TypeScript and JavaScript), rust-analyzer (a Rust plugin crate or module), clangd (C), racket-langserver, a Common Lisp server, and tcl-lsp for Tcl where the gateway has it (the Linux packages of veles ship it). Hover, go to definition, completion and live diagnostics work for every language the gateway has a server for; when it has none, the editor says which program to install there and keeps syntax highlighting. Check runs the matching checker on the gateway: tsc --noEmit, node --check, cargo check, clang -fsyntax-only, the Racket and Lisp readers, and for Tcl the engine's own tclsh (a completeness check, or tcl-lsp's lint where installed). Save, reload in Manage extensions, and test the extension without publishing local state.} {Ny editor dia manokatra rakitra an'ny gateway, anisan'izany ny instance lavitra, ary mampandeha ny mpizara fiteny ho an'ny fitenin'ilay rakitra ao amin'ny gateway: typescript-language-server (TypeScript sy JavaScript), rust-analyzer (crate na module plugin Rust), clangd (C), racket-langserver, mpizara Common Lisp, ary tcl-lsp ho an'ny Tcl rehefa manana azy ny gateway (tafiditra ao amin'ny fonosana Linux an'ny veles izy). Ny hover, ny fandehanana amin'ny famaritana, ny famenoana ary ny diagnostika mivantana dia mandeha amin'ny fiteny rehetra manana mpizara ao amin'ny gateway; raha tsy manana izy, dia milaza ny programa tokony hapetraka any ny editor ary mitazona ny fanasongadinana syntaxe. Ny bokotra Jereo dia mampandeha ny mpanamarina mifanaraka ao amin'ny gateway: tsc --noEmit, node --check, cargo check, clang -fsyntax-only, ny mpamaky Racket sy Lisp, ary ho an'ny Tcl ny tclsh an'ny engine (fanamarinana fahafenoana, na ny lint an'ny tcl-lsp any amin'izay misy azy). Tehirizo, avereno ampidirina ao amin'ny Fitantanana extension, ary andramo ny extension tsy mamoaka ny toetra teo an-toerana.}
 ::msgcat::mcset mg {The first handoff prepares secrets, the pinned image and runtime files but does not start the PDS. Back up the KEK and PLC rotation key offline, then make a newly reviewed request with backup acknowledgement to set up HTTP-01 TLS and activation. DNS records must point directly to this host; no CDN proxy or DNS changes are made by veles.} {Ny handoff voalohany dia manomana ny tsiambaratelo, ny image voafato ary ny rakitra runtime, fa tsy manomboka ny PDS. Tehirizo ivelan'ny aterineto ny KEK sy ny key fitodiky ny PLC, avy eo manaovy fangatahana vaovao voamarina miaraka amin'ny fankatoavana ny fatahirizana mba hametrahana ny HTTP-01 TLS sy ny hampandeha azy. Tsy maintsy mifantoka mivantana amin'ity host ity ny DNS record; tsy mba manao CDN proxy na fanovana DNS ny veles.}
 ::msgcat::mcset mg {The fleet is NOT consistent: %s node(s) differ.} {TSY mifanaraka ny fleet: misy node %s tsy mitovy.}
-::msgcat::mcset mg {The fleet is consistent: %s node(s) run the same release and commit.} {Mifanaraka ny fleet: ny node %s dia mampandeha ny famoahana sy ny commit mitovy.}
+::msgcat::mcset mg {The fleet is consistent: %s node(s) run the same release version.} {Mifanaraka ny andiany: node %s no mampiasa ny dikan-teny famoahana mitovy.}
 ::msgcat::mcset mg {The form changed since the extension was generated. Generate again, or preview the plain scaffold.} {Niova ny endrika hatramin'ny namokarana ny extension. Vokaro indray, na topi-maso ny scaffold tsotra.}
 ::msgcat::mcset mg {The gateway did not receive the purpose as written. Nothing was created.} {Tsy voarain'ny gateway ny tanjona araka ny voasoratra. Tsy nisy noforonina.}
 ::msgcat::mcset mg {The gateway does not serve the extension guides (it is older than 0.2.2), and this desktop has no copy of them.} {Tsy manolotra ny torolalana momba ny extension ity gateway ity (antitra noho ny 0.2.2 izy), ary tsy manana kopia amin'izany ity desktop ity.}
@@ -1062,6 +1067,9 @@ package require msgcat
 ::msgcat::mcset mg {Topic for %s} {Lohahevitra ho an'ny %s}
 ::msgcat::mcset mg {Touch and hold a session, or anything else that has a menu, to open the menu. A tap outside it, or Back, closes it.} {Kasiho ary tano ny fivoriana iray, na zavatra hafa manana menu, hanokafana ny menu. Tsindry eo ivelany, na Miverina, no manidy azy.}
 ::msgcat::mcset mg {Touch and hold a word to select it. When you lift your finger, its menu opens, with Copy at the top.} {Kasiho ary tano ny teny iray hifidianana azy. Rehefa manainga ny rantsantananao ianao dia misokatra ny menu-ny, miaraka amin'ny Kopia eo an-tampony.}
+::msgcat::mcset mg {Town paused} {Nijanona ny Town}
+::msgcat::mcset mg {Town resumed} {Niverina ny Town}
+::msgcat::mcset mg {Town writes} {Manoratra ny Town}
 ::msgcat::mcset mg Translate Adikao
 ::msgcat::mcset mg {Translate selection} {Adikao ny safidy}
 ::msgcat::mcset mg Translating… Mandika…
@@ -1149,11 +1157,13 @@ package require msgcat
 ::msgcat::mcset mg {a keyboard} fitendry
 ::msgcat::mcset mg {a plugin} {plugin iray}
 ::msgcat::mcset mg {a server} {server iray}
+::msgcat::mcset mg {a surface's default route (owner)} {lalana fototra an'ny sehatra (tompony)}
 ::msgcat::mcset mg {a trigger needs a name} {mila anarana ny trigger}
 ::msgcat::mcset mg {a turn finished in another session} {Tapitra ny turn iray tao amin'ny session hafa}
 ::msgcat::mcset mg {a turn is running — /cancel first} {Mandeha ny turn — /cancel aloha}
 ::msgcat::mcset mg {a turn is running — /queue parks text, /steer redirects it} {Mandeha ny turn — /queue no mametraka ny soratra, /steer no mampitodika azy}
 ::msgcat::mcset mg {abort / cancel (emacs law)} {ajanona / foana (lalàna emacs)}
+::msgcat::mcset mg absent {tsy misy}
 ::msgcat::mcset mg {acl not configured (legacy mode)} {tsy voarindra ny acl (fomba legacy)}
 ::msgcat::mcset mg {acl: %s → %s%s} {acl: %s → %s%s}
 ::msgcat::mcset mg {acl: grant failed: %s} {acl: tsy nahomby ny grant: %s}
@@ -1220,6 +1230,7 @@ package require msgcat
 ::msgcat::mcset mg {attached to %s} {Voaattach amin'ny %s}
 ::msgcat::mcset mg {attached to child session %1$s} {Voaattach amin'ny session zanaka %1$s}
 ::msgcat::mcset mg automatic {ho azy}
+::msgcat::mcset mg autonomy fahaleovan-tena
 ::msgcat::mcset mg {aux model} {modely aux}
 ::msgcat::mcset mg {aux provider} {mpamatsy aux}
 ::msgcat::mcset mg available misy
@@ -1454,6 +1465,7 @@ package require msgcat
 ::msgcat::mcset mg failover_next_route {  ny lalana manaraka dia: %{provider} (%{model})}
 ::msgcat::mcset mg failover_no_more_routes {  tsy misy lalana hafa voarindra}
 ::msgcat::mcset mg failover_what_next {inona no tokony hataoko?}
+::msgcat::mcset mg fallback fihemorana
 ::msgcat::mcset mg {fetch from %s} {maka avy amin'ny %s}
 ::msgcat::mcset mg {field: %s} {saha: %s}
 ::msgcat::mcset mg file rakitra
@@ -1561,6 +1573,7 @@ package require msgcat
 ::msgcat::mcset mg {join rollback on %s failed: %s} {Tsy nahomby ny fanafoanana ny fidirana tany amin'ny %s: %s}
 ::msgcat::mcset mg {join someone's session: what you write goes there and runs with your rights} {midira amin'ny fivorian'olon-kafa: izay soratanao dia mankany ary mandeha amin'ny zonao}
 ::msgcat::mcset mg {join: attach to %s failed; previous view kept} {Fidirana: tsy nahomby ny miraikitra amin'ny %s; voatahiry ny fijerena taloha}
+::msgcat::mcset mg joined niditra
 ::msgcat::mcset mg {joined %s on %s with owner rights; /leave returns to %s/%s} {Nidirana ny %s tany amin'ny %s, miaraka amin'ny zon'ny tompony; miverina amin'ny %s/%s ny /leave}
 ::msgcat::mcset mg {jump to the latest output and keep following} {Mankanesa any amin'ny output farany ary arahino hatrany}
 ::msgcat::mcset mg {jump to transcript} {mitsambikina any amin'ny transcription}
@@ -1606,6 +1619,7 @@ package require msgcat
 ::msgcat::mcset mg {list skills} {ataovy lisitra ny fahaizana}
 ::msgcat::mcset mg {list tools} {ataovy lisitra ny fitaovana}
 ::msgcat::mcset mg {listed here only; [notify] fleet_alerts is off} {aseho eto ihany; tapaka ny [notify] fleet_alerts}
+::msgcat::mcset mg live velona
 ::msgcat::mcset mg {live patching ARMED} {VONONA ny live patching}
 ::msgcat::mcset mg {live patching ARMED — an agent can now redefine procs in this window} {VONONA ny live patching — afaka mamerina mamaritra procs ao amin'ity varavarankely ity ny agent}
 ::msgcat::mcset mg {live patching disarmed} {Nafoana ny live patching}
@@ -1634,6 +1648,7 @@ package require msgcat
 ::msgcat::mcset mg {mechanism %1$s failed: %2$s} {Tsy nahomby ny mechanism %1$s: %2$s}
 ::msgcat::mcset mg {mechanisms failed: %s} {nisy tsy nahomby ny mekanisma: %s}
 ::msgcat::mcset mg {mechanisms unreachable: %s} {Tsy tratra ny mechanisms: %s}
+::msgcat::mcset mg membership maha-mpikambana
 ::msgcat::mcset mg {memory entries} {Laharana memory}
 ::msgcat::mcset mg {memory files} {rakitra fahatsiarovana}
 ::msgcat::mcset mg {memory stats} {antontan'isan'ny fitadidiana}
@@ -1679,6 +1694,7 @@ package require msgcat
 ::msgcat::mcset mg {next buffer} {buffer manaraka}
 ::msgcat::mcset mg {next match} {Mifanandrify manaraka}
 ::msgcat::mcset mg {next session} {session manaraka}
+::msgcat::mcset mg {next wake} {fifohazana manaraka}
 ::msgcat::mcset mg {no IRC buffer selected} {Tsy misy IRC buffer voafantina}
 ::msgcat::mcset mg {no MCP servers configured — Add server… writes one into config.toml} {Tsy misy MCP server voapetraka — ny Add server… no manoratra iray ao amin'ny config.toml}
 ::msgcat::mcset mg {no URLs in this buffer} {Tsy misy URL ao amin'ity buffer ity}
@@ -1720,7 +1736,9 @@ package require msgcat
 ::msgcat::mcset mg {no plugins yet — New… scaffolds one} {Mbola tsy misy plugin — ny New… no mamorona iray}
 ::msgcat::mcset mg {no program to open URLs} {Tsy misy programa hanokafana URL}
 ::msgcat::mcset mg {no provider is configured — add a [[custom_providers]] entry and set the [model] pair before running a turn} {tsy misy mpamatsy voakirakira — ampidiro fidirana [[custom_providers]] ary apetraho ny mpivady [model] alohan'ny hanatanterahana fihodinana}
+::msgcat::mcset mg {no reading} {tsy misy famakiana}
 ::msgcat::mcset mg {no reading yet — press Refresh} {Mbola tsy misy vakiana — tsindrio ny Refresh}
+::msgcat::mcset mg {no reading — staying on the base route} {tsy misy famakiana — mijanona amin'ny lalana fototra}
 ::msgcat::mcset mg {no sample available} {Tsy misy santionany azo}
 ::msgcat::mcset mg {no search bar on this surface} {Tsy misy search bar amin'ity surface ity}
 ::msgcat::mcset mg {no session matching %s} {tsy misy fivoriana mifanaraka amin'ny %s}
@@ -1762,9 +1780,12 @@ package require msgcat
 ::msgcat::mcset mg {not allowlisted} {Tsy ao amin'ny allowlist}
 ::msgcat::mcset mg {not attached} {Tsy miraikitra}
 ::msgcat::mcset mg {not attached to a gateway} {Tsy miraikitra amin'ny gateway}
+::msgcat::mcset mg {not available} {tsy azo}
+::msgcat::mcset mg {not available — %s} {tsy azo — %s}
 ::msgcat::mcset mg {not configured} {Tsy voapetraka}
 ::msgcat::mcset mg {not ignoring %s} {Tsy tsinontsinonina %s}
 ::msgcat::mcset mg {not installed} {tsy napetraka}
+::msgcat::mcset mg {not joined} {tsy mbola mpikambana}
 ::msgcat::mcset mg {not reported} {Tsy voalaza}
 ::msgcat::mcset mg {not running} {Tsy mandeha}
 ::msgcat::mcset mg {not saved: drafting the change as an extension} {tsy voatahiry: aforonina ho extension ny fanovana}
@@ -1833,6 +1854,7 @@ package require msgcat
 ::msgcat::mcset mg {patches reloaded} {Nalaina indray ny patches}
 ::msgcat::mcset mg patches.tcl patches.tcl
 ::msgcat::mcset mg {path, e.g. reference/topic.md} {lalana, ohatra reference/topic.md}
+::msgcat::mcset mg paused nijanona
 ::msgcat::mcset mg {peek the definition} {jereo haingana ny definition}
 ::msgcat::mcset mg {pick a binding scheme (↑↓ Enter · Esc)} {Misafidia rafitra binding (↑↓ Enter · Esc)}
 ::msgcat::mcset mg {pick a language (↑↓ Enter · Esc) · ◆ active · ★ default · ⇄ swap target} {misafidiana fiteny (↑↓ Enter · Esc) · ◆ mandeha · ★ fototra · ⇄ fiteny hifanakalozana}
@@ -1867,6 +1889,7 @@ package require msgcat
 ::msgcat::mcset mg {previous command was not a yank} {tsy yank ny baiko teo aloha}
 ::msgcat::mcset mg {previous match} {fifanandrifiana teo aloha}
 ::msgcat::mcset mg {previous session} {session teo aloha}
+::msgcat::mcset mg {principal pair} {mpivady principal}
 ::msgcat::mcset mg {probing %s…} {manamarina ny %s…}
 ::msgcat::mcset mg {proc body} {vatan'ny proc}
 ::msgcat::mcset mg {profile unavailable: %s} {tsy azo ampiasaina ny profile: %s}
@@ -1884,6 +1907,8 @@ package require msgcat
 ::msgcat::mcset mg {queue failed: %{e}} {tsy nahomby ny filaharana: %{e}}
 ::msgcat::mcset mg {queued #%{seq} — runs when this turn ends (/queue to see or cancel)} {voalahatra #%{seq} — mandeha rehefa tapitra ity fihodinana ity (/queue hijery na hanafoana)}
 ::msgcat::mcset mg quit hiala
+::msgcat::mcset mg quota koata
+::msgcat::mcset mg {re-read the platform rows} {Vakio indray ny andalan'ny sehatra}
 ::msgcat::mcset mg {re-source every plugin} {source indray ny plugin rehetra}
 ::msgcat::mcset mg {re-sync the slopdrop state mirror} {Avereno ampifanarahana ny state mirror slopdrop}
 ::msgcat::mcset mg {read and set the clipboard} {mamaky sy mametraka ny clipboard}
@@ -1929,6 +1954,8 @@ package require msgcat
 ::msgcat::mcset mg {repaired desktop state — %s} {namboarina ny toetry ny desktop — %s}
 ::msgcat::mcset mg {research freely, change nothing · /plan show|tasks|status [session]} {mikaroha malalaka, aza manova na inona na inona · /plan show|tasks|status [session]}
 ::msgcat::mcset mg {resend the last prompt} {alefaso indray ny hafatra farany}
+::msgcat::mcset mg resets {manomboka indray}
+::msgcat::mcset mg {restart the Town's turns and writes (owner)} {averina alefa ny turn sy ny fanoratana an'ny Town (tompony)}
 ::msgcat::mcset mg {restore a checkpoint} {averenina ny checkpoint}
 ::msgcat::mcset mg {restore failed: %s} {tsy nahomby ny famerenana: %s}
 ::msgcat::mcset mg {restored %s window(s)} {naverina ny varavarankely %s}
@@ -1947,6 +1974,7 @@ package require msgcat
 ::msgcat::mcset mg {roles and capabilities explained} {fanazavana momba ny andraikitra sy ny fahafahana}
 ::msgcat::mcset mg {roll back one revision} {Hiverina fanitsiana iray}
 ::msgcat::mcset mg {rolled back to %s} {niverina tany amin'ny %s}
+::msgcat::mcset mg route lalana
 ::msgcat::mcset mg {route removed — Save globally to keep it} {voafafa ny route — tehirizo ankapobeny mba hitehirizana ny fanafoanana}
 ::msgcat::mcset mg {routes NEW sessions start on; /model is this session only} {lalana anombohan'ny fivoriana VAOVAO; ho an'ity fivoriana ity ihany ny /model}
 ::msgcat::mcset mg {run a command as a background shell} {alefaso ho shell ao ambadika ny baiko}
@@ -2069,6 +2097,7 @@ package require msgcat
 ::msgcat::mcset mg {steer queued: %s} {steer voalahatra: %s}
 ::msgcat::mcset mg {steer queued: '%{msg}' — will inject after the next tool call} {steer voalahatra: '%{msg}' — hampidirina aorian'ny antso fitaovana manaraka}
 ::msgcat::mcset mg {stop requested…} {nangatahina ny fijanonana…}
+::msgcat::mcset mg {stop the Town's turns and writes (owner)} {ajanona ny turn sy ny fanoratana an'ny Town (tompony)}
 ::msgcat::mcset mg {stop the running turn} {ajanony ny fihodinana mandeha}
 ::msgcat::mcset mg {stop the turn} {ajanona ny turn}
 ::msgcat::mcset mg {stop writing into the session you joined} {atsaharo ny fanoratana ao amin'ny fivoriana nidiranao}
@@ -2115,6 +2144,7 @@ package require msgcat
 ::msgcat::mcset mg {the TODO list (same as /tasks)} {lisitra TODO (mitovy amin'ny /tasks)}
 ::msgcat::mcset mg {the TODO list (same as /todos)} {lisitra TODO (mitovy amin'ny /todos)}
 ::msgcat::mcset mg {the TUI has no '%{other}' pane — /help lists what it does have} {tsy misy pane '%{other}' ny TUI — ny /help no mampiseho ny ananany}
+::msgcat::mcset mg {the Town's surface route (owner)} {ny lalana ampiasain'ny tarehin'ny Town (tompony)}
 ::msgcat::mcset mg {the agent's task list and plan} {ny lisitry ny asa sy ny drafitra an'ny agent}
 ::msgcat::mcset mg {the agent's todo list and its plan} {lisitry ny todo-n'ny agent sy ny drafitra}
 ::msgcat::mcset mg {the answers changed, so that is a fresh preview — press “Write it” again to write it} {niova ny valiny, ka preview vaovao izany — tsindrio “Write it” indray raha hosoratana}
@@ -2208,6 +2238,7 @@ package require msgcat
 ::msgcat::mcset mg {unknown theme '%{name}'} {tsy fantatra ny lohahevitra '%{name}'}
 ::msgcat::mcset mg {unknown theme '%{rest}' · /themes to list} {tsy fantatra ny theme '%{rest}' · jereo /themes}
 ::msgcat::mcset mg {unloaded %1$s (%2$s kept)} {nesorina ny %1$s (%2$s notehirizina)}
+::msgcat::mcset mg {unreachable — is the gateway up?} {tsy azo tratrarina — miasa ve ny gateway?}
 ::msgcat::mcset mg {unreachable: %s} {tsy azo tratrarina: %s}
 ::msgcat::mcset mg {upstream plan credits and windows — /usage is the local ledger} {crédit sy varavarankelin'ny drafitra ambony — /usage no bokin'ny kaonty eo an-toerana}
 ::msgcat::mcset mg {upstream plan quota} {fetran'ny drafitry ny mpamatsy}
@@ -2249,6 +2280,7 @@ package require msgcat
 ::msgcat::mcset mg {wait (seconds)} {andraso (segondra)}
 ::msgcat::mcset mg {waiting for first poll…} {miandry ny fanadihadiana voalohany…}
 ::msgcat::mcset mg {wake session} {famorana session}
+::msgcat::mcset mg {wakes today} {fifohazana androany}
 ::msgcat::mcset mg {warn after N identical calls} {fampitandremana aorian'ny antso mitovy N}
 ::msgcat::mcset mg what inona
 ::msgcat::mcset mg {what promote would do, in the engine's words} {izay hataon'ny promote, araka ny tenin'ny engine}

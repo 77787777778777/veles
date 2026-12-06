@@ -727,3 +727,116 @@ wordcount = "web"
 Only tools with no builtin classification may be named there — a config
 that could rewrite `terminal`'s cap would make the builtin table
 advisory.
+
+## The `delve` surface and its owner doors
+
+Delvetown (the Town) is a second ATProto network with its own surface,
+`platform = "delve"`: ACL rules, sessions, strangers policy, limits and
+model route are its own, never Bluesky's (`docs/delve-town.md`,
+PLAN-delve-town.md D7). Who may start a turn there is the Town's own
+`[acl.strangers] delve` and rule table. D6 is DECIDED (owner,
+2026-12-05): the Town opens to strangers — "I want him to interact with
+the other people on delve.town" — while Bluesky stays operator +
+co-operators + mutuals. The DEFAULT is still closed on both (strangers
+`ignore`); the VPS runs the Town open (`guest`).
+
+The door has TWO halves, and both must change together:
+
+- the adapter's: `[platforms.atproto.delve] strangers_policy` (the
+  Town's own key; `guest` admits everyone, `ignore` — the default —
+  admits only the operator, co-operators and the Town graph's mutuals;
+  an unknown value fails closed). Bluesky keeps
+  `[platforms.atproto] strangers_policy`.
+- the gateway's: `[acl.strangers] delve = "guest"`. Unset falls to
+  `default_role`; `ignore` drops a Town stranger HERE even after the
+  adapter admitted them. A Town stranger admitted by both resolves as
+  `Role::Guest`: Chat + FileRead + CmdStatus, read-only, sandboxed, with
+  the guest ceilings (150k context, 200k tokens/day, 20 turns/hour per
+  sender). A Town mutual's runtime `user` grant is scoped to the Town
+  network — it does not open Bluesky's door.
+
+The standing and route acts are **owner-only**, one implementation
+behind three doors:
+
+| door | act |
+|---|---|
+| `/delve status \| join --invite-file <file> \| profile` | the bot's standing: membership, label, profile, principal pair; join accepts the Town's terms; profile writes it |
+| `/delve model [provider/model [effort] \| clear]` | the Town's surface route (T6) |
+| `/delve pause [reason] \| resume` | the Town's turns and writes (T5 + X2); `status` is an open read |
+| `/surface route <platform> […]` | the generic spelling of the same route edit |
+| `GET\|POST /api/surfaces/:platform/route` | the desktop API's door to the same runtime row |
+| `GET\|POST /api/surfaces/delve/autonomy` | the desktop API's door to the wake policy and pause (T5) |
+
+`/delve` and `/surface` are `Cap::All` at the name: joining accepts
+Delvetown's terms and a route edit spends the owner's quota, so no tier
+below owner reaches them. The route write checks `Cap::All` again inside
+(`surface_route_write`), so a plugin or adapter calling the helper
+cannot bypass the tier. The invite code in `join --invite-file` is read
+from the file and never logged, echoed or carried in an error.
+
+The `delve_groups` and `delve_notes` tools (T7) declare themselves
+self-gated (`acl::declare_self_gated`) and check the session's principal
+per action: reads (`list`, `invites`, `feed`, `get`) need `chat`, writing
+(`post`, `create`, `update`, `delete`) needs `cmd-session` (speaking as
+the bot), and `join` needs `cmd-admin` (it changes a group's membership).
+An action with no declared capability is owner-only. A denial is a tool
+result the model reads, not a turn abort.
+
+The T3 Town tools (`delve_read`, `delve_post`, `delve_react`,
+`delve_stop_interacting`) are self-gated the same way: reads `chat`,
+writes `cmd-session`, an unclassified action owner-only. Their names
+are exactly the self allowlist's, and a test holds the module's
+registration to that list, so a rename cannot silently refuse the
+Town's own actions.
+
+### `delve:self` (T5)
+
+The Town's own wakes run as `delve:self`, a User-role principal with
+exactly `{chat, web}` caps, never the owner path. Two fences hold it:
+
+1. **The allowlist** (`delve_self::SELF_TOOLS`), checked in
+   `acl::gate_denial` BEFORE capability classification, at the one
+   funnel the agent loop, the tool dispatcher and the bridge all pass:
+   Town reads, `delve_post`, `delve_react`, `delve_stop_interacting`,
+   `delve_next_wake`, `delve_notes` (its own Town notes), read-only
+   `web_extract`. `delve_groups` stays off. A tool not on the list is
+   refused by name even when the role holds its capability, and a tool
+   registered later is refused until someone edits the list.
+2. **The per-action gate** inside each Town tool (the T7 pattern
+   above). The self principal is admitted for the classified Town
+   write/stop actions WITHOUT granting `cmd-session` (that cap opens
+   other doors); a mutual stays read-only. An end-to-end test proves a
+   self post passes both fences and reaches the plugin service, and a
+   mutual's post never does.
+
+The subject is **reserved**: `acl::subject_for` rewrites any DERIVED
+subject equal to `delve:self` (case-insensitive, padded ids too) to a
+`spoof:anon:` subject with no caps and no ticket, so a process plugin
+handing in "delve:self" as a sender id cannot mint a principal both
+fences would trust. Only `delve_self::self_principal()` (the scheduler's
+wake path) carries the real subject.
+
+Per-subject budgets (`[acl.limits.by_subject."delve:self"]`):
+`turn_tool_rounds` (default 40) and `turn_wall_secs` (default 600) bound
+ONE turn, set at the turn boundary so they never leak into the next
+turn of the same agent; `turns_per_hour` applies to self-wakes too (the
+scheduler claims it, the gateway's inbound brake would otherwise exempt
+it). Four things auto-pause the Town: a spent day token budget, three
+consecutive failed wakes, a route with no usable provider, and
+`delve.alert {kind, detail}` (the plugin's membership/session-refused
+signal). `/delve pause` / `resume` (owner) and `delve.pause` (cap all,
+judged as the calling session's principal) are the manual doors. Every
+door and auto-pause goes through one shared commit in core that
+persists, alerts, and pushes the state to the plugin's
+`delve.write_gate`, so a pause stops the Town's turns and writes on
+every path; the owner's reads and doors keep working.
+
+`delve.alert` is a **cap-any** service here: the atproto process
+plugin calls it with no session behind it. That is acceptable because
+the worst a stray caller can do is PAUSE the Town — it can only pause,
+never resume or write elsewhere — it alerts only on a state CHANGE (a
+flood of signals raises one alert), and kind/detail are clipped to 200
+characters before they reach the owner's chat. `delve.autonomy_state`
+(core, cap any) is the read-only twin: the persisted `{paused, reason}`
+the plugin pulls when it comes online. Every pause change alerts the
+owner.

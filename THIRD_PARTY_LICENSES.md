@@ -5,7 +5,7 @@ followed by the crates it covers. veles itself is AGPL-3.0-only (LICENSE).
 
 ## GNU Affero General Public License v3.0 only
 
-Used by: veles-atproto 0.2.10, veles-atproto-cmd 0.2.10, veles-cli 0.2.10, veles-core 0.2.10, veles-frontends 0.2.10, veles-install 0.2.10, veles-irc 0.2.10, veles-lang-js 0.2.10, veles-lang-lisp 0.2.10, veles-lang-racket 0.2.10, veles-launcher 0.2.10, veles-module-atproto-cmd 0.2.10, veles-module-echo 0.2.10, veles-module-irc 0.2.10, veles-module-lang-js 0.2.10, veles-module-lang-lisp 0.2.10, veles-module-lang-racket 0.2.10, veles-module-slopdrop 0.2.10, veles-module-telegram 0.2.10, veles-plugin-abi 0.2.10, veles-plugin-abi-sdk 0.2.10, veles-plugin-anthropic-so 0.1.0, veles-plugin-badabi-so 0.1.0, veles-plugin-echo 0.2.10, veles-plugin-example 0.2.10, veles-plugin-sample-so 0.2.10, veles-plugin-sdk 0.2.10, veles-runtime 0.2.10, veles-signer 0.2.10, veles-slopdrop 0.2.10, veles-telegram 0.2.10, veles-textart 0.2.10, veles-types 0.2.10, veles-userland 0.2.10
+Used by: veles-atproto 0.3.0, veles-atproto-cmd 0.3.0, veles-cli 0.3.0, veles-core 0.3.0, veles-frontends 0.3.0, veles-install 0.3.0, veles-irc 0.3.0, veles-lang-js 0.3.0, veles-lang-lisp 0.3.0, veles-lang-racket 0.3.0, veles-launcher 0.3.0, veles-module-atproto-cmd 0.3.0, veles-module-echo 0.3.0, veles-module-irc 0.3.0, veles-module-lang-js 0.3.0, veles-module-lang-lisp 0.3.0, veles-module-lang-racket 0.3.0, veles-module-slopdrop 0.3.0, veles-module-telegram 0.3.0, veles-plugin-abi 0.3.0, veles-plugin-abi-sdk 0.3.0, veles-plugin-anthropic-so 0.1.0, veles-plugin-badabi-so 0.1.0, veles-plugin-echo 0.3.0, veles-plugin-example 0.3.0, veles-plugin-sample-so 0.3.0, veles-plugin-sdk 0.3.0, veles-runtime 0.3.0, veles-signer 0.3.0, veles-slopdrop 0.3.0, veles-telegram 0.3.0, veles-textart 0.3.0, veles-types 0.3.0, veles-userland 0.3.0
 
 ```text
 GNU AFFERO GENERAL PUBLIC LICENSE
@@ -13506,7 +13506,7 @@ Exhibit B - &quot;Incompatible With Secondary Licenses&quot; Notice
 
 ## SIL Open Font License 1.1
 
-Used by: veles-textart 0.2.10
+Used by: veles-textart 0.3.0
 
 ```text
 The SIL Open Font License version 1.1 is copied below, and is also
@@ -14909,3 +14909,39 @@ authorization of the copyright holder.
 ```
 
 
+## MIT License (at_mcp — behavioural reference, ported in substance)
+
+Used by: veles-atproto (crates/veles-atproto/src/oauth.rs, spaces.rs,
+groups.rs, delve_services.rs), veles-atproto-cmd (crates/veles-atproto-cmd/
+src/delve.rs). Not a linked crate: at_mcp (github.com/GroveResearch/at_mcp,
+commit 52e96f5) is the behavioural reference for the Delvetown Spaces
+support (PLAN-delve-town.md T7, decision D3). Ported in substance: the
+OAuth loopback-client shape and browser begin/finish consent, the RFC 9449
+DPoP proof shape, the agent scope set, the space URI form, the group
+join/confirm flow and the org.atgrp.confirmation record shape. Its code is
+never run here.
+
+```text
+MIT License
+
+Copyright (c) 2026 deepfates
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the &quot;Software&quot;), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+```

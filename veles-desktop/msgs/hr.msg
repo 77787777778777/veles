@@ -58,6 +58,7 @@ package require msgcat
 ::msgcat::mcset hr {%1$s is set to something this box cannot edit (%2$s)} {%1$s je postavljeno na nešto što ovo računalo ne može mijenjati (%2$s)}
 ::msgcat::mcset hr {%1$s is unreachable: %2$s} {%1$s nije dostupan: %2$s}
 ::msgcat::mcset hr {%1$s is up, but its node binding is wrong: %2$s} {%1$s radi, ali njegova veza s čvorom nije ispravna: %2$s}
+::msgcat::mcset hr {%1$s left this hour · %2$s left today · reactions: %3$s left this hour} {%1$s preostalo ovaj sat · %2$s preostalo danas · reakcije: %3$s preostalo ovaj sat}
 ::msgcat::mcset hr {%1$s not compared: %2$s} {%1$s nije uspoređen: %2$s}
 ::msgcat::mcset hr {%1$s of %2$s characters} {%1$s od %2$s znakova}
 ::msgcat::mcset hr {%1$s of %2$s sessions} {%1$s od %2$s sesija}
@@ -365,6 +366,7 @@ package require msgcat
 ::msgcat::mcset hr {Delete trigger %s?} {Obrisati okidač %s?}
 ::msgcat::mcset hr {Delete user} {Obriši korisnika}
 ::msgcat::mcset hr {Delete workspace?} {Obrisati radni prostor?}
+::msgcat::mcset hr Delvetown Delvetown
 ::msgcat::mcset hr Deop {Oduzmi op}
 ::msgcat::mcset hr {Deployment consistency unknown: %s node(s) could not be compared.} {Usklađenost postavljanja nepoznata: %s čvor(ova) nije bilo moguće usporediti.}
 ::msgcat::mcset hr {Deployment consistency: not checked yet (Drift… compares every node).} {Usklađenost postavljanja: još nije provjerena (Odstupanja… uspoređuju svaki čvor).}
@@ -703,6 +705,7 @@ package require msgcat
 ::msgcat::mcset hr Paste Zalijepi
 ::msgcat::mcset hr {Paste the API key below: it goes into the encrypted vault on the gateway's machine, never into config.toml, and the agent can use it without ever seeing it.} {Zalijepite API ključ ispod: ide u šifrirani trezor na računalu pristupnika, nikad u config.toml, a agent ga može koristiti a da ga nikad ne vidi.}
 ::msgcat::mcset hr {Paste the code instead} {Umjesto toga zalijepi kod}
+::msgcat::mcset hr {Pause Town} {Pauziraj Town}
 ::msgcat::mcset hr {Pause scheduler} {Pauziraj planer}
 ::msgcat::mcset hr {Peek (C-c C-p)} {Pogledaj (C-c C-p)}
 ::msgcat::mcset hr {Peek definition} {Pogledaj definiciju}
@@ -713,6 +716,7 @@ package require msgcat
 ::msgcat::mcset hr {Phones made by %s also stop apps on their own. In veles' app settings, let it start by itself and run in the background.} {Telefoni proizvođača %s i sami zaustavljaju aplikacije. U postavkama aplikacije veles dopustite joj da se sama pokreće i radi u pozadini.}
 ::msgcat::mcset hr {Pin / unpin} {Prikvači / otkvači}
 ::msgcat::mcset hr {Pin to home screen} {Prikvači na početni zaslon}
+::msgcat::mcset hr Platforms Platforme
 ::msgcat::mcset hr {Plugin author guide} {Vodič za autore dodataka}
 ::msgcat::mcset hr {Plugin history} {Povijest dodataka}
 ::msgcat::mcset hr Plugins Dodaci
@@ -811,6 +815,7 @@ package require msgcat
 ::msgcat::mcset hr {Restore selected} {Vrati odabrano}
 ::msgcat::mcset hr {Restore this commit} {Vrati ovaj commit}
 ::msgcat::mcset hr {Restore this revision} {Vrati ovu reviziju}
+::msgcat::mcset hr {Resume Town} {Nastavi Town}
 ::msgcat::mcset hr {Resume scheduler} {Nastavi planer}
 ::msgcat::mcset hr {Resume unfinished operation} {Nastavi nedovršenu operaciju}
 ::msgcat::mcset hr Revert Poništi
@@ -1002,7 +1007,7 @@ package require msgcat
 ::msgcat::mcset hr {The editor opens gateway files, including remote instances, and runs the language server for the file's language on the gateway: typescript-language-server (TypeScript and JavaScript), rust-analyzer (a Rust plugin crate or module), clangd (C), racket-langserver, a Common Lisp server, and tcl-lsp for Tcl where the gateway has it (the Linux packages of veles ship it). Hover, go to definition, completion and live diagnostics work for every language the gateway has a server for; when it has none, the editor says which program to install there and keeps syntax highlighting. Check runs the matching checker on the gateway: tsc --noEmit, node --check, cargo check, clang -fsyntax-only, the Racket and Lisp readers, and for Tcl the engine's own tclsh (a completeness check, or tcl-lsp's lint where installed). Save, reload in Manage extensions, and test the extension without publishing local state.} {Uređivač otvara datoteke pristupnika, uključujući udaljene instance, i pokreće jezični poslužitelj za jezik datoteke na pristupniku: typescript-language-server (TypeScript i JavaScript), rust-analyzer (Rust crate dodatka ili modul), clangd (C), racket-langserver, poslužitelj za Common Lisp i tcl-lsp za Tcl gdje ga pristupnik ima (linuxski paketi velesa ga sadrže). Lebdenje, skok na definiciju, dovršavanje i dijagnostika uživo rade za svaki jezik za koji pristupnik ima poslužitelj; kada ga nema, uređivač kaže koji program tamo instalirati i zadržava isticanje sintakse. Provjeri pokreće odgovarajući provjerivač na pristupniku: tsc --noEmit, node --check, cargo check, clang -fsyntax-only, čitače za Racket i Lisp, a za Tcl vlastiti tclsh motora (provjera potpunosti ili lint tcl-lsp-a gdje je instaliran). Spremite, ponovno učitajte u Upravljanju proširenjima i testirajte proširenje bez objavljivanja lokalnog stanja.}
 ::msgcat::mcset hr {The first handoff prepares secrets, the pinned image and runtime files but does not start the PDS. Back up the KEK and PLC rotation key offline, then make a newly reviewed request with backup acknowledgement to set up HTTP-01 TLS and activation. DNS records must point directly to this host; no CDN proxy or DNS changes are made by veles.} {Prva predaja priprema tajne, pričvršćenu sliku i datoteke radnog okruženja, ali ne pokreće PDS. Spremite offline sigurnosnu kopiju KEK-a i ključa za rotaciju PLC-a, zatim podnesite novo pregledani zahtjev s potvrdom da je sigurnosna kopija spremljena kako biste postavili HTTP-01 TLS i aktivaciju. DNS zapisi moraju izravno ukazivati na ovo računalo; veles ne uvodi CDN proxy niti mijenja DNS.}
 ::msgcat::mcset hr {The fleet is NOT consistent: %s node(s) differ.} {Flota NIJE usklađena: %s čvor(ova) se razlikuje.}
-::msgcat::mcset hr {The fleet is consistent: %s node(s) run the same release and commit.} {Flota je usklađena: %s čvor(ova) izvodi isto izdanje i commit.}
+::msgcat::mcset hr {The fleet is consistent: %s node(s) run the same release version.} {Flota je ujednačena: %s čvor(ova) pokreće istu verziju izdanja.}
 ::msgcat::mcset hr {The form changed since the extension was generated. Generate again, or preview the plain scaffold.} {Obrazac se promijenio od generiranja proširenja. Generirajte ponovno ili pregledajte čistu skelu.}
 ::msgcat::mcset hr {The gateway did not receive the purpose as written. Nothing was created.} {Pristupnik nije primio svrhu onako kako je napisana. Ništa nije stvoreno.}
 ::msgcat::mcset hr {The gateway does not serve the extension guides (it is older than 0.2.2), and this desktop has no copy of them.} {Pristupnik ne poslužuje vodiče za proširenja (stariji je od 0.2.2), a ovo stolno računalo nema njihovu kopiju.}
@@ -1062,6 +1067,9 @@ package require msgcat
 ::msgcat::mcset hr {Topic for %s} {Tema za %s}
 ::msgcat::mcset hr {Touch and hold a session, or anything else that has a menu, to open the menu. A tap outside it, or Back, closes it.} {Dodirnite i držite sesiju, ili bilo što drugo što ima izbornik, da otvorite izbornik. Dodir izvan njega, ili Natrag, zatvara ga.}
 ::msgcat::mcset hr {Touch and hold a word to select it. When you lift your finger, its menu opens, with Copy at the top.} {Dodirnite i držite riječ da je odaberete. Kad podignete prst, otvara se njezin izbornik, s Kopiraj na vrhu.}
+::msgcat::mcset hr {Town paused} {Town pauziran}
+::msgcat::mcset hr {Town resumed} {Town nastavljen}
+::msgcat::mcset hr {Town writes} {Town piše}
 ::msgcat::mcset hr Translate Prevedi
 ::msgcat::mcset hr {Translate selection} {Prevedi odabrano}
 ::msgcat::mcset hr Translating… Prevođenje…
@@ -1149,11 +1157,13 @@ package require msgcat
 ::msgcat::mcset hr {a keyboard} tipkovnica
 ::msgcat::mcset hr {a plugin} dodatak
 ::msgcat::mcset hr {a server} poslužitelj
+::msgcat::mcset hr {a surface's default route (owner)} {zadana ruta površine (vlasnik)}
 ::msgcat::mcset hr {a trigger needs a name} {okidač treba ime}
 ::msgcat::mcset hr {a turn finished in another session} {krug je završio u drugoj sesiji}
 ::msgcat::mcset hr {a turn is running — /cancel first} {krug je u tijeku — prvo /cancel}
 ::msgcat::mcset hr {a turn is running — /queue parks text, /steer redirects it} {krug je u tijeku — /queue parkira tekst, /steer ga preusmjerava}
 ::msgcat::mcset hr {abort / cancel (emacs law)} {prekini / otkaži (emacs pravilo)}
+::msgcat::mcset hr absent nema
 ::msgcat::mcset hr {acl not configured (legacy mode)} {acl nije konfiguriran (stariji način rada)}
 ::msgcat::mcset hr {acl: %s → %s%s} {acl: %s → %s%s}
 ::msgcat::mcset hr {acl: grant failed: %s} {acl: dodjela nije uspjela: %s}
@@ -1220,6 +1230,7 @@ package require msgcat
 ::msgcat::mcset hr {attached to %s} {priključen na %s}
 ::msgcat::mcset hr {attached to child session %1$s} {priključen na podređenu sesiju %1$s}
 ::msgcat::mcset hr automatic automatski
+::msgcat::mcset hr autonomy autonomija
 ::msgcat::mcset hr {aux model} {aux model}
 ::msgcat::mcset hr {aux provider} {aux pružatelj}
 ::msgcat::mcset hr available dostupno
@@ -1454,6 +1465,7 @@ package require msgcat
 ::msgcat::mcset hr failover_next_route {  sljedeća ruta bila bi: %{provider} (%{model})}
 ::msgcat::mcset hr failover_no_more_routes {  nema drugih postavljenih ruta}
 ::msgcat::mcset hr failover_what_next {što da učinim?}
+::msgcat::mcset hr fallback rezerva
 ::msgcat::mcset hr {fetch from %s} {dohvaćati s %s}
 ::msgcat::mcset hr {field: %s} {polje: %s}
 ::msgcat::mcset hr file datoteka
@@ -1561,6 +1573,7 @@ package require msgcat
 ::msgcat::mcset hr {join rollback on %s failed: %s} {odbacivanje pridruživanja na %s nije uspjelo: %s}
 ::msgcat::mcset hr {join someone's session: what you write goes there and runs with your rights} {pridruživanje tuđoj sesiji: ono što napišete ide tamo i izvodi se s vašim pravima}
 ::msgcat::mcset hr {join: attach to %s failed; previous view kept} {pridruživanje: priključivanje na %s nije uspjelo; prethodni prikaz zadržan}
+::msgcat::mcset hr joined pridružen
 ::msgcat::mcset hr {joined %s on %s with owner rights; /leave returns to %s/%s} {pridruženi %s na %s s vlasničkim pravima; /leave vraća na %s/%s}
 ::msgcat::mcset hr {jump to the latest output and keep following} {skoči na zadnji izlaz i nastavi pratiti}
 ::msgcat::mcset hr {jump to transcript} {skoči na transkript}
@@ -1606,6 +1619,7 @@ package require msgcat
 ::msgcat::mcset hr {list skills} {popis vještina}
 ::msgcat::mcset hr {list tools} {popis alata}
 ::msgcat::mcset hr {listed here only; [notify] fleet_alerts is off} {navedeno samo ovdje; [notify] fleet_alerts je isključen}
+::msgcat::mcset hr live aktivna
 ::msgcat::mcset hr {live patching ARMED} {živo krpanje ARMED}
 ::msgcat::mcset hr {live patching ARMED — an agent can now redefine procs in this window} {živo krpanje ARMED — agent sada može redefinirati procs u ovom prozoru}
 ::msgcat::mcset hr {live patching disarmed} {živo krpanje deaktivirano}
@@ -1634,6 +1648,7 @@ package require msgcat
 ::msgcat::mcset hr {mechanism %1$s failed: %2$s} {mehanizam %1$s nije uspio: %2$s}
 ::msgcat::mcset hr {mechanisms failed: %s} {mehanizmi nisu uspjeli: %s}
 ::msgcat::mcset hr {mechanisms unreachable: %s} {mehanizmi nedostupni: %s}
+::msgcat::mcset hr membership članstvo
 ::msgcat::mcset hr {memory entries} {unosi memorije}
 ::msgcat::mcset hr {memory files} {datoteke memorije}
 ::msgcat::mcset hr {memory stats} {statistika memorije}
@@ -1679,6 +1694,7 @@ package require msgcat
 ::msgcat::mcset hr {next buffer} {sljedeći međuspremnik}
 ::msgcat::mcset hr {next match} {sljedeće podudaranje}
 ::msgcat::mcset hr {next session} {sljedeća sesija}
+::msgcat::mcset hr {next wake} {sljedeće buđenje}
 ::msgcat::mcset hr {no IRC buffer selected} {nije odabran IRC međuspremnik}
 ::msgcat::mcset hr {no MCP servers configured — Add server… writes one into config.toml} {nema konfiguriranih MCP poslužitelja — Dodaj poslužitelj… upisuje ga u config.toml}
 ::msgcat::mcset hr {no URLs in this buffer} {nema URL-ova u ovom međuspremniku}
@@ -1720,7 +1736,9 @@ package require msgcat
 ::msgcat::mcset hr {no plugins yet — New… scaffolds one} {još nema dodataka — Novo… stvara kostur}
 ::msgcat::mcset hr {no program to open URLs} {nema programa za otvaranje URL-ova}
 ::msgcat::mcset hr {no provider is configured — add a [[custom_providers]] entry and set the [model] pair before running a turn} {nijedan pružatelj nije konfiguriran — dodajte unos u [[custom_providers]] i postavite par [model] prije pokretanja poteza}
+::msgcat::mcset hr {no reading} {nema očitanja}
 ::msgcat::mcset hr {no reading yet — press Refresh} {još ništa nije pročitano — pritisnite Osvježi}
+::msgcat::mcset hr {no reading — staying on the base route} {nema očitanja — ostajem na osnovnoj ruti}
 ::msgcat::mcset hr {no sample available} {uzorak nije dostupan}
 ::msgcat::mcset hr {no search bar on this surface} {nema trake pretraživanja na ovom sučelju}
 ::msgcat::mcset hr {no session matching %s} {nijedna sesija ne odgovara %s}
@@ -1762,9 +1780,12 @@ package require msgcat
 ::msgcat::mcset hr {not allowlisted} {nije na popisu dopuštenih}
 ::msgcat::mcset hr {not attached} {nije priključeno}
 ::msgcat::mcset hr {not attached to a gateway} {nije priključeno na gateway}
+::msgcat::mcset hr {not available} {nije dostupno}
+::msgcat::mcset hr {not available — %s} {nije dostupno — %s}
 ::msgcat::mcset hr {not configured} {nije konfigurirano}
 ::msgcat::mcset hr {not ignoring %s} {ne zanemarujem %s}
 ::msgcat::mcset hr {not installed} {nije instalirano}
+::msgcat::mcset hr {not joined} {nije pridružen}
 ::msgcat::mcset hr {not reported} {nije prijavljeno}
 ::msgcat::mcset hr {not running} {ne radi}
 ::msgcat::mcset hr {not saved: drafting the change as an extension} {nije spremljeno: promjena se sastavlja kao proširenje}
@@ -1833,6 +1854,7 @@ package require msgcat
 ::msgcat::mcset hr {patches reloaded} {zakrpe ponovno učitane}
 ::msgcat::mcset hr patches.tcl patches.tcl
 ::msgcat::mcset hr {path, e.g. reference/topic.md} {putanja, npr. reference/topic.md}
+::msgcat::mcset hr paused pauzirano
 ::msgcat::mcset hr {peek the definition} {pogledaj definiciju}
 ::msgcat::mcset hr {pick a binding scheme (↑↓ Enter · Esc)} {odaberi shemu tipki (↑↓ Enter · Esc)}
 ::msgcat::mcset hr {pick a language (↑↓ Enter · Esc) · ◆ active · ★ default · ⇄ swap target} {odaberi jezik (↑↓ Enter · Esc) · ◆ aktivni · ★ zadani · ⇄ cilj zamjene}
@@ -1867,6 +1889,7 @@ package require msgcat
 ::msgcat::mcset hr {previous command was not a yank} {prethodna naredba nije bila yank}
 ::msgcat::mcset hr {previous match} {prethodno podudaranje}
 ::msgcat::mcset hr {previous session} {prethodna sesija}
+::msgcat::mcset hr {principal pair} {par principala}
 ::msgcat::mcset hr {probing %s…} {provjeravam %s…}
 ::msgcat::mcset hr {proc body} {tijeko procedure}
 ::msgcat::mcset hr {profile unavailable: %s} {profil nedostupan: %s}
@@ -1884,6 +1907,8 @@ package require msgcat
 ::msgcat::mcset hr {queue failed: %{e}} {stavljanje u red nije uspjelo: %{e}}
 ::msgcat::mcset hr {queued #%{seq} — runs when this turn ends (/queue to see or cancel)} {u redu #%{seq} — pokreće se kad ovaj ciklus završi (/queue za pregled ili otkazivanje)}
 ::msgcat::mcset hr quit izađi
+::msgcat::mcset hr quota kvota
+::msgcat::mcset hr {re-read the platform rows} {ponovno učitaj retke platformi}
 ::msgcat::mcset hr {re-source every plugin} {ponovno učitaj svaki dodatak}
 ::msgcat::mcset hr {re-sync the slopdrop state mirror} {Ponovno sinkroniziraj slopdrop zrcalo stanja}
 ::msgcat::mcset hr {read and set the clipboard} {čitati i postavljati međuspremnik}
@@ -1929,6 +1954,8 @@ package require msgcat
 ::msgcat::mcset hr {repaired desktop state — %s} {popravljeno stanje radne površine — %s}
 ::msgcat::mcset hr {research freely, change nothing · /plan show|tasks|status [session]} {istražuj slobodno, ništa ne mijenjaj · /plan show|tasks|status [session]}
 ::msgcat::mcset hr {resend the last prompt} {ponovno pošalji posljednji upit}
+::msgcat::mcset hr resets {resetira se}
+::msgcat::mcset hr {restart the Town's turns and writes (owner)} {ponovno pokreni krugove i objave Towna (vlasnik)}
 ::msgcat::mcset hr {restore a checkpoint} {vrati kontrolnu točku}
 ::msgcat::mcset hr {restore failed: %s} {vraćanje nije uspjelo: %s}
 ::msgcat::mcset hr {restored %s window(s)} {vraćeno %s prozora}
@@ -1947,6 +1974,7 @@ package require msgcat
 ::msgcat::mcset hr {roles and capabilities explained} {objašnjenje uloga i mogućnosti}
 ::msgcat::mcset hr {roll back one revision} {vrati jednu reviziju}
 ::msgcat::mcset hr {rolled back to %s} {vraćeno na %s}
+::msgcat::mcset hr route ruta
 ::msgcat::mcset hr {route removed — Save globally to keep it} {ruta uklonjena — Spremi globalno da ostane}
 ::msgcat::mcset hr {routes NEW sessions start on; /model is this session only} {rute na kojima počinju NOVE sesije; /model vrijedi samo za ovu sesiju}
 ::msgcat::mcset hr {run a command as a background shell} {pokreni naredbu kao ljusku u pozadini}
@@ -2069,6 +2097,7 @@ package require msgcat
 ::msgcat::mcset hr {steer queued: %s} {steer u redu čekanja: %s}
 ::msgcat::mcset hr {steer queued: '%{msg}' — will inject after the next tool call} {steer u redu čekanja: '%{msg}' — ubrizgat će se nakon sljedećeg poziva alata}
 ::msgcat::mcset hr {stop requested…} {zaustavljanje zatraženo…}
+::msgcat::mcset hr {stop the Town's turns and writes (owner)} {zaustavi krugove i objave Towna (vlasnik)}
 ::msgcat::mcset hr {stop the running turn} {zaustavi potez u tijeku}
 ::msgcat::mcset hr {stop the turn} {prekini krug}
 ::msgcat::mcset hr {stop writing into the session you joined} {prestanak pisanja u sesiju kojoj ste se pridružili}
@@ -2115,6 +2144,7 @@ package require msgcat
 ::msgcat::mcset hr {the TODO list (same as /tasks)} {TODO popis (isto kao /tasks)}
 ::msgcat::mcset hr {the TODO list (same as /todos)} {TODO popis (isto kao /todos)}
 ::msgcat::mcset hr {the TUI has no '%{other}' pane — /help lists what it does have} {TUI nema okno '%{other}' — /help prikazuje što ima}
+::msgcat::mcset hr {the Town's surface route (owner)} {ruta površine Towna (vlasnik)}
 ::msgcat::mcset hr {the agent's task list and plan} {popis zadataka agenta i plan}
 ::msgcat::mcset hr {the agent's todo list and its plan} {agentov popis zadataka i njegov plan}
 ::msgcat::mcset hr {the answers changed, so that is a fresh preview — press “Write it” again to write it} {odgovori su se promijenili, pa je to svježi pregled — pritisni “Write it” još jednom da se zapiše}
@@ -2208,6 +2238,7 @@ package require msgcat
 ::msgcat::mcset hr {unknown theme '%{name}'} {nepoznata tema '%{name}'}
 ::msgcat::mcset hr {unknown theme '%{rest}' · /themes to list} {nepoznata tema '%{rest}' · /themes za popis}
 ::msgcat::mcset hr {unloaded %1$s (%2$s kept)} {isključeno %1$s (%2$s zadržano)}
+::msgcat::mcset hr {unreachable — is the gateway up?} {nedostupno — radi li pristupnik?}
 ::msgcat::mcset hr {unreachable: %s} {nepristupačno: %s}
 ::msgcat::mcset hr {upstream plan credits and windows — /usage is the local ledger} {krediti i prozori plana kod pružatelja — /usage je lokalna evidencija}
 ::msgcat::mcset hr {upstream plan quota} {kvota plana pružatelja}
@@ -2249,6 +2280,7 @@ package require msgcat
 ::msgcat::mcset hr {wait (seconds)} {čekanje (sekunde)}
 ::msgcat::mcset hr {waiting for first poll…} {čekam prvo dohvaćanje…}
 ::msgcat::mcset hr {wake session} {buđenje sesije}
+::msgcat::mcset hr {wakes today} {buđenja danas}
 ::msgcat::mcset hr {warn after N identical calls} {upozori nakon N identičnih poziva}
 ::msgcat::mcset hr what što
 ::msgcat::mcset hr {what promote would do, in the engine's words} {što bi promote napravio, riječima motora}

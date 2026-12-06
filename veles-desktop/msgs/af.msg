@@ -58,6 +58,7 @@ package require msgcat
 ::msgcat::mcset af {%1$s is set to something this box cannot edit (%2$s)} {%1$s is gestel op iets wat hierdie masjien nie kan wysig nie (%2$s)}
 ::msgcat::mcset af {%1$s is unreachable: %2$s} {%1$s is onbereikbaar: %2$s}
 ::msgcat::mcset af {%1$s is up, but its node binding is wrong: %2$s} {%1$s loop, maar sy knooppuntbinding is verkeerd: %2$s}
+::msgcat::mcset af {%1$s left this hour · %2$s left today · reactions: %3$s left this hour} {%1$s oor hierdie uur · %2$s oor vandag · reaksies: %3$s oor hierdie uur}
 ::msgcat::mcset af {%1$s not compared: %2$s} {%1$s nie vergelyk nie: %2$s}
 ::msgcat::mcset af {%1$s of %2$s characters} {%1$s van %2$s karakters}
 ::msgcat::mcset af {%1$s of %2$s sessions} {%1$s van %2$s sessies}
@@ -365,6 +366,7 @@ package require msgcat
 ::msgcat::mcset af {Delete trigger %s?} {Verwyder sneller %s?}
 ::msgcat::mcset af {Delete user} {Verwyder gebruiker}
 ::msgcat::mcset af {Delete workspace?} {Verwyder werkspasie?}
+::msgcat::mcset af Delvetown Delvetown
 ::msgcat::mcset af Deop {Neem op weg}
 ::msgcat::mcset af {Deployment consistency unknown: %s node(s) could not be compared.} {Ontplooiingseenvormigheid onbekend: %s knooppunt(e) kon nie vergelyk word nie.}
 ::msgcat::mcset af {Deployment consistency: not checked yet (Drift… compares every node).} {Ontplooiingseenvormigheid: nog nie nagegaan nie (Drift… vergelyk elke knooppunt).}
@@ -703,6 +705,7 @@ package require msgcat
 ::msgcat::mcset af Paste Plak
 ::msgcat::mcset af {Paste the API key below: it goes into the encrypted vault on the gateway's machine, never into config.toml, and the agent can use it without ever seeing it.} {Plak die API-sleutel hieronder: dit gaan in die geënkripteerde kluis op die poort se masjien, nooit in config.toml nie, en die agent kan dit gebruik sonder om dit ooit te sien.}
 ::msgcat::mcset af {Paste the code instead} {Plak eerder die kode}
+::msgcat::mcset af {Pause Town} {Pouseer Town}
 ::msgcat::mcset af {Pause scheduler} {Pouseer planner}
 ::msgcat::mcset af {Peek (C-c C-p)} {Loer (C-c C-p)}
 ::msgcat::mcset af {Peek definition} {Loer na definisie}
@@ -713,6 +716,7 @@ package require msgcat
 ::msgcat::mcset af {Phones made by %s also stop apps on their own. In veles' app settings, let it start by itself and run in the background.} {Fone van %s stop ook self toepassings. Laat veles in sy toepassingsinstellings toe om vanself te begin en in die agtergrond te loop.}
 ::msgcat::mcset af {Pin / unpin} {Speld vas / los}
 ::msgcat::mcset af {Pin to home screen} {Speld op tuisskerm vas}
+::msgcat::mcset af Platforms Platforms
 ::msgcat::mcset af {Plugin author guide} {Gids vir plugin-outeurs}
 ::msgcat::mcset af {Plugin history} Plugin-geskiedenis
 ::msgcat::mcset af Plugins Plugins
@@ -811,6 +815,7 @@ package require msgcat
 ::msgcat::mcset af {Restore selected} {Herstel gekose}
 ::msgcat::mcset af {Restore this commit} {Herstel hierdie commit}
 ::msgcat::mcset af {Restore this revision} {Herstel hierdie hersiening}
+::msgcat::mcset af {Resume Town} {Hervat Town}
 ::msgcat::mcset af {Resume scheduler} {Hervat planner}
 ::msgcat::mcset af {Resume unfinished operation} {Hervat onvoltooide bewerking}
 ::msgcat::mcset af Revert Terugrol
@@ -1002,7 +1007,7 @@ package require msgcat
 ::msgcat::mcset af {The editor opens gateway files, including remote instances, and runs the language server for the file's language on the gateway: typescript-language-server (TypeScript and JavaScript), rust-analyzer (a Rust plugin crate or module), clangd (C), racket-langserver, a Common Lisp server, and tcl-lsp for Tcl where the gateway has it (the Linux packages of veles ship it). Hover, go to definition, completion and live diagnostics work for every language the gateway has a server for; when it has none, the editor says which program to install there and keeps syntax highlighting. Check runs the matching checker on the gateway: tsc --noEmit, node --check, cargo check, clang -fsyntax-only, the Racket and Lisp readers, and for Tcl the engine's own tclsh (a completeness check, or tcl-lsp's lint where installed). Save, reload in Manage extensions, and test the extension without publishing local state.} {Die redigeerder maak gateway-lêers oop, ook afgeleë instansies, en laat die taalserver vir die lêer se taal op die gateway loop: typescript-language-server (TypeScript en JavaScript), rust-analyzer ('n Rust-plugin-krat of -module), clangd (C), racket-langserver, 'n Common Lisp-bediener, en tcl-lsp vir Tcl waar die gateway dit het (die Linux-pakkette van veles bevat dit). Wys-oor, gaan-na-definisie, voltooiing en lewende diagnostiek werk vir elke taal waarvoor die gateway 'n bediener het; as dit geen het nie, sê die redigeerder watter program daar geïnstalleer moet word en behou sintaksismerking. Kontroleer laat die passende kontroleerder op die gateway loop: tsc --noEmit, node --check, cargo check, clang -fsyntax-only, die Racket- en Lisp-lesers, en vir Tcl die enjin se eie tclsh ('n volledigheidstoets, of tcl-lsp se lint waar geïnstalleer). Stoor, herlaai in Bestuur uitbreidings, en toets die uitbreiding sonder om plaaslike toestand te publiseer.}
 ::msgcat::mcset af {The first handoff prepares secrets, the pinned image and runtime files but does not start the PDS. Back up the KEK and PLC rotation key offline, then make a newly reviewed request with backup acknowledgement to set up HTTP-01 TLS and activation. DNS records must point directly to this host; no CDN proxy or DNS changes are made by veles.} {Die eerste handoff berei geheime, die vasgepen beeld en looptydlêers voor, maar begin nie die PDS nie. Maak 'n vanlyn rugsteun van die KEK- en PLC-rotasiesleutel, en maak dan 'n nuut nagegane versoek met rugsteunbevestiging om HTTP-01 TLS en aktivering op te stel. DNS-rekords moet direk na hierdie gasheer wys; veles maak geen CDN-proxy of DNS-veranderinge nie.}
 ::msgcat::mcset af {The fleet is NOT consistent: %s node(s) differ.} {Die vloot is NIE eenvormig nie: %s knooppunt(e) verskil.}
-::msgcat::mcset af {The fleet is consistent: %s node(s) run the same release and commit.} {Die vloot is eenvormig: %s knooppunt(e) loop dieselfde vrystelling en commit.}
+::msgcat::mcset af {The fleet is consistent: %s node(s) run the same release version.} {Die vloot is konsekwent: %s knooppunt(e) loop dieselfde vrystellingsweergawe.}
 ::msgcat::mcset af {The form changed since the extension was generated. Generate again, or preview the plain scaffold.} {Die vorm het verander sedert die uitbreiding gegenereer is. Genereer weer, of voorskou die gewone geraamte.}
 ::msgcat::mcset af {The gateway did not receive the purpose as written. Nothing was created.} {Die gateway het nie die doel soos geskryf ontvang nie. Niks is geskep nie.}
 ::msgcat::mcset af {The gateway does not serve the extension guides (it is older than 0.2.2), and this desktop has no copy of them.} {Die gateway lewer nie die uitbreidingsgidse nie (dit is ouer as 0.2.2), en hierdie lessenaar het geen kopie daarvan nie.}
@@ -1062,6 +1067,9 @@ package require msgcat
 ::msgcat::mcset af {Topic for %s} {Onderwerp vir %s}
 ::msgcat::mcset af {Touch and hold a session, or anything else that has a menu, to open the menu. A tap outside it, or Back, closes it.} {Raak en hou 'n sessie, of enigiets anders met 'n kieslys, om die kieslys oop te maak. 'n Tik daarbuite, of Terug, maak dit toe.}
 ::msgcat::mcset af {Touch and hold a word to select it. When you lift your finger, its menu opens, with Copy at the top.} {Raak en hou 'n woord om dit te kies. Wanneer jy jou vinger lig, gaan sy kieslys oop, met Kopieer bo-aan.}
+::msgcat::mcset af {Town paused} {Town gepouseer}
+::msgcat::mcset af {Town resumed} {Town hervat}
+::msgcat::mcset af {Town writes} Town-skrywes
 ::msgcat::mcset af Translate Vertaal
 ::msgcat::mcset af {Translate selection} {Vertaal seleksie}
 ::msgcat::mcset af Translating… {Word vertaal…}
@@ -1149,11 +1157,13 @@ package require msgcat
 ::msgcat::mcset af {a keyboard} {'n sleutelbord}
 ::msgcat::mcset af {a plugin} {'n plugin}
 ::msgcat::mcset af {a server} {'n bediener}
+::msgcat::mcset af {a surface's default route (owner)} {'n oppervlak se verstekroete (eienaar)}
 ::msgcat::mcset af {a trigger needs a name} {'n sneller het 'n naam nodig}
 ::msgcat::mcset af {a turn finished in another session} {'n draai het in 'n ander sessie geëindig}
 ::msgcat::mcset af {a turn is running — /cancel first} {'n draai is besig — eers /cancel}
 ::msgcat::mcset af {a turn is running — /queue parks text, /steer redirects it} {'n draai is besig — /queue parkeer teks, /steer herlei dit}
 ::msgcat::mcset af {abort / cancel (emacs law)} {breek af / kanselleer (emacs-wet)}
+::msgcat::mcset af absent afwesig
 ::msgcat::mcset af {acl not configured (legacy mode)} {acl nie opgestel nie (legacy-modus)}
 ::msgcat::mcset af {acl: %s → %s%s} {acl: %s → %s%s}
 ::msgcat::mcset af {acl: grant failed: %s} {acl: toestaan misluk: %s}
@@ -1220,6 +1230,7 @@ package require msgcat
 ::msgcat::mcset af {attached to %s} {aangeheg aan %s}
 ::msgcat::mcset af {attached to child session %1$s} {aangeheg aan kindersessie %1$s}
 ::msgcat::mcset af automatic outomaties
+::msgcat::mcset af autonomy outonomie
 ::msgcat::mcset af {aux model} hulpmodel
 ::msgcat::mcset af {aux provider} hulpverskaffer
 ::msgcat::mcset af available beskikbaar
@@ -1454,6 +1465,7 @@ package require msgcat
 ::msgcat::mcset af failover_next_route {  volgende roete sou wees: %{provider} (%{model})}
 ::msgcat::mcset af failover_no_more_routes {  geen verdere roetes opgestel nie}
 ::msgcat::mcset af failover_what_next {wat moet ek doen?}
+::msgcat::mcset af fallback terugval
 ::msgcat::mcset af {fetch from %s} {van %s af haal}
 ::msgcat::mcset af {field: %s} {veld: %s}
 ::msgcat::mcset af file lêer
@@ -1561,6 +1573,7 @@ package require msgcat
 ::msgcat::mcset af {join rollback on %s failed: %s} {terugrol van die aansluiting op %s het misluk: %s}
 ::msgcat::mcset af {join someone's session: what you write goes there and runs with your rights} {sluit by iemand se sessie aan: wat jy skryf, gaan daarheen en loop met jou regte}
 ::msgcat::mcset af {join: attach to %s failed; previous view kept} {sluit aan: koppel aan %s het misluk; vorige aansig behou}
+::msgcat::mcset af joined aangesluit
 ::msgcat::mcset af {joined %s on %s with owner rights; /leave returns to %s/%s} {aangesluit by %s op %s met eienaarsregte; /leave keer terug na %s/%s}
 ::msgcat::mcset af {jump to the latest output and keep following} {spring na die nuutste uitset en hou aan volg}
 ::msgcat::mcset af {jump to transcript} {spring na transkrip}
@@ -1606,6 +1619,7 @@ package require msgcat
 ::msgcat::mcset af {list skills} {lys vaardighede}
 ::msgcat::mcset af {list tools} {lys hulpmiddels}
 ::msgcat::mcset af {listed here only; [notify] fleet_alerts is off} {net hier gelys; [notify] fleet_alerts is af}
+::msgcat::mcset af live aktief
 ::msgcat::mcset af {live patching ARMED} {live patching GEWAPEND}
 ::msgcat::mcset af {live patching ARMED — an agent can now redefine procs in this window} {live patching GEWAPEND — 'n agent kan nou procs in hierdie venster herdefinieer}
 ::msgcat::mcset af {live patching disarmed} {live patching ontwapen}
@@ -1634,6 +1648,7 @@ package require msgcat
 ::msgcat::mcset af {mechanism %1$s failed: %2$s} {meganisme %1$s het misluk: %2$s}
 ::msgcat::mcset af {mechanisms failed: %s} {meganismes het misluk: %s}
 ::msgcat::mcset af {mechanisms unreachable: %s} {meganismes onbereikbaar: %s}
+::msgcat::mcset af membership lidmaatskap
 ::msgcat::mcset af {memory entries} geheue-inskrywings
 ::msgcat::mcset af {memory files} geheuelêers
 ::msgcat::mcset af {memory stats} geheuestatistiek
@@ -1679,6 +1694,7 @@ package require msgcat
 ::msgcat::mcset af {next buffer} {volgende buffer}
 ::msgcat::mcset af {next match} {volgende passing}
 ::msgcat::mcset af {next session} {volgende sessie}
+::msgcat::mcset af {next wake} {volgende wekking}
 ::msgcat::mcset af {no IRC buffer selected} {geen IRC-buffer gekies nie}
 ::msgcat::mcset af {no MCP servers configured — Add server… writes one into config.toml} {geen MCP-bedieners ingestel nie — Voeg bediener by… skryf een in config.toml}
 ::msgcat::mcset af {no URLs in this buffer} {geen URL's in hierdie buffer nie}
@@ -1720,7 +1736,9 @@ package require msgcat
 ::msgcat::mcset af {no plugins yet — New… scaffolds one} {nog geen inproppe nie — Nuwe… skep een}
 ::msgcat::mcset af {no program to open URLs} {geen program om URL's oop te maak nie}
 ::msgcat::mcset af {no provider is configured — add a [[custom_providers]] entry and set the [model] pair before running a turn} {geen verskaffer is gekonfigureer nie — voeg 'n [[custom_providers]]-inskrywing by en stel die [model]-paar voordat 'n beurt loop}
+::msgcat::mcset af {no reading} {geen lesing}
 ::msgcat::mcset af {no reading yet — press Refresh} {nog niks gelees nie — druk Verfris}
+::msgcat::mcset af {no reading — staying on the base route} {geen lesing — bly op die basisroete}
 ::msgcat::mcset af {no sample available} {geen voorbeeld beskikbaar nie}
 ::msgcat::mcset af {no search bar on this surface} {geen soekbalk op hierdie frontend nie}
 ::msgcat::mcset af {no session matching %s} {geen sessie wat met %s ooreenstem nie}
@@ -1762,9 +1780,12 @@ package require msgcat
 ::msgcat::mcset af {not allowlisted} {nie op die toegelate lys nie}
 ::msgcat::mcset af {not attached} {nie gekoppel nie}
 ::msgcat::mcset af {not attached to a gateway} {nie aan 'n gateway gekoppel nie}
+::msgcat::mcset af {not available} {nie beskikbaar nie}
+::msgcat::mcset af {not available — %s} {nie beskikbaar nie — %s}
 ::msgcat::mcset af {not configured} {nie ingestel nie}
 ::msgcat::mcset af {not ignoring %s} {ignoreer nie %s nie}
 ::msgcat::mcset af {not installed} {nie geïnstalleer nie}
+::msgcat::mcset af {not joined} {nie aangesluit nie}
 ::msgcat::mcset af {not reported} {nie gerapporteer nie}
 ::msgcat::mcset af {not running} {loop nie}
 ::msgcat::mcset af {not saved: drafting the change as an extension} {nie gestoor nie: stel die verandering as 'n uitbreiding op}
@@ -1833,6 +1854,7 @@ package require msgcat
 ::msgcat::mcset af {patches reloaded} {patches herlaai}
 ::msgcat::mcset af patches.tcl patches.tcl
 ::msgcat::mcset af {path, e.g. reference/topic.md} {pad, bv. reference/topic.md}
+::msgcat::mcset af paused gepouseer
 ::msgcat::mcset af {peek the definition} {loer na die definisie}
 ::msgcat::mcset af {pick a binding scheme (↑↓ Enter · Esc)} {kies 'n bindselskem (↑↓ Enter · Esc)}
 ::msgcat::mcset af {pick a language (↑↓ Enter · Esc) · ◆ active · ★ default · ⇄ swap target} {kies 'n taal (↑↓ Enter · Esc) · ◆ aktief · ★ verstek · ⇄ ruilteiken}
@@ -1867,6 +1889,7 @@ package require msgcat
 ::msgcat::mcset af {previous command was not a yank} {vorige bevel was nie 'n yank nie}
 ::msgcat::mcset af {previous match} {vorige treffer}
 ::msgcat::mcset af {previous session} {vorige sessie}
+::msgcat::mcset af {principal pair} prinsipaalpaar
 ::msgcat::mcset af {probing %s…} {peil tans %s…}
 ::msgcat::mcset af {proc body} proc-lyf
 ::msgcat::mcset af {profile unavailable: %s} {profiel nie beskikbaar nie: %s}
@@ -1884,6 +1907,8 @@ package require msgcat
 ::msgcat::mcset af {queue failed: %{e}} {queue het misluk: %{e}}
 ::msgcat::mcset af {queued #%{seq} — runs when this turn ends (/queue to see or cancel)} {in die ry #%{seq} — loop wanneer hierdie draai eindig (/queue om te sien of te kanselleer)}
 ::msgcat::mcset af quit {sluit af}
+::msgcat::mcset af quota kwota
+::msgcat::mcset af {re-read the platform rows} {herlees die platform-rye}
 ::msgcat::mcset af {re-source every plugin} {source elke inprop weer}
 ::msgcat::mcset af {re-sync the slopdrop state mirror} {hersinkroniseer die slopdrop-staatspieël}
 ::msgcat::mcset af {read and set the clipboard} {die knipbord lees en stel}
@@ -1929,6 +1954,8 @@ package require msgcat
 ::msgcat::mcset af {repaired desktop state — %s} {desktop-toestand reggemaak — %s}
 ::msgcat::mcset af {research freely, change nothing · /plan show|tasks|status [session]} {ondersoek vrylik, verander niks · /plan show|tasks|status [session]}
 ::msgcat::mcset af {resend the last prompt} {stuur die laaste prompt weer}
+::msgcat::mcset af resets {stel terug}
+::msgcat::mcset af {restart the Town's turns and writes (owner)} {herbegin die Town se beurte, plasings en antwoorde (eienaar)}
 ::msgcat::mcset af {restore a checkpoint} {herstel 'n kontrolepunt}
 ::msgcat::mcset af {restore failed: %s} {herstel het misluk: %s}
 ::msgcat::mcset af {restored %s window(s)} {%s venster(s) herstel}
@@ -1947,6 +1974,7 @@ package require msgcat
 ::msgcat::mcset af {roles and capabilities explained} {rolle en vermoëns verduidelik}
 ::msgcat::mcset af {roll back one revision} {rol een hersiening terug}
 ::msgcat::mcset af {rolled back to %s} {teruggerol na %s}
+::msgcat::mcset af route roete
 ::msgcat::mcset af {route removed — Save globally to keep it} {roete verwyder — Save globally om dit te behou}
 ::msgcat::mcset af {routes NEW sessions start on; /model is this session only} {roetes waarop NUWE sessies begin; /model is net vir hierdie sessie}
 ::msgcat::mcset af {run a command as a background shell} {voer 'n opdrag as 'n agtergrond-shell uit}
@@ -2069,6 +2097,7 @@ package require msgcat
 ::msgcat::mcset af {steer queued: %s} {steer in die ry: %s}
 ::msgcat::mcset af {steer queued: '%{msg}' — will inject after the next tool call} {steer in die ry: '%{msg}' — word na die volgende hulpmiddeloproep ingevoeg}
 ::msgcat::mcset af {stop requested…} {stop aangevra…}
+::msgcat::mcset af {stop the Town's turns and writes (owner)} {stop die Town se beurte, plasings en antwoorde (eienaar)}
 ::msgcat::mcset af {stop the running turn} {stop die lopende draai}
 ::msgcat::mcset af {stop the turn} {stop die beurt}
 ::msgcat::mcset af {stop writing into the session you joined} {hou op om in die sessie te skryf waarby jy aangesluit het}
@@ -2115,6 +2144,7 @@ package require msgcat
 ::msgcat::mcset af {the TODO list (same as /tasks)} {die TODO-lys (dieselfde as /tasks)}
 ::msgcat::mcset af {the TODO list (same as /todos)} {die TODO-lys (dieselfde as /todos)}
 ::msgcat::mcset af {the TUI has no '%{other}' pane — /help lists what it does have} {die TUI het geen '%{other}'-paneel nie — /help lys wat dit wel het}
+::msgcat::mcset af {the Town's surface route (owner)} {die Town se oppervlakroete (eienaar)}
 ::msgcat::mcset af {the agent's task list and plan} {die agent se taaklys en plan}
 ::msgcat::mcset af {the agent's todo list and its plan} {die agent se todolys en sy plan}
 ::msgcat::mcset af {the answers changed, so that is a fresh preview — press “Write it” again to write it} {die antwoorde het verander, so dit is 'n vars voorskou — druk “Skryf dit” weer om te skryf}
@@ -2208,6 +2238,7 @@ package require msgcat
 ::msgcat::mcset af {unknown theme '%{name}'} {onbekende tema '%{name}'}
 ::msgcat::mcset af {unknown theme '%{rest}' · /themes to list} {onbekende tema '%{rest}' · /themes om te lys}
 ::msgcat::mcset af {unloaded %1$s (%2$s kept)} {%1$s ontlaaai (%2$s gehou)}
+::msgcat::mcset af {unreachable — is the gateway up?} {onbereikbaar — loop die gateway?}
 ::msgcat::mcset af {unreachable: %s} {onbereikbaar: %s}
 ::msgcat::mcset af {upstream plan credits and windows — /usage is the local ledger} {stroomop-plan se krediete en vensters — /usage is die plaaslike grootboek}
 ::msgcat::mcset af {upstream plan quota} upstream-plan-kwota
@@ -2249,6 +2280,7 @@ package require msgcat
 ::msgcat::mcset af {wait (seconds)} {wag (sekondes)}
 ::msgcat::mcset af {waiting for first poll…} {wag vir eerste poll…}
 ::msgcat::mcset af {wake session} {wek sessie}
+::msgcat::mcset af {wakes today} {wekkings vandag}
 ::msgcat::mcset af {warn after N identical calls} {waarsku na N identiese oproepe}
 ::msgcat::mcset af what wat
 ::msgcat::mcset af {what promote would do, in the engine's words} {wat promote sou doen, in die enjin se woorde}

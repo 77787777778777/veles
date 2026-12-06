@@ -859,10 +859,9 @@ pub fn scaffold_kind(name: &str, description: &str, kind: &str) -> Result<PathBu
     Ok(dir)
 }
 
-/// A Common Lisp plugin: a file the lang-lisp host loads into a package
-/// of its own that uses COMMON-LISP and VELES, registering one tool and
-/// one hook. Handlers run in threads of their own; NIL from a hook is
-/// "no opinion".
+/// The extension API version the scaffold writes into a new plugin's
+/// manifest (`api = "…"`): the version this build speaks, from
+/// `veles_types::plugin::EXT_API_VERSION`.
 pub fn extension_api_version() -> &'static str {
     veles_types::plugin::EXT_API_VERSION
 }
@@ -888,6 +887,10 @@ fn scaffold_manifest(name: &str, description: &str, kind: &str, entry: &str) -> 
     )
 }
 
+/// A Common Lisp plugin: a file the lang-lisp host loads into a package
+/// of its own that uses COMMON-LISP and VELES, registering one tool and
+/// one hook. Handlers run in threads of their own; NIL from a hook is
+/// "no opinion".
 fn scaffold_lisp_source(name: &str, desc: &str) -> String {
     let ident = name.replace('-', "_");
     let entry = format!(
@@ -1947,7 +1950,10 @@ mod tests {
             let name = format!("preview-{kind}");
             let preview = scaffold_files(&name, "inspect this", kind).unwrap();
             assert!(!plugins_dir().join(&name).exists());
-            assert!(preview[0].text.contains("api = \"0.11\""));
+            assert!(preview[0].text.contains(&format!(
+                "api = \"{}\"",
+                veles_types::plugin::EXT_API_VERSION
+            )));
             let dir = scaffold_kind(&name, "inspect this", kind).unwrap();
             for file in preview {
                 assert_eq!(

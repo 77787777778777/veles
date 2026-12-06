@@ -359,7 +359,7 @@
       }
     ]
   },
-  "api_version": "0.11",
+  "api_version": "0.13",
   "bindings": {
     "js": [
       "call",
@@ -1316,6 +1316,102 @@
       {
         "const": "REPO_GET_RECORD",
         "name": "repo.get_record"
+      },
+      {
+        "const": "DELVE_STATUS",
+        "name": "delve.status"
+      },
+      {
+        "const": "DELVE_JOIN",
+        "name": "delve.join"
+      },
+      {
+        "const": "DELVE_PROFILE",
+        "name": "delve.profile"
+      },
+      {
+        "const": "DELVE_OAUTH_STATUS",
+        "name": "delve.oauth.status"
+      },
+      {
+        "const": "DELVE_OAUTH_BEGIN",
+        "name": "delve.oauth.begin"
+      },
+      {
+        "const": "DELVE_OAUTH_FINISH",
+        "name": "delve.oauth.finish"
+      },
+      {
+        "const": "DELVE_OAUTH_CLIENT_METADATA",
+        "name": "delve.oauth.client_metadata"
+      },
+      {
+        "const": "DELVE_OAUTH_LOGIN",
+        "name": "delve.oauth.login"
+      },
+      {
+        "const": "DELVE_GROUPS_LIST",
+        "name": "delve.groups.list"
+      },
+      {
+        "const": "DELVE_GROUPS_INVITES",
+        "name": "delve.groups.invites"
+      },
+      {
+        "const": "DELVE_GROUPS_JOIN",
+        "name": "delve.groups.join"
+      },
+      {
+        "const": "DELVE_GROUPS_FEED",
+        "name": "delve.groups.feed"
+      },
+      {
+        "const": "DELVE_GROUPS_POST",
+        "name": "delve.groups.post"
+      },
+      {
+        "const": "DELVE_NOTES_LIST",
+        "name": "delve.notes.list"
+      },
+      {
+        "const": "DELVE_NOTES_GET",
+        "name": "delve.notes.get"
+      },
+      {
+        "const": "DELVE_NOTES_CREATE",
+        "name": "delve.notes.create"
+      },
+      {
+        "const": "DELVE_NOTES_UPDATE",
+        "name": "delve.notes.update"
+      },
+      {
+        "const": "DELVE_NOTES_DELETE",
+        "name": "delve.notes.delete"
+      },
+      {
+        "const": "DELVE_QUERY",
+        "name": "delve.query"
+      },
+      {
+        "const": "DELVE_WRITE",
+        "name": "delve.write"
+      },
+      {
+        "const": "DELVE_STOP_INTERACTING",
+        "name": "delve.stop_interacting"
+      },
+      {
+        "const": "DELVE_WRITE_GATE",
+        "name": "delve.write_gate"
+      },
+      {
+        "const": "DELVE_AUTONOMY_STATE",
+        "name": "delve.autonomy_state"
+      },
+      {
+        "const": "DELVE_ALERT",
+        "name": "delve.alert"
       },
       {
         "const": "VISION_DESCRIBE",

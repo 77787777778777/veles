@@ -205,11 +205,25 @@ impl Host {
         role: &str,
         ttl_secs: Option<u64>,
     ) -> Result<proto::GrantResult, RpcError> {
+        self.grant_on_network(identity, role, ttl_secs, None).await
+    }
+
+    /// The same grant, scoped to ONE network (D6: a Town mutual is a
+    /// mutual of the Town graph, not of Bluesky's — the grant must not
+    /// leak across the two doors). `None` = every network the identity
+    /// speaks on (the pre-D6 shape).
+    pub async fn grant_on_network(
+        &self,
+        identity: &str,
+        role: &str,
+        ttl_secs: Option<u64>,
+        network: Option<&str>,
+    ) -> Result<proto::GrantResult, RpcError> {
         let v = self
             .peer
             .call(
                 method::GRANT,
-                json!({"identity": identity, "role": role, "ttl_secs": ttl_secs}),
+                json!({"identity": identity, "role": role, "ttl_secs": ttl_secs, "network": network}),
             )
             .await?;
         serde_json::from_value(v).map_err(|e| RpcError::internal(e.to_string()))

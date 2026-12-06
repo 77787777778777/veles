@@ -719,6 +719,7 @@ const REPLICA_SCHEMA_SQL: &str = r#"
         provider TEXT,
         model TEXT,
         reasoning TEXT,
+        origin TEXT,
         updated_at TEXT DEFAULT (datetime('now'))
     );
     CREATE TABLE IF NOT EXISTS session_locale (

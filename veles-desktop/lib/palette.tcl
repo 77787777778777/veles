@@ -68,6 +68,7 @@ proc ::vpalette::_table {} {
         {"Access control (ACL)"  {::voverlay::open acl} agent}
         {"Sandboxes"             {::voverlay::open sandbox} agent}
         {"Apps"                   {::voverlay::open apps} agent}
+        {"Platforms"              {::voverlay::open platforms} agent}
         {"Plugins"                {::voverlay::open plugins} agent}
         {"Hooks (what plugins run on)" {::voverlay::open hooks} agent}
         {"Tools & MCP servers"    {::voverlay::open tools} agent}

@@ -1,6 +1,6 @@
 # Extending and overriding veles without forking it
 
-<!-- extension-api: 0.11 sha256:866fd01868c96e63 -->
+<!-- extension-api: 0.13 sha256:0591ef1c4333737a -->
 
 You change how veles behaves from your own plugin directory, not from a
 patch to this repository. An update replaces the program and leaves
@@ -47,7 +47,10 @@ whenever core does, and an update can break its build.
   (`appview.query`, `triggers.forward`, …). Since 0.2 it can also WRAP
   it: every call hands the provider a `next` token, and `service_next`
   with it answers what the layer below would (plugins.md, "Services",
-  has each tier's spelling).
+  has each tier's spelling). Since 0.12 one exception: a service CORE
+  provides is core's to answer unless it is a declared override point.
+  A plugin registering such a name is refused with a note naming both
+  (core keeps answering); a point is the one legitimate override.
 - **The failover decision.** Since 0.3 a plugin overrides
   `failover.decide`: retry, wait, move to any configured route, stop or
   ask, per failure, with or without `[[failover]]` rules ("Override
@@ -508,6 +511,30 @@ A process plugin prints it for `--describe` and answers it to
 | `hosted.delete` | a service name (atproto) | yes |
 | `appview.query` | a service name (atproto) | yes |
 | `repo.get_record` | a service name (atproto) | yes |
+| `delve.status` | a service name (atproto; since 0.12: the bot's standing in Delvetown — membership, label, Town profile, principal pair) | yes |
+| `delve.join` | a service name (atproto; since 0.12: join the Town, an operator act, invite never logged) | yes |
+| `delve.profile` | a service name (atproto; since 0.12: write the Town profile and bot label, swapRecord merge) | yes |
+| `delve.oauth.status` | a service name (atproto; since 0.12: the bot's Delvetown OAuth session — held, scope, client kind, lifetimes, expiry alert) | yes |
+| `delve.oauth.begin` | a service name (atproto; since 0.12: begin the one browser consent, PAR+PKCE+DPoP; refuses an unpublished confidential client) | yes |
+| `delve.oauth.finish` | a service name (atproto; since 0.12: finish the consent from the redirect address, state+account check, session 0600) | yes |
+| `delve.oauth.client_metadata` | a service name (atproto; since 0.12: generate the confidential client key 0600 and print the metadata document to publish) | yes |
+| `delve.oauth.login` | a service name (atproto; since 0.13: headless consent as the bot — drive vlpds's authorize pages with the bot's own password, then the code exchange; session 0600, password only to the issuer origin) | yes |
+| `delve.groups.list` | a service name (atproto; since 0.12: the bot's Delvetown groups, service-auth to the group host) | yes |
+| `delve.groups.invites` | a service name (atproto; since 0.12: the bot's group invites; ensures the invite inbox) | yes |
+| `delve.groups.join` | a service name (atproto; since 0.12: ask to join a group, confirmation record on admission) | yes |
+| `delve.groups.feed` | a service name (atproto; since 0.12: the bot's own posts in a group feed) | yes |
+| `delve.groups.post` | a service name (atproto; since 0.12: post or reply in a group feed space) | yes |
+| `delve.notes.list` | a service name (atproto; since 0.12: list the bot's agent notes) | yes |
+| `delve.notes.get` | a service name (atproto; since 0.12: read one agent note) | yes |
+| `delve.notes.create` | a service name (atproto; since 0.12: create an agent note) | yes |
+| `delve.notes.update` | a service name (atproto; since 0.12: update an agent note) | yes |
+| `delve.notes.delete` | a service name (atproto; since 0.12: delete an agent note) | yes |
+| `delve.query` | a service name (atproto; since 0.12: one read-only Town AppView query, town.delve.*.get*/search*/list*, proxied to the Town AppView) | yes |
+| `delve.write` | a service name (atproto; since 0.12: one Town write — post/reply/quote/like/unlike/repost/unrepost/follow/unfollow; follows in app.bsky.graph.*) | yes |
+| `delve.stop_interacting` | a service name (atproto; since 0.12: drop one author's Town mentions for the configured time, default 30 days) | yes |
+| `delve.write_gate` | a service name (atproto; since 0.12: pause/resume the Town's writes AND mention turns; core pushes every pause change, the plugin pulls delve.autonomy_state on boot) | yes |
+| `delve.autonomy_state` | a service name (core provides it; since 0.12: the Town's persisted pause state {paused, reason}, the plugin's boot-pull) | yes |
+| `delve.alert` | a service name (core provides it; since 0.12: the plugin reports a Town membership suspension/withdrawal or a session refused after refresh to the autonomy) | yes |
 | `vision.describe` | a service name (core provides it) | yes |
 | `bsky.event` | a service name (slopdrop provides it) | yes |
 | `triggers.forward` | a service name (slopdrop) | yes |
@@ -534,7 +561,7 @@ The host table, `VelesHostApi`, in order:
 | `struct_size` | the size of the table as the host that filled it was built (since 0.2): a field past it does not exist on that host |
 | `register_hook` | a hook handler; answers a handle |
 | `register_tool` | a tool (sync or async); answers a handle |
-| `register_command` | a slash command |
+| `register_command` | a slash command; since 0.12 a name a builtin owns (`/delve`, …) is refused with a note naming both — the builtin keeps answering |
 | `register_provider` | a provider wire |
 | `register_gateway_filter` | a gateway filter |
 | `register_platform` | a chat platform: outbound route and inbound publish |

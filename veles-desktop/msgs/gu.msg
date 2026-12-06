@@ -58,6 +58,7 @@ package require msgcat
 ::msgcat::mcset gu {%1$s is set to something this box cannot edit (%2$s)} {%1$s કંઈક એવું સેટ છે જે આ મશીન સંપાદિત કરી શકતું નથી (%2$s)}
 ::msgcat::mcset gu {%1$s is unreachable: %2$s} {%1$s સુધી પહોંચી શકાતું નથી: %2$s}
 ::msgcat::mcset gu {%1$s is up, but its node binding is wrong: %2$s} {%1$s ચાલુ છે, પણ તેનું નોડ બંધન ખોટું છે: %2$s}
+::msgcat::mcset gu {%1$s left this hour · %2$s left today · reactions: %3$s left this hour} {%1$s આ કલાકમાં બાકી · %2$s આજે બાકી · પ્રતિક્રિયાઓ: %3$s આ કલાકમાં બાકી}
 ::msgcat::mcset gu {%1$s not compared: %2$s} {%1$s સરખાવાયું નહીં: %2$s}
 ::msgcat::mcset gu {%1$s of %2$s characters} {%1$s/%2$s અક્ષરો}
 ::msgcat::mcset gu {%1$s of %2$s sessions} {%2$s સેશનમાંથી %1$s}
@@ -365,6 +366,7 @@ package require msgcat
 ::msgcat::mcset gu {Delete trigger %s?} {ટ્રિગર %s કાઢી નાખીએ?}
 ::msgcat::mcset gu {Delete user} {વપરાશકર્તા કાઢી નાખો}
 ::msgcat::mcset gu {Delete workspace?} {વર્કસ્પેસ કાઢી નાખીએ?}
+::msgcat::mcset gu Delvetown Delvetown
 ::msgcat::mcset gu Deop {ઓપ લઈ લો}
 ::msgcat::mcset gu {Deployment consistency unknown: %s node(s) could not be compared.} {ડિપ્લોયમેન્ટ સુસંગતતા અજ્ઞાત: %s નોડ સરખાવી શકાયા નહીં.}
 ::msgcat::mcset gu {Deployment consistency: not checked yet (Drift… compares every node).} {ડિપ્લોયમેન્ટ સુસંગતતા: હજી ચકાસાયેલી નથી (Drift… દરેક નોડ સરખાવે છે).}
@@ -703,6 +705,7 @@ package require msgcat
 ::msgcat::mcset gu Paste {પેસ્ટ કરો}
 ::msgcat::mcset gu {Paste the API key below: it goes into the encrypted vault on the gateway's machine, never into config.toml, and the agent can use it without ever seeing it.} {API key નીચે પેસ્ટ કરો: તે ગેટવેના મશીનની એન્ક્રિપ્ટેડ તિજોરીમાં જાય છે, ક્યારેય config.toml માં નહીં, અને એજન્ટ તેને ક્યારેય જોયા વગર વાપરી શકે છે.}
 ::msgcat::mcset gu {Paste the code instead} {તેના બદલે કોડ પેસ્ટ કરો}
+::msgcat::mcset gu {Pause Town} {Town થોભાવો}
 ::msgcat::mcset gu {Pause scheduler} {શેડ્યુલર થોભાવો}
 ::msgcat::mcset gu {Peek (C-c C-p)} {Peek (C-c C-p)}
 ::msgcat::mcset gu {Peek definition} {વ્યાખ્યા ઝલકાવો}
@@ -713,6 +716,7 @@ package require msgcat
 ::msgcat::mcset gu {Phones made by %s also stop apps on their own. In veles' app settings, let it start by itself and run in the background.} {%s દ્વારા બનાવેલા ફોન પોતે પણ ઍપ બંધ કરી દે છે. veles ના ઍપ સેટિંગ્સમાં તેને જાતે શરૂ થવા અને બૅકગ્રાઉન્ડમાં ચાલવા દો.}
 ::msgcat::mcset gu {Pin / unpin} {પિન / અનપિન}
 ::msgcat::mcset gu {Pin to home screen} {હોમ સ્ક્રીન પર પિન કરો}
+::msgcat::mcset gu Platforms પ્લેટફોર્મ્સ
 ::msgcat::mcset gu {Plugin author guide} {પ્લગિન લેખક માર્ગદર્શિકા}
 ::msgcat::mcset gu {Plugin history} {પ્લગિન ઇતિહાસ}
 ::msgcat::mcset gu Plugins પ્લગિન્સ
@@ -811,6 +815,7 @@ package require msgcat
 ::msgcat::mcset gu {Restore selected} {પસંદ કરેલું પુનઃસ્થાપિત કરો}
 ::msgcat::mcset gu {Restore this commit} {આ કમિટ પુનઃસ્થાપિત કરો}
 ::msgcat::mcset gu {Restore this revision} {આ પુનરાવર્તન પુનઃસ્થાપિત કરો}
+::msgcat::mcset gu {Resume Town} {Town ફરી ચાલુ કરો}
 ::msgcat::mcset gu {Resume scheduler} {શેડ્યુલર ફરી શરૂ કરો}
 ::msgcat::mcset gu {Resume unfinished operation} {અધૂરું કાર્ય ફરી ચાલુ કરો}
 ::msgcat::mcset gu Revert {પાછું ફેરવો}
@@ -1002,7 +1007,7 @@ package require msgcat
 ::msgcat::mcset gu {The editor opens gateway files, including remote instances, and runs the language server for the file's language on the gateway: typescript-language-server (TypeScript and JavaScript), rust-analyzer (a Rust plugin crate or module), clangd (C), racket-langserver, a Common Lisp server, and tcl-lsp for Tcl where the gateway has it (the Linux packages of veles ship it). Hover, go to definition, completion and live diagnostics work for every language the gateway has a server for; when it has none, the editor says which program to install there and keeps syntax highlighting. Check runs the matching checker on the gateway: tsc --noEmit, node --check, cargo check, clang -fsyntax-only, the Racket and Lisp readers, and for Tcl the engine's own tclsh (a completeness check, or tcl-lsp's lint where installed). Save, reload in Manage extensions, and test the extension without publishing local state.} {એડિટર ગેટવેની ફાઇલો ખોલે છે, રિમોટ ઇન્સ્ટન્સ સહિત, અને ફાઇલની ભાષા માટેનો ભાષા સર્વર ગેટવે પર ચલાવે છે: typescript-language-server (TypeScript અને JavaScript), rust-analyzer (Rust પ્લગિન ક્રેટ કે મોડ્યુલ), clangd (C), racket-langserver, Common Lisp સર્વર, અને Tcl માટે tcl-lsp જ્યાં ગેટવે પાસે હોય (veles ના Linux પેકેજો તેને સાથે લાવે છે). ગેટવે પાસે જે ભાષા માટે સર્વર હોય તે દરેક ભાષા માટે હોવર, વ્યાખ્યા પર જાઓ, પૂર્તિ અને જીવંત ડાયગ્નોસ્ટિક્સ કામ કરે છે; જ્યારે ન હોય, ત્યારે એડિટર જણાવે છે કે ત્યાં કયો પ્રોગ્રામ સ્થાપિત કરવો, અને સિન્ટેક્સ હાઇલાઇટિંગ ચાલુ રાખે છે. Check ગેટવે પર અનુરૂપ ચેકર ચલાવે છે: tsc --noEmit, node --check, cargo check, clang -fsyntax-only, Racket અને Lisp રીડર્સ, અને Tcl માટે એન્જિનનું પોતાનું tclsh (સંપૂર્ણતા ચકાસણી, અથવા જ્યાં સ્થાપિત હોય ત્યાં tcl-lsp નું lint). સાચવો, Manage extensions માં ફરી લોડ કરો, અને સ્થાનિક સ્થિતિ પ્રકાશિત કર્યા વિના એક્સટેન્શનનું પરીક્ષણ કરો.}
 ::msgcat::mcset gu {The first handoff prepares secrets, the pinned image and runtime files but does not start the PDS. Back up the KEK and PLC rotation key offline, then make a newly reviewed request with backup acknowledgement to set up HTTP-01 TLS and activation. DNS records must point directly to this host; no CDN proxy or DNS changes are made by veles.} {પહેલું હેન્ડઓફ સિક્રેટ્સ, પિન કરેલ ઈમેજ અને રનટાઈમ ફાઈલ્સ તૈયાર કરે છે પરંતુ PDS શરૂ કરતું નથી. KEK અને PLC રોટેશન કી ઓફલાઈન બેકઅપ કરો, પછી HTTP-01 TLS અને ઍક્ટિવેશન સેટ કરવા બેકઅપ સ્વીકૃતિ સાથે નવી રીતે રિવ્યુ કરેલ વિનંતી કરો. DNS રેકોર્ડ્સ સીધા આ હોસ્ટ તરફ નિર્દેશિત હોવા જોઈએ; veles કોઈ CDN પ્રોક્સી અથવા DNS ફેરફાર કરતું નથી.}
 ::msgcat::mcset gu {The fleet is NOT consistent: %s node(s) differ.} {ફ્લીટ સુસંગત નથી: %s નોડ અલગ છે.}
-::msgcat::mcset gu {The fleet is consistent: %s node(s) run the same release and commit.} {ફ્લીટ સુસંગત છે: %s નોડ સમાન રિલીઝ અને કમિટ ચલાવે છે.}
+::msgcat::mcset gu {The fleet is consistent: %s node(s) run the same release version.} {ફ્લીટ સુસંગત છે: %s નોડ સમાન રિલીઝ આવૃત્તિ ચલાવે છે.}
 ::msgcat::mcset gu {The form changed since the extension was generated. Generate again, or preview the plain scaffold.} {એક્સટેન્શન જનરેટ થયા પછી ફોર્મ બદલાયું છે. ફરી જનરેટ કરો, અથવા સાદું scaffold જુઓ.}
 ::msgcat::mcset gu {The gateway did not receive the purpose as written. Nothing was created.} {ગેટવેને લખ્યા પ્રમાણેનો હેતુ મળ્યો નથી. કંઈ બનાવાયું નથી.}
 ::msgcat::mcset gu {The gateway does not serve the extension guides (it is older than 0.2.2), and this desktop has no copy of them.} {ગેટવે એક્સટેન્શન માર્ગદર્શિકાઓ પૂરી પાડતું નથી (તે 0.2.2 કરતાં જૂનું છે), અને આ ડેસ્કટોપ પાસે તેની નકલ નથી.}
@@ -1062,6 +1067,9 @@ package require msgcat
 ::msgcat::mcset gu {Topic for %s} {%s માટે વિષય}
 ::msgcat::mcset gu {Touch and hold a session, or anything else that has a menu, to open the menu. A tap outside it, or Back, closes it.} {મેનુ ખોલવા સેશન, અથવા મેનુ ધરાવતી બીજી કોઈપણ વસ્તુને સ્પર્શ કરીને પકડી રાખો. તેની બહાર ટૅપ, અથવા પાછળ, તેને બંધ કરે છે.}
 ::msgcat::mcset gu {Touch and hold a word to select it. When you lift your finger, its menu opens, with Copy at the top.} {શબ્દ પસંદ કરવા તેને સ્પર્શ કરીને પકડી રાખો. આંગળી ઉઠાવો ત્યારે તેનું મેનુ ખુલે છે, સૌથી ઉપર નકલ કરો સાથે.}
+::msgcat::mcset gu {Town paused} {Town થોભાવેલું}
+::msgcat::mcset gu {Town resumed} {Town ફરી ચાલુ થયું}
+::msgcat::mcset gu {Town writes} {Town લખે છે}
 ::msgcat::mcset gu Translate {અનુવાદ કરો}
 ::msgcat::mcset gu {Translate selection} {પસંદગીનો અનુવાદ કરો}
 ::msgcat::mcset gu Translating… {અનુવાદ થઈ રહ્યો છે…}
@@ -1149,11 +1157,13 @@ package require msgcat
 ::msgcat::mcset gu {a keyboard} કીબોર્ડ
 ::msgcat::mcset gu {a plugin} {એક પ્લગઇન}
 ::msgcat::mcset gu {a server} {એક સર્વર}
+::msgcat::mcset gu {a surface's default route (owner)} {સપાટીનું મૂળભૂત રૂટ (માલિક)}
 ::msgcat::mcset gu {a trigger needs a name} {ટ્રિગરને નામ જોઈએ}
 ::msgcat::mcset gu {a turn finished in another session} {બીજા સત્રમાં એક ટર્ન પૂરો થયો}
 ::msgcat::mcset gu {a turn is running — /cancel first} {એક ટર્ન ચાલી રહ્યો છે — પહેલા /cancel કરો}
 ::msgcat::mcset gu {a turn is running — /queue parks text, /steer redirects it} {એક ટર્ન ચાલી રહ્યો છે — /queue ટેક્સ્ટ રોકી રાખે છે, /steer તેને પુનઃદિશામાન કરે છે}
 ::msgcat::mcset gu {abort / cancel (emacs law)} {રદ કરો / રદિબાતલ (emacs નિયમ)}
+::msgcat::mcset gu absent ગેરહાજર
 ::msgcat::mcset gu {acl not configured (legacy mode)} {acl ગોઠવાયેલું નથી (legacy મોડ)}
 ::msgcat::mcset gu {acl: %s → %s%s} {acl: %s → %s%s}
 ::msgcat::mcset gu {acl: grant failed: %s} {acl: grant નિષ્ફળ: %s}
@@ -1220,6 +1230,7 @@ package require msgcat
 ::msgcat::mcset gu {attached to %s} {%s સાથે જોડાયેલું}
 ::msgcat::mcset gu {attached to child session %1$s} {ચાઈલ્ડ સત્ર %1$s સાથે જોડાયેલું}
 ::msgcat::mcset gu automatic આપમેળે
+::msgcat::mcset gu autonomy સ્વાયત્તતા
 ::msgcat::mcset gu {aux model} {aux મોડેલ}
 ::msgcat::mcset gu {aux provider} {aux પ્રદાતા}
 ::msgcat::mcset gu available ઉપલબ્ધ
@@ -1454,6 +1465,7 @@ package require msgcat
 ::msgcat::mcset gu failover_next_route {  આગલો રૂટ હશે: %{provider} (%{model})}
 ::msgcat::mcset gu failover_no_more_routes {  બીજા કોઈ રૂટ ગોઠવેલા નથી}
 ::msgcat::mcset gu failover_what_next {મારે શું કરવું?}
+::msgcat::mcset gu fallback ફોલબેક
 ::msgcat::mcset gu {fetch from %s} {%s પરથી મેળવવું}
 ::msgcat::mcset gu {field: %s} {ફીલ્ડ: %s}
 ::msgcat::mcset gu file ફાઇલ
@@ -1561,6 +1573,7 @@ package require msgcat
 ::msgcat::mcset gu {join rollback on %s failed: %s} {%s પર જોડાણ રોલબેક નિષ્ફળ: %s}
 ::msgcat::mcset gu {join someone's session: what you write goes there and runs with your rights} {બીજા કોઈના સેશનમાં જોડાઓ: તમે જે લખો તે ત્યાં જાય છે અને તમારા અધિકારોથી ચાલે છે}
 ::msgcat::mcset gu {join: attach to %s failed; previous view kept} {જોડાણ: %s સાથે જોડાવું નિષ્ફળ; પહેલાનું દૃશ્ય રાખવામાં આવ્યું}
+::msgcat::mcset gu joined જોડાયેલ
 ::msgcat::mcset gu {joined %s on %s with owner rights; /leave returns to %s/%s} {%s ને %s પર માલિક અધિકારો સાથે જોડાયા; /leave %s/%s પર પાછા ફરે છે}
 ::msgcat::mcset gu {jump to the latest output and keep following} {સૌથી તાજા આઉટપુટ પર કૂદો અને ફોલો ચાલુ રાખો}
 ::msgcat::mcset gu {jump to transcript} {ટ્રાન્સ્ક્રિપ્ટ પર જાઓ}
@@ -1606,6 +1619,7 @@ package require msgcat
 ::msgcat::mcset gu {list skills} {સ્કિલ્સની યાદી}
 ::msgcat::mcset gu {list tools} {ટૂલ્સની યાદી}
 ::msgcat::mcset gu {listed here only; [notify] fleet_alerts is off} {ફક્ત અહીં યાદીમાં; [notify] fleet_alerts બંધ છે}
+::msgcat::mcset gu live લાઇવ
 ::msgcat::mcset gu {live patching ARMED} {લાઇવ પેચિંગ ARMED}
 ::msgcat::mcset gu {live patching ARMED — an agent can now redefine procs in this window} {લાઇવ પેચિંગ ARMED — એજન્ટ હવે આ વિન્ડોમાં procs ફરીથી વ્યાખ્યાયિત કરી શકે છે}
 ::msgcat::mcset gu {live patching disarmed} {લાઇવ પેચિંગ નિષ્ક્રિય}
@@ -1634,6 +1648,7 @@ package require msgcat
 ::msgcat::mcset gu {mechanism %1$s failed: %2$s} {મિકેનિઝમ %1$s નિષ્ફળ: %2$s}
 ::msgcat::mcset gu {mechanisms failed: %s} {મિકેનિઝમ્સ નિષ્ફળ: %s}
 ::msgcat::mcset gu {mechanisms unreachable: %s} {મિકેનિઝમ અપ્રાપ્ય: %s}
+::msgcat::mcset gu membership સભ્યપદ
 ::msgcat::mcset gu {memory entries} {મેમરી એન્ટ્રીઓ}
 ::msgcat::mcset gu {memory files} {મેમરી ફાઇલો}
 ::msgcat::mcset gu {memory stats} {મેમરીના આંકડા}
@@ -1679,6 +1694,7 @@ package require msgcat
 ::msgcat::mcset gu {next buffer} {પછીનો બફર}
 ::msgcat::mcset gu {next match} {આગલો મેળ}
 ::msgcat::mcset gu {next session} {આગળનું સેશન}
+::msgcat::mcset gu {next wake} {આગળું જાગરણ}
 ::msgcat::mcset gu {no IRC buffer selected} {કોઈ IRC બફર પસંદ નથી}
 ::msgcat::mcset gu {no MCP servers configured — Add server… writes one into config.toml} {કોઈ MCP સર્વર ગોઠવાયેલ નથી — 'સર્વર ઉમેરો…' config.toml માં એક લખે છે}
 ::msgcat::mcset gu {no URLs in this buffer} {આ બફરમાં કોઈ URL નથી}
@@ -1720,7 +1736,9 @@ package require msgcat
 ::msgcat::mcset gu {no plugins yet — New… scaffolds one} {હજી કોઈ પ્લગઇન નથી — 'નવું…' એક બનાવે છે}
 ::msgcat::mcset gu {no program to open URLs} {URL ખોલવા કોઈ પ્રોગ્રામ નથી}
 ::msgcat::mcset gu {no provider is configured — add a [[custom_providers]] entry and set the [model] pair before running a turn} {કોઈ પ્રોવાઇડર કૉન્ફિગર થયેલો નથી — ટર્ન ચલાવતાં પહેલાં [[custom_providers]] એન્ટ્રી ઉમેરો અને [model] જોડી સેટ કરો}
+::msgcat::mcset gu {no reading} {કોઈ રીડિંગ નથી}
 ::msgcat::mcset gu {no reading yet — press Refresh} {હજી કોઈ વાંચન નથી — 'તાજું કરો' દબાવો}
+::msgcat::mcset gu {no reading — staying on the base route} {કોઈ રીડિંગ નથી — બેઝ રૂટ પર જ રહેવાય છે}
 ::msgcat::mcset gu {no sample available} {કોઈ નમૂનો ઉપલબ્ધ નથી}
 ::msgcat::mcset gu {no search bar on this surface} {આ સરફેસ પર કોઈ શોધ પટ્ટી નથી}
 ::msgcat::mcset gu {no session matching %s} {%s સાથે મેળ ખાતું કોઈ સેશન નથી}
@@ -1762,9 +1780,12 @@ package require msgcat
 ::msgcat::mcset gu {not allowlisted} {એલાઉલિસ્ટમાં નથી}
 ::msgcat::mcset gu {not attached} {જોડાયેલ નથી}
 ::msgcat::mcset gu {not attached to a gateway} {ગેટવે સાથે જોડાયેલ નથી}
+::msgcat::mcset gu {not available} {ઉપલબ્ધ નથી}
+::msgcat::mcset gu {not available — %s} {ઉપલબ્ધ નથી — %s}
 ::msgcat::mcset gu {not configured} {ગોઠવાયેલ નથી}
 ::msgcat::mcset gu {not ignoring %s} {%s અવગણાતું નથી}
 ::msgcat::mcset gu {not installed} {ઇન્સ્ટૉલ કરેલું નથી}
+::msgcat::mcset gu {not joined} {જોડાયું નથી}
 ::msgcat::mcset gu {not reported} {જાણ નથી}
 ::msgcat::mcset gu {not running} {ચાલતું નથી}
 ::msgcat::mcset gu {not saved: drafting the change as an extension} {સાચવ્યું નથી: ફેરફાર એક્સટેન્શન તરીકે ડ્રાફ્ટ થઈ રહ્યો છે}
@@ -1833,6 +1854,7 @@ package require msgcat
 ::msgcat::mcset gu {patches reloaded} {પેચ ફરી લોડ થયા}
 ::msgcat::mcset gu patches.tcl patches.tcl
 ::msgcat::mcset gu {path, e.g. reference/topic.md} {પાથ, દા.ત. reference/topic.md}
+::msgcat::mcset gu paused થોભાવેલું
 ::msgcat::mcset gu {peek the definition} {ડેફિનિશન ઝલક જુઓ}
 ::msgcat::mcset gu {pick a binding scheme (↑↓ Enter · Esc)} {બાઇન્ડિંગ યોજના પસંદ કરો (↑↓ Enter · Esc)}
 ::msgcat::mcset gu {pick a language (↑↓ Enter · Esc) · ◆ active · ★ default · ⇄ swap target} {ભાષા પસંદ કરો (↑↓ Enter · Esc) · ◆ સક્રિય · ★ મૂળભૂત · ⇄ અદલબદલની ભાષા}
@@ -1867,6 +1889,7 @@ package require msgcat
 ::msgcat::mcset gu {previous command was not a yank} {પહેલો આદેશ યેન્ક નહોતો}
 ::msgcat::mcset gu {previous match} {પહેલો મેળ}
 ::msgcat::mcset gu {previous session} {પાછલું સેશન}
+::msgcat::mcset gu {principal pair} {પ્રિન્સિપલ જોડી}
 ::msgcat::mcset gu {probing %s…} {%s ની પ્રોબ થઈ રહી છે…}
 ::msgcat::mcset gu {proc body} {proc બોડી}
 ::msgcat::mcset gu {profile unavailable: %s} {પ્રોફાઇલ અનુપલબ્ધ: %s}
@@ -1884,6 +1907,8 @@ package require msgcat
 ::msgcat::mcset gu {queue failed: %{e}} {કતાર નિષ્ફળ: %{e}}
 ::msgcat::mcset gu {queued #%{seq} — runs when this turn ends (/queue to see or cancel)} {કતારમાં #%{seq} — ટર્ન પૂરો થાય એટલે ચાલશે (/queue જોવા કે રદ કરવા)}
 ::msgcat::mcset gu quit {બહાર નીકળો}
+::msgcat::mcset gu quota ક્વોટા
+::msgcat::mcset gu {re-read the platform rows} {પ્લેટફોર્મની પંક્તિઓ ફરી વાંચો}
 ::msgcat::mcset gu {re-source every plugin} {દરેક પ્લગઇન ફરી સોર્સ કરો}
 ::msgcat::mcset gu {re-sync the slopdrop state mirror} {slopdrop સ્ટેટ મિરર ફરી સિંક કરો}
 ::msgcat::mcset gu {read and set the clipboard} {ક્લિપબોર્ડ વાંચવું અને સેટ કરવું}
@@ -1929,6 +1954,8 @@ package require msgcat
 ::msgcat::mcset gu {repaired desktop state — %s} {ડેસ્કટોપ સ્થિતિ સુધારાઈ — %s}
 ::msgcat::mcset gu {research freely, change nothing · /plan show|tasks|status [session]} {મુક્તપણે શોધો, કશું બદલો નહીં · /plan show|tasks|status [session]}
 ::msgcat::mcset gu {resend the last prompt} {છેલ્લો પ્રોમ્પ્ટ ફરી મોકલો}
+::msgcat::mcset gu resets {રીસેટ થાય છે}
+::msgcat::mcset gu {restart the Town's turns and writes (owner)} {Town ના ટર્ન અને લખાણ ફરી શરૂ કરો (માલિક)}
 ::msgcat::mcset gu {restore a checkpoint} {ચેકપોઇન્ટ પુનઃસ્થાપિત કરો}
 ::msgcat::mcset gu {restore failed: %s} {પુનઃસ્થાપન નિષ્ફળ: %s}
 ::msgcat::mcset gu {restored %s window(s)} {%s વિન્ડો પુનઃસ્થાપિત થઈ}
@@ -1947,6 +1974,7 @@ package require msgcat
 ::msgcat::mcset gu {roles and capabilities explained} {ભૂમિકાઓ અને ક્ષમતાઓ સમજાવેલી}
 ::msgcat::mcset gu {roll back one revision} {એક પુનરાવર્તન પાછું ખસેડો}
 ::msgcat::mcset gu {rolled back to %s} {%s પર પાછું ખસેડ્યું}
+::msgcat::mcset gu route રૂટ
 ::msgcat::mcset gu {route removed — Save globally to keep it} {રૂટ દૂર થયો — રાખવા માટે વૈશ્વિક Save કરો}
 ::msgcat::mcset gu {routes NEW sessions start on; /model is this session only} {નવા સેશન જે રૂટ પર શરૂ થાય; /model ફક્ત આ સેશન માટે}
 ::msgcat::mcset gu {run a command as a background shell} {કમાન્ડને બેકગ્રાઉન્ડ શેલ તરીકે ચલાવો}
@@ -2069,6 +2097,7 @@ package require msgcat
 ::msgcat::mcset gu {steer queued: %s} {સ્ટીયર કતારમાં: %s}
 ::msgcat::mcset gu {steer queued: '%{msg}' — will inject after the next tool call} {સ્ટીયર કતારમાં: '%{msg}' — આગલી ટૂલ કૉલ પછી દાખલ થશે}
 ::msgcat::mcset gu {stop requested…} {રોકવાની વિનંતી…}
+::msgcat::mcset gu {stop the Town's turns and writes (owner)} {Town ના ટર્ન અને લખાણ થોભાવો (માલિક)}
 ::msgcat::mcset gu {stop the running turn} {ચાલુ ટર્ન રોકો}
 ::msgcat::mcset gu {stop the turn} {ટર્ન રોકો}
 ::msgcat::mcset gu {stop writing into the session you joined} {તમે જોડાયેલા સેશનમાં લખવાનું બંધ કરો}
@@ -2115,6 +2144,7 @@ package require msgcat
 ::msgcat::mcset gu {the TODO list (same as /tasks)} {TODO યાદી (/tasks જેવી જ)}
 ::msgcat::mcset gu {the TODO list (same as /todos)} {TODO યાદી (/todos જેવી જ)}
 ::msgcat::mcset gu {the TUI has no '%{other}' pane — /help lists what it does have} {TUI પાસે '%{other}' પેન નથી — /help તેની પાસે શું છે તે યાદી કરે છે}
+::msgcat::mcset gu {the Town's surface route (owner)} {Townનો સરફેસ રૂટ (માલિક)}
 ::msgcat::mcset gu {the agent's task list and plan} {એજન્ટની કાર્ય યાદી અને યોજના}
 ::msgcat::mcset gu {the agent's todo list and its plan} {એજન્ટની ટૂડૂ યાદી અને તેનો પ્લાન}
 ::msgcat::mcset gu {the answers changed, so that is a fresh preview — press “Write it” again to write it} {જવાબો બદલાયા છે, તેથી આ નવો પ્રિવ્યૂ છે — લખવા ફરી “Write it” દબાવો}
@@ -2208,6 +2238,7 @@ package require msgcat
 ::msgcat::mcset gu {unknown theme '%{name}'} {અજાણી થીમ '%{name}'}
 ::msgcat::mcset gu {unknown theme '%{rest}' · /themes to list} {અજાણી થીમ '%{rest}' · યાદી માટે /themes}
 ::msgcat::mcset gu {unloaded %1$s (%2$s kept)} {%1$s અનલોડ થયું (%2$s રાખ્યા)}
+::msgcat::mcset gu {unreachable — is the gateway up?} {પહોંચી શકાતું નથી — ગેટવે ચાલુ છે?}
 ::msgcat::mcset gu {unreachable: %s} {અપ્રાપ્ય: %s}
 ::msgcat::mcset gu {upstream plan credits and windows — /usage is the local ledger} {અપસ્ટ્રીમ પ્લાનના ક્રેડિટ અને સમયગાળા — /usage સ્થાનિક ખાતાવહી છે}
 ::msgcat::mcset gu {upstream plan quota} {અપસ્ટ્રીમ યોજના ક્વોટા}
@@ -2249,6 +2280,7 @@ package require msgcat
 ::msgcat::mcset gu {wait (seconds)} {રાહ જુઓ (સેકન્ડ)}
 ::msgcat::mcset gu {waiting for first poll…} {પહેલા પોલની રાહ…}
 ::msgcat::mcset gu {wake session} {સેશન જગાડો}
+::msgcat::mcset gu {wakes today} {આજનાં જાગરણ}
 ::msgcat::mcset gu {warn after N identical calls} {N સમાન કૉલ પછી ચેતવણી આપો}
 ::msgcat::mcset gu what શું
 ::msgcat::mcset gu {what promote would do, in the engine's words} {એન્જિનના શબ્દોમાં promote શું કરશે}

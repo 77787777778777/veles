@@ -58,6 +58,7 @@ package require msgcat
 ::msgcat::mcset ig {%1$s is set to something this box cannot edit (%2$s)} {%1$s edozirila ka ọ bụrụ ihe igbe a na-apụghị idezi (%2$s)}
 ::msgcat::mcset ig {%1$s is unreachable: %2$s} {Enweghị ike iru %1$s: %2$s}
 ::msgcat::mcset ig {%1$s is up, but its node binding is wrong: %2$s} {%1$s nọ n'ọrụ, ma njikọ node ya ezighi ezi: %2$s}
+::msgcat::mcset ig {%1$s left this hour · %2$s left today · reactions: %3$s left this hour} {%1$s fọdụrụ n'elekere a · %2$s fọdụrụ taa · mmeghachi omume: %3$s fọdụrụ n'elekere a}
 ::msgcat::mcset ig {%1$s not compared: %2$s} {A tụnyeghị %1$s: %2$s}
 ::msgcat::mcset ig {%1$s of %2$s characters} {%1$s n'ime mkpụrụedemede %2$s}
 ::msgcat::mcset ig {%1$s of %2$s sessions} {%1$s n'ime nnọkọ %2$s}
@@ -365,6 +366,7 @@ package require msgcat
 ::msgcat::mcset ig {Delete trigger %s?} {Hichapụ mkpali %s?}
 ::msgcat::mcset ig {Delete user} {Hichapụ onye ọrụ}
 ::msgcat::mcset ig {Delete workspace?} {Hichapụ workspace?}
+::msgcat::mcset ig Delvetown Delvetown
 ::msgcat::mcset ig Deop {Wepụ op}
 ::msgcat::mcset ig {Deployment consistency unknown: %s node(s) could not be compared.} {Nkwekọ mwebata amaghị: enweghị ike ịtụnyere node %s.}
 ::msgcat::mcset ig {Deployment consistency: not checked yet (Drift… compares every node).} {Nkwekọ mwebata: enyochabeghị ya (Drift… na-atụnyere node ọ bụla).}
@@ -703,6 +705,7 @@ package require msgcat
 ::msgcat::mcset ig Paste Mado
 ::msgcat::mcset ig {Paste the API key below: it goes into the encrypted vault on the gateway's machine, never into config.toml, and the agent can use it without ever seeing it.} {Mado API key n'okpuru: ọ na-aba n'igbe nchekwa ezoro ezo na igwe gateway, ọ dịghị mgbe ọ na-aba na config.toml, onye nnọchite anya nwekwara ike iji ya n'ahụghị ya.}
 ::msgcat::mcset ig {Paste the code instead} {Kama nke ahụ, mado koodu ahụ}
+::msgcat::mcset ig {Pause Town} {Kwụsị Town}
 ::msgcat::mcset ig {Pause scheduler} {Kwụsị onye nhazi}
 ::msgcat::mcset ig {Peek (C-c C-p)} {Peek (C-c C-p)}
 ::msgcat::mcset ig {Peek definition} {Lee nkọwa}
@@ -713,6 +716,7 @@ package require msgcat
 ::msgcat::mcset ig {Phones made by %s also stop apps on their own. In veles' app settings, let it start by itself and run in the background.} {Ekwentị %s mere na-akwụsịkwa ngwa n'onwe ha. Na ntọala ngwa veles, kwe ka ọ malite n'onwe ya ma rụọ ọrụ n'azụ.}
 ::msgcat::mcset ig {Pin / unpin} {Kpọnye / wepụ}
 ::msgcat::mcset ig {Pin to home screen} {Pịnye na ihuenyo ụlọ}
+::msgcat::mcset ig Platforms {Ikpo okwu}
 ::msgcat::mcset ig {Plugin author guide} {Akwụkwọ ntuziaka onye odee plugin}
 ::msgcat::mcset ig {Plugin history} {Akụkọ plugin}
 ::msgcat::mcset ig Plugins Plugins
@@ -811,6 +815,7 @@ package require msgcat
 ::msgcat::mcset ig {Restore selected} {Weghachite ndị ahọrọ}
 ::msgcat::mcset ig {Restore this commit} {Weghachite commit a}
 ::msgcat::mcset ig {Restore this revision} {Weghachi nsụgharị a}
+::msgcat::mcset ig {Resume Town} {Maliteghachi Town}
 ::msgcat::mcset ig {Resume scheduler} {Gaa n'ihu onye nhazi}
 ::msgcat::mcset ig {Resume unfinished operation} {Gaa n'ihu ọrụ akwụsịbeghị}
 ::msgcat::mcset ig Revert Tụgharịa
@@ -1002,7 +1007,7 @@ package require msgcat
 ::msgcat::mcset ig {The editor opens gateway files, including remote instances, and runs the language server for the file's language on the gateway: typescript-language-server (TypeScript and JavaScript), rust-analyzer (a Rust plugin crate or module), clangd (C), racket-langserver, a Common Lisp server, and tcl-lsp for Tcl where the gateway has it (the Linux packages of veles ship it). Hover, go to definition, completion and live diagnostics work for every language the gateway has a server for; when it has none, the editor says which program to install there and keeps syntax highlighting. Check runs the matching checker on the gateway: tsc --noEmit, node --check, cargo check, clang -fsyntax-only, the Racket and Lisp readers, and for Tcl the engine's own tclsh (a completeness check, or tcl-lsp's lint where installed). Save, reload in Manage extensions, and test the extension without publishing local state.} {Onye ndezi ahụ na-emeghe faịlụ Gateway, gụnyere instance dị anya, ma na-agba ihe nkesa asụsụ maka asụsụ nke faịlụ ahụ na Gateway: typescript-language-server (TypeScript na JavaScript), rust-analyzer (crate ma ọ bụ module plugin Rust), clangd (C), racket-langserver, ihe nkesa Common Lisp, na tcl-lsp maka Tcl ebe Gateway nwere ya (ngwugwu Linux nke veles na-eso ya). Hover, ịga na nkọwa, imecha na nyocha nsogbu dị ndụ na-arụ ọrụ maka asụsụ ọ bụla nke Gateway nwere ihe nkesa ya; mgbe ọ nweghị, onye ndezi na-ekwu mmemme a ga-arụnye ebe ahụ ma na-edobe ndọpụta syntax. Ịpịa Nyochaa na-agba nyocha kwekọrọ na Gateway: tsc --noEmit, node --check, cargo check, clang -fsyntax-only, ndị na-agụ Racket na Lisp, na maka Tcl tclsh nke engine ahụ (nyocha mmezu, ma ọ bụ lint nke tcl-lsp ebe arụnyere ya). Chekwaa, bugharịa na Jikwaa ndọtị, ma nwalee ndọtị ahụ n'ebipụtaghị ọnọdụ mpaghara.}
 ::msgcat::mcset ig {The first handoff prepares secrets, the pinned image and runtime files but does not start the PDS. Back up the KEK and PLC rotation key offline, then make a newly reviewed request with backup acknowledgement to set up HTTP-01 TLS and activation. DNS records must point directly to this host; no CDN proxy or DNS changes are made by veles.} {Handoff mbụ na-ahazi nzuzo, image e ji nchekwu na faịlụ runtime mana ọ na-amaliteghị PDS. Mee ndabere KEK na PLC rotation key n'offline, wee mee arịrịọ ọhụrụ e nyocha ya na nkwenye ndabere iji hazie HTTP-01 TLS na arụmọrụ. Akwụkwọ DNS aghaghị ịtụle ozugbo n'host a; veles anaghị eme proxy CDN ma ọ bụ mgbanwe DNS.}
 ::msgcat::mcset ig {The fleet is NOT consistent: %s node(s) differ.} {Fleet adịghị n'otu: node %s dị iche.}
-::msgcat::mcset ig {The fleet is consistent: %s node(s) run the same release and commit.} {Fleet nọ n'otu: node %s na-agba otu mbipute na commit.}
+::msgcat::mcset ig {The fleet is consistent: %s node(s) run the same release version.} {Otu a kwekọrọ: node %s na-agba otu nsụgharị ewepụtara.}
 ::msgcat::mcset ig {The form changed since the extension was generated. Generate again, or preview the plain scaffold.} {Fọm ahụ gbanweela kemgbe e mepụtara ndọtị ahụ. Mepụta ọzọ, ma ọ bụ lelee scaffold dị mfe.}
 ::msgcat::mcset ig {The gateway did not receive the purpose as written. Nothing was created.} {Gateway anataghị ebumnobi ahụ otú e dere ya. O nweghị ihe e mepụtara.}
 ::msgcat::mcset ig {The gateway does not serve the extension guides (it is older than 0.2.2), and this desktop has no copy of them.} {Gateway anaghị enye akwụkwọ ntuziaka ndọtị (ọ dị obere karịa 0.2.2), desktop a enweghịkwa otu.}
@@ -1062,6 +1067,9 @@ package require msgcat
 ::msgcat::mcset ig {Topic for %s} {Isiokwu maka %s}
 ::msgcat::mcset ig {Touch and hold a session, or anything else that has a menu, to open the menu. A tap outside it, or Back, closes it.} {Metụ ma jide session, ma ọ bụ ihe ọ bụla ọzọ nwere menu, ka imepe menu ahụ. Mpịakọ n'èzí ya, ma ọ bụ Azụ, na-emechi ya.}
 ::msgcat::mcset ig {Touch and hold a word to select it. When you lift your finger, its menu opens, with Copy at the top.} {Metụ ma jide okwu ka ịhọrọ ya. Mgbe i weliri mkpịsị aka gị, menu ya na-emepe, ya na Detuo n'elu.}
+::msgcat::mcset ig {Town paused} {Akwụsịla Town}
+::msgcat::mcset ig {Town resumed} {Amaliteghachila Town}
+::msgcat::mcset ig {Town writes} {Ihe Town na-ede}
 ::msgcat::mcset ig Translate Sụgharịa
 ::msgcat::mcset ig {Translate selection} {Sụgharịa nhọrọ}
 ::msgcat::mcset ig Translating… Na-asụgharị…
@@ -1149,11 +1157,13 @@ package require msgcat
 ::msgcat::mcset ig {a keyboard} keyboard
 ::msgcat::mcset ig {a plugin} {otu plugin}
 ::msgcat::mcset ig {a server} {otu sava}
+::msgcat::mcset ig {a surface's default route (owner)} {route ndabara nke elu (onye nwe)}
 ::msgcat::mcset ig {a trigger needs a name} {ihe na-akpalite chọrọ aha}
 ::msgcat::mcset ig {a turn finished in another session} {otu turn gwụrụ na session ọzọ}
 ::msgcat::mcset ig {a turn is running — /cancel first} {turn na-agba — buru ụzọ /cancel}
 ::msgcat::mcset ig {a turn is running — /queue parks text, /steer redirects it} {turn na-agba — /queue na-edobe ederede, /steer na-edugharị ya}
 ::msgcat::mcset ig {abort / cancel (emacs law)} {kwụsị / kagbuo (iwu emacs)}
+::msgcat::mcset ig absent anọghị
 ::msgcat::mcset ig {acl not configured (legacy mode)} {E dozibeghị acl (legacy mode)}
 ::msgcat::mcset ig {acl: %s → %s%s} {acl: %s → %s%s}
 ::msgcat::mcset ig {acl: grant failed: %s} {acl: inye ikike dara: %s}
@@ -1220,6 +1230,7 @@ package require msgcat
 ::msgcat::mcset ig {attached to %s} {ejikọrọ na %s}
 ::msgcat::mcset ig {attached to child session %1$s} {ejikọrọ na nwa session %1$s}
 ::msgcat::mcset ig automatic {akpaghị aka}
+::msgcat::mcset ig autonomy {nnwere onwe}
 ::msgcat::mcset ig {aux model} {aux model}
 ::msgcat::mcset ig {aux provider} {aux provider}
 ::msgcat::mcset ig available dị
@@ -1454,6 +1465,7 @@ package require msgcat
 ::msgcat::mcset ig failover_next_route {  ụzọ ọzọ ga-abụ: %{provider} (%{model})}
 ::msgcat::mcset ig failover_no_more_routes {  enweghị ụzọ ọzọ edobere}
 ::msgcat::mcset ig failover_what_next {gịnị ka m ga-eme?}
+::msgcat::mcset ig fallback ndọghachi
 ::msgcat::mcset ig {fetch from %s} {wetara site na %s}
 ::msgcat::mcset ig {field: %s} {Mpaghara: %s}
 ::msgcat::mcset ig file faịlụ
@@ -1561,6 +1573,7 @@ package require msgcat
 ::msgcat::mcset ig {join rollback on %s failed: %s} {ịgharị ijikọ na %s dara: %s}
 ::msgcat::mcset ig {join someone's session: what you write goes there and runs with your rights} {sonye na session onye ọzọ: ihe ị dere na-aga ebe ahụ ma na-arụ ọrụ site n'ikike gị}
 ::msgcat::mcset ig {join: attach to %s failed; previous view kept} {ijikọ: ịjikọ na %s dara; e debere echiche mbụ}
+::msgcat::mcset ig joined esonyela
 ::msgcat::mcset ig {joined %s on %s with owner rights; /leave returns to %s/%s} {ijikọrọ %s na %s nwere ikike onye nwe; /leave na-alaghachi na %s/%s}
 ::msgcat::mcset ig {jump to the latest output and keep following} {Gaa na mmepụta kacha ọhụrụ ma nọgide na-eso}
 ::msgcat::mcset ig {jump to transcript} {gaa na mkparịta ụka}
@@ -1606,6 +1619,7 @@ package require msgcat
 ::msgcat::mcset ig {list skills} {depụta nka}
 ::msgcat::mcset ig {list tools} {depụta ngwá ọrụ}
 ::msgcat::mcset ig {listed here only; [notify] fleet_alerts is off} {egosiri ebe a naanị; [notify] fleet_alerts agbanyụrụ}
+::msgcat::mcset ig live {dị ndụ}
 ::msgcat::mcset ig {live patching ARMED} {live patching AGBANYERE}
 ::msgcat::mcset ig {live patching ARMED — an agent can now redefine procs in this window} {live patching AGBANYERE — agent nwere ike imegharịa procs na windo a ugbu a}
 ::msgcat::mcset ig {live patching disarmed} {live patching agbanyụrụ}
@@ -1634,6 +1648,7 @@ package require msgcat
 ::msgcat::mcset ig {mechanism %1$s failed: %2$s} {Usoro %1$s dara: %2$s}
 ::msgcat::mcset ig {mechanisms failed: %s} {mechanisms dara: %s}
 ::msgcat::mcset ig {mechanisms unreachable: %s} {Enweghị ike iru usoro: %s}
+::msgcat::mcset ig membership {ịbụ onye otu}
 ::msgcat::mcset ig {memory entries} {Ntinye ebe nchekwa}
 ::msgcat::mcset ig {memory files} {faịlụ ebe nchekwa}
 ::msgcat::mcset ig {memory stats} {ọnụ ọgụgụ ebe nchekwa}
@@ -1679,6 +1694,7 @@ package require msgcat
 ::msgcat::mcset ig {next buffer} {buffer na-esote}
 ::msgcat::mcset ig {next match} {Ndakọrịta ọzọ}
 ::msgcat::mcset ig {next session} {session ọzọ}
+::msgcat::mcset ig {next wake} {mkpọte ọzọ}
 ::msgcat::mcset ig {no IRC buffer selected} {Enweghị buffer IRC ahọpụtara}
 ::msgcat::mcset ig {no MCP servers configured — Add server… writes one into config.toml} {Enweghị sava MCP ahaziri — Add server… na-edetu otu n'ime config.toml}
 ::msgcat::mcset ig {no URLs in this buffer} {Enweghị URL na buffer a}
@@ -1720,7 +1736,9 @@ package require msgcat
 ::msgcat::mcset ig {no plugins yet — New… scaffolds one} {Enwebeghị plugins — New… na-eke otu}
 ::msgcat::mcset ig {no program to open URLs} {Enweghị mmemme maka imepe URL}
 ::msgcat::mcset ig {no provider is configured — add a [[custom_providers]] entry and set the [model] pair before running a turn} {ahazibeghị onye na-enye ọ bụla — tinye ndenye [[custom_providers]] ma tọọ ụzọ [model] tupu ị gbaa otu nkeji}
+::msgcat::mcset ig {no reading} {enweghị ọgụgụ}
 ::msgcat::mcset ig {no reading yet — press Refresh} {Enwebeghị ọgụgụ — pịa Refresh}
+::msgcat::mcset ig {no reading — staying on the base route} {enweghị ọgụgụ — na-anọgide na route ntọala}
 ::msgcat::mcset ig {no sample available} {Enweghị ihe nlele}
 ::msgcat::mcset ig {no search bar on this surface} {Enweghị ogwe ọchụchọ na elu a}
 ::msgcat::mcset ig {no session matching %s} {ọ nweghị nnọkọ dabara %s}
@@ -1762,9 +1780,12 @@ package require msgcat
 ::msgcat::mcset ig {not allowlisted} {Adịghị na ndepụta nnabata}
 ::msgcat::mcset ig {not attached} Ejikọghị
 ::msgcat::mcset ig {not attached to a gateway} {Ejikọghị na gateway}
+::msgcat::mcset ig {not available} adịghị
+::msgcat::mcset ig {not available — %s} {adịghị — %s}
 ::msgcat::mcset ig {not configured} Ahazibeghị
 ::msgcat::mcset ig {not ignoring %s} {Anaghị eleghara %s anya}
 ::msgcat::mcset ig {not installed} {a wụnye beghị}
+::msgcat::mcset ig {not joined} esonyebeghị
 ::msgcat::mcset ig {not reported} Akọpụtaghị
 ::msgcat::mcset ig {not running} {Anaghị agba}
 ::msgcat::mcset ig {not saved: drafting the change as an extension} {echekwaghị: na-edepụta mgbanwe ahụ dị ka ndọtị}
@@ -1833,6 +1854,7 @@ package require msgcat
 ::msgcat::mcset ig {patches reloaded} {E butegharịrị patches}
 ::msgcat::mcset ig patches.tcl patches.tcl
 ::msgcat::mcset ig {path, e.g. reference/topic.md} {ụzọ, dịka reference/topic.md}
+::msgcat::mcset ig paused akwụsịrị
 ::msgcat::mcset ig {peek the definition} {lee nkọwa ahụ}
 ::msgcat::mcset ig {pick a binding scheme (↑↓ Enter · Esc)} {Họrọ usoro binding (↑↓ Enter · Esc)}
 ::msgcat::mcset ig {pick a language (↑↓ Enter · Esc) · ◆ active · ★ default · ⇄ swap target} {họrọ asụsụ (↑↓ Enter · Esc) · ◆ na-arụ ọrụ · ★ nke e debere · ⇄ asụsụ ịgbanwe}
@@ -1867,6 +1889,7 @@ package require msgcat
 ::msgcat::mcset ig {previous command was not a yank} {iwu gara aga abụghị yank}
 ::msgcat::mcset ig {previous match} {mkpokọta gara aga}
 ::msgcat::mcset ig {previous session} {session gara aga}
+::msgcat::mcset ig {principal pair} {ụzọ abụọ nke principal}
 ::msgcat::mcset ig {probing %s…} {na-enyocha %s…}
 ::msgcat::mcset ig {proc body} {proc body}
 ::msgcat::mcset ig {profile unavailable: %s} {profile adị: %s}
@@ -1884,6 +1907,8 @@ package require msgcat
 ::msgcat::mcset ig {queue failed: %{e}} {kwụ n'ahịrị dara: %{e}}
 ::msgcat::mcset ig {queued #%{seq} — runs when this turn ends (/queue to see or cancel)} {kwụrụ n'ahịrị #%{seq} — ọ ga-agba mgbe oge a gwụrụ (/queue ka ịhụ ma ọ bụ kagbuo)}
 ::msgcat::mcset ig quit kwụsị
+::msgcat::mcset ig quota oke
+::msgcat::mcset ig {re-read the platform rows} {gụgharịa ahịrị ikpo okwu}
 ::msgcat::mcset ig {re-source every plugin} {malitegharịa plugin niile}
 ::msgcat::mcset ig {re-sync the slopdrop state mirror} {Mekọọ enyo ọnọdụ slopdrop ọzọ}
 ::msgcat::mcset ig {read and set the clipboard} {gụọ ma tọọ klipbọọdụ}
@@ -1929,6 +1954,8 @@ package require msgcat
 ::msgcat::mcset ig {repaired desktop state — %s} {meziri ọnọdụ desktop — %s}
 ::msgcat::mcset ig {research freely, change nothing · /plan show|tasks|status [session]} {nyocha nweere onwe ya, agbanwela ihe ọ bụla · /plan show|tasks|status [session]}
 ::msgcat::mcset ig {resend the last prompt} {zigaghachi ngwa mkpali ikpeazụ}
+::msgcat::mcset ig resets na-amaliteghachi
+::msgcat::mcset ig {restart the Town's turns and writes (owner)} {malitegharịa ntụgharị na ihe odide Town (onye nwe)}
 ::msgcat::mcset ig {restore a checkpoint} {weghachi ebe nlele}
 ::msgcat::mcset ig {restore failed: %s} {ịweghachi dara: %s}
 ::msgcat::mcset ig {restored %s window(s)} {weghachila windo %s}
@@ -1947,6 +1974,7 @@ package require msgcat
 ::msgcat::mcset ig {roles and capabilities explained} {nkọwa ọrụ na ikike}
 ::msgcat::mcset ig {roll back one revision} {laghachi otu nsụgharị}
 ::msgcat::mcset ig {rolled back to %s} {laghachila na %s}
+::msgcat::mcset ig route route
 ::msgcat::mcset ig {route removed — Save globally to keep it} {ewepụla ụzọ — Save n'ozuzu ka ọ dịgide}
 ::msgcat::mcset ig {routes NEW sessions start on; /model is this session only} {ụzọ ndị session ỌHỤRỤ na-amalite na ha; /model bụ naanị maka session a}
 ::msgcat::mcset ig {run a command as a background shell} {gbaa iwu dị ka shell n'azụ}
@@ -2069,6 +2097,7 @@ package require msgcat
 ::msgcat::mcset ig {steer queued: %s} {kwụrụ steer n'ahịrị: %s}
 ::msgcat::mcset ig {steer queued: '%{msg}' — will inject after the next tool call} {kwụrụ steer n'ahịrị: '%{msg}' — ọ ga-abanye mgbe oku ngwá ọrụ na-esote gasịrị}
 ::msgcat::mcset ig {stop requested…} {arịọrọ ịkwụsị…}
+::msgcat::mcset ig {stop the Town's turns and writes (owner)} {kwụsị ntụgharị na ihe odide Town (onye nwe)}
 ::msgcat::mcset ig {stop the running turn} {kwụsị oge na-aga n'ihu}
 ::msgcat::mcset ig {stop the turn} {kwụsị ntụgharị a}
 ::msgcat::mcset ig {stop writing into the session you joined} {kwụsị ide ihe na session ị sonyere}
@@ -2115,6 +2144,7 @@ package require msgcat
 ::msgcat::mcset ig {the TODO list (same as /tasks)} {ndepụta TODO (dị ka /tasks)}
 ::msgcat::mcset ig {the TODO list (same as /todos)} {ndepụta TODO (dị ka /todos)}
 ::msgcat::mcset ig {the TUI has no '%{other}' pane — /help lists what it does have} {TUI enweghị pane '%{other}' — /help na-edepụta ihe ọ nwere}
+::msgcat::mcset ig {the Town's surface route (owner)} {route elu nke Town (onye nwe)}
 ::msgcat::mcset ig {the agent's task list and plan} {ndepụta ọrụ na atụmatụ agent}
 ::msgcat::mcset ig {the agent's todo list and its plan} {ndepụta ọrụ onye agha na atụmatụ ya}
 ::msgcat::mcset ig {the answers changed, so that is a fresh preview — press “Write it” again to write it} {azịza agbanweela, ya mere nke ahụ bụ nlele ọhụrụ — pịa “Dee ya” ọzọ iji dee ya}
@@ -2208,6 +2238,7 @@ package require msgcat
 ::msgcat::mcset ig {unknown theme '%{name}'} {theme '%{name}' a na-amaghị}
 ::msgcat::mcset ig {unknown theme '%{rest}' · /themes to list} {Amaghị isiokwu '%{rest}' · /themes ka ịhụ ndepụta}
 ::msgcat::mcset ig {unloaded %1$s (%2$s kept)} {egharịla %1$s (debere %2$s)}
+::msgcat::mcset ig {unreachable — is the gateway up?} {enweghị ike iru ya — Gateway ọ̀ nọ n'ọrụ?}
 ::msgcat::mcset ig {unreachable: %s} {enweghị ike iru: %s}
 ::msgcat::mcset ig {upstream plan credits and windows — /usage is the local ledger} {kredit na windo oge nke atụmatụ elu — /usage bụ akwụkwọ ndekọ mpaghara}
 ::msgcat::mcset ig {upstream plan quota} {ókè atụmatụ upstream}
@@ -2249,6 +2280,7 @@ package require msgcat
 ::msgcat::mcset ig {wait (seconds)} {chere (sekọnd)}
 ::msgcat::mcset ig {waiting for first poll…} {na-eche nyocha mbụ…}
 ::msgcat::mcset ig {wake session} {kuo Session}
+::msgcat::mcset ig {wakes today} {mkpọte taa}
 ::msgcat::mcset ig {warn after N identical calls} {dọọ mgbe oku N yiri ibe ha gasịrị}
 ::msgcat::mcset ig what ihe
 ::msgcat::mcset ig {what promote would do, in the engine's words} {n'ihe okwu engine, gịnị promote ga-eme}

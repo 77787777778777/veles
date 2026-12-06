@@ -58,6 +58,7 @@ package require msgcat
 ::msgcat::mcset am {%1$s is set to something this box cannot edit (%2$s)} {%1$s ይህ ማሽን ሊያርትዐው በማይችለው ነገር ላይ ተቀምጧል (%2$s)}
 ::msgcat::mcset am {%1$s is unreachable: %2$s} {%1$s አይደረስበትም፦ %2$s}
 ::msgcat::mcset am {%1$s is up, but its node binding is wrong: %2$s} {%1$s በርቷል፣ ነገር ግን የኖድ አገናኙ ስህተት ነው፦ %2$s}
+::msgcat::mcset am {%1$s left this hour · %2$s left today · reactions: %3$s left this hour} {%1$s በዚህ ሰዓት ቀረ · %2$s ዛሬ ቀረ · ምላሾች፦ %3$s በዚህ ሰዓት ቀረ}
 ::msgcat::mcset am {%1$s not compared: %2$s} {%1$s አልተነጻጸረም፦ %2$s}
 ::msgcat::mcset am {%1$s of %2$s characters} {%1$s ከ%2$s ቁምፊዎች}
 ::msgcat::mcset am {%1$s of %2$s sessions} {ከ%2$s ክፍለ ጊዜዎች %1$s}
@@ -365,6 +366,7 @@ package require msgcat
 ::msgcat::mcset am {Delete trigger %s?} {ቀስቅሴ %s አጥፋ?}
 ::msgcat::mcset am {Delete user} {ተጠቃሚ አጥፋ}
 ::msgcat::mcset am {Delete workspace?} {የስራ ቦታ አጥፋ?}
+::msgcat::mcset am Delvetown Delvetown
 ::msgcat::mcset am Deop {ኦፕ አንሳ}
 ::msgcat::mcset am {Deployment consistency unknown: %s node(s) could not be compared.} {የማሰማራት ወጥነት አይታወቅም፦ %s ኖድ(ዎች) ሊነጻጸሩ አልቻሉም።}
 ::msgcat::mcset am {Deployment consistency: not checked yet (Drift… compares every node).} {የማሰማራት ወጥነት፦ ገና አልተፈተሸም (ልዩነት… ሁሉንም ኖድ ያነጻጽራል)።}
@@ -703,6 +705,7 @@ package require msgcat
 ::msgcat::mcset am Paste ለጥፍ
 ::msgcat::mcset am {Paste the API key below: it goes into the encrypted vault on the gateway's machine, never into config.toml, and the agent can use it without ever seeing it.} {API key ን ከታች ይለጥፉ፦ በጌትዌዩ ማሽን ላይ ወዳለው የተመሰጠረ ካዝና ይገባል፣ በፍጹም ወደ config.toml አይደለም፣ ወኪሉም በፍጹም ሳያየው ሊጠቀምበት ይችላል።}
 ::msgcat::mcset am {Paste the code instead} {በምትኩ ኮዱን ለጥፍ}
+::msgcat::mcset am {Pause Town} {Town አቆም}
 ::msgcat::mcset am {Pause scheduler} {መርሐ-ግብሩን ለአፍታ አቁም}
 ::msgcat::mcset am {Peek (C-c C-p)} {ተመልከት (C-c C-p)}
 ::msgcat::mcset am {Peek definition} {ትርጉሙን በፍጥነት እይ}
@@ -713,6 +716,7 @@ package require msgcat
 ::msgcat::mcset am {Phones made by %s also stop apps on their own. In veles' app settings, let it start by itself and run in the background.} {በ%s የተሰሩ ስልኮች መተግበሪያዎችን በራሳቸውም ያቆማሉ። በveles የመተግበሪያ ቅንብሮች ውስጥ በራሱ እንዲጀምር እና ከበስተጀርባ እንዲሰራ ይፍቀዱለት።}
 ::msgcat::mcset am {Pin / unpin} {ሰካ / ንቀል}
 ::msgcat::mcset am {Pin to home screen} {በመነሻ ገጽ ላይ ሰካ}
+::msgcat::mcset am Platforms መድረኮች
 ::msgcat::mcset am {Plugin author guide} {የፕላግኢን ጸሐፊ መመሪያ}
 ::msgcat::mcset am {Plugin history} {የፕላግኢን ታሪክ}
 ::msgcat::mcset am Plugins ፕላግኢኖች
@@ -811,6 +815,7 @@ package require msgcat
 ::msgcat::mcset am {Restore selected} {የተመረጠውን መልስ}
 ::msgcat::mcset am {Restore this commit} {ይህን ኮሚት መልስ}
 ::msgcat::mcset am {Restore this revision} {ይህን ክለሳ መልስ}
+::msgcat::mcset am {Resume Town} {Town አስቀጥል}
 ::msgcat::mcset am {Resume scheduler} {መርሐ-ግብሩን ቀጥል}
 ::msgcat::mcset am {Resume unfinished operation} {ያልተጠናቀቀውን ክንውን ቀጥል}
 ::msgcat::mcset am Revert ቀልብስ
@@ -1002,7 +1007,7 @@ package require msgcat
 ::msgcat::mcset am {The editor opens gateway files, including remote instances, and runs the language server for the file's language on the gateway: typescript-language-server (TypeScript and JavaScript), rust-analyzer (a Rust plugin crate or module), clangd (C), racket-langserver, a Common Lisp server, and tcl-lsp for Tcl where the gateway has it (the Linux packages of veles ship it). Hover, go to definition, completion and live diagnostics work for every language the gateway has a server for; when it has none, the editor says which program to install there and keeps syntax highlighting. Check runs the matching checker on the gateway: tsc --noEmit, node --check, cargo check, clang -fsyntax-only, the Racket and Lisp readers, and for Tcl the engine's own tclsh (a completeness check, or tcl-lsp's lint where installed). Save, reload in Manage extensions, and test the extension without publishing local state.} {አርታዒው የጌትዌዩን ፋይሎች፣ የሩቅ ኢንስታንሶችን ጨምሮ፣ ይከፍታል እና በጌትዌዩ ላይ ለፋይሉ ቋንቋ የቋንቋ አገልጋዩን ያሂዳል፦ typescript-language-server (TypeScript እና JavaScript)፣ rust-analyzer (የRust ፕላግኢን ክሬት ወይም ሞጁል)፣ clangd (C)፣ racket-langserver፣ የCommon Lisp አገልጋይ፣ እና ለTcl ጌትዌዩ ካለው tcl-lsp (የveles የLinux ፓኬጆች ያካትቱታል)። Hover፣ ወደ ትርጓሜ መሄድ፣ ማጠናቀቅ እና ቀጥታ ምርመራ ጌትዌዩ አገልጋይ ላለው ለእያንዳንዱ ቋንቋ ይሠራሉ፤ ሲጎድለው አርታዒው በዚያ የትኛውን ፕሮግራም መጫን እንዳለበት ይነግራል እና የአጻጻፍ ምልክት ማድመቁን ይቀጥላል። ፍተሻ ተዛማጁን ፈታሽ በጌትዌዩ ላይ ያሂዳል፦ tsc --noEmit፣ node --check፣ cargo check፣ clang -fsyntax-only፣ የRacket እና የLisp አንባቢዎች፣ እና ለTcl የሞተሩ የራሱ tclsh (የሙሉነት ፍተሻ፣ ወይም የተጫነ ካለ የtcl-lsp lint)። አስቀምጥ፣ በኤክስቴንሽኖች አስተዳደር ውስጥ እንደገና ጫን፣ እና ኤክስቴንሽኑን የአካባቢ ሁኔታ ሳያትሙ ይፈትኑት።}
 ::msgcat::mcset am {The first handoff prepares secrets, the pinned image and runtime files but does not start the PDS. Back up the KEK and PLC rotation key offline, then make a newly reviewed request with backup acknowledgement to set up HTTP-01 TLS and activation. DNS records must point directly to this host; no CDN proxy or DNS changes are made by veles.} {የመጀመሪያው ማስረከብ ምስጢሮችን፣ የታሰረውን ምስል እና የራንታይም ፋይሎችን ያዘጋጃል፤ PDSን ግን አያስጀምርም። የKEK እና የPLC መተኪያ ቁልፍ በእጅ (ከመስመር ውጭ) ቅዳ፣ ከዚያ የቅዳ ማረጋገጫን የያዘ አዲስ የተገመገመ ጥያቄ ያቅርቱ — HTTP-01 TLS እና ማነቃቃት ለማዘጋጀት። የDNS መዝገቦች በቀጥታ ወደ ይህ አስተናጋጅ መመሪት ያስፈልጋቸዋል፤ veles ምንም የCDN ፕሮክሲ ወይም የDNS ለውጥ አያደርግም።}
 ::msgcat::mcset am {The fleet is NOT consistent: %s node(s) differ.} {ፍሊቱ ወጥ አይደለም፦ %s ኖድ(ዎች) ይለያያሉ።}
-::msgcat::mcset am {The fleet is consistent: %s node(s) run the same release and commit.} {ፍሊቱ ወጥ ነው፦ %s ኖድ(ዎች) ተመሳሳይ መልቀቂያ እና commit ያሂዳሉ።}
+::msgcat::mcset am {The fleet is consistent: %s node(s) run the same release version.} {ፍሊቱ ወጥ ነው፦ %s ኖድ(ዎች) ተመሳሳይ የተለቀቀ ስሪት ይጠቀማሉ።}
 ::msgcat::mcset am {The form changed since the extension was generated. Generate again, or preview the plain scaffold.} {ኤክስቴንሽኑ ከተፈጠረ በኋላ ቅጹ ተቀይሯል። እንደገና ፍጠር፣ ወይም ቀላሉን ግንድ ቅድመ እይታ ይመልከቱ።}
 ::msgcat::mcset am {The gateway did not receive the purpose as written. Nothing was created.} {ጌትዌዩ ዓላማውን በተጻፈው መልኩ አልተቀበለም። ምንም አልተፈጠረም።}
 ::msgcat::mcset am {The gateway does not serve the extension guides (it is older than 0.2.2), and this desktop has no copy of them.} {ጌትዌዩ የኤክስቴንሽን መመሪያዎችን አያገለግልም (ከ0.2.2 ያረጀ ነው)፣ ይህ ዴስክቶፕም ቅጂያቸው የለውም።}
@@ -1062,6 +1067,9 @@ package require msgcat
 ::msgcat::mcset am {Topic for %s} {የ%s ርዕስ}
 ::msgcat::mcset am {Touch and hold a session, or anything else that has a menu, to open the menu. A tap outside it, or Back, closes it.} {ምናሌውን ለመክፈት ክፍለ ጊዜን ወይም ምናሌ ያለውን ማንኛውንም ነገር ነክተው ይያዙ። ከውጭው መታ ማድረግ ወይም ተመለስ ይዘጋዋል።}
 ::msgcat::mcset am {Touch and hold a word to select it. When you lift your finger, its menu opens, with Copy at the top.} {ቃልን ለመምረጥ ነክተው ይያዙት። ጣትዎን ሲያነሱ ምናሌው ይከፈታል፣ ቅዳ ከላይ ሆኖ።}
+::msgcat::mcset am {Town paused} {Town ተቆመ}
+::msgcat::mcset am {Town resumed} {Town ተቀጠለ}
+::msgcat::mcset am {Town writes} {Town ይጽፋል}
 ::msgcat::mcset am Translate ተርጉም
 ::msgcat::mcset am {Translate selection} {የተመረጠውን ጽሑፍ ተርጉም}
 ::msgcat::mcset am Translating… {በመተርጎም ላይ…}
@@ -1149,11 +1157,13 @@ package require msgcat
 ::msgcat::mcset am {a keyboard} {የቁልፍ ሰሌዳ}
 ::msgcat::mcset am {a plugin} ፕላግኢን
 ::msgcat::mcset am {a server} ሰርቨር
+::msgcat::mcset am {a surface's default route (owner)} {የመድረክ ነባሪ መስመር (ባለቤት)}
 ::msgcat::mcset am {a trigger needs a name} {ቀስቃሽ ስም ያስፈልገዋል}
 ::msgcat::mcset am {a turn finished in another session} {በሌላ ክፍለ-ጊዜ አንድ ዙር ተጠናቋል}
 ::msgcat::mcset am {a turn is running — /cancel first} {አንድ ዙር በሂደት ላይ ነው — መጀመሪያ /cancel ያድርጉ}
 ::msgcat::mcset am {a turn is running — /queue parks text, /steer redirects it} {አንድ ዙር በሂደት ላይ ነው — /queue ጽሑፉን ያቆማል፣ /steer ያዞረዋል}
 ::msgcat::mcset am {abort / cancel (emacs law)} {ተወው / ሰርዝ (የemacs ህግ)}
+::msgcat::mcset am absent አልተገኘም
 ::msgcat::mcset am {acl not configured (legacy mode)} {acl አልተዋቀረም (የቀድሞ ሁነታ)}
 ::msgcat::mcset am {acl: %s → %s%s} {acl: %s → %s%s}
 ::msgcat::mcset am {acl: grant failed: %s} {acl: ፈቃድ አልተሳካም: %s}
@@ -1220,6 +1230,7 @@ package require msgcat
 ::msgcat::mcset am {attached to %s} {ከ%s ጋር ተያይዟል}
 ::msgcat::mcset am {attached to child session %1$s} {ከልጅ ክፍለ-ጊዜ %1$s ጋር ተያይዟል}
 ::msgcat::mcset am automatic ራስ-ሰር
+::msgcat::mcset am autonomy {ራስ ገዝነት}
 ::msgcat::mcset am {aux model} {aux ሞዴል}
 ::msgcat::mcset am {aux provider} {aux አቅራቢ}
 ::msgcat::mcset am available ይገኛል
@@ -1454,6 +1465,7 @@ package require msgcat
 ::msgcat::mcset am failover_next_route {  ቀጣዩ መንገድ፦ %{provider} (%{model})}
 ::msgcat::mcset am failover_no_more_routes {  ሌላ መንገድ አልተዋቀረም}
 ::msgcat::mcset am failover_what_next {ምን ላድርግ?}
+::msgcat::mcset am fallback ምትኬ
 ::msgcat::mcset am {fetch from %s} {ከ%s ማምጣት}
 ::msgcat::mcset am {field: %s} {መስክ: %s}
 ::msgcat::mcset am file ፋይል
@@ -1561,6 +1573,7 @@ package require msgcat
 ::msgcat::mcset am {join rollback on %s failed: %s} {የመቀላቀል ወደኋላ መመለሻ በ%s አልተሳካም: %s}
 ::msgcat::mcset am {join someone's session: what you write goes there and runs with your rights} {የሌላ ሰው ክፍለ ጊዜ ተቀላቀል፦ የምትጽፈው ወደዚያ ይሄዳል፣ በአንተ መብቶችም ይሠራል}
 ::msgcat::mcset am {join: attach to %s failed; previous view kept} {መቀላቀል: ወደ %s ማያያዝ አልተሳካም; ያለፈው እይታ ተይዟል}
+::msgcat::mcset am joined ተቀላቅሏል
 ::msgcat::mcset am {joined %s on %s with owner rights; /leave returns to %s/%s} {%sን በ%s ላይ በባለቤት ፍቃዶች ተቀላቅለዋል; /leave ወደ %s/%s ይመልሳል}
 ::msgcat::mcset am {jump to the latest output and keep following} {ወደ የመጨረሻው ውጤት ዝለል እና መከተሉን ቀጥል}
 ::msgcat::mcset am {jump to transcript} {ወደ ግብዓት ቅጂ ዝለል}
@@ -1606,6 +1619,7 @@ package require msgcat
 ::msgcat::mcset am {list skills} {ክህሎቶችን ዘርዝር}
 ::msgcat::mcset am {list tools} {መሳሪያዎችን ዘርዝር}
 ::msgcat::mcset am {listed here only; [notify] fleet_alerts is off} {እዚህ ብቻ ተዘርዝሯል፤ [notify] fleet_alerts ተሰናክሏል}
+::msgcat::mcset am live ቀጥታ
 ::msgcat::mcset am {live patching ARMED} {live patching ንቁ}
 ::msgcat::mcset am {live patching ARMED — an agent can now redefine procs in this window} {live patching ንቁ — አንድ ኤጀንት አሁን በዚህ መስኮት procsን እንደገና መግለጽ ይችላል}
 ::msgcat::mcset am {live patching disarmed} {live patching ተዘጋ}
@@ -1634,6 +1648,7 @@ package require msgcat
 ::msgcat::mcset am {mechanism %1$s failed: %2$s} {ዘዴ %1$s አልተሳካም: %2$s}
 ::msgcat::mcset am {mechanisms failed: %s} {የስልቶች አልተሳካም: %s}
 ::msgcat::mcset am {mechanisms unreachable: %s} {ዘዴዎች ላይ መድረስ አልተቻለም: %s}
+::msgcat::mcset am membership አባልነት
 ::msgcat::mcset am {memory entries} {የማስታወስ ግቤቶች}
 ::msgcat::mcset am {memory files} {የትዝታ ፋይሎች}
 ::msgcat::mcset am {memory stats} {የማህደረ ትውስታ ስታቲስቲክስ}
@@ -1679,6 +1694,7 @@ package require msgcat
 ::msgcat::mcset am {next buffer} {ቀጣዩ ቡፈር}
 ::msgcat::mcset am {next match} {ቀጣይ ተዛማጅ}
 ::msgcat::mcset am {next session} {ቀጣይ ክፍለ-ጊዜ}
+::msgcat::mcset am {next wake} {ቀጣይ መንቃት}
 ::msgcat::mcset am {no IRC buffer selected} {ምንም IRC buffer አልተመረጠም}
 ::msgcat::mcset am {no MCP servers configured — Add server… writes one into config.toml} {ምንም MCP ሰርቨሮች አልተዋቀሩም — ሰርቨር ጨምር… አንዱን ወደ config.toml ይጽፋል}
 ::msgcat::mcset am {no URLs in this buffer} {በዚህ buffer ውስጥ ምንም URL የለም}
@@ -1720,7 +1736,9 @@ package require msgcat
 ::msgcat::mcset am {no plugins yet — New… scaffolds one} {እስካሁን ምንም ፕለጊኖች የሉም — አዲስ… አንዱን ይቀርጻል}
 ::msgcat::mcset am {no program to open URLs} {URLዎችን የሚከፍት ፕሮግራም የለም}
 ::msgcat::mcset am {no provider is configured — add a [[custom_providers]] entry and set the [model] pair before running a turn} {ምንም አቅራቢ አልተዋቀረም — ዙር ከማስኬድዎ በፊት የ[[custom_providers]] ግቤት ያክሉና የ[model] ጥንዱን ያዘጋጁ}
+::msgcat::mcset am {no reading} {ንባብ የለም}
 ::msgcat::mcset am {no reading yet — press Refresh} {እስካሁን ምንም ንባብ የለም — አድስን ተጫን}
+::msgcat::mcset am {no reading — staying on the base route} {ንባብ የለም — በመሰረታዊው መስመር ላይ እንቆያለን}
 ::msgcat::mcset am {no sample available} {ምንም ናሙና የለም}
 ::msgcat::mcset am {no search bar on this surface} {በዚህ ገጽታ ላይ ምንም የፍለጋ አሞሌ የለም}
 ::msgcat::mcset am {no session matching %s} {ከ%s ጋር የሚዛመድ ክፍለ ጊዜ የለም}
@@ -1762,9 +1780,12 @@ package require msgcat
 ::msgcat::mcset am {not allowlisted} {በallowlist ውስጥ የለም}
 ::msgcat::mcset am {not attached} አልተያያዘም
 ::msgcat::mcset am {not attached to a gateway} {ከgateway ጋር አልተያያዘም}
+::msgcat::mcset am {not available} አይገኝም
+::msgcat::mcset am {not available — %s} {አይገኝም — %s}
 ::msgcat::mcset am {not configured} አልተዋቀረም
 ::msgcat::mcset am {not ignoring %s} {%sን ችላ አንልም}
 ::msgcat::mcset am {not installed} አልተጫነም
+::msgcat::mcset am {not joined} አልተቀላቀለም
 ::msgcat::mcset am {not reported} አልተዘገበም
 ::msgcat::mcset am {not running} {እየሰራ አይደለም}
 ::msgcat::mcset am {not saved: drafting the change as an extension} {አልተቀመጠም፦ ለውጡ እንደ ኤክስቴንሽን ረቂቅ እየተደረገ ነው}
@@ -1833,6 +1854,7 @@ package require msgcat
 ::msgcat::mcset am {patches reloaded} {patches እንደገና ተጭነዋል}
 ::msgcat::mcset am patches.tcl patches.tcl
 ::msgcat::mcset am {path, e.g. reference/topic.md} {መንገድ፣ ለምሳሌ reference/topic.md}
+::msgcat::mcset am paused ተቆመ
 ::msgcat::mcset am {peek the definition} {ትርጉሙን አጭረው ተመልከት}
 ::msgcat::mcset am {pick a binding scheme (↑↓ Enter · Esc)} {የbinding ዘዴ ምረጥ (↑↓ Enter · Esc)}
 ::msgcat::mcset am {pick a language (↑↓ Enter · Esc) · ◆ active · ★ default · ⇄ swap target} {ቋንቋ ይምረጡ (↑↓ Enter · Esc) · ◆ ንቁ · ★ ነባሪ · ⇄ የመለዋወጫ ቋንቋ}
@@ -1867,6 +1889,7 @@ package require msgcat
 ::msgcat::mcset am {previous command was not a yank} {ቀዳሚው ትዕዛዝ yank አልነበረም}
 ::msgcat::mcset am {previous match} {ቀዳሚ ተዛማጅ}
 ::msgcat::mcset am {previous session} {የቀድሞ ክፍለ-ጊዜ}
+::msgcat::mcset am {principal pair} {ዋና ጥንድ}
 ::msgcat::mcset am {probing %s…} {%sን በመመርመር…}
 ::msgcat::mcset am {proc body} {የproc አካል}
 ::msgcat::mcset am {profile unavailable: %s} {ፕሮፋይል አይገኝም: %s}
@@ -1884,6 +1907,8 @@ package require msgcat
 ::msgcat::mcset am {queue failed: %{e}} {ወረፋ አልተሳካም: %{e}}
 ::msgcat::mcset am {queued #%{seq} — runs when this turn ends (/queue to see or cancel)} {ተሰልፏል #%{seq} — ይህ ዙር ሲያልቅ ይሰራል (/queue ለማየት ወይም ለመሰረዝ)}
 ::msgcat::mcset am quit ውጣ
+::msgcat::mcset am quota ኮታ
+::msgcat::mcset am {re-read the platform rows} {የመድረኮቹን ረድፎች እንደገና አንብብ}
 ::msgcat::mcset am {re-source every plugin} {ሁሉንም ፕላጊኖች እንደገና ጫን}
 ::msgcat::mcset am {re-sync the slopdrop state mirror} {የslopdrop ሁኔታ መስታወት እንደገና አመሳስል}
 ::msgcat::mcset am {read and set the clipboard} {ቅንጥብ ሰሌዳውን ማንበብና ማዘጋጀት}
@@ -1929,6 +1954,8 @@ package require msgcat
 ::msgcat::mcset am {repaired desktop state — %s} {የዴስክቶፕ ሁኔታ ተስተካክሏል — %s}
 ::msgcat::mcset am {research freely, change nothing · /plan show|tasks|status [session]} {በነጻነት መርምር፣ ምንም አትቀይር · /plan show|tasks|status [session]}
 ::msgcat::mcset am {resend the last prompt} {የመጨረሻውን ጥያቄ እንደገና ላክ}
+::msgcat::mcset am resets {እንደገና ይጀመራል}
+::msgcat::mcset am {restart the Town's turns and writes (owner)} {የTown ዙሮችና ጽሑፎች እንደገና ያስጀምሩ (ባለቤት)}
 ::msgcat::mcset am {restore a checkpoint} {የፍተሻ ነጥብ መልስ}
 ::msgcat::mcset am {restore failed: %s} {መልሶ ማስመለስ አልተሳካም: %s}
 ::msgcat::mcset am {restored %s window(s)} {%s መስኮት(ዎች) ተመልሰዋል}
@@ -1947,6 +1974,7 @@ package require msgcat
 ::msgcat::mcset am {roles and capabilities explained} {ሚናዎች እና አቅሞች ተብራርተዋል}
 ::msgcat::mcset am {roll back one revision} {አንድ ክለሳ መልስ}
 ::msgcat::mcset am {rolled back to %s} {ወደ %s ተመልሷል}
+::msgcat::mcset am route መስመር
 ::msgcat::mcset am {route removed — Save globally to keep it} {መንገድ ተወግዷል — ለማቆየት አለምአቀፍ አስቀምጥ}
 ::msgcat::mcset am {routes NEW sessions start on; /model is this session only} {አዲስ ክፍለ ጊዜዎች የሚጀምሩባቸው መንገዶች፤ /model ለዚህ ክፍለ ጊዜ ብቻ ነው}
 ::msgcat::mcset am {run a command as a background shell} {ትዕዛዝን እንደ የጀርባ ሼል አስኪድ}
@@ -2069,6 +2097,7 @@ package require msgcat
 ::msgcat::mcset am {steer queued: %s} {steer ተሰልፏል: %s}
 ::msgcat::mcset am {steer queued: '%{msg}' — will inject after the next tool call} {steer ተሰልፏል: '%{msg}' — በሚቀጥለው የመሳሪያ ጥሪ በኋላ ይገባል}
 ::msgcat::mcset am {stop requested…} {ማቆም ተጠይቋል…}
+::msgcat::mcset am {stop the Town's turns and writes (owner)} {የTown ዙሮችና ጽሑፎች ያቁሙ (ባለቤት)}
 ::msgcat::mcset am {stop the running turn} {እየሄደ ያለውን ዙር አቁም}
 ::msgcat::mcset am {stop the turn} {ዙሩን አቁም}
 ::msgcat::mcset am {stop writing into the session you joined} {ወደተቀላቀልከው ክፍለ ጊዜ መጻፍ አቁም}
@@ -2115,6 +2144,7 @@ package require msgcat
 ::msgcat::mcset am {the TODO list (same as /tasks)} {የTODO ዝርዝር (ከ/tasks ጋር አንድ)}
 ::msgcat::mcset am {the TODO list (same as /todos)} {የTODO ዝርዝር (ከ/todos ጋር አንድ)}
 ::msgcat::mcset am {the TUI has no '%{other}' pane — /help lists what it does have} {TUI ላይ '%{other}' ፓነል የለም — ያለውን /help ያሳያል}
+::msgcat::mcset am {the Town's surface route (owner)} {የTown የመድረክ መስመር (ባለቤት)}
 ::msgcat::mcset am {the agent's task list and plan} {የወኪሉ ተግባር ዝርዝር እና እቅድ}
 ::msgcat::mcset am {the agent's todo list and its plan} {የዋናው ወኪል የሚያደርጋቸው ስራዎች ዝርዝር እና እቅዱ}
 ::msgcat::mcset am {the answers changed, so that is a fresh preview — press “Write it” again to write it} {መልሶቹ ተቀይረዋል፣ ስለዚህ አዲስ ቅድመ-እይታ ነው — ለመጻፍ ዳግም “Write it” ተጫን}
@@ -2208,6 +2238,7 @@ package require msgcat
 ::msgcat::mcset am {unknown theme '%{name}'} {ያልታወቀ ገጽታ '%{name}'}
 ::msgcat::mcset am {unknown theme '%{rest}' · /themes to list} {ያልታወቀ ገጽታ '%{rest}' · /themes ዝርዝር}
 ::msgcat::mcset am {unloaded %1$s (%2$s kept)} {%1$s ተወግደዋል (%2$s ተጠብቀዋል)}
+::msgcat::mcset am {unreachable — is the gateway up?} {አይደረስበትም — ጌትዌዩ በርቷል?}
 ::msgcat::mcset am {unreachable: %s} {መድረስ አይቻልም: %s}
 ::msgcat::mcset am {upstream plan credits and windows — /usage is the local ledger} {የላይኛው እቅድ ክሬዲቶች እና የጊዜ መስኮቶች — /usage የአካባቢው መዝገብ ነው}
 ::msgcat::mcset am {upstream plan quota} {የአቅራቢ እቅድ ኮታ}
@@ -2249,6 +2280,7 @@ package require msgcat
 ::msgcat::mcset am {wait (seconds)} {ጠብቅ (ሰከንዶች)}
 ::msgcat::mcset am {waiting for first poll…} {የመጀመሪያውን poll እየጠበቀ…}
 ::msgcat::mcset am {wake session} {ሴሽንን አንሳ}
+::msgcat::mcset am {wakes today} {የዛሬ መንቃቶች}
 ::msgcat::mcset am {warn after N identical calls} {ከN ተመሳሳይ ጥሪዎች በኋላ አስጠንቅቅ}
 ::msgcat::mcset am what ምን
 ::msgcat::mcset am {what promote would do, in the engine's words} {promote የሚያደርገው, በሞተሩ ቃላት}

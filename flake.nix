@@ -68,9 +68,8 @@
         # development tree with commit ids of its own, and names the
         # development commit it was exported from in SNAPSHOT_OF at its
         # root (scripts/release/export-public.sh). Empty in the
-        # development tree. The fleet's consistency check compares builds
-        # by it, so a published build and one of the development tree are
-        # known to be the same source.
+        # development tree. The fleet reports this provenance beside the
+        # revision; its release-consistency verdict compares versions.
         #
         # ONE set, used by the host package AND the Android engine: only
         # the host package had the revision, so the 0.2.2 APK reported
@@ -721,7 +720,7 @@
         # both packages.default and the OCI image below can reference it.
         velesPkg = pkgs.rustPlatform.buildRustPackage rec {
           pname = "veles-agent";
-          version = "0.2.10";
+          version = "0.3.0";
           src = rustSrc;
           cargoLock = {
             lockFile = ./Cargo.lock;
@@ -1105,7 +1104,7 @@
             # `wish` exits 0 even when the script fails, and the output is
             # piped into tee — so assert on each suite's reported tally,
             # not on $?.
-            for suite in exporttest granttest fleetdeploytest fleetexecutortest fleetworkertest fleetjournaltest fleetdeployuitest fleetobstest fleetmanagetest i18ntest i18nkeysetest pathtest jointest mdtest mdspectest transcriptspectest uitest listtest emacstest titletest sessiontest texttest translatetest contributetest extensionassisttest rendertest lsptest fgtest devtest mediatest chrometest statetest coachtest whichkeytest comptest tabtest irctest apittest insttest instwindowtest installtest sectest acltest setuptest cmdstest sandboxtest lspstarttest tiptest tipzonetest statustest statusbuildtest quotatest taskstest asktest panetest sidebartest sessionswintest overlaytest responsivitytest memfilestest streamtest androidtest cmdtreetest devicetest phonetest settingsformtest appstest; do
+            for suite in exporttest granttest fleetdeploytest fleetexecutortest fleetworkertest fleetjournaltest fleetdeployuitest fleetobstest fleetmanagetest i18ntest i18nkeysetest pathtest jointest mdtest mdspectest transcriptspectest uitest listtest emacstest titletest sessiontest texttest translatetest contributetest extensionassisttest rendertest lsptest fgtest devtest mediatest chrometest statetest coachtest whichkeytest comptest tabtest irctest apittest insttest instwindowtest installtest sectest acltest setuptest cmdstest sandboxtest lspstarttest tiptest tipzonetest statustest statusbuildtest quotatest taskstest asktest askpolltest panetest sidebartest sessionswintest overlaytest responsivitytest memfilestest streamtest androidtest cmdtreetest devicetest phonetest settingsformtest appstest platformstest; do
               wish desktop/lib/$suite.tcl | tee $suite.log
               grep -qE "^$suite: [0-9]+ passed, 0 failed" $suite.log \
                 || { echo "FAIL: $suite did not report a clean tally" >&2; exit 1; }
@@ -1277,7 +1276,7 @@
         androidMinSdk = "26";
         # Raised by hand for each release a store sees; a sideloaded
         # reinstall of the same code keeps it.
-        androidVersionCode = "17";
+        androidVersionCode = "18";
         androidSdk =
           (androidHost.androidenv.composeAndroidPackages {
             platformVersions = [ androidTargetSdk ];
@@ -2499,7 +2498,7 @@
 
         # The image's tag names the commit it was built from, so the VPS
         # can say which one it runs.
-        imageTag = "0.2.10-${self.shortRev or self.dirtyShortRev or "dirty"}";
+        imageTag = "0.3.0-${self.shortRev or self.dirtyShortRev or "dirty"}";
         imageRevision = self.rev or self.dirtyRev or "dirty";
         # The release builder overrides only this label. Published images
         # must be rejected if their source does not name the authenticated
@@ -2981,7 +2980,7 @@
         #     bind-mount owner on the host.
         #   - Entrypoint is the wrapped `veles` binary; Cmd defaults to
         #     `gateway run` but any subcommand works:
-        #     `podman run --rm veles-agent:0.2.10 status` etc.
+        #     `podman run --rm veles-agent:0.3.0 status` etc.
         #   - No s6 / entrypoint.sh — veles' own lifecycle code (pid file,
         #     crash-loop guard, graceful SIGTERM, shutdown log) IS the init
         #     story; PID 1 is `veles` itself. `--restart unless-stopped` on

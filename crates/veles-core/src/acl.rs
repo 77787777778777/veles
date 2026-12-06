@@ -760,6 +760,17 @@ pub struct SubjectBudgets {
     pub video_per_hour: Option<u64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub eval_per_hour: Option<u64>,
+    /// T5: tool rounds ONE turn of this subject may run. Absent keeps
+    /// `[agent.guards] max_iterations`; `delve:self` defaults to 40
+    /// (delve_self::DEFAULT_TURN_TOOL_ROUNDS) so a self-driven wake
+    /// cannot spin like an owner session may. 0 = unlimited.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub turn_tool_rounds: Option<u32>,
+    /// T5: wall time ONE turn of this subject may take, seconds. Absent
+    /// = no wall cap (the owner's turns are bounded by the human watching
+    /// them); `delve:self` defaults to 600. 0 = unlimited.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub turn_wall_secs: Option<u64>,
 }
 
 fn default_nonadmin_context() -> u64 {
@@ -908,6 +919,40 @@ impl LimitsSection {
             return n;
         }
         self.turns_per_hour_for_role(role)
+    }
+
+    /// T5: the tool-round cap for ONE turn of this subject. `None` =
+    /// keep `[agent.guards] max_iterations`; `Some(0)` = unlimited;
+    /// `Some(n)` = the subject's own cap. `delve:self` carries the D11
+    /// default (40) when the config did not name one — a self-driven
+    /// wake is bounded even on an unconfigured gateway.
+    pub fn turn_tool_rounds_for_subject(&self, subject: &str, budget_key: &str) -> Option<u32> {
+        if let Some(n) = self
+            .subject_budgets(subject, budget_key)
+            .and_then(|s| s.turn_tool_rounds)
+        {
+            return Some(n);
+        }
+        if subject == crate::delve_self::SELF_SUBJECT {
+            return Some(crate::delve_self::DEFAULT_TURN_TOOL_ROUNDS);
+        }
+        None
+    }
+
+    /// T5: the wall-time cap (seconds) for ONE turn of this subject.
+    /// `None` = no wall cap; `Some(0)` = unlimited; `delve:self` carries
+    /// the D11 default (600) when the config did not name one.
+    pub fn turn_wall_secs_for_subject(&self, subject: &str, budget_key: &str) -> Option<u64> {
+        if let Some(n) = self
+            .subject_budgets(subject, budget_key)
+            .and_then(|s| s.turn_wall_secs)
+        {
+            return Some(n);
+        }
+        if subject == crate::delve_self::SELF_SUBJECT {
+            return Some(crate::delve_self::DEFAULT_TURN_WALL_SECS);
+        }
+        None
     }
 
     /// Media generations/hour for one caller. 0 = unlimited.
@@ -1824,15 +1869,57 @@ fn mask_subject(ctx: &SenderContext, mask: &str) -> String {
 /// `subject` for a caller, given whatever the adapter saw and the name
 /// of the `[[acl.users]]` entry that matched (when one did).
 fn subject_for(id: Option<&str>, ctx: &SenderContext, user_name: Option<&str>) -> String {
-    if let Some(name) = user_name {
-        return format!("user:{}", normalize_id(name));
+    let raw = if let Some(name) = user_name {
+        format!("user:{}", normalize_id(name))
+    } else if let Some(id) = id {
+        normalize_id(id)
+    } else {
+        match ctx.mask.as_deref() {
+            Some(mask) => mask_subject(ctx, mask),
+            None => anon_subject(ctx),
+        }
+    };
+    reserve_subject(raw, ctx)
+}
+
+/// T5 hardening: `delve:self` is RESERVED. Two fences trust it (the
+/// SELF_TOOLS allowlist and the plugin's per-action write gate), and an
+/// adapter supplies the sender id freely — so a derived subject equal
+/// to it (after normalisation, case-insensitive) is a spoof, not the
+/// Town. Rewrite it to a cap-less anonymous subject and log; only
+/// `delve_self::self_principal()` may carry the real one. The caller
+/// strips caps when this fires (see `is_reserved_spoof`).
+fn reserve_subject(raw: String, ctx: &SenderContext) -> String {
+    if raw.eq_ignore_ascii_case(crate::delve_self::SELF_SUBJECT) {
+        tracing::warn!(
+            "acl: inbound sender claimed the reserved subject {:?} — rewritten to anonymous (only the Town's own self_principal may carry it)",
+            crate::delve_self::SELF_SUBJECT
+        );
+        format!("spoof:{}", anon_subject(ctx))
+    } else {
+        raw
     }
-    if let Some(id) = id {
-        return normalize_id(id);
-    }
-    match ctx.mask.as_deref() {
-        Some(mask) => mask_subject(ctx, mask),
-        None => anon_subject(ctx),
+}
+
+/// Did `subject_for` rewrite a reserved-subject spoof? The resolve
+/// paths strip caps on this answer, so a spoofed id carries nothing.
+fn is_reserved_spoof(subject: &str) -> bool {
+    subject.starts_with("spoof:")
+}
+
+impl Principal {
+    /// T5 hardening: a principal whose subject was rewritten from a
+    /// reserved-subject spoof carries NO caps and no ticket — it is an
+    /// anonymous stranger, whatever role the rules or the dormant mode
+    /// would otherwise have handed it. Applied at every resolution exit
+    /// so no path (dormant Owner, default role, a matched rule) can mint
+    /// capabilities for a spoofed `delve:self`.
+    fn defang_spoof(mut self) -> Self {
+        if is_reserved_spoof(&self.subject) {
+            self.caps = Default::default();
+            self.ticket_role = None;
+        }
+        self
     }
 }
 
@@ -1964,7 +2051,8 @@ impl Principal {
                     unmatched.as_str()
                 )),
                 ticket_role: None,
-            };
+            }
+            .defang_spoof();
         }
         let norm = id.map(normalize_id);
         let idn = norm.as_deref();
@@ -1980,7 +2068,8 @@ impl Principal {
                 role: unmatched,
                 via: Some(format!("no acl rule — {} by default", unmatched.as_str())),
                 ticket_role: None,
-            },
+            }
+            .defang_spoof(),
         }
     }
 
@@ -2000,7 +2089,8 @@ impl Principal {
                 caps: Role::Owner.default_caps(),
                 via: None,
                 ticket_role: None,
-            };
+            }
+            .defang_spoof();
         }
         let norm = id.map(normalize_id);
         let idn = norm.as_deref();
@@ -2019,6 +2109,7 @@ impl Principal {
                     via: None,
                     ticket_role: None,
                 }
+                .defang_spoof()
             }
         }
     }
@@ -2042,7 +2133,8 @@ impl Principal {
                 caps: Default::default(),
                 via: w.via.clone(),
                 ticket_role: None,
-            };
+            }
+            .defang_spoof();
         }
         // A role held by ticket (`ticket_role`): the caller stands at its
         // rule's role, and one call at a time may be raised to this one.
@@ -2063,6 +2155,7 @@ impl Principal {
             via,
             ticket_role,
         }
+        .defang_spoof()
     }
 
     /// This caller at `role` for ONE call a ticket authorized: the same
@@ -2785,6 +2878,16 @@ pub fn gate_denial(
     cfg: &crate::config::VelesConfig,
     who: &Principal,
 ) -> Option<String> {
+    // T5 (D8/D11): the Town's self-driven principal runs on an EXACT
+    // tool allowlist, checked BEFORE capabilities — a User-role cap on
+    // `terminal` must not open a door D11 closes. Every caller of this
+    // funnel (the agent loop, ToolRegistry::dispatch, the bridge) gets
+    // the same answer.
+    if crate::delve_self::is_self(who) {
+        if let Some(d) = crate::delve_self::allowlist_denial(target) {
+            return Some(d);
+        }
+    }
     match tool_gate(target, cfg) {
         ToolGate::Cap(cap) if !who.has(cap) => Some(tool_denial(target, who)),
         ToolGate::OwnerOnly if !who.has(Cap::All) => Some(unclassified_denial(target, who)),
@@ -3052,6 +3155,10 @@ pub fn builtin_cap(cmd: &str) -> Option<Cap> {
         // disk. Owner, not merely cmd-admin: /model already serves
         // everyone who only needs to change their own session.
         "defaults" => All,
+        // T6: a surface route changes what every session on that
+        // surface costs — the same owner act as /defaults, one platform
+        // at a time.
+        "delve" | "surface" => All,
         // Landing a peer's change to [acl], [sandbox], hooks or plugins
         // is the decision the hold exists to leave to the owner.
         "configsync" => All,
@@ -5044,6 +5151,41 @@ default_role: guest
                 order: Ordering::Less,
                 edge: Edge::Source
             }
+        );
+    }
+
+    /// T5 hardening (supervisor m171b22a69d2a489d): the subject
+    /// `delve:self` is trusted by TWO fences (the SELF_TOOLS allowlist
+    /// and A's per-action write gate). An adapter-supplied sender id of
+    /// "delve:self" (or a case variant) must NOT mint that subject —
+    /// only delve_self::self_principal() may carry it. A spoofed id is
+    /// rewritten to a cap-less anonymous subject and logged.
+    #[test]
+    fn the_delve_self_subject_is_reserved_from_inbound_ids() {
+        let cfg = cfg_from_yaml("owner: [\"irc:o\"]");
+        for spoof in ["delve:self", "Delve:Self", "DELVE:SELF", " delve:self "] {
+            let p = Principal::resolve_ctx(Some(spoof), &SenderContext::default(), &cfg);
+            assert_ne!(
+                p.subject,
+                crate::delve_self::SELF_SUBJECT,
+                "id {spoof:?} must not resolve to the reserved subject"
+            );
+            assert!(
+                p.caps.is_empty(),
+                "a spoofed reserved subject carries no caps: {:?}",
+                p.caps
+            );
+        }
+        // The dormant (no [acl]) path too — it hands Owner by default,
+        // so a spoof there would be worse, not better.
+        let dormant = AclConfig::default();
+        let p = Principal::resolve_ctx(Some("delve:self"), &SenderContext::default(), &dormant);
+        assert_ne!(p.subject, crate::delve_self::SELF_SUBJECT);
+        // The real self principal still carries it (the reservation is
+        // on DERIVED subjects, not on the constructor).
+        assert_eq!(
+            crate::delve_self::self_principal().subject,
+            crate::delve_self::SELF_SUBJECT
         );
     }
 

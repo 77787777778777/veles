@@ -9,11 +9,19 @@
 # is disposable. Back the KEK + PLC rotation key up OFFLINE: they wrap
 # every signing key and are not in the bucket.
 #
-# Image: pinned to release 1.2.2 (immutable semver tag; manifest digest
+# Image: pinned to release 1.5.1 (was 1.2.2 when this note was written) (immutable semver tag; manifest digest
 # sha256:5b00af00…). vlpds ships semver tags since v1.0.0; also
 # `main` and per-commit sha-* tags. Pin releases. NOTE: upgrading from
 # a pre-2026-10-06 build is ONE-WAY (unlevelled row format change,
 # see docs/operations/upgrades.md). 2026-10-23: re-pinned 2aaf27c -> 1.2.2.
+# 2026-11-27: 1.3.0 -> 1.5.1 (skips 1.4.x, allowed within one major per
+# upgrades.md). NOT finalized: active level stays 1, so rollback = redeploy
+# the 1.3.0 image (backup quadlet: .bak-1.3.0-20261127).
+# SUPERSEDED 2026-12-04 (owner decision D2): Spaces is ON (VLPDS_SPACES
+# below). Spaces sits outside the feature levels; once on, NEVER roll back
+# below a Spaces-aware build (upgrades.md compatibility contract). The
+# 1.3.0 rollback path above ends here — turning the flag off on this same
+# build is safe, rolling the image back is not.
 #
 # Secrets: mounted from /srv/pool/veles/vlpds/secrets, owned by host uid
 # 306608 so they read as the container's uid 10001 (the vlpds user) —
@@ -27,10 +35,13 @@ After=network-online.target
 # at startup and crash-loops on the DNS race if it wins the start; order
 # vlpds first (the gateway declares After=vlpds.service too).
 Before=veles-gateway.service
+# Mail (account codes) goes to the local sink; see mailsink.container.
+Wants=mailsink.service
+After=mailsink.service
 
 [Container]
 ContainerName=vlpds
-Image=ghcr.io/jazware/vlpds:1.3.0
+Image=ghcr.io/jazware/vlpds:1.5.1
 Pull=never
 # The shared bridge network with the gateway: the gateway reaches vlpds
 # by container name (http://vlpds:2583) — two rootless containers do NOT
@@ -40,6 +51,15 @@ Pull=never
 # /metrics, /internal/*. Only the loopback app + metrics ports are
 # published to the host.
 Network=veles-net
+# The VPS firewall (nft table veles) keeps this uid off the host's own public
+# address, and inside the rootless netns that address is local anyway, so
+# veles.7778777.online (vlpds, behind the host nginx) is unreachable by name.
+# The host's second public address (51.210.17.5): vlpds refuses to fetch from a
+# private or link-local one, so 169.254.1.2 (pasta's host mapping, which the
+# gateway uses) is no good here. /etc/veles/veles.nft
+# lets 443 through (nginx only). jackma OAuth, the principal-half read and
+# vlpds fetching the OAuth client metadata all need this.
+AddHost=veles.7778777.online:51.210.17.5
 PublishPort=127.0.0.1:2583:2583
 PublishPort=127.0.0.1:9583:9583
 Volume=/srv/pool/veles/vlpds/secrets:/run/vlpds:ro
@@ -69,6 +89,11 @@ Environment=VLPDS_DISK_CACHE_MB=4096
 Environment=VLPDS_METRICS_LISTEN=127.0.0.1:9583
 Environment=VLPDS_LOG_FORMAT=json
 Environment=VLPDS_INVITE_REQUIRED=true
+# Spaces (com.atproto.space.* alpha, upstream pin 1f510f8e): ON since
+# 2026-12-04, owner decision D2 (PLAN-delve-town.md). ONE-WAY: never roll
+# back below a Spaces-aware build (docs/spaces/operating.md). Backup:
+# vlpds.container.bak-pre-spaces-20261204. Mail lines below stay as-is.
+Environment=VLPDS_SPACES=true
 # The AppView the PDS proxies `app.bsky.*` to (notifications, threads,
 # profiles). Unset, vlpds answered every listNotifications "400 No
 # service configured", so the adapter's notification backstop never ran
@@ -77,6 +102,13 @@ Environment=VLPDS_APPVIEW=https://api.bsky.app,did:web:api.bsky.app
 # nginx on loopback is the trusted proxy: its X-Forwarded-For sets the
 # rate-limit client IP. Without this every client looks like 127.0.0.1.
 Environment=VLPDS_TRUSTED_PROXIES=127.0.0.1
+# Account mail (PLC-operation and deletion codes, confirmations, password
+# resets, sign-in alerts) goes to the mailpit sink on veles-net, which
+# relays nothing; read it at http://127.0.0.1:8025 on the VPS. Without a
+# mailer vlpds logs only that a mail was due, never its code, and an
+# identity change on our own accounts can't be finished (2026-12-04).
+Environment=VLPDS_EMAIL_SMTP_URL=smtp://mailsink:1025?tls=none
+Environment=VLPDS_EMAIL_FROM_ADDRESS=noreply@veles.7778777.online
 # vlpds fail-stops on purpose (exit codes 2-9) and expects its supervisor
 # to restart it; it SIGTERMs gracefully. Never `podman kill` it, never
 # run two with the same VLPDS_NODE_ID.

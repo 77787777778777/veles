@@ -128,6 +128,10 @@ set dev [::vfleetdeploy::preflight $m [dict create node-a [dict create status ok
 ok "preflight records an explicitly unreported development revision" {
     [dict get [lindex [dict get $dev observations] 0] revision] eq "unreported-development-build"
 }
+set dirty [::vfleetdeploy::preflight $m [dict create node-a [dict create status ok version 0.1.6 revision 168bf25b-dirty-0123456789ab] node-b [dict create status ok version 0.1.5 revision 1234567890abcdef1234567890abcdef12345678]]]
+ok "preflight accepts a source-versioned dirty revision" {
+    [dict get [lindex [dict get $dirty observations] 0] revision] eq "168bf25b-dirty-0123456789ab"
+}
 rejects "preflight rejects an unknown nonstandard revision" {
     ::vfleetdeploy::preflight $m [dict create node-a [dict create status ok version 0.1.6 revision not-a-source-id] node-b [dict create status ok version 0.1.5 revision 1234567890abcdef1234567890abcdef12345678]]
 } "invalid running source revision"

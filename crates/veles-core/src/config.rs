@@ -177,6 +177,28 @@ pub struct ProviderEntry {
     /// set "none" here so their routes still work.
     #[serde(default)]
     pub reasoning_effort: Option<String>,
+    /// The effort WORDS this provider's endpoint accepts, for the
+    /// command-side validation (`/defaults reasoning`). Empty = the
+    /// engine's generic vocabulary (none/minimal/low/medium/high/xhigh);
+    /// the endpoint stays the validator either way — this only lets a
+    /// command say "this provider takes `max`" instead of refusing a
+    /// word the wire accepts (PLAN-delve-town.md T6).
+    ///
+    /// On ali-token-plan-personal / qwen4-max the endpoint takes
+    /// low/high/xhigh and MAPS minimal→low, medium→high, max→xhigh
+    /// itself (Alibaba docs note in config.toml; one live probe
+    /// 2026-12-04 confirmed `max` earns a 200). So on that provider
+    /// max == xhigh on the wire — the 200 shows acceptance, not a level
+    /// above xhigh, and reasoning_tokens > 0 is not evidence the word
+    /// was read (Qwen thinking models reason by default).
+    #[serde(default)]
+    pub reasoning_levels: Vec<String>,
+    /// Rename an effort word for THIS provider's wire: `{ max = "xhigh" }`
+    /// sends `reasoning_effort: "xhigh"` when the session chose `max`.
+    /// Applied after the session/provider precedence is resolved, so it
+    /// is a wire spelling, not a choice. Absent = send the word as-is.
+    #[serde(default)]
+    pub reasoning_map: std::collections::HashMap<String, String>,
     /// Fetch `{base_url}/models` and MERGE the answer into `models`.
     ///
     /// A PAYG key against a hyperscaler or router serves hundreds of
@@ -408,6 +430,106 @@ pub struct VelesConfig {
     /// here — their caps are not config-editable.
     #[serde(default)]
     pub tool_caps: std::collections::HashMap<String, String>,
+    /// `[surfaces.<platform>]` — the model route every session on that
+    /// platform starts on (and resumes to), unless the owner overrode
+    /// that session by hand. Generic over platform names; `delve` is the
+    /// first user (PLAN-delve-town.md §4.6, T6). See `SurfaceRoute`.
+    #[serde(default)]
+    pub surfaces: std::collections::HashMap<String, SurfaceRoute>,
+}
+
+/// One `[surfaces.<platform>]` table: the route for that platform's
+/// sessions, an optional different route for self-driven (autonomy)
+/// turns, and ordered quota-read fallbacks.
+///
+/// Every route field is optional: an absent one inherits the `[model]`
+/// default (or, in `autonomy`, the surface's own route). A table that
+/// names no route at all is still meaningful — T5's autonomy config
+/// lives under `.autonomy` alone.
+#[derive(Debug, Clone, Serialize, Deserialize, Default, PartialEq)]
+pub struct SurfaceRoute {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub provider: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub model: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub reasoning: Option<String>,
+    /// `[surfaces.<platform>.autonomy]` — the route for SELF-DRIVEN
+    /// turns (the agent's own wakes), when it should differ from the
+    /// route event-driven turns get. T5 adds the autonomy knobs here.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub autonomy: Option<SurfaceAutonomy>,
+    /// `[[surfaces.<platform>.fallbacks]]` — quota-read fallbacks (D9):
+    /// evaluated against the provider plan's windows BEFORE each turn;
+    /// the first entry whose `when` holds wins. Never keyed on error
+    /// text — a burst 429 below the threshold does not switch.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub fallbacks: Vec<SurfaceFallback>,
+}
+
+/// The self-driven-turn half of a surface table. Route fields inherit
+/// the surface's when absent; the wake knobs (T5) bound the agent's own
+/// wakes. Autonomy is OFF unless `enabled = true` — an installed build
+/// never starts waking itself because a route table exists.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[serde(default)]
+pub struct SurfaceAutonomy {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub provider: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub model: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub reasoning: Option<String>,
+    /// The master switch. Default false.
+    pub enabled: bool,
+    /// Lower clamp for `delve_next_wake(minutes, …)`. Default 30.
+    pub min_interval_minutes: u32,
+    /// Upper clamp. Default 720 (12 h).
+    pub max_interval_minutes: u32,
+    /// Without a request, wake this long after the last wake. Default
+    /// 360 (6 h).
+    pub default_interval_minutes: u32,
+    /// "HH:MM-HH:MM" in LOCAL TIME OF THE GATEWAY MACHINE (the zone its
+    /// process reads, the same one cron uses) — not necessarily the
+    /// owner's. A gateway on a TZ=UTC node while the owner is in CET
+    /// shifts the window by an hour or more; set TZ in that service to
+    /// the owner's zone if it differs. Wraps midnight. Empty = no quiet
+    /// window.
+    pub quiet_hours: String,
+    /// At most this many own wakes per rolling day. Default 8.
+    pub wakes_per_day: u32,
+}
+
+impl Default for SurfaceAutonomy {
+    fn default() -> Self {
+        Self {
+            provider: None,
+            model: None,
+            reasoning: None,
+            enabled: false,
+            min_interval_minutes: 30,
+            max_interval_minutes: 720,
+            default_interval_minutes: 360,
+            quiet_hours: String::new(),
+            wakes_per_day: 8,
+        }
+    }
+}
+
+/// One `[[surfaces.<platform>.fallbacks]]` entry: a route to take when
+/// the primary provider's plan reading satisfies `when`.
+///
+/// `when` is a window condition — `month >= 0.95`, `5-hour >= 1.0` —
+/// parsed by `surface_route::When`. The window names are the plan
+/// reader's own labels (tokenplan::WINDOW_FAMILIES), so the condition
+/// and the reading cannot disagree about what "month" means.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+pub struct SurfaceFallback {
+    pub provider: String,
+    pub model: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub reasoning: Option<String>,
+    pub when: String,
 }
 
 /// TUI surface settings.
@@ -3395,7 +3517,38 @@ pub(crate) fn finish_loaded(cfg: &mut VelesConfig) -> Result<()> {
     validate_api_modes(cfg)?;
     validate_auth_styles(cfg)?;
     validate_cache_ttls(cfg)?;
-    validate_message_threads(cfg)
+    validate_message_threads(cfg)?;
+    // T6: a fallback `when` that does not parse fails the load by name,
+    // never a rule that quietly never fires (maintainer review).
+    crate::surface_route::validate_fallbacks(cfg).map_err(|e| anyhow::anyhow!(e))?;
+    // T5: the autonomy knobs are bounds, not suggestions. A max below
+    // the min, a zero cap, or a malformed quiet window would clamp to
+    // nonsense; refuse the load by name instead.
+    for (name, route) in &cfg.surfaces {
+        let Some(a) = &route.autonomy else { continue };
+        if a.min_interval_minutes == 0 {
+            anyhow::bail!("surfaces.{name}.autonomy.min_interval_minutes must be > 0");
+        }
+        if a.max_interval_minutes < a.min_interval_minutes {
+            anyhow::bail!(
+                "surfaces.{name}.autonomy.max_interval_minutes ({}) is below \
+                 min_interval_minutes ({})",
+                a.max_interval_minutes,
+                a.min_interval_minutes
+            );
+        }
+        if a.wakes_per_day == 0 {
+            anyhow::bail!("surfaces.{name}.autonomy.wakes_per_day must be > 0");
+        }
+        if !a.quiet_hours.is_empty() && crate::delve_wake::parse_quiet(&a.quiet_hours).is_none() {
+            anyhow::bail!(
+                "surfaces.{name}.autonomy.quiet_hours {:?} is not \
+                 \"HH:MM-HH:MM\" (24-hour, may wrap midnight)",
+                a.quiet_hours
+            );
+        }
+    }
+    Ok(())
 }
 
 /// The `driver` spellings that name a bundled native Anthropic driver.
@@ -4393,5 +4546,234 @@ mod hermes_fallback_tests {
             "and the compat file must not count as 'a config exists' \
              under a forced home with no config.toml of its own"
         );
+    }
+}
+
+/// T6 (PLAN-delve-town.md §4.6) — the config side of a model route per
+/// surface, and the effort words a provider accepts. RED first: these
+/// keys do not exist yet.
+#[cfg(test)]
+mod surface_route_config_tests {
+    use super::*;
+
+    /// `[surfaces.delve]` names a route for every session on that
+    /// platform; `.autonomy` may differ for self-driven wakes; the
+    /// fallbacks list is ordered and carries a quota-window condition.
+    #[test]
+    fn a_surface_table_parses_route_autonomy_and_fallbacks() {
+        let cfg: VelesConfig = toml::from_str(
+            r#"
+[surfaces.delve]
+provider = "ali-token-plan-personal"
+model = "qwen4-max"
+reasoning = "high"
+
+[surfaces.delve.autonomy]
+model = "qwen4-max"
+reasoning = "max"
+
+[[surfaces.delve.fallbacks]]
+provider = "kimi-coding-plan"
+model = "k3.1-pro"
+reasoning = "max"
+when = "month >= 0.95"
+"#,
+        )
+        .expect("surface table parses");
+        let s = cfg.surfaces.get("delve").expect("delve surface");
+        assert_eq!(s.provider.as_deref(), Some("ali-token-plan-personal"));
+        assert_eq!(s.model.as_deref(), Some("qwen4-max"));
+        assert_eq!(s.reasoning.as_deref(), Some("high"));
+        let a = s.autonomy.as_ref().expect("autonomy block");
+        assert_eq!(a.model.as_deref(), Some("qwen4-max"));
+        assert_eq!(a.reasoning.as_deref(), Some("max"));
+        assert!(
+            a.provider.is_none(),
+            "an absent field in autonomy inherits the surface route"
+        );
+        assert_eq!(s.fallbacks.len(), 1);
+        assert_eq!(s.fallbacks[0].provider, "kimi-coding-plan");
+        assert_eq!(s.fallbacks[0].when, "month >= 0.95");
+    }
+
+    /// The table is generic over platform names and absent by default —
+    /// nothing changes for a config that never mentions it.
+    #[test]
+    fn any_platform_name_works_and_the_default_is_empty() {
+        let cfg: VelesConfig =
+            toml::from_str("[surfaces.irc]\nprovider = \"cheap\"\nmodel = \"flash\"\n").unwrap();
+        assert_eq!(
+            cfg.surfaces.get("irc").and_then(|s| s.model.as_deref()),
+            Some("flash")
+        );
+        assert!(VelesConfig::default().surfaces.is_empty());
+        // A surface that names no route fields is still a valid table
+        // entry (autonomy-only configuration, T5).
+        let only: VelesConfig =
+            toml::from_str("[surfaces.delve.autonomy]\nenabled = true\n").unwrap();
+        let s = only.surfaces.get("delve").expect("entry");
+        assert!(s.provider.is_none() && s.model.is_none() && s.reasoning.is_none());
+    }
+
+    /// T5: the autonomy bounds are validated at load, by name. A max
+    /// below the min, a zero cap, or a malformed quiet window refuses
+    /// the config rather than clamping to nonsense at runtime.
+    #[test]
+    fn autonomy_bounds_are_validated_at_load() {
+        let mut ok: VelesConfig = toml::from_str(
+            "[surfaces.delve.autonomy]\nenabled = true\nmin_interval_minutes = 30\n\
+             max_interval_minutes = 720\nwakes_per_day = 8\nquiet_hours = \"23:00-07:00\"\n",
+        )
+        .unwrap();
+        assert!(finish_loaded(&mut ok).is_ok(), "the defaults validate");
+
+        let mut bad: VelesConfig = toml::from_str(
+            "[surfaces.delve.autonomy]\nmin_interval_minutes = 60\nmax_interval_minutes = 30\n",
+        )
+        .unwrap();
+        let err = finish_loaded(&mut bad).unwrap_err().to_string();
+        assert!(err.contains("max_interval_minutes"), "{err}");
+
+        let mut zero: VelesConfig =
+            toml::from_str("[surfaces.delve.autonomy]\nwakes_per_day = 0\n").unwrap();
+        assert!(finish_loaded(&mut zero)
+            .unwrap_err()
+            .to_string()
+            .contains("wakes_per_day"));
+
+        let mut quiet: VelesConfig =
+            toml::from_str("[surfaces.delve.autonomy]\nquiet_hours = \"25:00-07:00\"\n").unwrap();
+        let err = finish_loaded(&mut quiet).unwrap_err().to_string();
+        assert!(err.contains("quiet_hours"), "{err}");
+    }
+
+    /// A provider entry may list the effort words its endpoint accepts
+    /// and map a word the wire spells differently. Both absent by
+    /// default (the endpoint stays the validator, as before).
+    #[test]
+    fn a_provider_may_declare_its_effort_words_and_a_wire_map() {
+        let cfg: VelesConfig = toml::from_str(
+            r#"
+[[custom_providers]]
+name = "ali-token-plan-personal"
+base_url = "https://example.invalid/v1"
+reasoning_levels = ["low", "high", "xhigh", "max"]
+reasoning_map = { max = "xhigh" }
+"#,
+        )
+        .expect("provider effort keys parse");
+        let p = &cfg.custom_providers[0];
+        assert_eq!(p.reasoning_levels, vec!["low", "high", "xhigh", "max"]);
+        assert_eq!(
+            p.reasoning_map.get("max").map(String::as_str),
+            Some("xhigh")
+        );
+        let plain: VelesConfig =
+            toml::from_str("[[custom_providers]]\nname = \"plain\"\n").unwrap();
+        assert!(plain.custom_providers[0].reasoning_levels.is_empty());
+        assert!(plain.custom_providers[0].reasoning_map.is_empty());
+    }
+
+    /// The whole new surface config survives a TOML round trip — the
+    /// owner controls write it back through configedit, so a key that
+    /// serializes away would be a setting that silently forgets itself.
+    #[test]
+    fn the_surface_table_round_trips_through_toml() {
+        let cfg: VelesConfig = toml::from_str(
+            r#"
+[surfaces.delve]
+provider = "p"
+model = "m"
+reasoning = "high"
+[[surfaces.delve.fallbacks]]
+provider = "q"
+model = "n"
+when = "month >= 0.95"
+"#,
+        )
+        .unwrap();
+        let text = toml::to_string_pretty(&cfg).expect("serializes");
+        let back: VelesConfig = toml::from_str(&text).expect("loads back");
+        let s = back.surfaces.get("delve").expect("survives");
+        assert_eq!(s.model.as_deref(), Some("m"));
+        assert_eq!(s.fallbacks.len(), 1);
+        assert_eq!(s.fallbacks[0].when, "month >= 0.95");
+    }
+
+    /// The ONE live effort-word probe (PLAN-delve-town.md T6; the brief
+    /// allows a single real request, kept OUT of the test suite's network
+    /// path). Recorded here as a DOC FIXTURE, not a test: a constant
+    /// checked against itself proves nothing, so there is no `#[test]`
+    /// over it (maintainer review, 2026-12-04).
+    ///
+    /// 2026-12-04, POST token-plan.ap-southeast-1.maas.aliyuncs.com
+    /// /compatible-mode/v1/chat/completions, model qwen4-max,
+    /// reasoning_effort "max", prompt "What is 23*47? Answer with the
+    /// number only." → HTTP 200, content "1081",
+    /// usage.completion_tokens_details.reasoning_tokens = 57.
+    ///
+    /// READING (corrected per the maintainer, citing the Alibaba docs
+    /// note above `[custom_providers.models."qwen4-max"]` in
+    /// ~/.config/veles/config.toml): qwen4-max's reasoning_effort takes
+    /// low/high/xhigh, and the ENDPOINT MAPS minimal→low, medium→high,
+    /// max→xhigh. So `max` earns a 200 because the endpoint REWRITES it
+    /// to xhigh — on this provider max == xhigh on the wire, NOT a level
+    /// above xhigh. And Qwen thinking models reason by default, so
+    /// reasoning_tokens > 0 does NOT show the word was read; the 200
+    /// shows acceptance only. No reasoning_map entry is needed here
+    /// (the endpoint does the mapping itself); the keys exist for
+    /// endpoints that want the client to send the other word.
+    #[allow(dead_code)]
+    const EFFORT_PROBE_RESPONSE: &str = r#"{
+        "id": "chatcmpl-49f414f8-8edf-9201-9fca-25cbce250223",
+        "model": "qwen4-max",
+        "choices": [{"index": 0, "message": {"role": "assistant",
+            "reasoning_content": "23 * 47 = 1081.", "content": "1081"},
+            "finish_reason": "stop"}],
+        "usage": {"prompt_tokens": 38, "total_tokens": 101,
+            "completion_tokens": 63,
+            "completion_tokens_details": {"reasoning_tokens": 57}}
+    }"#;
+
+    /// T6 (maintainer review): a fallback `when` that does not parse must
+    /// FAIL the config load, never quietly never fire. RED first: the
+    /// load does not validate fallback conditions yet.
+    #[test]
+    fn a_bad_fallback_when_fails_the_config_load() {
+        let mut cfg: VelesConfig = toml::from_str(
+            r#"
+[surfaces.delve]
+provider = "p"
+model = "m"
+[[surfaces.delve.fallbacks]]
+provider = "q"
+model = "n"
+when = "month >= not-a-number"
+"#,
+        )
+        .unwrap();
+        let e = finish_loaded(&mut cfg).unwrap_err();
+        assert!(
+            e.to_string().contains("delve") && e.to_string().contains("fallback"),
+            "the load must name the bad fallback: {e}"
+        );
+    }
+
+    /// A well-formed fallback condition loads cleanly.
+    #[test]
+    fn a_good_fallback_when_loads() {
+        let mut cfg: VelesConfig = toml::from_str(
+            r#"
+[surfaces.delve]
+provider = "p"
+model = "m"
+[[surfaces.delve.fallbacks]]
+provider = "q"
+model = "n"
+when = "month >= 0.95"
+"#,
+        )
+        .unwrap();
+        assert!(finish_loaded(&mut cfg).is_ok());
     }
 }

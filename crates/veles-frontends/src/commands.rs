@@ -234,6 +234,14 @@ pub fn help_entries(surface: Surface) -> Vec<(&'static str, &'static str)> {
             "list a provider's models (default: this session's provider); add text to search them",
         ),
         ("/reasoning [lvl]", "effort level"),
+        (
+            "/delve model [provider/model [effort]|clear] | pause [reason] | resume | status | join | profile | oauth",
+            "the Town's surface route (owner)",
+        ),
+        (
+            "/surface route <platform> [provider/model [effort]|clear]",
+            "a surface's default route (owner)",
+        ),
         ("/status", "session, model, lifecycle"),
         ("/version", "which build this is"),
         (
@@ -938,6 +946,13 @@ pub fn dispatch(ctx: &mut CommandCtx, head: &str, rest: &str) -> Option<Handled>
             configsync_command(&AclCtx::from_agent(agent, ctx.principal), rest).into(),
         ),
 
+        // T6 (PLAN-delve-town.md §4.6): the owner's route for a surface.
+        // `/delve` is the Town spelling; `/surface route <platform>` is
+        // the generic one. Both write the same runtime row through
+        // surface_route::set_route, so the doors cannot disagree.
+        "/delve" => Some(delve_command(agent, ctx.principal, rest).into()),
+        "/surface" => Some(surface_command(agent, ctx.principal, rest).into()),
+
         // ── moved in from the surfaces, RM4.3 ─────────────────────────
 
         // THE report-3 fix: /model used to be read-only on the TUI
@@ -1001,7 +1016,10 @@ pub fn dispatch(ctx: &mut CommandCtx, head: &str, rest: &str) -> Option<Handled>
                         out.push_str(&format!("(reasoning display: {rest})"));
                     }
                     lvl => {
-                        agent.overrides.write_ok().reasoning = Some(lvl.to_string());
+                        // An owner act: record the effort as a HAND choice
+                        // (T6) so a surface route never overwrites it, and
+                        // persist it like /model does.
+                        agent.set_reasoning(lvl);
                         out.push_str(&format!("(reasoning effort: {lvl})"));
                     }
                 }
@@ -2323,6 +2341,14 @@ pub async fn dispatch_async(ctx: &mut CommandCtx<'_>, head: &str, rest: &str) ->
                 .await
                 .into()
         }),
+        // `/delve` — the awaited twin of the dispatcher's blocking arm
+        // (X1: the builtin owns the name on every surface; join/profile/
+        // status forward to the plugin's services, which are async).
+        "/delve" => Some(
+            delve_command_async(ctx.agent, ctx.principal, rest)
+                .await
+                .into(),
+        ),
         "/compress" | "/compact" => Some(compress_command(ctx).await),
         // Config-declared aliases (`veles_core::aliases`). Last, so a builtin
         // always wins the word — `resolve` refuses a builtin name too, so
@@ -6360,6 +6386,571 @@ pub fn configsync_command(ctx: &AclCtx<'_>, rest: &str) -> String {
     }
 }
 
+/// T6 (PLAN-delve-town.md §4.6) — the owner's route for one surface.
+///
+/// `/delve` is the Town spelling (its target is the `delve` platform);
+/// `/surface route <platform>` is the generic one. Both write the same
+/// runtime row through `surface_route::set_route`, and both are OWNER
+/// ONLY — the row changes what every session on that surface costs.
+fn surface_route_write(
+    agent: &veles_core::agent::Agent,
+    principal: Option<&veles_core::acl::Principal>,
+    platform: &str,
+    rest: &str,
+) -> String {
+    if !caller_is(principal, veles_core::acl::Cap::All) {
+        return denied(principal, "surface routes", veles_core::acl::Cap::All);
+    }
+    let parts: Vec<&str> = rest.split_whitespace().collect();
+    if parts.first().copied() == Some("clear") || parts.is_empty() {
+        // `clear` (or a bare set with no spec) removes the runtime row.
+        let store = agent.store.lock_ok();
+        return match veles_core::surface_route::set_route(
+            &agent.cfg, &store, platform, None, None, None,
+        ) {
+            Ok(_) => format!(
+                "cleared the runtime route for {platform}\n{}",
+                veles_core::surface_route::report(&agent.cfg, &store, platform)
+            ),
+            Err(e) => format!("[surface] {e}"),
+        };
+    }
+    // `provider/model [effort]` — the same spelling /defaults model uses.
+    let spec = parts[0];
+    let effort = parts.get(1).copied();
+    let (provider, model) = match spec.split_once('/') {
+        Some((p, m)) if !p.is_empty() && !m.is_empty() => (Some(p), Some(m)),
+        _ => (None, Some(spec)),
+    };
+    let store = agent.store.lock_ok();
+    match veles_core::surface_route::set_route(
+        &agent.cfg, &store, platform, provider, model, effort,
+    ) {
+        Ok(_) => format!(
+            "route set\n{}",
+            veles_core::surface_route::report(&agent.cfg, &store, platform)
+        ),
+        Err(e) => format!("[surface] {e}"),
+    }
+}
+
+/// `/delve` — ONE command on every surface (Integration 3 X1). The
+/// builtin owns the name; the atproto module no longer registers it.
+///
+/// - `model [provider/model [effort] | clear]` — the Town's surface route.
+/// - `pause [reason]` / `resume` — the Town's turns and writes (owner).
+/// - `status` — the standing (the plugin's `delve.status`) AND the
+///   autonomy state (core), one report.
+/// - `join --invite-file <file>` / `profile` — owner acts forwarded to
+///   the plugin's `delve.join` / `delve.profile` services. The invite is
+///   read from the file HERE (trimmed, never logged or echoed) — the
+///   service takes the code, the file is the caller's.
+///
+/// When the plugin is not running, the forwarded verbs say so plainly;
+/// model/pause/resume and the autonomy half of status keep working.
+///
+/// Async because the forwards are service calls. The sync dispatcher
+/// blocks on the detached bg runtime (`block_in_place` when a
+/// multi-thread runtime is entered — the scripthost `block_invoke`
+/// shape); `dispatch_async` awaits the same implementation.
+pub async fn delve_command_async(
+    agent: &veles_core::agent::Agent,
+    principal: Option<&veles_core::acl::Principal>,
+    rest: &str,
+) -> String {
+    let rest = rest.trim();
+    let (sub, args) = rest.split_once(char::is_whitespace).unwrap_or((rest, ""));
+    match sub {
+        "model" => {
+            if args.trim().is_empty() {
+                let store = agent.store.lock_ok();
+                return veles_core::surface_route::report(&agent.cfg, &store, "delve");
+            }
+            surface_route_write(agent, principal, "delve", args.trim())
+        }
+        "pause" => delve_pause_write(agent, principal, true, args.trim()),
+        "resume" => delve_pause_write(agent, principal, false, ""),
+        "status" => delve_status_full(agent).await,
+        "join" => {
+            if !caller_is(principal, veles_core::acl::Cap::All) {
+                return denied(principal, "delve join", veles_core::acl::Cap::All);
+            }
+            delve_join(args).await
+        }
+        "profile" => {
+            if !caller_is(principal, veles_core::acl::Cap::All) {
+                return denied(principal, "delve profile", veles_core::acl::Cap::All);
+            }
+            match veles_core::services::call("delve.profile", serde_json::json!({})).await {
+                Ok(v) => {
+                    let uri = v.get("profile_uri").and_then(|x| x.as_str()).unwrap_or("?");
+                    let cid = v.get("profile_cid").and_then(|x| x.as_str()).unwrap_or("?");
+                    let label = v.get("label_uri").and_then(|x| x.as_str()).unwrap_or("?");
+                    let lcid = v.get("label_cid").and_then(|x| x.as_str()).unwrap_or("?");
+                    format!(
+                        "Town profile {uri} (cid {cid}); bot label {label} (cid {lcid})"
+                    )
+                }
+                Err(e) => format!("delve profile: the atproto plugin is not answering ({e})"),
+            }
+        }
+        "oauth" => {
+            if !caller_is(principal, veles_core::acl::Cap::All) {
+                return denied(principal, "delve oauth", veles_core::acl::Cap::All);
+            }
+            delve_oauth(args).await
+        }
+        _ => "usage: /delve model [provider/model [effort] | clear] | pause [reason] | resume | status | join --invite-file <file> | profile | oauth <status|metadata|begin|login|finish --redirect-file <file>>".to_string(),
+    }
+}
+
+/// The sync spelling: block on the detached bg runtime. `block_in_place`
+/// when a multi-thread runtime is entered (the scripthost `block_invoke`
+/// shape). On a CURRENT-THREAD runtime (a test harness, an embedder)
+/// neither `block_in_place` nor a nested `Runtime::new().block_on` works
+/// — the latter panics ("Cannot start a runtime from within a runtime"),
+/// and dropping that runtime inside the context panics too (supervisor
+/// review of 9def8b33; the future borrows `agent`, so it cannot be
+/// spawned onto bg either). The borrowed future is driven on a SCOPED OS
+/// thread, which carries no runtime context: `bg::handle().block_on`
+/// there is legal, and the scope joins it before returning. The future
+/// is Send (dispatch_async awaits it from axum handlers).
+pub fn delve_command(
+    agent: &veles_core::agent::Agent,
+    principal: Option<&veles_core::acl::Principal>,
+    rest: &str,
+) -> String {
+    let fut = delve_command_async(agent, principal, rest);
+    match tokio::runtime::Handle::try_current() {
+        Ok(h) if h.runtime_flavor() == tokio::runtime::RuntimeFlavor::MultiThread => {
+            tokio::task::block_in_place(|| veles_core::bg::handle().block_on(fut))
+        }
+        Ok(_) => std::thread::scope(|s| {
+            s.spawn(|| veles_core::bg::handle().block_on(fut))
+                .join()
+                .unwrap_or_else(|_| "delve: the command thread panicked".to_string())
+        }),
+        _ => veles_core::bg::handle().block_on(fut),
+    }
+}
+
+/// `join --invite-file <file>`: read the invite (trimmed of surrounding
+/// whitespace — a file may end in a newline), never log or echo it, and
+/// forward the code to `delve.join`. Both `--invite-file <path>` and
+/// `--invite-file=<path>` take everything after the flag, so a path with
+/// spaces survives. Moved here from the module's command (X1): the
+/// service takes the code; the file is the caller's.
+async fn delve_join(args: &str) -> String {
+    let file = args
+        .split_once("--invite-file")
+        .map(|(_, after)| after.trim().trim_start_matches('=').trim().to_string())
+        .unwrap_or_default();
+    if file.is_empty() {
+        return "usage: /delve join --invite-file <file>".into();
+    }
+    let code = match std::fs::read_to_string(&file) {
+        Ok(c) => c.trim().to_string(),
+        Err(e) => return format!("delve join: cannot read the invite file {file}: {e}"),
+    };
+    if code.is_empty() {
+        return format!("delve join: the invite file {file} is empty");
+    }
+    match veles_core::services::call("delve.join", serde_json::json!({ "invite_code": code })).await
+    {
+        Ok(v) => {
+            let status = v.get("status").and_then(|x| x.as_str()).unwrap_or("?");
+            let part = v
+                .get("participation")
+                .and_then(|x| x.as_str())
+                .unwrap_or("?");
+            let did = v.get("did").and_then(|x| x.as_str()).unwrap_or("?");
+            format!("joined: status={status} participation={part} (did {did})")
+        }
+        // The error never carries the invite (the plugin records only the
+        // answer); the path is the owner's.
+        Err(e) => format!("delve join: the atproto plugin is not answering ({e})"),
+    }
+}
+
+/// `/delve oauth <status|metadata|begin|login|finish>` — the bot's one-time
+/// OAuth consent (PLAN-delve-town §4.7, C3), the operator door that
+/// unlocks Spaces. Owner-only (the caller is gated above). Forwarded to
+/// the plugin's delve.oauth.* services, the same path as join/profile.
+/// `login` drives vlpds's authorize pages headlessly as the bot (its
+/// stored password); `begin`/`finish` are the manual browser fallback.
+///
+/// `finish --redirect-file <file>` reads the FULL redirect address the
+/// callback page shows (it carries ?code=…&state=…) from a file, the
+/// invite pattern: the code never lands in shell history or logs. The
+/// address is single-use. Nothing here prints the client key, the DPoP
+/// key, the access/refresh token or the app password; a service error
+/// that could carry one is redacted before it is shown.
+async fn delve_oauth(args: &str) -> String {
+    let args = args.trim();
+    let (sub, rest) = args.split_once(char::is_whitespace).unwrap_or((args, ""));
+    match sub {
+        "status" => {
+            match veles_core::services::call("delve.oauth.status", serde_json::json!({})).await {
+                Ok(v) => {
+                    let held = v.get("held").and_then(|x| x.as_bool()).unwrap_or(false);
+                    let mode = v.get("mode").and_then(|x| x.as_str()).unwrap_or("?");
+                    if held {
+                        let did = v.get("did").and_then(|x| x.as_str()).unwrap_or("?");
+                        let exp = v
+                            .get("accessExpiresAt")
+                            .and_then(|x| x.as_u64())
+                            .unwrap_or(0);
+                        let at = chrono::DateTime::from_timestamp(exp as i64, 0)
+                            .map(|t| t.format("%Y-%m-%d %H:%M UTC").to_string())
+                            .unwrap_or_else(|| exp.to_string());
+                        format!("OAuth session held ({mode}): did {did}, access expires {at}")
+                    } else {
+                        format!(
+                            "no OAuth session held ({mode}); run `/delve oauth login` (headless, the bot's own password), \
+                             or `/delve oauth begin` to consent in a browser"
+                        )
+                    }
+                }
+                Err(e) => format!("delve oauth status: {}", oauth_err(&e)),
+            }
+        }
+        "metadata" => {
+            match veles_core::services::call("delve.oauth.client_metadata", serde_json::json!({}))
+                .await
+            {
+                Ok(v) => {
+                    let client_id = v.get("client_id").and_then(|x| x.as_str()).unwrap_or("?");
+                    let md = v
+                        .get("metadata")
+                        .cloned()
+                        .unwrap_or(serde_json::Value::Null);
+                    let pretty =
+                        serde_json::to_string_pretty(&md).unwrap_or_else(|_| md.to_string());
+                    format!("publish this metadata as application/json at {client_id}:\n{pretty}")
+                }
+                Err(e) => format!("delve oauth metadata: {}", oauth_err(&e)),
+            }
+        }
+        "begin" => {
+            match veles_core::services::call("delve.oauth.begin", serde_json::json!({})).await {
+                Ok(v) => {
+                    let url = v
+                        .get("authorizeUrl")
+                        .and_then(|x| x.as_str())
+                        .unwrap_or("?");
+                    format!(
+                        "open this authorize URL in a browser, sign in as the bot, approve:\n{url}\n\
+                         then run `/delve oauth finish --redirect-file <file>` with the full address the browser ends on (single-use)"
+                    )
+                }
+                Err(e) => format!("delve oauth begin: {}", oauth_err(&e)),
+            }
+        }
+        "login" => {
+            match veles_core::services::call("delve.oauth.login", serde_json::json!({})).await {
+                Ok(v) => {
+                    let did = v.get("did").and_then(|x| x.as_str()).unwrap_or("?");
+                    let scope = v.get("scope").and_then(|x| x.as_str()).unwrap_or("?");
+                    let exp = v
+                        .get("accessExpiresAt")
+                        .and_then(|x| x.as_u64())
+                        .unwrap_or(0);
+                    let at = chrono::DateTime::from_timestamp(exp as i64, 0)
+                        .map(|t| t.format("%Y-%m-%d %H:%M UTC").to_string())
+                        .unwrap_or_else(|| exp.to_string());
+                    format!(
+                        "signed in as {did} and consented headlessly; scopes: {scope}; \
+                         access expires {at}; the session is stored in the plugin state dir (Spaces is unlocked)"
+                    )
+                }
+                Err(e) => format!("delve oauth login: {}", oauth_err(&e)),
+            }
+        }
+        "finish" => {
+            let file = rest
+                .split_once("--redirect-file")
+                .map(|(_, after)| after.trim().trim_start_matches('=').trim().to_string())
+                .unwrap_or_default();
+            if file.is_empty() {
+                return "usage: /delve oauth finish --redirect-file <file> (the full redirect address, single-use)".into();
+            }
+            let url = match std::fs::read_to_string(&file) {
+                Ok(c) => c.trim().to_string(),
+                Err(e) => {
+                    return format!("delve oauth finish: cannot read the redirect file {file}: {e}")
+                }
+            };
+            if url.is_empty() {
+                return format!("delve oauth finish: the redirect file {file} is empty");
+            }
+            match veles_core::services::call(
+                "delve.oauth.finish",
+                serde_json::json!({ "redirect_url": url }),
+            )
+            .await
+            {
+                Ok(v) => {
+                    let did = v.get("did").and_then(|x| x.as_str()).unwrap_or("?");
+                    format!(
+                        "OAuth consent stored: did {did} (the session is held; Spaces is unlocked)"
+                    )
+                }
+                // The error never echoes the redirect code or a token.
+                Err(e) => format!("delve oauth finish: {}", oauth_err(&e)),
+            }
+        }
+        _ => "usage: /delve oauth <status|metadata|begin|login|finish --redirect-file <file>>"
+            .to_string(),
+    }
+}
+
+/// A service error shown to the operator, with anything token-like
+/// redacted. The plugin's oauth errors can carry the PDS's whole response
+/// body (`{path} {status}: {text}`), which may include an access/refresh
+/// token or the redirect code; none of that may reach a log or an answer.
+/// Keep the leading context (the path/status, the named refusal) and drop
+/// any long opaque token or a `key=value` secret.
+fn oauth_err(e: &str) -> String {
+    let mut out = String::new();
+    for word in e.split_whitespace() {
+        // A `token=…`/`code=…`/`access_token=…` style assignment: keep the
+        // key, redact the value.
+        let lower = word.to_ascii_lowercase();
+        if let Some((k, _)) = word.split_once('=') {
+            let kl = k.to_ascii_lowercase();
+            if kl.contains("token")
+                || kl.contains("code")
+                || kl.contains("secret")
+                || kl.contains("password")
+                || kl.contains("assertion")
+            {
+                out.push_str(&format!("{k}=<redacted> "));
+                continue;
+            }
+        }
+        // A long opaque run (a JWT or a code) with no spaces: redact it.
+        let bare =
+            word.trim_matches(|c: char| !c.is_alphanumeric() && c != '-' && c != '_' && c != '.');
+        if bare.len() >= 24
+            && bare
+                .chars()
+                .all(|c| c.is_alphanumeric() || c == '-' || c == '_' || c == '.')
+            && (lower.contains("eyJ") || bare.contains('.') || bare.len() >= 32)
+        {
+            out.push_str("<redacted> ");
+            continue;
+        }
+        out.push_str(word);
+        out.push(' ');
+    }
+    out.trim_end().to_string()
+}
+
+/// `/delve status` — ONE report: the standing (the plugin's rendered
+/// `delve.status`, or a named absence) followed by the autonomy state
+/// (core). Both dispatch paths render the same characters.
+async fn delve_status_full(agent: &veles_core::agent::Agent) -> String {
+    let standing = match veles_core::services::call("delve.status", serde_json::json!({})).await {
+        Ok(v) => {
+            let rendered = v.get("rendered").and_then(|x| x.as_str()).unwrap_or("");
+            let mut s = String::from("delve:town standing\n");
+            if rendered.is_empty() {
+                s.push_str("  (the plugin answered without a report)\n");
+            } else {
+                for line in rendered.lines() {
+                    s.push_str(&format!("  {line}\n"));
+                }
+            }
+            // F2 (A's review): the write quota and the skipped-mention
+            // count ride the SAME answer — print them, don't drop them.
+            // The quota is what is LEFT (the plugin's own shape); a null
+            // block is a NAMED absence (the limits store is not up yet,
+            // the plugin not logged in), the same posture as the API's
+            // write_quota slot.
+            match v.get("quota").filter(|q| !q.is_null()) {
+                Some(q) => {
+                    let num = |k: &str| q.get(k).and_then(|x| x.as_u64()).unwrap_or(0);
+                    let resets = q.get("resets_at").and_then(|x| x.as_u64()).unwrap_or(0);
+                    let at = chrono::DateTime::from_timestamp(resets as i64, 0)
+                        .map(|t| t.format("%Y-%m-%d %H:%M UTC").to_string())
+                        .unwrap_or_else(|| resets.to_string());
+                    s.push_str(&format!(
+                        "  write quota: {} left this hour, {} left today; reactions: {} left this hour (resets {})\n",
+                        num("writes_left_hour"),
+                        num("writes_left_day"),
+                        num("reactions_left_hour"),
+                        at,
+                    ));
+                    s.push_str(&format!(
+                        "  inbound turns: {} left this hour (Town-wide cap; the operator and co-operators are exempt)\n",
+                        num("inbound_turns_left_hour"),
+                    ));
+                }
+                None => s.push_str(
+                    "  write quota: not reported yet (the plugin is not logged in, or its limits store is not up)\n",
+                ),
+            }
+            // The pause reason (the plugin's mirror of core's state) and
+            // the skipped-mention count: shown whenever paused is set or
+            // the count is above zero.
+            if let Some(reason) = v.get("paused").and_then(|x| x.as_str()) {
+                s.push_str(&format!("  writes paused: {reason}\n"));
+            }
+            let skipped = v
+                .get("skipped_mentions")
+                .and_then(|x| x.as_u64())
+                .unwrap_or(0);
+            if v.get("paused").and_then(|x| x.as_str()).is_some() || skipped > 0 {
+                s.push_str(&format!(
+                    "  mentions skipped while paused: {skipped} (not replayed on resume)\n"
+                ));
+            }
+            let shed = v.get("shed_mentions").and_then(|x| x.as_u64()).unwrap_or(0);
+            if shed > 0 {
+                s.push_str(&format!(
+                    "  mentions shed by the inbound cap this hour: {shed} (no turn, no like; \
+                     left in notifications for the next wake)\n"
+                ));
+            }
+            s
+        }
+        Err(e) => format!(
+            "delve:town standing\n  unavailable: the atproto plugin is not answering ({e})\n"
+        ),
+    };
+    format!("{standing}{}", delve_status(agent))
+}
+
+/// `/delve pause [reason]` / `/delve resume` — owner only (the same tier
+/// as the route write). A pause stops the Town's turns and writes; the
+/// owner's reads and doors keep working. Every change tells the owner AND
+/// reaches the plugin's write gate (X2: the one shared commit).
+fn delve_pause_write(
+    agent: &veles_core::agent::Agent,
+    principal: Option<&veles_core::acl::Principal>,
+    pause: bool,
+    reason: &str,
+) -> String {
+    if !caller_is(principal, veles_core::acl::Cap::All) {
+        return denied(principal, "delve pause/resume", veles_core::acl::Cap::All);
+    }
+    // Load under the lock, then DROP it: the shared commit takes the
+    // mutex itself and holds it ONLY around save (F1) — but the load
+    // here must not share a guard with anything below either.
+    let mut state = {
+        let store = agent.store.lock_ok();
+        veles_core::delve_wake::load(&store, "delve")
+    };
+    if pause {
+        let reason = if reason.is_empty() {
+            "owner pause"
+        } else {
+            reason
+        };
+        let changed = veles_core::delve_wake::pause(&mut state, reason);
+        if let Err(e) = veles_core::delve_wake::commit_pause_change(
+            &agent.store,
+            &state,
+            changed,
+            "delve.pause",
+            &format!("Town paused ({reason}). The Town's turns and writes stop; the owner's reads and doors keep working. /delve resume to restart."),
+        ) {
+            return format!("[delve] could not persist the pause: {e}");
+        }
+        format!("Town paused ({reason}). The Town's turns and writes stop; the owner's reads and doors keep working.")
+    } else {
+        let changed = veles_core::delve_wake::resume(&mut state);
+        if let Err(e) = veles_core::delve_wake::commit_pause_change(
+            &agent.store,
+            &state,
+            changed,
+            "delve.resume",
+            "Town resumed — own wakes restart on the next due time.",
+        ) {
+            return format!("[delve] could not persist the resume: {e}");
+        }
+        "Town resumed — own wakes restart on the next due time.".to_string()
+    }
+}
+
+/// `/delve status` — the autonomy state: enabled, paused, next wake,
+/// the day's wakes, the route. Reads are open to any caller (it is the
+/// Town's public state, not a control).
+fn delve_status(agent: &veles_core::agent::Agent) -> String {
+    let store = agent.store.lock_ok();
+    let state = veles_core::delve_wake::load(&store, "delve");
+    let cfg = veles_core::config::live();
+    let a = cfg.surfaces.get("delve").and_then(|r| r.autonomy.clone());
+    let mut out = String::from("delve:town autonomy\n");
+    match &a {
+        Some(a) if a.enabled => out.push_str("  enabled: yes\n"),
+        _ => out.push_str("  enabled: no (set [surfaces.delve.autonomy] enabled = true)\n"),
+    }
+    if state.paused {
+        out.push_str(&format!(
+            "  paused: yes ({})\n",
+            state.pause_reason.as_deref().unwrap_or("no reason given")
+        ));
+    } else {
+        out.push_str("  paused: no\n");
+    }
+    if let Some(a) = &a {
+        let now = chrono::Utc::now();
+        match veles_core::delve_wake::next_wake_time(&state, a, now) {
+            Some(at) => out.push_str(&format!("  next wake: {}\n", at.to_rfc3339())),
+            None => out.push_str("  next wake: none (the day's cap is spent)\n"),
+        }
+        out.push_str(&format!(
+            "  wakes today: {} / {}\n",
+            veles_core::delve_wake::wakes_in_day(&state, now),
+            a.wakes_per_day
+        ));
+    }
+    if let Some(r) = &state.reason {
+        out.push_str(&format!("  last request: {r}\n"));
+    }
+    // Activity over the rolling day, from the same ledger the daily note
+    // reads — posts, replies/reactions, tokens.
+    let day = 24 * 60 * 60;
+    let sid = veles_core::delve_self::TOWN_SESSION;
+    let posts = store.tool_calls_since(sid, "delve_post", day).unwrap_or(0);
+    let replies = store.tool_calls_since(sid, "delve_react", day).unwrap_or(0);
+    let who = veles_core::delve_self::self_principal();
+    let tokens = store
+        .tokens_spent_since(&who.budget_key(), day)
+        .unwrap_or(0);
+    out.push_str(&format!(
+        "  last 24h: {posts} own posts, {replies} own replies/reactions, ~{}k tokens\n",
+        tokens / 1000
+    ));
+    out.push_str(&veles_core::surface_route::report(&cfg, &store, "delve"));
+    out
+}
+
+/// `/surface route <platform> [provider/model [effort] | clear]` — the
+/// generic spelling of the same owner act.
+pub fn surface_command(
+    agent: &veles_core::agent::Agent,
+    principal: Option<&veles_core::acl::Principal>,
+    rest: &str,
+) -> String {
+    let rest = rest.trim();
+    let (sub, args) = rest.split_once(char::is_whitespace).unwrap_or((rest, ""));
+    if sub != "route" {
+        return "usage: /surface route <platform> [provider/model [effort] | clear]".to_string();
+    }
+    let args = args.trim();
+    let (platform, spec) = args.split_once(char::is_whitespace).unwrap_or((args, ""));
+    if platform.is_empty() {
+        return "usage: /surface route <platform> [provider/model [effort] | clear]".to_string();
+    }
+    if spec.trim().is_empty() {
+        let store = agent.store.lock_ok();
+        return veles_core::surface_route::report(&agent.cfg, &store, platform);
+    }
+    surface_route_write(agent, principal, platform, spec.trim())
+}
+
 /// `/defaults` — read and write the routes every NEW session starts on.
 ///
 /// `/model` is session-scoped and says so. Until now the only way to
@@ -6432,9 +7023,23 @@ pub fn defaults_command(ctx: &AclCtx<'_>, rest: &str) -> String {
             let Some(v) = args.first() else {
                 return "usage: /defaults reasoning <none|low|medium|high|xhigh>".into();
             };
-            if !["none", "minimal", "low", "medium", "high", "xhigh"].contains(v) {
+            let v = *v;
+            // T6: a word the DEFAULT provider lists is accepted even
+            // outside the generic six (e.g. `max` on a provider whose
+            // reasoning_levels includes it). A word the provider does
+            // not list is refused by name — never silently forwarded.
+            let generic = ["none", "minimal", "low", "medium", "high", "xhigh"].contains(&v);
+            let entry = cfg.model.provider.as_deref().and_then(|p| cfg.provider(p));
+            let provider_accepts = entry.is_some_and(|e| {
+                e.reasoning_levels.iter().any(|w| w == v) || e.reasoning_map.contains_key(v)
+            });
+            if !generic && !provider_accepts {
+                let words = entry
+                    .map(|e| e.reasoning_levels.join(", "))
+                    .filter(|s| !s.is_empty())
+                    .unwrap_or_else(|| "none, minimal, low, medium, high, xhigh".to_string());
                 return format!(
-                    "'{v}' is not an effort — none, minimal, low, medium, high or xhigh"
+                    "'{v}' is not an effort the default provider accepts — use: {words}"
                 );
             }
             write_default("agent.reasoning_effort", &["agent", "reasoning_effort"], v)
@@ -13761,5 +14366,178 @@ mod quota_command_tests {
             }),
         });
         snap
+    }
+}
+
+/// T6 (PLAN-delve-town.md §4.6) — the owner's surface-route controls:
+/// `/delve model …`, the generic `/surface route …`, and `/defaults
+/// reasoning` accepting the words the default provider accepts.
+/// RED first: none of these arms exist yet.
+#[cfg(test)]
+mod surface_route_command_tests {
+    use super::*;
+    use veles_core::acl::{Principal, Role};
+
+    fn owner_ctx<'a>(agent: &'a veles_core::agent::Agent, owner: &'a Principal) -> CommandCtx<'a> {
+        CommandCtx {
+            agent,
+            surface: Surface::Gateway,
+            history: None,
+            turn_live: false,
+            principal: Some(owner),
+        }
+    }
+
+    /// `/delve model provider/model [effort]` writes the runtime row and
+    /// the session follows it; bare `/delve model` reports the route.
+    #[test]
+    fn delve_model_sets_the_runtime_route_and_reports_it() {
+        let (_home, _env) = veles_core::testenv::scratch_home();
+        let agent =
+            veles_core::testenv::mock_agent_with("http://127.0.0.1:0/v1", "delve-cmd", |cfg| {
+                cfg.custom_providers
+                    .push(veles_core::config::ProviderEntry {
+                        name: "town".into(),
+                        base_url: "http://127.0.0.1:0/v1".into(),
+                        api_mode: "chat_completions".into(),
+                        models: veles_core::config::ModelsSpec::List(vec!["town-model".into()]),
+                        ..Default::default()
+                    });
+            });
+        let owner = Principal::known("irc:op", Role::Owner);
+        let mut ctx = owner_ctx(&agent, &owner);
+        let set = dispatch(&mut ctx, "/delve", "model town/town-model high").expect("arm");
+        assert!(set.text.contains("town-model"), "{}", set.text);
+        // The runtime row exists and the session follows it.
+        {
+            let st = agent.store.lock_ok();
+            let r = veles_core::surface_route::effective(&agent.cfg, Some(&st), "delve")
+                .expect("runtime route");
+            assert_eq!(r.provider.as_deref(), Some("town"));
+            assert_eq!(r.model.as_deref(), Some("town-model"));
+            assert_eq!(r.reasoning.as_deref(), Some("high"));
+        }
+        agent.apply_surface_route("delve");
+        assert_eq!(agent.effective_model().1, "town-model");
+        let report = dispatch(&mut ctx, "/delve", "model").expect("report");
+        assert!(report.text.contains("town-model"), "{}", report.text);
+    }
+
+    /// `/surface route <platform> clear` removes the runtime row.
+    #[test]
+    fn surface_route_clear_removes_the_runtime_row() {
+        let (_home, _env) = veles_core::testenv::scratch_home();
+        let agent = veles_core::testenv::mock_agent("http://127.0.0.1:0/v1", "surface-cmd");
+        let owner = Principal::known("irc:op", Role::Owner);
+        let mut ctx = owner_ctx(&agent, &owner);
+        {
+            let st = agent.store.lock_ok();
+            veles_core::surface_route::set_runtime(
+                &st,
+                "irc",
+                Some(&veles_core::config::SurfaceRoute {
+                    provider: Some("mock".into()),
+                    model: Some("mock-model".into()),
+                    ..Default::default()
+                }),
+            )
+            .unwrap();
+        }
+        let out = dispatch(&mut ctx, "/surface", "route irc clear").expect("arm");
+        assert!(
+            out.text.contains("clear") || out.text.contains("config"),
+            "{}",
+            out.text
+        );
+        let st = agent.store.lock_ok();
+        assert!(st
+            .meta_get(&format!("{}irc", veles_core::surface_route::ROUTE_PREFIX))
+            .is_none());
+    }
+
+    /// A non-owner may not write a surface route — it changes what every
+    /// session on that surface costs.
+    #[test]
+    fn a_non_owner_cannot_write_a_surface_route() {
+        let (_home, _env) = veles_core::testenv::scratch_home();
+        let agent = veles_core::testenv::mock_agent("http://127.0.0.1:0/v1", "surface-gate");
+        let user = Principal::known("irc:friend", Role::User);
+        let mut ctx = owner_ctx(&agent, &user);
+        let out = dispatch(&mut ctx, "/delve", "model mock/mock-model").expect("arm");
+        assert!(out.text.contains("[acl]"), "{}", out.text);
+        let st = agent.store.lock_ok();
+        assert!(st
+            .meta_get(&format!("{}delve", veles_core::surface_route::ROUTE_PREFIX))
+            .is_none());
+    }
+
+    /// `/defaults reasoning` accepts a word the DEFAULT provider lists,
+    /// even one outside the generic six (`max`), and refuses one it does
+    /// not list.
+    #[test]
+    fn defaults_reasoning_accepts_the_default_providers_words() {
+        let (home, _env) = veles_core::testenv::scratch_home();
+        std::fs::write(
+            home.path().join("config.toml"),
+            "[model]\nprovider = \"town\"\ndefault = \"town-model\"\n\
+             [[custom_providers]]\nname = \"town\"\nbase_url = \"http://127.0.0.1:0/v1\"\n\
+             reasoning_levels = [\"low\", \"high\", \"xhigh\", \"max\"]\n",
+        )
+        .unwrap();
+        let agent = veles_core::testenv::mock_agent("http://127.0.0.1:0/v1", "defaults-effort");
+        let owner = Principal::known("irc:op", Role::Owner);
+        let mut ctx = owner_ctx(&agent, &owner);
+        let ok = dispatch(&mut ctx, "/defaults", "reasoning max").expect("arm");
+        assert!(ok.text.contains("max"), "{}", ok.text);
+        assert!(
+            std::fs::read_to_string(home.path().join("config.toml"))
+                .unwrap()
+                .contains("reasoning_effort = \"max\""),
+            "the word must land in config"
+        );
+        let bad = dispatch(&mut ctx, "/defaults", "reasoning turbo").expect("arm");
+        assert!(
+            bad.text.contains("turbo") && bad.text.contains("not"),
+            "{}",
+            bad.text
+        );
+    }
+
+    // ── T5: /delve pause | resume | status ──
+
+    /// `/delve pause [reason]` persists the pause and tells the owner;
+    /// `/delve resume` clears it; `/delve status` reports both.
+    #[test]
+    fn delve_pause_resume_and_status() {
+        let (_home, _env) = veles_core::testenv::scratch_home();
+        let _lock = veles_core::owner_alert::test_lock();
+        let agent = veles_core::testenv::mock_agent("http://127.0.0.1:0/v1", "delve-pause");
+        let owner = Principal::known("irc:op", Role::Owner);
+        let mut ctx = owner_ctx(&agent, &owner);
+        let before = veles_core::owner_alert::recent().len();
+        let out = dispatch(&mut ctx, "/delve", "pause maintenance").expect("arm");
+        assert!(out.text.contains("paused"), "{}", out.text);
+        assert!(veles_core::delve_wake::load(&agent.store.lock_ok(), "delve").paused);
+        assert_eq!(veles_core::owner_alert::recent().len(), before + 1);
+        let status = dispatch(&mut ctx, "/delve", "status").expect("arm");
+        assert!(status.text.contains("paused: yes"), "{}", status.text);
+        assert!(status.text.contains("maintenance"), "{}", status.text);
+        let out = dispatch(&mut ctx, "/delve", "resume").expect("arm");
+        assert!(out.text.contains("resumed"), "{}", out.text);
+        assert!(!veles_core::delve_wake::load(&agent.store.lock_ok(), "delve").paused);
+        let status = dispatch(&mut ctx, "/delve", "status").expect("arm");
+        assert!(status.text.contains("paused: no"), "{}", status.text);
+    }
+
+    /// A non-owner may not pause/resume the Town.
+    #[test]
+    fn a_non_owner_cannot_pause_the_town() {
+        let (_home, _env) = veles_core::testenv::scratch_home();
+        let agent = veles_core::testenv::mock_agent("http://127.0.0.1:0/v1", "delve-pause-gate");
+        let user = Principal::known("irc:friend", Role::User);
+        let mut ctx = owner_ctx(&agent, &user);
+        let out = dispatch(&mut ctx, "/delve", "pause").expect("arm");
+        assert!(out.text.contains("[acl]"), "{}", out.text);
+        assert!(!veles_core::delve_wake::load(&agent.store.lock_ok(), "delve").paused);
     }
 }

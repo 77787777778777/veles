@@ -58,6 +58,7 @@ package require msgcat
 ::msgcat::mcset te {%1$s is set to something this box cannot edit (%2$s)} {%1$s ఈ బాక్స్ సవరించలేని విలువకు సెట్ చేయబడింది (%2$s)}
 ::msgcat::mcset te {%1$s is unreachable: %2$s} {%1$s చేరుకోలేము: %2$s}
 ::msgcat::mcset te {%1$s is up, but its node binding is wrong: %2$s} {%1$s అప్ ఉంది, కానీ దాని నోడ్ బైండింగ్ తప్పు: %2$s}
+::msgcat::mcset te {%1$s left this hour · %2$s left today · reactions: %3$s left this hour} {%1$s ఈ గంటలో మిగిలినవి · %2$s ఈరోజు మిగిలినవి · రియాక్షన్లు: %3$s ఈ గంటలో మిగిలినవి}
 ::msgcat::mcset te {%1$s not compared: %2$s} {%1$s పోల్చబడలేదు: %2$s}
 ::msgcat::mcset te {%1$s of %2$s characters} {%1$s/%2$s అక్షరాలు}
 ::msgcat::mcset te {%1$s of %2$s sessions} {%2$s లో %1$s సెషన్లు}
@@ -365,6 +366,7 @@ package require msgcat
 ::msgcat::mcset te {Delete trigger %s?} {ట్రిగ్గర్ %s తొలగించాలా?}
 ::msgcat::mcset te {Delete user} {యూజర్ను తొలగించండి}
 ::msgcat::mcset te {Delete workspace?} {వర్క్స్పేస్ తొలగించాలా?}
+::msgcat::mcset te Delvetown Delvetown
 ::msgcat::mcset te Deop {op తీసివేయండి}
 ::msgcat::mcset te {Deployment consistency unknown: %s node(s) could not be compared.} {డిప్లాయ్మెంట్ స్థిరత్వం తెలియదు: %s నోడ్(లు) పోల్చబడలేదు.}
 ::msgcat::mcset te {Deployment consistency: not checked yet (Drift… compares every node).} {డిప్లాయ్మెంట్ స్థిరత్వం: ఇంకా తనిఖీ చేయలేదు (Drift… ప్రతి నోడ్ను పోలుస్తుంది).}
@@ -703,6 +705,7 @@ package require msgcat
 ::msgcat::mcset te Paste అతికించండి
 ::msgcat::mcset te {Paste the API key below: it goes into the encrypted vault on the gateway's machine, never into config.toml, and the agent can use it without ever seeing it.} {API key ని కింద అతికించండి: అది గేట్‌వే మెషీన్‌లోని ఎన్‌క్రిప్ట్ చేసిన లాకర్‌లోకి వెళ్తుంది, ఎప్పుడూ config.toml లోకి కాదు, ఏజెంట్ దాన్ని ఎప్పుడూ చూడకుండానే వాడగలదు.}
 ::msgcat::mcset te {Paste the code instead} {బదులుగా కోడ్‌ను అతికించండి}
+::msgcat::mcset te {Pause Town} {Town పాజ్ చేయండి}
 ::msgcat::mcset te {Pause scheduler} {షెడ్యూలర్ పాజ్ చేయి}
 ::msgcat::mcset te {Peek (C-c C-p)} {Peek (C-c C-p)}
 ::msgcat::mcset te {Peek definition} {నిర్వచనం చూడు}
@@ -713,6 +716,7 @@ package require msgcat
 ::msgcat::mcset te {Phones made by %s also stop apps on their own. In veles' app settings, let it start by itself and run in the background.} {%s తయారు చేసిన ఫోన్‌లు తమంతట తాముగా కూడా యాప్‌లను ఆపేస్తాయి. veles యాప్ సెట్టింగ్‌లలో అది తనంతట తానుగా ప్రారంభం కావడానికి, బ్యాక్‌గ్రౌండ్‌లో నడవడానికి అనుమతించండి.}
 ::msgcat::mcset te {Pin / unpin} {పిన్ / అన్‌పిన్}
 ::msgcat::mcset te {Pin to home screen} {హోమ్ స్క్రీన్‌కు పిన్ చేయి}
+::msgcat::mcset te Platforms ప్లాట్ఫారమ్‌లు
 ::msgcat::mcset te {Plugin author guide} {ప్లగిన్ ఆథర్ గైడ్}
 ::msgcat::mcset te {Plugin history} {ప్లగిన్ చరిత్ర}
 ::msgcat::mcset te Plugins ప్లగిన్లు
@@ -811,6 +815,7 @@ package require msgcat
 ::msgcat::mcset te {Restore selected} {ఎంచుకున్నవాటిని పునరుద్ధరించండి}
 ::msgcat::mcset te {Restore this commit} {ఈ కామిట్ పునరుద్ధరించండి}
 ::msgcat::mcset te {Restore this revision} {ఈ మార్పును పునరుద్ధరించండి}
+::msgcat::mcset te {Resume Town} {Town కొనసాగించండి}
 ::msgcat::mcset te {Resume scheduler} {షెడ్యూలర్ కొనసాగించు}
 ::msgcat::mcset te {Resume unfinished operation} {అసంపూర్ణ ఆపరేషన్ను కొనసాగించండి}
 ::msgcat::mcset te Revert రివర్ట్
@@ -1002,7 +1007,7 @@ package require msgcat
 ::msgcat::mcset te {The editor opens gateway files, including remote instances, and runs the language server for the file's language on the gateway: typescript-language-server (TypeScript and JavaScript), rust-analyzer (a Rust plugin crate or module), clangd (C), racket-langserver, a Common Lisp server, and tcl-lsp for Tcl where the gateway has it (the Linux packages of veles ship it). Hover, go to definition, completion and live diagnostics work for every language the gateway has a server for; when it has none, the editor says which program to install there and keeps syntax highlighting. Check runs the matching checker on the gateway: tsc --noEmit, node --check, cargo check, clang -fsyntax-only, the Racket and Lisp readers, and for Tcl the engine's own tclsh (a completeness check, or tcl-lsp's lint where installed). Save, reload in Manage extensions, and test the extension without publishing local state.} {ఎడిటర్ గేట్వే ఫైళ్లను తెరుస్తుంది, రిమోట్ ఇన్స్టాన్స్లతో సహా, మరియు ఫైల్ భాష కోసం గేట్వేపై లాంగ్వేజ్ సర్వర్ నడుపుతుంది: typescript-language-server (TypeScript మరియు JavaScript), rust-analyzer (Rust ప్లగిన్ క్రేట్ లేదా మాడ్యూల్), clangd (C), racket-langserver, ఒక Common Lisp సర్వర్, మరియు Tcl కోసం tcl-lsp గేట్వేకు అది ఉన్న చోట (veles యొక్క Linux ప్యాకేజీలు దాన్ని అందిస్తాయి). గేట్వేకు సర్వర్ ఉన్న ప్రతి భాషకు హోవర్, నిర్వచనానికి వెళ్లడం, కాంప్లీషన్ మరియు లైవ్ డయాగ్నస్టిక్స్ పని చేస్తాయి; ఏదీ లేకపోతే, అక్కడ ఏ ప్రోగ్రామ్ ఇన్స్టాల్ చేయాలో ఎడిటర్ చెబుతుంది, సింటాక్స్ హైలైటింగ్ ఉంచుతుంది. Check గేట్వేపై సరిపోలే చెకర్ను నడుపుతుంది: tsc --noEmit, node --check, cargo check, clang -fsyntax-only, Racket మరియు Lisp రీడర్లు, మరియు Tcl కోసం ఇంజిన్ సొంత tclsh (పూర్ణత తనిఖీ, లేదా tcl-lsp ఇన్స్టాల్ ఉంటే దాని lint). సేవ్ చేయండి, Manage extensions లో మళ్లీ లోడ్ చేయండి, మరియు లోకల్ స్థితిని ప్రచురించకుండా ఎక్స్టెన్షన్ను పరీక్షించండి.}
 ::msgcat::mcset te {The first handoff prepares secrets, the pinned image and runtime files but does not start the PDS. Back up the KEK and PLC rotation key offline, then make a newly reviewed request with backup acknowledgement to set up HTTP-01 TLS and activation. DNS records must point directly to this host; no CDN proxy or DNS changes are made by veles.} {మొదటి హ్యాండాఫ్ రహస్యాలు, పిన్ చేసిన ఇమేజ్ మరియు రన్‌టైమ్ ఫైల్స్‌ను సిద్ధం చేస్తుంది, కానీ PDS ను ప్రారంభించదు. KEK మరియు PLC రొటేషన్ కీని ఆఫ్‌లైన్‌లో బ్యాకప్ చేసుకోండి, తర్వాత బ్యాకప్ నిర్ధారణతో కొత్తగా సమీక్షించిన రిక్వెస్ట్ చేసి HTTP-01 TLS మరియు యాక్టివేషన్ సెటప్ చేయండి. DNS రికార్డ్లు నేరుగా ఈ హోస్ట్‌కు చూపించాలి; veles ఎలాంటి CDN ప్రాక్సీ లేదా DNS మార్పులు చేయదు.}
 ::msgcat::mcset te {The fleet is NOT consistent: %s node(s) differ.} {ఫ్లీట్ స్థిరంగా లేదు: %s నోడ్(లు) భిన్నంగా ఉన్నాయి.}
-::msgcat::mcset te {The fleet is consistent: %s node(s) run the same release and commit.} {ఫ్లీట్ స్థిరంగా ఉంది: %s నోడ్(లు) ఒకే విడుదల మరియు కమిట్‌ను నడుపుతున్నాయి.}
+::msgcat::mcset te {The fleet is consistent: %s node(s) run the same release version.} {ఫ్లీట్ సుసంగతంగా ఉంది: %s నోడ్(లు) ఒకే రిలీజ్ వెర్షన్ నడుపుతున్నాయి.}
 ::msgcat::mcset te {The form changed since the extension was generated. Generate again, or preview the plain scaffold.} {ఎక్స్‌టెన్షన్ జనరేట్ అయిన తర్వాత ఫారం మారింది. మళ్లీ జనరేట్ చేయండి, లేదా సాధారణ స్కాఫోల్డ్‌ను ప్రివ్యూ చేయండి.}
 ::msgcat::mcset te {The gateway did not receive the purpose as written. Nothing was created.} {గేట్వే రాసిన విధంగా ఉద్దేశాన్ని స్వీకరించలేదు. ఏదీ సృష్టించబడలేదు.}
 ::msgcat::mcset te {The gateway does not serve the extension guides (it is older than 0.2.2), and this desktop has no copy of them.} {గేట్వే ఎక్స్టెన్షన్ గైడ్లను అందించదు (అది 0.2.2 కంటే పాతది), మరియు ఈ డెస్క్టాప్ వద్ద వాటి కాపీ లేదు.}
@@ -1062,6 +1067,9 @@ package require msgcat
 ::msgcat::mcset te {Topic for %s} {%s కోసం అంశం}
 ::msgcat::mcset te {Touch and hold a session, or anything else that has a menu, to open the menu. A tap outside it, or Back, closes it.} {మెనూను తెరవడానికి ఒక సెషన్‌ను, లేదా మెనూ ఉన్న ఇంకేదైనా తాకి పట్టుకోండి. దాని బయట ఒక ట్యాప్, లేదా వెనుకకు, దాన్ని మూసివేస్తుంది.}
 ::msgcat::mcset te {Touch and hold a word to select it. When you lift your finger, its menu opens, with Copy at the top.} {ఒక పదాన్ని ఎంచుకోవడానికి దాన్ని తాకి పట్టుకోండి. వేలు ఎత్తినప్పుడు దాని మెనూ తెరుచుకుంటుంది, పైన కాపీ ఉంటుంది.}
+::msgcat::mcset te {Town paused} {Town పాజ్ అయింది}
+::msgcat::mcset te {Town resumed} {Town కొనసాగింది}
+::msgcat::mcset te {Town writes} {Town రాస్తుంది}
 ::msgcat::mcset te Translate అనువదించండి
 ::msgcat::mcset te {Translate selection} {ఎంపికను అనువదించండి}
 ::msgcat::mcset te Translating… అనువదిస్తోంది…
@@ -1149,11 +1157,13 @@ package require msgcat
 ::msgcat::mcset te {a keyboard} {ఒక కీబోర్డ్}
 ::msgcat::mcset te {a plugin} {ఒక ప్లగిన్}
 ::msgcat::mcset te {a server} {ఒక సర్వర్}
+::msgcat::mcset te {a surface's default route (owner)} {ఒక సర్ఫేస్ డిఫాల్ట్ రూట్ (యజమాని)}
 ::msgcat::mcset te {a trigger needs a name} {ట్రిగ్గర్కి ఒక పేరు అవసరం}
 ::msgcat::mcset te {a turn finished in another session} {మరో సెషన్లో ఒక టర్న్ పూర్తయింది}
 ::msgcat::mcset te {a turn is running — /cancel first} {ఒక టర్న్ నడుస్తోంది — ముందు /cancel}
 ::msgcat::mcset te {a turn is running — /queue parks text, /steer redirects it} {ఒక టర్న్ నడుస్తోంది — /queue టెక్స్ట్‌ను పార్క్ చేస్తుంది, /steer దాన్ని మళ్ళిస్తుంది}
 ::msgcat::mcset te {abort / cancel (emacs law)} {abort / cancel (emacs law)}
+::msgcat::mcset te absent లేదు
 ::msgcat::mcset te {acl not configured (legacy mode)} {acl కాన్ఫిగర్ కాలేదు (లెగసీ మోడ్)}
 ::msgcat::mcset te {acl: %s → %s%s} {acl: %s → %s%s}
 ::msgcat::mcset te {acl: grant failed: %s} {acl: గ్రాంట్ విఫలమైంది: %s}
@@ -1220,6 +1230,7 @@ package require msgcat
 ::msgcat::mcset te {attached to %s} {%s కి అటాచ్ అయింది}
 ::msgcat::mcset te {attached to child session %1$s} {చైల్డ్ సెషన్ %1$s కి అటాచ్ అయింది}
 ::msgcat::mcset te automatic స్వయంచాలకం
+::msgcat::mcset te autonomy ఆటోనమీ
 ::msgcat::mcset te {aux model} {aux మోడల్}
 ::msgcat::mcset te {aux provider} {aux ప్రొవైడర్}
 ::msgcat::mcset te available {అందుబాటులో ఉంది}
@@ -1454,6 +1465,7 @@ package require msgcat
 ::msgcat::mcset te failover_next_route {  తదుపరి రూట్: %{provider} (%{model})}
 ::msgcat::mcset te failover_no_more_routes {  మరే రూట్లూ కాన్ఫిగర్ చేయలేదు}
 ::msgcat::mcset te failover_what_next {నేను ఏం చేయాలి?}
+::msgcat::mcset te fallback ఫాల్‌బ్యాక్
 ::msgcat::mcset te {fetch from %s} {%s నుండి తీసుకురావడం}
 ::msgcat::mcset te {field: %s} {ఫీల్డ్: %s}
 ::msgcat::mcset te file ఫైల్
@@ -1561,6 +1573,7 @@ package require msgcat
 ::msgcat::mcset te {join rollback on %s failed: %s} {%s లో చేరిక రోల్బ్యాక్ విఫలమైంది: %s}
 ::msgcat::mcset te {join someone's session: what you write goes there and runs with your rights} {వేరొకరి సెషన్‌లో చేరండి: మీరు రాసేది అక్కడికి వెళ్తుంది, మీ హక్కులతో నడుస్తుంది}
 ::msgcat::mcset te {join: attach to %s failed; previous view kept} {చేరడం: %s కు అటాచ్ చేయడం విఫలమైంది; మునుపటి వీక్షణ అలాగే ఉంది}
+::msgcat::mcset te joined చేరింది
 ::msgcat::mcset te {joined %s on %s with owner rights; /leave returns to %s/%s} {%s ను %s లో యజమాని హక్కులతో చేరారు; /leave తిరిగి %s/%s కు తీసుకువెళ్తుంది}
 ::msgcat::mcset te {jump to the latest output and keep following} {తాజా అవుట్‌పుట్‌కు వెళ్లి ఫాలో అవుతూ ఉండండి}
 ::msgcat::mcset te {jump to transcript} {ట్రాన్స్‌క్రిప్ట్‌కు వెళ్లు}
@@ -1606,6 +1619,7 @@ package require msgcat
 ::msgcat::mcset te {list skills} {స్కిల్‌ల జాబితా}
 ::msgcat::mcset te {list tools} {టూల్స్ జాబితా}
 ::msgcat::mcset te {listed here only; [notify] fleet_alerts is off} {ఇక్కడ మాత్రమే చూపబడుతోంది; [notify] fleet_alerts ఆఫ్ ఉంది}
+::msgcat::mcset te live లైవ్
 ::msgcat::mcset te {live patching ARMED} {లైవ్ ప్యాచింగ్ ARMED}
 ::msgcat::mcset te {live patching ARMED — an agent can now redefine procs in this window} {లైవ్ ప్యాచింగ్ ARMED — ఇప్పుడు ఏజెంట్ ఈ విండోలో procs ను మళ్లీ నిర్వచించవచ్చు}
 ::msgcat::mcset te {live patching disarmed} {లైవ్ ప్యాచింగ్ ఆఫ్ చేయబడింది}
@@ -1634,6 +1648,7 @@ package require msgcat
 ::msgcat::mcset te {mechanism %1$s failed: %2$s} {మెకానిజం %1$s విఫలమైంది: %2$s}
 ::msgcat::mcset te {mechanisms failed: %s} {యంత్రాంగాలు విఫలమయ్యాయి: %s}
 ::msgcat::mcset te {mechanisms unreachable: %s} {మెకానిజంలు అందుబాటులో లేవు: %s}
+::msgcat::mcset te membership సభ్యత్వం
 ::msgcat::mcset te {memory entries} {మెమరీ ఎంట్రీలు}
 ::msgcat::mcset te {memory files} {మెమరీ ఫైళ్లు}
 ::msgcat::mcset te {memory stats} {మెమరీ గణాంకాలు}
@@ -1679,6 +1694,7 @@ package require msgcat
 ::msgcat::mcset te {next buffer} {తర్వాతి బఫర్}
 ::msgcat::mcset te {next match} {తదుపరి మ్యాచ్}
 ::msgcat::mcset te {next session} {తర్వాతి సెషన్}
+::msgcat::mcset te {next wake} {తదుపరి వేక్}
 ::msgcat::mcset te {no IRC buffer selected} {IRC బఫర్ ఎంచుకోలేదు}
 ::msgcat::mcset te {no MCP servers configured — Add server… writes one into config.toml} {MCP సర్వర్లు కాన్ఫిగర్ కాలేదు — Add server… config.toml లో ఒకటి రాస్తుంది}
 ::msgcat::mcset te {no URLs in this buffer} {ఈ బఫర్‌లో URLలు లేవు}
@@ -1720,7 +1736,9 @@ package require msgcat
 ::msgcat::mcset te {no plugins yet — New… scaffolds one} {ప్లగిన్స్ ఇంకా లేవు — New… ఒకటి స్కాఫోల్డ్ చేస్తుంది}
 ::msgcat::mcset te {no program to open URLs} {URLలు తెరవడానికి ప్రోగ్రామ్ లేదు}
 ::msgcat::mcset te {no provider is configured — add a [[custom_providers]] entry and set the [model] pair before running a turn} {ఏ ప్రొవైడర్ కాన్ఫిగర్ చేయబడలేదు — ఒక టర్న్ నడిపే ముందు [[custom_providers]] ఎంట్రీని జోడించి [model] జతను సెట్ చేయండి}
+::msgcat::mcset te {no reading} {రీడింగ్ లేదు}
 ::msgcat::mcset te {no reading yet — press Refresh} {ఇంకా చదవలేదు — Refresh నొక్కండి}
+::msgcat::mcset te {no reading — staying on the base route} {రీడింగ్ లేదు — బేస్ రూట్‌లోనే ఉంటున్నాం}
 ::msgcat::mcset te {no sample available} {నమూనా అందుబాటులో లేదు}
 ::msgcat::mcset te {no search bar on this surface} {ఈ సర్ఫేస్‌లో శోధన పట్టీ లేదు}
 ::msgcat::mcset te {no session matching %s} {%s తో సరిపోలే సెషన్ లేదు}
@@ -1762,9 +1780,12 @@ package require msgcat
 ::msgcat::mcset te {not allowlisted} {అనుమతి జాబితాలో లేదు}
 ::msgcat::mcset te {not attached} {అటాచ్ కాలేదు}
 ::msgcat::mcset te {not attached to a gateway} {గేట్‌వేకు అటాచ్ కాలేదు}
+::msgcat::mcset te {not available} {అందుబాటులో లేదు}
+::msgcat::mcset te {not available — %s} {అందుబాటులో లేదు — %s}
 ::msgcat::mcset te {not configured} {కాన్ఫిగర్ కాలేదు}
 ::msgcat::mcset te {not ignoring %s} {%s ను విస్మరించడం లేదు}
 ::msgcat::mcset te {not installed} {ఇన్‌స్టాల్ చేయబడలేదు}
+::msgcat::mcset te {not joined} చేరలేదు
 ::msgcat::mcset te {not reported} నివేదించలేదు
 ::msgcat::mcset te {not running} {నడవడం లేదు}
 ::msgcat::mcset te {not saved: drafting the change as an extension} {సేవ్ కాలేదు: మార్పును ఎక్స్టెన్షన్గా డ్రాఫ్ట్ చేస్తున్నాం}
@@ -1833,6 +1854,7 @@ package require msgcat
 ::msgcat::mcset te {patches reloaded} {ప్యాచెస్ మళ్లీ లోడ్ అయ్యాయి}
 ::msgcat::mcset te patches.tcl patches.tcl
 ::msgcat::mcset te {path, e.g. reference/topic.md} {మార్గం, ఉదా. reference/topic.md}
+::msgcat::mcset te paused {పాజ్ అయింది}
 ::msgcat::mcset te {peek the definition} {డెఫినిషన్ చూడు}
 ::msgcat::mcset te {pick a binding scheme (↑↓ Enter · Esc)} {బైండింగ్ స్కీమ్ ఎంచుకోండి (↑↓ Enter · Esc)}
 ::msgcat::mcset te {pick a language (↑↓ Enter · Esc) · ◆ active · ★ default · ⇄ swap target} {భాష ఎంచుకోండి (↑↓ Enter · Esc) · ◆ సక్రియం · ★ డిఫాల్ట్ · ⇄ మార్పు భాష}
@@ -1867,6 +1889,7 @@ package require msgcat
 ::msgcat::mcset te {previous command was not a yank} {మునుపటి ఆదేశం yank కాదు}
 ::msgcat::mcset te {previous match} {మునుపటి దొరికినది}
 ::msgcat::mcset te {previous session} {మునుపటి సెషన్}
+::msgcat::mcset te {principal pair} {ప్రిన్సిపల్ జోడీ}
 ::msgcat::mcset te {probing %s…} {%s ను ప్రోబ్ చేస్తోంది…}
 ::msgcat::mcset te {proc body} {proc బాడీ}
 ::msgcat::mcset te {profile unavailable: %s} {ప్రొఫైల్ అందుబాటులో లేదు: %s}
@@ -1884,6 +1907,8 @@ package require msgcat
 ::msgcat::mcset te {queue failed: %{e}} {క్యూ విఫలం: %{e}}
 ::msgcat::mcset te {queued #%{seq} — runs when this turn ends (/queue to see or cancel)} {#%{seq} క్యూలో ఉంది — ఈ టర్న్ ముగిసేసరికి నడుస్తుంది (/queue చూడండి లేదా రద్దు చేయండి)}
 ::msgcat::mcset te quit నిష్క్రమించు
+::msgcat::mcset te quota కోటా
+::msgcat::mcset te {re-read the platform rows} {ప్లాట్‌ఫారమ్ వరుసలను మళ్లీ చదవండి}
 ::msgcat::mcset te {re-source every plugin} {ప్రతి ప్లగిన్ని మళ్లీ సోర్స్ చేయి}
 ::msgcat::mcset te {re-sync the slopdrop state mirror} {slopdrop స్టేట్ మిర్రర్‌ను మళ్లీ సమకాలీకరించండి}
 ::msgcat::mcset te {read and set the clipboard} {క్లిప్‌బోర్డ్ చదవడం, సెట్ చేయడం}
@@ -1929,6 +1954,8 @@ package require msgcat
 ::msgcat::mcset te {repaired desktop state — %s} {డెస్క్టాప్ స్టేట్ బాగుచేశాం — %s}
 ::msgcat::mcset te {research freely, change nothing · /plan show|tasks|status [session]} {స్వేచ్ఛగా పరిశోధించు, ఏదీ మార్చకు · /plan show|tasks|status [session]}
 ::msgcat::mcset te {resend the last prompt} {చివరి ప్రాంప్ట్‌ను మళ్లీ పంపు}
+::msgcat::mcset te resets {రీసెట్ అవుతుంది}
+::msgcat::mcset te {restart the Town's turns and writes (owner)} {Town యొక్క టర్న్లు, పోస్ట్‌లు మరియు జవాబులను మళ్లీ ప్రారంభించండి (యజమాని)}
 ::msgcat::mcset te {restore a checkpoint} {చెక్‌పాయింట్‌ను పునరుద్ధరించు}
 ::msgcat::mcset te {restore failed: %s} {పునరుద్ధరణ విఫలం: %s}
 ::msgcat::mcset te {restored %s window(s)} {%s విండో(లు) పునరుద్ధరించాం}
@@ -1947,6 +1974,7 @@ package require msgcat
 ::msgcat::mcset te {roles and capabilities explained} {పాత్రలు, సామర్థ్యాల వివరణ}
 ::msgcat::mcset te {roll back one revision} {ఒక మార్పు వెనక్కి తిప్పు}
 ::msgcat::mcset te {rolled back to %s} {%sకు వెనక్కి తిప్పాం}
+::msgcat::mcset te route రూట్
 ::msgcat::mcset te {route removed — Save globally to keep it} {రూట్ తీసేశాం — ఉంచాలంటే Save globally నొక్కండి}
 ::msgcat::mcset te {routes NEW sessions start on; /model is this session only} {కొత్త సెషన్‌లు మొదలయ్యే రూట్లు; /model ఈ సెషన్‌కు మాత్రమే}
 ::msgcat::mcset te {run a command as a background shell} {కమాండ్‌ను బ్యాక్‌గ్రౌండ్ షెల్‌గా నడుపు}
@@ -2069,6 +2097,7 @@ package require msgcat
 ::msgcat::mcset te {steer queued: %s} {స్టీర్ క్యూలో ఉంది: %s}
 ::msgcat::mcset te {steer queued: '%{msg}' — will inject after the next tool call} {'%{msg}' స్టీర్ క్యూలో ఉంది — తదుపరి టూల్ కాల్ తర్వాత ఇంజెక్ట్ అవుతుంది}
 ::msgcat::mcset te {stop requested…} {ఆపమని అడిగాం…}
+::msgcat::mcset te {stop the Town's turns and writes (owner)} {Town యొక్క టర్న్లు, పోస్ట్‌లు మరియు జవాబులను ఆపండి (యజమాని)}
 ::msgcat::mcset te {stop the running turn} {నడుస్తున్న టర్న్‌ను ఆపు}
 ::msgcat::mcset te {stop the turn} {టర్న్ ఆపండి}
 ::msgcat::mcset te {stop writing into the session you joined} {మీరు చేరిన సెషన్‌లో రాయడం ఆపండి}
@@ -2115,6 +2144,7 @@ package require msgcat
 ::msgcat::mcset te {the TODO list (same as /tasks)} {TODO జాబితా (/tasks లాగే)}
 ::msgcat::mcset te {the TODO list (same as /todos)} {TODO జాబితా (/todos లాగే)}
 ::msgcat::mcset te {the TUI has no '%{other}' pane — /help lists what it does have} {TUIకి '%{other}' పేన్ లేదు — దాని వద్ద ఏమున్నదో /help చూపిస్తుంది}
+::msgcat::mcset te {the Town's surface route (owner)} {Town యొక్క సర్ఫేస్ రూట్ (యజమాని)}
 ::msgcat::mcset te {the agent's task list and plan} {ఏజెంట్ పనుల జాబితా, ప్రణాళిక}
 ::msgcat::mcset te {the agent's todo list and its plan} {ఏజెంట్ టూడో జాబితా మరియు దాని ప్లాన్}
 ::msgcat::mcset te {the answers changed, so that is a fresh preview — press “Write it” again to write it} {జవాబులు మారాయి, కాబట్టి అది తాజా ప్రివ్యూ — రాయడానికి “Write it” ని మళ్ళీ నొక్కండి}
@@ -2208,6 +2238,7 @@ package require msgcat
 ::msgcat::mcset te {unknown theme '%{name}'} {తెలియని థీమ్ '%{name}'}
 ::msgcat::mcset te {unknown theme '%{rest}' · /themes to list} {తెలియని థీమ్ '%{rest}' · జాబితాకు /themes}
 ::msgcat::mcset te {unloaded %1$s (%2$s kept)} {అన్లోడ్ చేశాం %1$s (%2$s ఉంచాం)}
+::msgcat::mcset te {unreachable — is the gateway up?} {చేరుకోలేము — గేట్‌వే అప్‌లో ఉందా?}
 ::msgcat::mcset te {unreachable: %s} {చేరుకోలేకపోతున్నాం: %s}
 ::msgcat::mcset te {upstream plan credits and windows — /usage is the local ledger} {అప్‌స్ట్రీమ్ ప్లాన్ క్రెడిట్లు, కాల వ్యవధులు — /usage స్థానిక ఖాతా}
 ::msgcat::mcset te {upstream plan quota} {అప్స్ట్రీమ్ ప్లాన్ కోటా}
@@ -2249,6 +2280,7 @@ package require msgcat
 ::msgcat::mcset te {wait (seconds)} {వేచి ఉండు (సెకన్లు)}
 ::msgcat::mcset te {waiting for first poll…} {మొదటి పోల్ కోసం వేచి ఉన్నాం…}
 ::msgcat::mcset te {wake session} {సెషన్‌ను మేల్కొల్పు}
+::msgcat::mcset te {wakes today} {ఈరోజు వేక్‌లు}
 ::msgcat::mcset te {warn after N identical calls} {N ఒకేలాంటి కాల్‌ల తర్వాత హెచ్చరించు}
 ::msgcat::mcset te what ఏమిటి
 ::msgcat::mcset te {what promote would do, in the engine's words} {ప్రమోట్ చేస్తే ఏమవుతుందో, ఇంజిన్ మాటల్లో}

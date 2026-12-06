@@ -27,16 +27,23 @@ pub struct Mention {
 /// A handle that failed to resolve is simply absent — it renders as
 /// plain text in the post, never a dead link. This runs on the final
 /// text; offsets are found by searching the text for each token's bytes.
-pub fn build_facets(text: &str, mentions: &[Mention], urls: &[String]) -> serde_json::Value {
+pub fn build_facets(
+    net: crate::network::Network,
+    text: &str,
+    mentions: &[Mention],
+    urls: &[String],
+) -> serde_json::Value {
     let bytes = text.as_bytes();
     let mut facets: Vec<serde_json::Value> = Vec::new();
+    let mention_type = net.mention_feature();
+    let link_type = net.link_feature();
 
     for m in mentions {
         let token = format!("@{}", m.handle);
         if let Some(start) = find_subslice(bytes, token.as_bytes()) {
             facets.push(serde_json::json!({
                 "index": { "byteStart": start, "byteEnd": start + token.len() },
-                "features": [{ "$type": "app.bsky.richtext.facet#mention", "did": m.did }],
+                "features": [{ "$type": mention_type, "did": m.did }],
             }));
         }
     }
@@ -44,7 +51,7 @@ pub fn build_facets(text: &str, mentions: &[Mention], urls: &[String]) -> serde_
         if let Some(start) = find_subslice(bytes, u.as_bytes()) {
             facets.push(serde_json::json!({
                 "index": { "byteStart": start, "byteEnd": start + u.len() },
-                "features": [{ "$type": "app.bsky.richtext.facet#link", "uri": u }],
+                "features": [{ "$type": link_type, "uri": u }],
             }));
         }
     }
@@ -65,8 +72,11 @@ pub fn build_reply(root: (String, String), parent: (String, String)) -> serde_js
 }
 
 /// An images embed from already-uploaded blob objects + their alt texts.
-pub fn build_image_embed(images: Vec<serde_json::Value>) -> serde_json::Value {
-    serde_json::json!({ "$type": "app.bsky.embed.images", "images": images })
+pub fn build_image_embed(
+    net: crate::network::Network,
+    images: Vec<serde_json::Value>,
+) -> serde_json::Value {
+    serde_json::json!({ "$type": net.images_embed(), "images": images })
 }
 
 /// One `app.bsky.embed.images#image`: the uploaded blob, its alt text, and
@@ -125,15 +135,22 @@ pub fn self_label(rec: &mut serde_json::Value, labels: &[String]) {
 ///
 /// Returns one string per post in the chain, in order.
 pub fn split_thread(text: &str) -> Vec<String> {
+    split_thread_for(crate::network::Network::BLUESKY, text)
+}
+
+/// [`split_thread`] at a network's own cap: Bluesky 300, the Town 100,000
+/// (a 1,000-grapheme reply is one Town post, several Bluesky posts).
+pub fn split_thread_for(net: crate::network::Network, text: &str) -> Vec<String> {
+    let cap = net.max_graphemes;
     let text = text.trim();
-    if text.chars().count() <= MAX_POST_GRAPHEMES {
+    if text.chars().count() <= cap {
         return vec![text.to_string()];
     }
     let mut out = Vec::new();
     let mut rest = text;
-    while rest.chars().count() > MAX_POST_GRAPHEMES {
-        // Take the first MAX chars, then back off to the last whitespace.
-        let byte_limit = char_to_byte_idx(rest, MAX_POST_GRAPHEMES);
+    while rest.chars().count() > cap {
+        // Take the first `cap` chars, then back off to the last whitespace.
+        let byte_limit = char_to_byte_idx(rest, cap);
         let window = &rest[..byte_limit];
         let cut = window
             .rfind(char::is_whitespace)
@@ -161,8 +178,10 @@ fn find_subslice(hay: &[u8], needle: &[u8]) -> Option<usize> {
     hay.windows(needle.len()).position(|w| w == needle)
 }
 
-/// Assemble one post record ready for `create_post`.
+/// Assemble one post record ready for `create_post`, in the network's
+/// namespace (`app.bsky.feed.post` / `town.delve.feed.post`).
 pub fn assemble_post(
+    net: crate::network::Network,
     text: &str,
     langs: &[String],
     facets: serde_json::Value,
@@ -170,7 +189,7 @@ pub fn assemble_post(
     embed: Option<serde_json::Value>,
 ) -> serde_json::Value {
     let mut rec = serde_json::json!({
-        "$type": "app.bsky.feed.post",
+        "$type": net.post(),
         "text": text,
         "createdAt": now_iso(),
     });
@@ -227,6 +246,7 @@ pub fn format_epoch_pub(secs: u64) -> String {
 /// root is the parent's own root if it has one, else the parent itself.
 pub async fn reply_refs_for(
     client: &super::pds::PdsClient,
+    net: crate::network::Network,
     parent_uri: &str,
 ) -> Result<((String, String), (String, String))> {
     let (repo, collection, rkey) = parse_at_uri(parent_uri)?;
@@ -236,7 +256,10 @@ pub async fn reply_refs_for(
     // fall back to the local repo only if the AppView can't (a record on
     // our own PDS that the AppView hasn't indexed yet, e.g. the bot's own
     // just-created post in a thread continuation).
-    let parent = match client.get_record_appview(&repo, &collection, &rkey).await {
+    let parent = match client
+        .get_record_appview(net, &repo, &collection, &rkey)
+        .await
+    {
         Ok(p) => p,
         Err(e) => {
             tracing::info!(
@@ -288,7 +311,9 @@ pub fn parse_at_uri(uri: &str) -> Result<(String, String, String)> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::network::Network;
     use serde_json::json;
+    const B: Network = Network::BLUESKY;
 
     #[test]
     fn facets_use_byte_offsets_not_char_indices() {
@@ -299,7 +324,7 @@ mod tests {
             handle: "bot.x".into(),
             did: "did:plc:b".into(),
         }];
-        let f = build_facets(text, &mentions, &[]);
+        let f = build_facets(B, text, &mentions, &[]);
         let arr = f.as_array().unwrap();
         let idx = &arr[0]["index"];
         let start = idx["byteStart"].as_u64().unwrap() as usize;
@@ -310,7 +335,7 @@ mod tests {
     #[test]
     fn a_link_gets_a_link_facet_at_its_bytes() {
         let text = "see https://example.com now";
-        let f = build_facets(text, &[], &["https://example.com".into()]);
+        let f = build_facets(B, text, &[], &["https://example.com".into()]);
         let idx = &f.as_array().unwrap()[0]["index"];
         let (s, e) = (
             idx["byteStart"].as_u64().unwrap() as usize,
@@ -325,7 +350,7 @@ mod tests {
 
     #[test]
     fn no_facets_is_null_not_an_empty_array() {
-        assert!(build_facets("plain text", &[], &[]).is_null());
+        assert!(build_facets(B, "plain text", &[], &[]).is_null());
     }
 
     #[test]
@@ -360,6 +385,27 @@ mod tests {
             .all(|p| p.chars().count() <= MAX_POST_GRAPHEMES));
     }
 
+    /// The split takes the network's cap: a 1,000-grapheme reply is ONE
+    /// Town post (100,000 cap) but several Bluesky posts (300 cap).
+    #[test]
+    fn a_thousand_grapheme_reply_is_one_town_post() {
+        use crate::network::Network;
+        let text = format!("{}wordx", "word ".repeat(199)); // 995 + 5 = 1000 chars, 200 words
+        let town = split_thread_for(Network::DELVE, &text);
+        assert_eq!(town.len(), 1, "a 1000-grapheme reply fits one Town post");
+        assert_eq!(town[0].chars().count(), 1000);
+        let bluesky = split_thread_for(Network::BLUESKY, &text);
+        assert!(bluesky.len() > 1, "the same reply splits on Bluesky");
+        for p in &bluesky {
+            assert!(p.chars().count() <= 300);
+        }
+        // Nothing lost on either network.
+        for parts in [&town, &bluesky] {
+            let words: usize = parts.iter().map(|p| p.split_whitespace().count()).sum();
+            assert_eq!(words, 200);
+        }
+    }
+
     #[test]
     fn parse_at_uri_splits_three_parts() {
         let (r, c, k) = parse_at_uri("at://did:plc:a/app.bsky.feed.post/3k4").unwrap();
@@ -383,7 +429,7 @@ mod tests {
         assert_eq!(ratio_of(0, 5), None);
         let e = image_entry(json!({"$type": "blob"}), "a", aspect_ratio(&png));
         assert_eq!(e["aspectRatio"]["width"], 30);
-        let mut rec = assemble_post("", &[], serde_json::Value::Null, None, None);
+        let mut rec = assemble_post(B, "", &[], serde_json::Value::Null, None, None);
         self_label(&mut rec, &[]);
         assert!(rec.get("labels").is_none());
         self_label(
@@ -403,8 +449,9 @@ mod tests {
             ("at://r".into(), "cr".into()),
             ("at://p".into(), "cp".into()),
         );
-        let embed = build_image_embed(vec![image_entry(json!({"$type":"blob"}), "alt", None)]);
+        let embed = build_image_embed(B, vec![image_entry(json!({"$type":"blob"}), "alt", None)]);
         let rec = assemble_post(
+            B,
             "hi",
             &["en".to_string()],
             serde_json::Value::Null,

@@ -58,6 +58,7 @@ package require msgcat
 ::msgcat::mcset sw {%1$s is set to something this box cannot edit (%2$s)} {%1$s imewekwa kitu ambacho mashine hii haiwezi kuhariri (%2$s)}
 ::msgcat::mcset sw {%1$s is unreachable: %2$s} {%1$s haifikiki: %2$s}
 ::msgcat::mcset sw {%1$s is up, but its node binding is wrong: %2$s} {%1$s imewashwa, lakini muunganisho wake wa nodi si sahihi: %2$s}
+::msgcat::mcset sw {%1$s left this hour · %2$s left today · reactions: %3$s left this hour} {%1$s zimesalia saa hii · %2$s zimesalia leo · maitikio: %3$s zimesalia saa hii}
 ::msgcat::mcset sw {%1$s not compared: %2$s} {%1$s haikulinganishwa: %2$s}
 ::msgcat::mcset sw {%1$s of %2$s characters} {%1$s kati ya %2$s herufi}
 ::msgcat::mcset sw {%1$s of %2$s sessions} {%1$s kati ya vikao %2$s}
@@ -365,6 +366,7 @@ package require msgcat
 ::msgcat::mcset sw {Delete trigger %s?} {Futa kichocheo %s?}
 ::msgcat::mcset sw {Delete user} {Futa mtumiaji}
 ::msgcat::mcset sw {Delete workspace?} {Futa workspace?}
+::msgcat::mcset sw Delvetown Delvetown
 ::msgcat::mcset sw Deop {Ondoa op}
 ::msgcat::mcset sw {Deployment consistency unknown: %s node(s) could not be compared.} {Ulinganifu wa usambazaji haujulikani: nodi %s hazikuweza kulinganishwa.}
 ::msgcat::mcset sw {Deployment consistency: not checked yet (Drift… compares every node).} {Ulinganifu wa usambazaji: bado haujakaguliwa (Tofauti… hulinganisha kila nodi).}
@@ -703,6 +705,7 @@ package require msgcat
 ::msgcat::mcset sw Paste Bandika
 ::msgcat::mcset sw {Paste the API key below: it goes into the encrypted vault on the gateway's machine, never into config.toml, and the agent can use it without ever seeing it.} {Bandika API key hapa chini: inaingia kwenye sefu iliyosimbwa kwenye mashine ya gateway, kamwe si kwenye config.toml, na wakala anaweza kuitumia bila kuiona kamwe.}
 ::msgcat::mcset sw {Paste the code instead} {Bandika msimbo badala yake}
+::msgcat::mcset sw {Pause Town} {Sitisha Town}
 ::msgcat::mcset sw {Pause scheduler} {Sitisha mratibu}
 ::msgcat::mcset sw {Peek (C-c C-p)} {Chungulia (C-c C-p)}
 ::msgcat::mcset sw {Peek definition} {Chungulia ufafanuzi}
@@ -713,6 +716,7 @@ package require msgcat
 ::msgcat::mcset sw {Phones made by %s also stop apps on their own. In veles' app settings, let it start by itself and run in the background.} {Simu zilizotengenezwa na %s pia husimamisha programu zenyewe. Katika mipangilio ya programu ya veles, iruhusu ianze yenyewe na ifanye kazi chinichini.}
 ::msgcat::mcset sw {Pin / unpin} {Bandika juu / ondoa}
 ::msgcat::mcset sw {Pin to home screen} {Bandika kwenye skrini ya mwanzo}
+::msgcat::mcset sw Platforms Majukwaa
 ::msgcat::mcset sw {Plugin author guide} {Mwongozo wa waandishi wa programu-jalizi}
 ::msgcat::mcset sw {Plugin history} {Historia ya programu-jalizi}
 ::msgcat::mcset sw Plugins Programu-jalizi
@@ -811,6 +815,7 @@ package require msgcat
 ::msgcat::mcset sw {Restore selected} {Rudisha iliyochaguliwa}
 ::msgcat::mcset sw {Restore this commit} {Rudisha commit hii}
 ::msgcat::mcset sw {Restore this revision} {Rejesha marekebisho haya}
+::msgcat::mcset sw {Resume Town} {Endeleza Town}
 ::msgcat::mcset sw {Resume scheduler} {Endelea na mratibu}
 ::msgcat::mcset sw {Resume unfinished operation} {Endelea operesheni isiyokamilika}
 ::msgcat::mcset sw Revert Rudisha
@@ -1002,7 +1007,7 @@ package require msgcat
 ::msgcat::mcset sw {The editor opens gateway files, including remote instances, and runs the language server for the file's language on the gateway: typescript-language-server (TypeScript and JavaScript), rust-analyzer (a Rust plugin crate or module), clangd (C), racket-langserver, a Common Lisp server, and tcl-lsp for Tcl where the gateway has it (the Linux packages of veles ship it). Hover, go to definition, completion and live diagnostics work for every language the gateway has a server for; when it has none, the editor says which program to install there and keeps syntax highlighting. Check runs the matching checker on the gateway: tsc --noEmit, node --check, cargo check, clang -fsyntax-only, the Racket and Lisp readers, and for Tcl the engine's own tclsh (a completeness check, or tcl-lsp's lint where installed). Save, reload in Manage extensions, and test the extension without publishing local state.} {Kihariri hufungua faili za gateway, pamoja na vipindi vya mbali, na huendesha seva ya lugha ya faili hiyo kwenye gateway: typescript-language-server (TypeScript na JavaScript), rust-analyzer (crate au moduli ya programu-jalizi ya Rust), clangd (C), racket-langserver, seva ya Common Lisp, na tcl-lsp kwa Tcl pale ambapo gateway inayo (vifurushi vya Linux vya veles vinajumuisha). Kuelea, kwenda kwenye fasili, ukamilishaji na uchunguzi wa moja kwa moja hufanya kazi kwa kila lugha ambayo gateway inayo seva yake; isipokuwa nayo, kihariri husema ni programu ipi ya kusakinisha hapo na huendelea kuonyesha rangi za sintaksia. Hakiki huendesha kikaguzi kinacholingana kwenye gateway: tsc --noEmit, node --check, cargo check, clang -fsyntax-only, visomaji vya Racket na Lisp, na kwa Tcl tclsh ya injini yenyewe (ukaguzi wa ukamilifu, au lint ya tcl-lsp pale ambapo imesakinishwa). Hifadhi, kipakie upya katika Dhibiti viendelezi, na ujaribu kiendelezi bila kuchapisha hali ya ndani.}
 ::msgcat::mcset sw {The first handoff prepares secrets, the pinned image and runtime files but does not start the PDS. Back up the KEK and PLC rotation key offline, then make a newly reviewed request with backup acknowledgement to set up HTTP-01 TLS and activation. DNS records must point directly to this host; no CDN proxy or DNS changes are made by veles.} {Handoff ya kwanza inaandaa siri, image iliyopin na faili za runtime lakini haiuanzi PDS. Hifadhi nakala ya KEK na funguo ya mzunguko wa PLC nje ya mtandao, kisha fanya ombi jipya lililokaguliwa kwa kuthibitisha kuwa nimehifadhi nakala, ili kusanidi HTTP-01 TLS na uwezeshaji. Rekodi za DNS lazima ziweke moja kwa moja kwenye host hii; hakuna proxy ya CDN au mabadiliko ya DNS yanayofanywa na veles.}
 ::msgcat::mcset sw {The fleet is NOT consistent: %s node(s) differ.} {Fleet HAIlingani: nodi %s zinatofautiana.}
-::msgcat::mcset sw {The fleet is consistent: %s node(s) run the same release and commit.} {Fleet inalingana: nodi %s zinaendesha toleo na commit sawa.}
+::msgcat::mcset sw {The fleet is consistent: %s node(s) run the same release version.} {Kundi la nodi linalingana: nodi %s zinaendesha toleo moja la programu.}
 ::msgcat::mcset sw {The form changed since the extension was generated. Generate again, or preview the plain scaffold.} {Fomu imebadilika tangu kiendelezi kizalishwe. Zalisha tena, au onyesha kiunzi rahisi.}
 ::msgcat::mcset sw {The gateway did not receive the purpose as written. Nothing was created.} {Gateway haikupokea kusudi kama ilivyoandikwa. Hakuna kilichoundwa.}
 ::msgcat::mcset sw {The gateway does not serve the extension guides (it is older than 0.2.2), and this desktop has no copy of them.} {Gateway haitoi miongozo ya viendelezi (ni ya zamani kuliko 0.2.2), na desktop hii haina nakala yao.}
@@ -1062,6 +1067,9 @@ package require msgcat
 ::msgcat::mcset sw {Topic for %s} {Mada ya %s}
 ::msgcat::mcset sw {Touch and hold a session, or anything else that has a menu, to open the menu. A tap outside it, or Back, closes it.} {Gusa na ushikilie kikao, au kitu kingine chochote chenye menyu, ili kufungua menyu. Mguso nje yake, au Nyuma, huifunga.}
 ::msgcat::mcset sw {Touch and hold a word to select it. When you lift your finger, its menu opens, with Copy at the top.} {Gusa na ushikilie neno ili kulichagua. Unapoinua kidole, menyu yake hufunguka, Nakili ikiwa juu kabisa.}
+::msgcat::mcset sw {Town paused} {Town imesitishwa}
+::msgcat::mcset sw {Town resumed} {Town imeendelea}
+::msgcat::mcset sw {Town writes} {Maandishi ya Town}
 ::msgcat::mcset sw Translate Tafsiri
 ::msgcat::mcset sw {Translate selection} {Tafsiri chaguo}
 ::msgcat::mcset sw Translating… Inatafsiri…
@@ -1149,11 +1157,13 @@ package require msgcat
 ::msgcat::mcset sw {a keyboard} kibodi
 ::msgcat::mcset sw {a plugin} {plugin moja}
 ::msgcat::mcset sw {a server} {seva moja}
+::msgcat::mcset sw {a surface's default route (owner)} {route chaguo-msingi ya jukwaa (mmiliki)}
 ::msgcat::mcset sw {a trigger needs a name} {kichochezi kinahitaji jina}
 ::msgcat::mcset sw {a turn finished in another session} {zamu ilimalizika kwenye kikao kingine}
 ::msgcat::mcset sw {a turn is running — /cancel first} {zamu inaendelea — /cancel kwanza}
 ::msgcat::mcset sw {a turn is running — /queue parks text, /steer redirects it} {zamu inaendelea — /queue huweka maandishi kando, /steer huyaelekeza}
 ::msgcat::mcset sw {abort / cancel (emacs law)} {simamisha / futa (sheria ya emacs)}
+::msgcat::mcset sw absent haipo
 ::msgcat::mcset sw {acl not configured (legacy mode)} {acl haijasanidiwa (modi ya zamani)}
 ::msgcat::mcset sw {acl: %s → %s%s} {acl: %s → %s%s}
 ::msgcat::mcset sw {acl: grant failed: %s} {acl: kutoa ruhusa kumeshindikana: %s}
@@ -1220,6 +1230,7 @@ package require msgcat
 ::msgcat::mcset sw {attached to %s} {imeunganishwa kwa %s}
 ::msgcat::mcset sw {attached to child session %1$s} {imeunganishwa kwa kikao cha mtoto %1$s}
 ::msgcat::mcset sw automatic {kwa kiotomatiki}
+::msgcat::mcset sw autonomy {uhuru wa kujiamulia}
 ::msgcat::mcset sw {aux model} {modeli ndogo}
 ::msgcat::mcset sw {aux provider} {mtoa huduma ndogo}
 ::msgcat::mcset sw available inapatikana
@@ -1454,6 +1465,7 @@ package require msgcat
 ::msgcat::mcset sw failover_next_route {  njia inayofuata ingekuwa: %{provider} (%{model})}
 ::msgcat::mcset sw failover_no_more_routes {  hakuna njia nyingine zilizosanidiwa}
 ::msgcat::mcset sw failover_what_next {nifanye nini?}
+::msgcat::mcset sw fallback mbadala
 ::msgcat::mcset sw {fetch from %s} {kuleta kutoka %s}
 ::msgcat::mcset sw {field: %s} {sehemu: %s}
 ::msgcat::mcset sw file faili
@@ -1561,6 +1573,7 @@ package require msgcat
 ::msgcat::mcset sw {join rollback on %s failed: %s} {urejesha nyuma wa ujiungaji kwenye %s umeshindikana: %s}
 ::msgcat::mcset sw {join someone's session: what you write goes there and runs with your rights} {jiunge na kikao cha mtu mwingine: unachoandika kinaenda huko na kinaendeshwa kwa haki zako}
 ::msgcat::mcset sw {join: attach to %s failed; previous view kept} {ujiungaji: kuambatana na %s kumeshindikana; mwonekano wa awali umehifadhiwa}
+::msgcat::mcset sw joined amejiunga
 ::msgcat::mcset sw {joined %s on %s with owner rights; /leave returns to %s/%s} {umeungana na %s kwenye %s kwa haki za mmiliki; /leave hurudi kwenye %s/%s}
 ::msgcat::mcset sw {jump to the latest output and keep following} {ruka hadi matokeo ya hivi punde na uendelee kufuata}
 ::msgcat::mcset sw {jump to transcript} {rudi kwenye mazungumzo}
@@ -1606,6 +1619,7 @@ package require msgcat
 ::msgcat::mcset sw {list skills} {orodhesha ujuzi}
 ::msgcat::mcset sw {list tools} {orodhesha zana}
 ::msgcat::mcset sw {listed here only; [notify] fleet_alerts is off} {imeorodheshwa hapa pekee; [notify] fleet_alerts imezimwa}
+::msgcat::mcset sw live inayotumika
 ::msgcat::mcset sw {live patching ARMED} {live patching IMEWASHWA}
 ::msgcat::mcset sw {live patching ARMED — an agent can now redefine procs in this window} {live patching IMEWASHWA — agent sasa anaweza kufafanua upya procs kwenye dirisha hili}
 ::msgcat::mcset sw {live patching disarmed} {live patching imezimwa}
@@ -1634,6 +1648,7 @@ package require msgcat
 ::msgcat::mcset sw {mechanism %1$s failed: %2$s} {utaratibu %1$s umeshindikana: %2$s}
 ::msgcat::mcset sw {mechanisms failed: %s} {mifumo imeshindikana: %s}
 ::msgcat::mcset sw {mechanisms unreachable: %s} {taratibu hazifikiki: %s}
+::msgcat::mcset sw membership uanachama
 ::msgcat::mcset sw {memory entries} {vifungu vya kumbukumbu}
 ::msgcat::mcset sw {memory files} {faili za kumbukumbu}
 ::msgcat::mcset sw {memory stats} {takwimu za kumbukumbu}
@@ -1679,6 +1694,7 @@ package require msgcat
 ::msgcat::mcset sw {next buffer} {buffer inayofuata}
 ::msgcat::mcset sw {next match} {ulinganifu unaofuata}
 ::msgcat::mcset sw {next session} {kikao kinachofuata}
+::msgcat::mcset sw {next wake} {kuamka kunakofuata}
 ::msgcat::mcset sw {no IRC buffer selected} {hakuna buffer ya IRC iliyochaguliwa}
 ::msgcat::mcset sw {no MCP servers configured — Add server… writes one into config.toml} {hakuna MCP servers zilizosanidiwa — Ongeza server… huandika moja kwenye config.toml}
 ::msgcat::mcset sw {no URLs in this buffer} {hakuna URLs kwenye buffer hii}
@@ -1720,7 +1736,9 @@ package require msgcat
 ::msgcat::mcset sw {no plugins yet — New… scaffolds one} {hakuna plugins bado — Mpya… huunda moja}
 ::msgcat::mcset sw {no program to open URLs} {hakuna programu ya kufungua URLs}
 ::msgcat::mcset sw {no provider is configured — add a [[custom_providers]] entry and set the [model] pair before running a turn} {hakuna mtoa huduma aliyesanidiwa — ongeza ingizo la [[custom_providers]] na uweke jozi ya [model] kabla ya kuendesha zamu}
+::msgcat::mcset sw {no reading} {hakuna usomaji}
 ::msgcat::mcset sw {no reading yet — press Refresh} {hakuna usomaji bado — bonyeza Burudisha}
+::msgcat::mcset sw {no reading — staying on the base route} {hakuna usomaji — tunabaki kwenye route ya msingi}
 ::msgcat::mcset sw {no sample available} {hakuna sampuli inayopatikana}
 ::msgcat::mcset sw {no search bar on this surface} {hakuna bar ya utafutaji kwenye surface hii}
 ::msgcat::mcset sw {no session matching %s} {hakuna kikao kinacholingana na %s}
@@ -1762,9 +1780,12 @@ package require msgcat
 ::msgcat::mcset sw {not allowlisted} {haiko kwenye allowlist}
 ::msgcat::mcset sw {not attached} haijaambatishwa
 ::msgcat::mcset sw {not attached to a gateway} {haijaambatishwa na gateway}
+::msgcat::mcset sw {not available} haipatikani
+::msgcat::mcset sw {not available — %s} {haipatikani — %s}
 ::msgcat::mcset sw {not configured} haijasanidiwa
 ::msgcat::mcset sw {not ignoring %s} {haipuuzi %s}
 ::msgcat::mcset sw {not installed} haijasakinishwa
+::msgcat::mcset sw {not joined} haijajiunga
 ::msgcat::mcset sw {not reported} hairipotiwi
 ::msgcat::mcset sw {not running} haiendeshwi
 ::msgcat::mcset sw {not saved: drafting the change as an extension} {haijahifadhiwa: mabadiliko yanaandikwa kama kiendelezi}
@@ -1833,6 +1854,7 @@ package require msgcat
 ::msgcat::mcset sw {patches reloaded} {patches zimepakiwa upya}
 ::msgcat::mcset sw patches.tcl patches.tcl
 ::msgcat::mcset sw {path, e.g. reference/topic.md} {njia, k.m. reference/topic.md}
+::msgcat::mcset sw paused imesitishwa
 ::msgcat::mcset sw {peek the definition} {angalia ufafanuzi}
 ::msgcat::mcset sw {pick a binding scheme (↑↓ Enter · Esc)} {chagua mpango wa binding (↑↓ Enter · Esc)}
 ::msgcat::mcset sw {pick a language (↑↓ Enter · Esc) · ◆ active · ★ default · ⇄ swap target} {chagua lugha (↑↓ Enter · Esc) · ◆ inatumika · ★ chaguo-msingi · ⇄ lugha ya kubadilishana}
@@ -1867,6 +1889,7 @@ package require msgcat
 ::msgcat::mcset sw {previous command was not a yank} {amri ya awali haikuwa yank}
 ::msgcat::mcset sw {previous match} {ulinganifu wa awali}
 ::msgcat::mcset sw {previous session} {kikao kilichotangulia}
+::msgcat::mcset sw {principal pair} {jozi ya mhusika mkuu}
 ::msgcat::mcset sw {probing %s…} {inachunguza %s…}
 ::msgcat::mcset sw {proc body} {mwili wa proc}
 ::msgcat::mcset sw {profile unavailable: %s} {profile haipatikani: %s}
@@ -1884,6 +1907,8 @@ package require msgcat
 ::msgcat::mcset sw {queue failed: %{e}} {foleni imeshindwa: %{e}}
 ::msgcat::mcset sw {queued #%{seq} — runs when this turn ends (/queue to see or cancel)} {imewekwa foleni #%{seq} — itaendeshwa zamu hii inapoisha (/queue kuona au kughairi)}
 ::msgcat::mcset sw quit toka
+::msgcat::mcset sw quota kiwango
+::msgcat::mcset sw {re-read the platform rows} {soma upya safu za jukwaa}
 ::msgcat::mcset sw {re-source every plugin} {pakia upya kila programu-jalizi}
 ::msgcat::mcset sw {re-sync the slopdrop state mirror} {sawazisha upya akisi ya hali ya slopdrop}
 ::msgcat::mcset sw {read and set the clipboard} {kusoma na kuweka ubao wa kunakili}
@@ -1929,6 +1954,8 @@ package require msgcat
 ::msgcat::mcset sw {repaired desktop state — %s} {hali ya dawati imerekebishwa — %s}
 ::msgcat::mcset sw {research freely, change nothing · /plan show|tasks|status [session]} {tafiti kwa uhuru, usibadilishe chochote · /plan show|tasks|status [session]}
 ::msgcat::mcset sw {resend the last prompt} {tuma tena maelekezo ya mwisho}
+::msgcat::mcset sw resets {inaanza upya}
+::msgcat::mcset sw {restart the Town's turns and writes (owner)} {anzisha upya zamu na maandishi ya Town (mmiliki)}
 ::msgcat::mcset sw {restore a checkpoint} {rejesha kituo cha ukaguzi}
 ::msgcat::mcset sw {restore failed: %s} {kurejesha kumeshindwa: %s}
 ::msgcat::mcset sw {restored %s window(s)} {madirisha %s yamerejeshwa}
@@ -1947,6 +1974,7 @@ package require msgcat
 ::msgcat::mcset sw {roles and capabilities explained} {maelezo ya majukumu na uwezo}
 ::msgcat::mcset sw {roll back one revision} {rudisha nyuma marekebisho moja}
 ::msgcat::mcset sw {rolled back to %s} {imerudishwa hadi %s}
+::msgcat::mcset sw route route
 ::msgcat::mcset sw {route removed — Save globally to keep it} {njia imeondolewa — Hifadhi kwa ujumla ili ihifadhiwe}
 ::msgcat::mcset sw {routes NEW sessions start on; /model is this session only} {njia ambazo vikao VIPYA huanzia; /model ni kwa kikao hiki tu}
 ::msgcat::mcset sw {run a command as a background shell} {endesha amri kama shell ya chinichini}
@@ -2069,6 +2097,7 @@ package require msgcat
 ::msgcat::mcset sw {steer queued: %s} {steer imewekwa foleni: %s}
 ::msgcat::mcset sw {steer queued: '%{msg}' — will inject after the next tool call} {steer imewekwa foleni: '%{msg}' — itaingizwa baada ya wito ujao wa zana}
 ::msgcat::mcset sw {stop requested…} {kusimamisha kumeombwa…}
+::msgcat::mcset sw {stop the Town's turns and writes (owner)} {sitisha zamu na maandishi ya Town (mmiliki)}
 ::msgcat::mcset sw {stop the running turn} {simamisha zamu inayoendelea}
 ::msgcat::mcset sw {stop the turn} {simamisha zamu}
 ::msgcat::mcset sw {stop writing into the session you joined} {acha kuandika kwenye kikao ulichojiunga nacho}
@@ -2115,6 +2144,7 @@ package require msgcat
 ::msgcat::mcset sw {the TODO list (same as /tasks)} {orodha ya TODO (sawa na /tasks)}
 ::msgcat::mcset sw {the TODO list (same as /todos)} {orodha ya TODO (sawa na /todos)}
 ::msgcat::mcset sw {the TUI has no '%{other}' pane — /help lists what it does have} {TUI haina kidirisha cha '%{other}' — /help inaorodhesha kilicho nacho}
+::msgcat::mcset sw {the Town's surface route (owner)} {route ya uso ya Town (mmiliki)}
 ::msgcat::mcset sw {the agent's task list and plan} {orodha ya kazi ya wakala na mpango wake}
 ::msgcat::mcset sw {the agent's todo list and its plan} {orodha ya kazi ya agent na mpango wake}
 ::msgcat::mcset sw {the answers changed, so that is a fresh preview — press “Write it” again to write it} {majibu yamebadilika, hivyo hicho ni onyesho jipya — bonyeza “Write it” tena kuandika}
@@ -2208,6 +2238,7 @@ package require msgcat
 ::msgcat::mcset sw {unknown theme '%{name}'} {mandhari isiyojulikana '%{name}'}
 ::msgcat::mcset sw {unknown theme '%{rest}' · /themes to list} {mandhari isiyojulikana '%{rest}' · /themes kwa orodha}
 ::msgcat::mcset sw {unloaded %1$s (%2$s kept)} {%1$s imepakuliwa (%2$s zimebaki)}
+::msgcat::mcset sw {unreachable — is the gateway up?} {haifikiki — gateway imewashwa?}
 ::msgcat::mcset sw {unreachable: %s} {haifikiwi: %s}
 ::msgcat::mcset sw {upstream plan credits and windows — /usage is the local ledger} {mikopo na vipindi vya mpango wa juu — /usage ni daftari la ndani}
 ::msgcat::mcset sw {upstream plan quota} {kiasi cha mpango wa upstream}
@@ -2249,6 +2280,7 @@ package require msgcat
 ::msgcat::mcset sw {wait (seconds)} {subiri (sekunde)}
 ::msgcat::mcset sw {waiting for first poll…} {kinasubiri data ya kwanza…}
 ::msgcat::mcset sw {wake session} {amsha kipindi}
+::msgcat::mcset sw {wakes today} {kuamka leo}
 ::msgcat::mcset sw {warn after N identical calls} {tahadhari baada ya simu N zinazofanana}
 ::msgcat::mcset sw what nini
 ::msgcat::mcset sw {what promote would do, in the engine's words} {kile promote kitakachofanya, kwa maneno ya injini}

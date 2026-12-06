@@ -223,6 +223,28 @@ fn insert(decl: ServiceDecl, handler: Handler, tcl_proc: Option<String>) -> Resu
     // overriding one goes on top of core's default, never under it.
     ensure_core_points();
     let provider = this_owner();
+    // X2 GUARD: a service CORE provides is core's to answer unless it is a
+    // declared decision point. A plugin covering one silently replaced
+    // core's handler with incompatible params (the atproto plugin's
+    // delve.pause {paused} over core's {action} owner door — a caller of
+    // the door hit the plugin and failed serde). Refuse the cover, naming
+    // both; a point is the ONE legitimate override.
+    if provider != "core" && !is_point(&decl.name) {
+        if let Some(prev) = registry()
+            .owner_of(&decl.name)
+            .map(|o| o.unwrap_or("core").to_string())
+        {
+            if prev == "core" {
+                let msg = format!(
+                    "service `{}` is provided by core and is not a declared override \
+                     point: {provider} may not cover it (core keeps answering)",
+                    decl.name
+                );
+                tracing::warn!("services: {msg}");
+                return Err(msg);
+            }
+        }
+    }
     let covered = registry()
         .owner_of(&decl.name)
         .map(|o| o.unwrap_or("core").to_string())
@@ -1622,5 +1644,59 @@ mod tests {
             !is_point("pt.multi"),
             "the declarers took the point with them"
         );
+    }
+
+    // ── Integration 3 X2: a bundled module may not cover a core service ──
+
+    /// THE X2 GUARD. A plugin/module that registers a service CORE already
+    /// provides — and that is not a declared decision point (`is_point`) —
+    /// is REFUSED with a warning naming both. `services::insert` used to let
+    /// the cover land silently: the atproto plugin's `delve.pause {paused,
+    /// reason}` replaced core's `delve.pause {action, reason}` with
+    /// incompatible params, so a caller of core's owner door hit the plugin's
+    /// handler and failed serde. A declared point is the ONE legitimate
+    /// override (a plugin answering a decision core asks); everything else
+    /// core provides is core's to answer.
+    ///
+    /// RED on the current code: the cover lands (register returns Ok), so
+    /// the assertion that it is refused fails.
+    #[test]
+    fn a_module_may_not_cover_a_core_provided_service_unless_it_is_a_point() {
+        let rt = rt();
+        let module = crate::lifecycle::owner_tag("module:cover-test");
+
+        // Core provides a service (untagged thread → owner "core").
+        register(decl("svctest.coredoor", Some("all")), echo("core")).unwrap();
+        assert_eq!(provider("svctest.coredoor").as_deref(), Some("core"));
+
+        // A module tries to cover it: REFUSED, naming both, and core still
+        // answers. (Today this lands silently — the defect.)
+        let err = register_for(module, decl("svctest.coredoor", None), echo("module"))
+            .expect_err("a module covering a core non-point service is refused");
+        assert!(
+            err.contains("svctest.coredoor") && err.contains("core") && err.contains("module"),
+            "the refusal names the service and both providers: {err}"
+        );
+        assert_eq!(
+            provider("svctest.coredoor").as_deref(),
+            Some("core"),
+            "core's answer is untouched"
+        );
+        let v = rt.block_on(call("svctest.coredoor", json!(1))).unwrap();
+        assert_eq!(v["by"], "core", "core still answers, not the module");
+
+        // A DECLARED POINT is the legitimate override: a module may cover it.
+        declare_core_point(
+            point_decl("svctest.corepoint", OnError::Fail),
+            core_default(),
+        )
+        .unwrap();
+        register_for(module, decl("svctest.corepoint", None), wrapper("module"))
+            .expect("a declared point may be overridden by a module");
+        assert!(overridden("svctest.corepoint"));
+
+        purge_owner(Some(module));
+        withdraw("svctest.coredoor");
+        withdraw("svctest.corepoint");
     }
 }

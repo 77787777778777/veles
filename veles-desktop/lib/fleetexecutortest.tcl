@@ -560,6 +560,38 @@ ok "closing an unproven rollback names it instead of claiming every target verif
     [string first "all declared targets verified" [dict get [lindex [dict get $unproven_close events] end] detail]] < 0
 }
 
+# Unlike the legacy label, the new dirty stamp carries a tracked-source
+# checksum. A rollback to that exact state is verified, not merely healthy.
+set ::vfleetdeploy::transport fake_transport_deploy
+set ::health [observations]
+set source_revision 168bf25b-dirty-dd4315f35746
+dict set ::health node-a revision $source_revision
+set source_before [::vfleetdeploy::preflight $m $::health]
+set source_op [::vfleetdeploy::apply $m $source_before]
+set source_op [::vfleetdeploy::stage $source_op node-a]
+set source_op [::vfleetdeploy::verify $source_op node-a]
+set ::vfleetdeploy::transport fake_transport
+set ::rolling_back 1
+dict set ::health node-a revision $source_revision
+# The general rollback fixture above restores its legacy full commit.
+# This scenario's service must restore the development source stamp it
+# recorded, rather than accidentally substituting that fixture commit.
+proc source_rollback_transport {action target payload} {
+    if {$action eq "restart" && $::rolling_back} {
+        dict set ::health [dict get $target node_id] revision $::source_revision
+        return [dict create restarted 1]
+    }
+    return [fake_transport_deploy $action $target $payload]
+}
+set ::vfleetdeploy::transport source_rollback_transport
+set source_op [::vfleetdeploy::rollback $source_op node-a]
+ok "a matching source-derived dirty stamp is verified rollback identity" {
+    [dict get $source_op targets node-a status] eq "rolled-back" &&
+    [dict get $source_op targets node-a prior_revision_verified] == 1 &&
+    [dict get $source_op targets node-a running_revision] eq $source_revision &&
+    [string first "source checksum matches" [dict get [lindex [dict get $source_op events] end] detail]] >= 0
+}
+
 # ── Real wire shapes through the production transport (F1-01) ────────
 # Only the HTTP layer is replaced: ::vapi::get answers with the body a
 # real gateway sends, and _transport/get_json/_fresh_health do the rest.

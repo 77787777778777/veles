@@ -276,6 +276,11 @@ pub struct OverrideRow {
     pub provider: Option<String>,
     pub model: Option<String>,
     pub reasoning: Option<String>,
+    /// T6: where the override came from (hand/surface). A bundle from a
+    /// pre-T6 node has none; serde defaults it to None, which the reader
+    /// treats as a hand choice.
+    #[serde(default)]
+    pub origin: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -549,7 +554,7 @@ pub fn build_bundle_on(
         queue.extend(rows);
 
         let mut stmt = conn.prepare(
-            "SELECT session_id, provider, model, reasoning FROM session_overrides
+            "SELECT session_id, provider, model, reasoning, origin FROM session_overrides
              WHERE session_id = ?1",
         )?;
         let rows = stmt
@@ -559,6 +564,7 @@ pub fn build_bundle_on(
                     provider: r.get(1)?,
                     model: r.get(2)?,
                     reasoning: r.get(3)?,
+                    origin: r.get(4)?,
                 })
             })?
             .collect::<std::result::Result<Vec<_>, _>>()?;
@@ -996,9 +1002,9 @@ pub fn adopt_with(
                 continue;
             }
             conn.execute(
-                "INSERT OR REPLACE INTO session_overrides (session_id, provider, model, reasoning, updated_at)
-                 VALUES (?1, ?2, ?3, ?4, datetime('now'))",
-                rusqlite::params![o.session_id, o.provider, o.model, o.reasoning],
+                "INSERT OR REPLACE INTO session_overrides (session_id, provider, model, reasoning, origin, updated_at)
+                 VALUES (?1, ?2, ?3, ?4, ?5, datetime('now'))",
+                rusqlite::params![o.session_id, o.provider, o.model, o.reasoning, o.origin],
             )?;
         }
         for (sid, loc) in &bundle.locale {

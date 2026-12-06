@@ -281,7 +281,22 @@ proc ::vchat::_finish_finalizer {sid token} {
             }
         }
         if {[dict exists $job error_row]} {
-            ::vchat::emit_message system [dict get $job error_row]
+            # `emit_message` paints into `[::vchat::log]`, which follows
+            # `stream_session` — and the last finalizer step runs from an
+            # idle callback, where no stream callback has set it. Unset,
+            # it means the session ON SCREEN, so a background turn's
+            # "✖ turn failed" row landed in whichever transcript you were
+            # reading (USER 2026-11-23: the 429s "arrive all in the
+            # active transcript but they belong to different sessions").
+            # The lines around this one pass `$sid`; this one has to
+            # name its session the only way emit_message takes one.
+            set prev_stream $::vchat::stream_session
+            set ::vchat::stream_session $sid
+            set rc [catch {
+                ::vchat::emit_message system [dict get $job error_row]
+            } emit_err]
+            set ::vchat::stream_session $prev_stream
+            if {$rc} { error $emit_err }
         }
         if {[dict exists $job notice] && [dict get $job notice] ne ""} {
             ::vchat::log_insert "\n[format [::vi18n::mc {⚠ %s}] [dict get $job notice]]\n" system $sid
@@ -1474,6 +1489,9 @@ proc ::vchat::detach_clear {} {
     # retry would otherwise fire into the NEW gateway with the OLD cursor
     # (irc.tcl's disconnect cancels its timer for exactly this reason).
     catch { _events_disconnect_all }
+    # Stop the every-session approvals poll: a pending tick would fetch
+    # into the NEW gateway (or none) after the flip.
+    catch { ::vchat::_asks_poll_stop }
     set session ""
     set busy 0
     set turn_anchor [dict create]
@@ -1892,6 +1910,115 @@ proc ::vchat::_ask_on_screen {} {
     return $cur
 }
 
+# ── approvals from EVERY session, not only the ones opened here ──────
+#
+# THE BUG (PLAN-delve-town.md 0.3.0, c6086093): a live `ask` reaches this
+# window only on the event streams of sessions it has opened, and
+# _redraw_asks keeps only the session on screen. A session started over
+# the API, by cron or in another window — never opened here — reached the
+# owner only on Telegram after ask_relay_delay_secs (60 s), then had 300 s
+# before refusal. GET /api/asks returns EVERY session's open asks; polling
+# it while attached surfaces them here too.
+#
+# At most one request in flight (the sidebar's 15 s inflight guard), and a
+# snapshot of the dialog on screen when the request went out (the
+# _redraw_asks `shown` guard): a reply that was in flight cannot close a
+# fresher ask, and a dialog that is up is never replaced.
+namespace eval ::vchat {
+    variable asks_poll_after ""
+    variable asks_inflight 0
+}
+
+# Start the 5 s poll (idempotent). Called when a session opens; the poll
+# itself does nothing while unattached, and detach_clear stops it.
+proc ::vchat::_asks_poll_start {} {
+    variable asks_poll_after
+    if {$asks_poll_after ne ""} { return }
+    set asks_poll_after [after 5000 ::vchat::_asks_poll_tick]
+}
+
+proc ::vchat::_asks_poll_stop {} {
+    variable asks_poll_after
+    variable asks_inflight
+    if {$asks_poll_after ne ""} {
+        catch { after cancel $asks_poll_after }
+        set asks_poll_after ""
+    }
+    set asks_inflight 0
+}
+
+# One tick: fetch /api/asks if attached and nothing is in flight, then
+# re-arm. A fetch whose reply never came (a re-attach drops stale replies)
+# must not block every later poll: in flight means started < 15 s ago.
+proc ::vchat::_asks_poll_tick {} {
+    variable asks_poll_after
+    variable asks_inflight
+    set asks_poll_after ""
+    if {[catch { ::vapi::unattached } u] || $u} {
+        # Unattached: do not poll, but keep the timer so a re-attach resumes.
+        set asks_poll_after [after 5000 ::vchat::_asks_poll_tick]
+        return
+    }
+    if {$asks_inflight && [clock seconds] - $asks_inflight < 15} {
+        set asks_poll_after [after 5000 ::vchat::_asks_poll_tick]
+        return
+    }
+    set asks_inflight [clock seconds]
+    if {[catch {
+        ::vapi::get_json_async "/api/asks" \
+            [list ::vchat::_asks_polled [_ask_on_screen]]
+    } err]} {
+        set asks_inflight 0
+    }
+    set asks_poll_after [after 5000 ::vchat::_asks_poll_tick]
+}
+
+# The poll's reply. `shown` is the dialog on screen when the request went
+# out; if it changed while the reply was in flight, a live ask/resolved is
+# fresher and the reply is dropped (the _redraw_asks snapshot guard).
+proc ::vchat::_asks_polled {shown ok val} {
+    variable asks_inflight
+    set asks_inflight 0
+    if {!$ok} { return }
+    if {[catch { ::vapi::unattached } u] || $u} { return }
+    set cur [_ask_on_screen]
+    if {$cur ne $shown} { return }
+    set asks {}
+    catch { set asks [dict get $val asks] }
+    # Mark the sidebar with every session that has an open ask; the mark
+    # goes when the ask is answered (the next poll lists it no more).
+    set sids {}
+    foreach a $asks {
+        set asid ""
+        catch { set asid [dict get $a session_id] }
+        if {$asid ne "" && [lsearch -exact $sids $asid] < 0} { lappend sids $asid }
+    }
+    catch { ::vsidebar::mark_asks $sids }
+    # A dialog up is NEVER replaced: ::vask::show destroys the current one,
+    # and the next ask appears on the poll after this one is answered.
+    if {$cur ne ""} {
+        # Close it only if its ask is no longer listed (answered on
+        # Telegram / the phone, or withdrawn) — the way _redraw_asks does.
+        set still 0
+        foreach a $asks {
+            set aid ""
+            catch { set aid [dict get $a id] }
+            if {$aid eq $cur} { set still 1; break }
+        }
+        if {!$still} {
+            catch { ::vask::resolved [dict create id $cur] }
+        }
+        return
+    }
+    # No dialog up: show the first open ask from ANY session. ::vask::show
+    # labels the session and offers "go to session" when it is not the one
+    # on screen.
+    foreach a $asks {
+        catch { ::vask::show $a }
+        return
+    }
+}
+
 # Name the window after the session it is showing.
 #
 # USER: "need window title set to actual session name not session id".
@@ -2197,6 +2324,9 @@ proc ::vchat::_open_session_tail {sid {how ""}} {
         ::vapi::get_json_async "/api/asks" \
             [list ::vchat::_redraw_asks $sid [_ask_on_screen]]
     } _asks_async_err
+    # And keep surfacing approvals from EVERY session while attached, not
+    # only this one (the poll above is a single recovery on open).
+    catch { ::vchat::_asks_poll_start }
     # Empty session: a small welcome so the chat pane is never a void.
     # It used to name keys ("Ctrl-K for the command palette … F1 for
     # help"), which a phone has not got. Now it holds the ⋮ button

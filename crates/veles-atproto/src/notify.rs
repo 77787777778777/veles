@@ -98,14 +98,18 @@ pub fn notification_to_notice(n: &serde_json::Value, bot_did: &str) -> Option<No
 
 /// Run the notification poll forever, on `period`. Returns on shutdown.
 /// `notices`, when given, receives every unread notification the trigger
-/// engine binds ([`Notice`]).
+/// engine binds ([`Notice`]). `host`, when given, forwards a
+/// `session_refused` alert to core (T4 §4.5).
+#[allow(clippy::too_many_arguments)]
 pub async fn run_notification_poll(
     client: PdsClient,
+    net: crate::network::Network,
     bot_did: String,
     handle: FilterHandle,
     period: std::time::Duration,
     mut shutdown: tokio::sync::watch::Receiver<bool>,
     notices: Option<tokio::sync::mpsc::UnboundedSender<Notice>>,
+    host: Option<veles_plugin_sdk::Host>,
 ) -> Result<()> {
     tracing::info!(
         "atproto notification poll: every {}s on our own PDS",
@@ -118,7 +122,7 @@ pub async fn run_notification_poll(
         if *shutdown.borrow() {
             return Ok(());
         }
-        match poll_once(&client, &bot_did, &handle, notices.as_ref()).await {
+        match poll_once(&client, net, &bot_did, &handle, notices.as_ref()).await {
             Ok(()) if failing => {
                 failing = false;
                 tracing::info!("atproto notification poll: working again");
@@ -131,8 +135,14 @@ pub async fn run_notification_poll(
                     "atproto notification poll: {e:#} (said once; retrying every {}s)",
                     period.as_secs()
                 );
+                // T4 §4.5: a session that could not recover after refresh
+                // is an event B's autonomy subscribes to (delve.alert).
+                crate::adapter::alert_session_refused(host.as_ref(), &e).await;
             }
-            Err(e) => tracing::debug!("atproto notification poll: {e:#}"),
+            Err(e) => {
+                tracing::debug!("atproto notification poll: {e:#}");
+                crate::adapter::alert_session_refused(host.as_ref(), &e).await;
+            }
         }
         tokio::select! {
             _ = tokio::time::sleep(period) => {}
@@ -149,6 +159,7 @@ pub async fn run_notification_poll(
 /// advance the seen mark to that timestamp.
 async fn poll_once(
     client: &PdsClient,
+    net: crate::network::Network,
     bot_did: &str,
     handle: &FilterHandle,
     notices: Option<&tokio::sync::mpsc::UnboundedSender<Notice>>,
@@ -160,7 +171,7 @@ async fn poll_once(
     }
     let mut notifs = Vec::new();
     for reasons in lists {
-        let out = client.list_notifications(reasons, 50).await?;
+        let out = client.list_notifications(net, reasons, 50).await?;
         let Some(page) = out.get("notifications").and_then(|n| n.as_array()) else {
             return Ok(());
         };
@@ -179,7 +190,7 @@ async fn poll_once(
         if reason != "mention" && reason != "reply" {
             continue;
         }
-        if let Some(ev) = notification_to_event(n, bot_did) {
+        if let Some(ev) = notification_to_event(net, n, bot_did) {
             handle.publish(ev);
             emitted += 1;
         }
@@ -190,17 +201,21 @@ async fn poll_once(
     // Advance the mark to the pre-list timestamp regardless of whether we
     // emitted: a notification we deliberately skip (a reason we don't
     // handle, a non-post) should not be re-read forever.
-    client.update_seen(&seen_at).await?;
+    client.update_seen(net, &seen_at).await?;
     Ok(())
 }
 
 /// Map one notification to a MatchedEvent, through the mention-gate.
 /// None = not a gated post (a reason we skip, a non-post record, a post
 /// not addressed to the bot).
-pub fn notification_to_event(n: &serde_json::Value, bot_did: &str) -> Option<MatchedEvent> {
+pub fn notification_to_event(
+    net: crate::network::Network,
+    n: &serde_json::Value,
+    bot_did: &str,
+) -> Option<MatchedEvent> {
     let uri = n.get("uri").and_then(|u| u.as_str())?;
     let (repo, collection, rkey) = crate::post::parse_at_uri(uri).ok()?;
-    if collection != "app.bsky.feed.post" {
+    if !net.is_post_collection(&collection) {
         return None;
     }
     let record = n.get("record").cloned().unwrap_or(serde_json::Value::Null);
@@ -214,7 +229,9 @@ pub fn notification_to_event(n: &serde_json::Value, bot_did: &str) -> Option<Mat
         .unwrap_or(&repo)
         .to_string();
     // The bot's own posts are never its turns (see `gate_bot_post`).
-    if crate::event::gate_bot_post(bot_did, &author_did, &record) != crate::event::Gate::Addressed {
+    if crate::event::gate_bot_post(net, bot_did, &author_did, &record)
+        != crate::event::Gate::Addressed
+    {
         return None;
     }
     let author_handle = n
@@ -239,6 +256,7 @@ pub fn notification_to_event(n: &serde_json::Value, bot_did: &str) -> Option<Mat
     };
     Some(MatchedEvent {
         lane: Lane::Notification,
+        net,
         key: crate::event::event_key(&commit_ev),
         thread: crate::event::thread_key(&commit_ev),
         author_did,
@@ -262,9 +280,11 @@ fn iso_now() -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::network::Network;
     use serde_json::json;
 
     const BOT: &str = "did:plc:bot";
+    const B: Network = Network::BLUESKY;
 
     fn notif(reason: &str, read: bool, mention_did: &str) -> serde_json::Value {
         json!({
@@ -282,7 +302,7 @@ mod tests {
 
     #[test]
     fn an_unread_mention_notification_becomes_an_event() {
-        let ev = notification_to_event(&notif("mention", false, BOT), BOT).unwrap();
+        let ev = notification_to_event(B, &notif("mention", false, BOT), BOT).unwrap();
         assert_eq!(ev.lane, Lane::Notification);
         assert_eq!(ev.author_did, "did:plc:alice");
         assert_eq!(ev.author_handle.as_deref(), Some("alice.bsky.social"));
@@ -297,12 +317,12 @@ mod tests {
         let mut n = notif("reply", false, BOT);
         n["author"] = json!({ "did": BOT, "handle": "bot.example" });
         n["uri"] = json!(format!("at://{BOT}/app.bsky.feed.post/rk2"));
-        assert!(notification_to_event(&n, BOT).is_none());
+        assert!(notification_to_event(B, &n, BOT).is_none());
     }
 
     #[test]
     fn a_notification_for_someone_elses_mention_is_dropped() {
-        assert!(notification_to_event(&notif("mention", false, "did:plc:other"), BOT).is_none());
+        assert!(notification_to_event(B, &notif("mention", false, "did:plc:other"), BOT).is_none());
     }
 
     #[test]
@@ -398,7 +418,9 @@ mod tests {
         let (filter, handle) = crate::filter::Filter::new(8);
         let mut turns = filter.subscribe();
         let (tx, mut rx) = tokio::sync::mpsc::unbounded_channel();
-        poll_once(&client, BOT, &handle, Some(&tx)).await.unwrap();
+        poll_once(&client, B, BOT, &handle, Some(&tx))
+            .await
+            .unwrap();
         let mut events = Vec::new();
         while let Ok(n) = rx.try_recv() {
             events.push(n.event);
@@ -411,7 +433,7 @@ mod tests {
 
         // With no trigger engine listening, only the turn reasons are read.
         asked.lock().unwrap().clear();
-        poll_once(&client, BOT, &handle, None).await.unwrap();
+        poll_once(&client, B, BOT, &handle, None).await.unwrap();
         assert_eq!(*asked.lock().unwrap(), [["mention", "reply"]]);
     }
 
@@ -419,6 +441,6 @@ mod tests {
     fn a_non_post_notification_is_dropped() {
         let n = json!({ "uri":"at://did:plc:a/app.bsky.feed.like/k", "cid":"c",
             "author":{"did":"did:plc:a"}, "reason":"like", "isRead":false, "record":{} });
-        assert!(notification_to_event(&n, BOT).is_none());
+        assert!(notification_to_event(B, &n, BOT).is_none());
     }
 }

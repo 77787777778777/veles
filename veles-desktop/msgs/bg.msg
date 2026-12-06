@@ -58,6 +58,7 @@ package require msgcat
 ::msgcat::mcset bg {%1$s is set to something this box cannot edit (%2$s)} {%1$s е зададено на нещо, което тази машина не може да редактира (%2$s)}
 ::msgcat::mcset bg {%1$s is unreachable: %2$s} {%1$s е недостъпен: %2$s}
 ::msgcat::mcset bg {%1$s is up, but its node binding is wrong: %2$s} {%1$s работи, но връзката му с възел е грешна: %2$s}
+::msgcat::mcset bg {%1$s left this hour · %2$s left today · reactions: %3$s left this hour} {%1$s остават за този час · %2$s остават за днес · реакции: %3$s остават за този час}
 ::msgcat::mcset bg {%1$s not compared: %2$s} {%1$s не е сравнено: %2$s}
 ::msgcat::mcset bg {%1$s of %2$s characters} {%1$s от %2$s символа}
 ::msgcat::mcset bg {%1$s of %2$s sessions} {%1$s от %2$s сесии}
@@ -365,6 +366,7 @@ package require msgcat
 ::msgcat::mcset bg {Delete trigger %s?} {Да се изтрие тригър %s?}
 ::msgcat::mcset bg {Delete user} {Изтриване на потребител}
 ::msgcat::mcset bg {Delete workspace?} {Да се изтрие работното пространство?}
+::msgcat::mcset bg Delvetown Delvetown
 ::msgcat::mcset bg Deop {Отнеми op}
 ::msgcat::mcset bg {Deployment consistency unknown: %s node(s) could not be compared.} {Съгласуваността на разгръщането е неизвестна: %s възел(а) не можаха да бъдат сравнени.}
 ::msgcat::mcset bg {Deployment consistency: not checked yet (Drift… compares every node).} {Съгласуваност на разгръщането: още не е проверена (Разминаване… сравнява всеки възел).}
@@ -703,6 +705,7 @@ package require msgcat
 ::msgcat::mcset bg Paste Постави
 ::msgcat::mcset bg {Paste the API key below: it goes into the encrypted vault on the gateway's machine, never into config.toml, and the agent can use it without ever seeing it.} {Поставете API ключа по-долу: той отива в шифрования трезор на машината на шлюза, никога в config.toml, и агентът може да го ползва, без никога да го види.}
 ::msgcat::mcset bg {Paste the code instead} {Поставете кода вместо това}
+::msgcat::mcset bg {Pause Town} {Пауза на Town}
 ::msgcat::mcset bg {Pause scheduler} {Пауза на планировчика}
 ::msgcat::mcset bg {Peek (C-c C-p)} {Надникване (C-c C-p)}
 ::msgcat::mcset bg {Peek definition} {Надникни в дефиницията}
@@ -713,6 +716,7 @@ package require msgcat
 ::msgcat::mcset bg {Phones made by %s also stop apps on their own. In veles' app settings, let it start by itself and run in the background.} {Телефоните на %s също спират приложения сами. В настройките на приложението veles му разрешете да се стартира само и да работи във фонов режим.}
 ::msgcat::mcset bg {Pin / unpin} {Закачи / откачи}
 ::msgcat::mcset bg {Pin to home screen} {Закачи на началния екран}
+::msgcat::mcset bg Platforms Платформи
 ::msgcat::mcset bg {Plugin author guide} {Ръководство за автори на добавки}
 ::msgcat::mcset bg {Plugin history} {История на добавката}
 ::msgcat::mcset bg Plugins Добавки
@@ -811,6 +815,7 @@ package require msgcat
 ::msgcat::mcset bg {Restore selected} {Възстанови избраното}
 ::msgcat::mcset bg {Restore this commit} {Възстанови този commit}
 ::msgcat::mcset bg {Restore this revision} {Възстанови тази версия}
+::msgcat::mcset bg {Resume Town} {Възобнови Town}
 ::msgcat::mcset bg {Resume scheduler} {Поднови планировчика}
 ::msgcat::mcset bg {Resume unfinished operation} {Продължаване на незавършена операция}
 ::msgcat::mcset bg Revert Отмени
@@ -1002,7 +1007,7 @@ package require msgcat
 ::msgcat::mcset bg {The editor opens gateway files, including remote instances, and runs the language server for the file's language on the gateway: typescript-language-server (TypeScript and JavaScript), rust-analyzer (a Rust plugin crate or module), clangd (C), racket-langserver, a Common Lisp server, and tcl-lsp for Tcl where the gateway has it (the Linux packages of veles ship it). Hover, go to definition, completion and live diagnostics work for every language the gateway has a server for; when it has none, the editor says which program to install there and keeps syntax highlighting. Check runs the matching checker on the gateway: tsc --noEmit, node --check, cargo check, clang -fsyntax-only, the Racket and Lisp readers, and for Tcl the engine's own tclsh (a completeness check, or tcl-lsp's lint where installed). Save, reload in Manage extensions, and test the extension without publishing local state.} {Редакторът отваря файлове на gateway-а, включително отдалечени инстанси, и пуска на gateway-а езиковия сървър за езика на файла: typescript-language-server (TypeScript и JavaScript), rust-analyzer (Rust крейт за добавка или модул), clangd (C), racket-langserver, сървър за Common Lisp и tcl-lsp за Tcl, където gateway-ът го има (Linux пакетите на veles го включват). Hover, отиване до дефиниция, довършване и диагностика на живо работят за всеки език, за който gateway-ът има сървър; когато няма, редакторът казва коя програма да се инсталира там и запазва оцветяването на синтаксиса. Проверка пуска съответния проверяващ на gateway-а: tsc --noEmit, node --check, cargo check, clang -fsyntax-only, четците за Racket и Lisp, а за Tcl — собствения tclsh на машината (проверка за цялост или lint на tcl-lsp, където е инсталиран). Запазете, презаредете в Управление на разширения и тествайте разширението, без да публикувате локалното състояние.}
 ::msgcat::mcset bg {The first handoff prepares secrets, the pinned image and runtime files but does not start the PDS. Back up the KEK and PLC rotation key offline, then make a newly reviewed request with backup acknowledgement to set up HTTP-01 TLS and activation. DNS records must point directly to this host; no CDN proxy or DNS changes are made by veles.} {Първото предаване подготвя тайните, фиксирания образ и файловете за средата, но не стартира PDS. Направете офлайн резервно копие на KEK и на ключа за ротация на PLC, след което създайте нова прегледана заявка с потвърждение за резервното копие, за да се настроят HTTP-01 TLS и активирането. DNS записите трябва да сочат директно към този хост; veles не настройва CDN прокси и не променя DNS.}
 ::msgcat::mcset bg {The fleet is NOT consistent: %s node(s) differ.} {Флотът НЕ е съгласуван: %s възел(а) се различават.}
-::msgcat::mcset bg {The fleet is consistent: %s node(s) run the same release and commit.} {Флотът е съгласуван: %s възел(а) работят със същото издание и същия комит.}
+::msgcat::mcset bg {The fleet is consistent: %s node(s) run the same release version.} {Флотата е консистентна: %s възел(а) изпълняват същата версия на изданието.}
 ::msgcat::mcset bg {The form changed since the extension was generated. Generate again, or preview the plain scaffold.} {Формулярът се промени, откакто разширението беше генерирано. Генерирайте отново или прегледайте обикновения скелет.}
 ::msgcat::mcset bg {The gateway did not receive the purpose as written. Nothing was created.} {Gateway-ът не получи предназначението както е написано. Нищо не беше създадено.}
 ::msgcat::mcset bg {The gateway does not serve the extension guides (it is older than 0.2.2), and this desktop has no copy of them.} {Gateway-ът не предоставя ръководствата за разширения (по-стар е от 0.2.2), а този десктоп няма тяхно копие.}
@@ -1062,6 +1067,9 @@ package require msgcat
 ::msgcat::mcset bg {Topic for %s} {Тема за %s}
 ::msgcat::mcset bg {Touch and hold a session, or anything else that has a menu, to open the menu. A tap outside it, or Back, closes it.} {Докоснете и задръжте сесия или нещо друго, което има меню, за да отворите менюто. Докосване извън него или Назад го затваря.}
 ::msgcat::mcset bg {Touch and hold a word to select it. When you lift your finger, its menu opens, with Copy at the top.} {Докоснете и задръжте дума, за да я изберете. Когато вдигнете пръста си, се отваря менюто ѝ, с Копирай най-отгоре.}
+::msgcat::mcset bg {Town paused} {Town е на пауза}
+::msgcat::mcset bg {Town resumed} {Town е възобновен}
+::msgcat::mcset bg {Town writes} {Town пише}
 ::msgcat::mcset bg Translate Преведи
 ::msgcat::mcset bg {Translate selection} {Преведи маркираното}
 ::msgcat::mcset bg Translating… Превеждане…
@@ -1149,11 +1157,13 @@ package require msgcat
 ::msgcat::mcset bg {a keyboard} клавиатура
 ::msgcat::mcset bg {a plugin} плъгин
 ::msgcat::mcset bg {a server} сървър
+::msgcat::mcset bg {a surface's default route (owner)} {route по подразбиране за повърхност (собственик)}
 ::msgcat::mcset bg {a trigger needs a name} {тригерът изисква име}
 ::msgcat::mcset bg {a turn finished in another session} {turn приключи в друга сесия}
 ::msgcat::mcset bg {a turn is running — /cancel first} {върви turn — първо /cancel}
 ::msgcat::mcset bg {a turn is running — /queue parks text, /steer redirects it} {върви turn — /queue паркира текста, /steer го пренасочва}
 ::msgcat::mcset bg {abort / cancel (emacs law)} {прекъсни / отказ (emacs закон)}
+::msgcat::mcset bg absent липсва
 ::msgcat::mcset bg {acl not configured (legacy mode)} {acl не е конфигуриран (legacy режим)}
 ::msgcat::mcset bg {acl: %s → %s%s} {acl: %s → %s%s}
 ::msgcat::mcset bg {acl: grant failed: %s} {acl: грешка при предоставяне: %s}
@@ -1220,6 +1230,7 @@ package require msgcat
 ::msgcat::mcset bg {attached to %s} {прикачен към %s}
 ::msgcat::mcset bg {attached to child session %1$s} {прикачен към дъщерна сесия %1$s}
 ::msgcat::mcset bg automatic автоматично
+::msgcat::mcset bg autonomy автономия
 ::msgcat::mcset bg {aux model} {aux модел}
 ::msgcat::mcset bg {aux provider} {aux доставчик}
 ::msgcat::mcset bg available налично
@@ -1454,6 +1465,7 @@ package require msgcat
 ::msgcat::mcset bg failover_next_route {  следващият маршрут би бил: %{provider} (%{model})}
 ::msgcat::mcset bg failover_no_more_routes {  няма настроени други маршрути}
 ::msgcat::mcset bg failover_what_next {какво да направя?}
+::msgcat::mcset bg fallback {резервен маршрут}
 ::msgcat::mcset bg {fetch from %s} {да изтегля от %s}
 ::msgcat::mcset bg {field: %s} {поле: %s}
 ::msgcat::mcset bg file файл
@@ -1561,6 +1573,7 @@ package require msgcat
 ::msgcat::mcset bg {join rollback on %s failed: %s} {отмяната на присъединяването към %s се провали: %s}
 ::msgcat::mcset bg {join someone's session: what you write goes there and runs with your rights} {присъединяване към чужда сесия: написаното от вас отива там и се изпълнява с вашите права}
 ::msgcat::mcset bg {join: attach to %s failed; previous view kept} {присъединяване: прикачването към %s се провали; предишният изглед е запазен}
+::msgcat::mcset bg joined присъединен
 ::msgcat::mcset bg {joined %s on %s with owner rights; /leave returns to %s/%s} {присъединихте се към %s на %s с права на собственик; /leave връща към %s/%s}
 ::msgcat::mcset bg {jump to the latest output and keep following} {скочи до последния изход и продължи да следваш}
 ::msgcat::mcset bg {jump to transcript} {скочи към преписа}
@@ -1606,6 +1619,7 @@ package require msgcat
 ::msgcat::mcset bg {list skills} {списък на уменията}
 ::msgcat::mcset bg {list tools} {списък на инструментите}
 ::msgcat::mcset bg {listed here only; [notify] fleet_alerts is off} {само са изброени тук; [notify] fleet_alerts е изключено}
+::msgcat::mcset bg live активен
 ::msgcat::mcset bg {live patching ARMED} {live patching ВКЛЮЧЕН}
 ::msgcat::mcset bg {live patching ARMED — an agent can now redefine procs in this window} {live patching ВКЛЮЧЕН — агент вече може да предефинира proc в този прозорец}
 ::msgcat::mcset bg {live patching disarmed} {live patching изключен}
@@ -1634,6 +1648,7 @@ package require msgcat
 ::msgcat::mcset bg {mechanism %1$s failed: %2$s} {механизмът %1$s се провали: %2$s}
 ::msgcat::mcset bg {mechanisms failed: %s} {зареждането на механизмите не успя: %s}
 ::msgcat::mcset bg {mechanisms unreachable: %s} {механизмите са недостъпни: %s}
+::msgcat::mcset bg membership членство
 ::msgcat::mcset bg {memory entries} {записи в паметта}
 ::msgcat::mcset bg {memory files} {файлове в паметта}
 ::msgcat::mcset bg {memory stats} {статистика на паметта}
@@ -1679,6 +1694,7 @@ package require msgcat
 ::msgcat::mcset bg {next buffer} {следващ буфер}
 ::msgcat::mcset bg {next match} {следващо съвпадение}
 ::msgcat::mcset bg {next session} {следваща сесия}
+::msgcat::mcset bg {next wake} {следващо събуждане}
 ::msgcat::mcset bg {no IRC buffer selected} {не е избран IRC буфер}
 ::msgcat::mcset bg {no MCP servers configured — Add server… writes one into config.toml} {няма конфигурирани MCP сървъри — Add server… записва един в config.toml}
 ::msgcat::mcset bg {no URLs in this buffer} {няма URL адреси в този буфер}
@@ -1720,7 +1736,9 @@ package require msgcat
 ::msgcat::mcset bg {no plugins yet — New… scaffolds one} {още няма плъгини — New… създава един}
 ::msgcat::mcset bg {no program to open URLs} {няма програма за отваряне на URL адреси}
 ::msgcat::mcset bg {no provider is configured — add a [[custom_providers]] entry and set the [model] pair before running a turn} {няма конфигуриран доставчик — добавете запис в [[custom_providers]] и задайте двойката [model], преди да пуснете ход}
+::msgcat::mcset bg {no reading} {няма отчитане}
 ::msgcat::mcset bg {no reading yet — press Refresh} {още няма прочетено — натисни Refresh}
+::msgcat::mcset bg {no reading — staying on the base route} {няма отчитане — остава на основния маршрут}
 ::msgcat::mcset bg {no sample available} {няма налична проба}
 ::msgcat::mcset bg {no search bar on this surface} {няма лента за търсене на този интерфейс}
 ::msgcat::mcset bg {no session matching %s} {няма сесия, съвпадаща с %s}
@@ -1762,9 +1780,12 @@ package require msgcat
 ::msgcat::mcset bg {not allowlisted} {не е в списъка с разрешени}
 ::msgcat::mcset bg {not attached} {не е прикачен}
 ::msgcat::mcset bg {not attached to a gateway} {не е прикачен към gateway}
+::msgcat::mcset bg {not available} недостъпно
+::msgcat::mcset bg {not available — %s} {недостъпно — %s}
 ::msgcat::mcset bg {not configured} {не е конфигурирано}
 ::msgcat::mcset bg {not ignoring %s} {не се игнорира %s}
 ::msgcat::mcset bg {not installed} {не е инсталирано}
+::msgcat::mcset bg {not joined} {не е присъединен}
 ::msgcat::mcset bg {not reported} {не е отчетено}
 ::msgcat::mcset bg {not running} {не работи}
 ::msgcat::mcset bg {not saved: drafting the change as an extension} {не е запазено: промяната се оформя като разширение}
@@ -1833,6 +1854,7 @@ package require msgcat
 ::msgcat::mcset bg {patches reloaded} {patches презаредени}
 ::msgcat::mcset bg patches.tcl patches.tcl
 ::msgcat::mcset bg {path, e.g. reference/topic.md} {път, напр. reference/topic.md}
+::msgcat::mcset bg paused {на пауза}
 ::msgcat::mcset bg {peek the definition} {надникни в дефиницията}
 ::msgcat::mcset bg {pick a binding scheme (↑↓ Enter · Esc)} {избери схема за клавиши (↑↓ Enter · Esc)}
 ::msgcat::mcset bg {pick a language (↑↓ Enter · Esc) · ◆ active · ★ default · ⇄ swap target} {избери език (↑↓ Enter · Esc) · ◆ активен · ★ стандартен · ⇄ цел за размяна}
@@ -1867,6 +1889,7 @@ package require msgcat
 ::msgcat::mcset bg {previous command was not a yank} {предишната команда не беше yank}
 ::msgcat::mcset bg {previous match} {предишно съвпадение}
 ::msgcat::mcset bg {previous session} {предишна сесия}
+::msgcat::mcset bg {principal pair} {двойка принципал}
 ::msgcat::mcset bg {probing %s…} {проверка на %s…}
 ::msgcat::mcset bg {proc body} {тяло на proc}
 ::msgcat::mcset bg {profile unavailable: %s} {профилът е недостъпен: %s}
@@ -1884,6 +1907,8 @@ package require msgcat
 ::msgcat::mcset bg {queue failed: %{e}} {опашката не успя: %{e}}
 ::msgcat::mcset bg {queued #%{seq} — runs when this turn ends (/queue to see or cancel)} {на опашка #%{seq} — тръгва, когато този ход приключи (/queue за преглед или отмяна)}
 ::msgcat::mcset bg quit изход
+::msgcat::mcset bg quota квота
+::msgcat::mcset bg {re-read the platform rows} {препрочитане на редовете на платформите}
 ::msgcat::mcset bg {re-source every plugin} {презареди всички плъгини}
 ::msgcat::mcset bg {re-sync the slopdrop state mirror} {пресинхронизирай state mirror-а на slopdrop}
 ::msgcat::mcset bg {read and set the clipboard} {да чете и задава клипборда}
@@ -1929,6 +1954,8 @@ package require msgcat
 ::msgcat::mcset bg {repaired desktop state — %s} {поправено състояние на desktop — %s}
 ::msgcat::mcset bg {research freely, change nothing · /plan show|tasks|status [session]} {проучвай свободно, не променяй нищо · /plan show|tasks|status [session]}
 ::msgcat::mcset bg {resend the last prompt} {изпрати отново последната подкана}
+::msgcat::mcset bg resets {нулира се}
+::msgcat::mcset bg {restart the Town's turns and writes (owner)} {рестартира ходовете и публикациите на Town (собственик)}
 ::msgcat::mcset bg {restore a checkpoint} {възстанови контролна точка}
 ::msgcat::mcset bg {restore failed: %s} {възстановяването не успя: %s}
 ::msgcat::mcset bg {restored %s window(s)} {възстановени %s прозорец(а)}
@@ -1947,6 +1974,7 @@ package require msgcat
 ::msgcat::mcset bg {roles and capabilities explained} {обяснение за ролите и възможностите}
 ::msgcat::mcset bg {roll back one revision} {върни една версия назад}
 ::msgcat::mcset bg {rolled back to %s} {върнато до %s}
+::msgcat::mcset bg route маршрут
 ::msgcat::mcset bg {route removed — Save globally to keep it} {маршрутът е премахнат — запиши глобално, за да го запазиш}
 ::msgcat::mcset bg {routes NEW sessions start on; /model is this session only} {маршрути, с които започват НОВИТЕ сесии; /model е само за тази сесия}
 ::msgcat::mcset bg {run a command as a background shell} {пусни команда като фонов шел}
@@ -2069,6 +2097,7 @@ package require msgcat
 ::msgcat::mcset bg {steer queued: %s} {steer на опашка: %s}
 ::msgcat::mcset bg {steer queued: '%{msg}' — will inject after the next tool call} {steer на опашка: '%{msg}' — ще се вмъкне след следващото извикване на инструмент}
 ::msgcat::mcset bg {stop requested…} {поискано спиране…}
+::msgcat::mcset bg {stop the Town's turns and writes (owner)} {спира ходовете и публикациите на Town (собственик)}
 ::msgcat::mcset bg {stop the running turn} {спри текущия ход}
 ::msgcat::mcset bg {stop the turn} {спри хода}
 ::msgcat::mcset bg {stop writing into the session you joined} {спиране на писането в сесията, към която сте се присъединили}
@@ -2115,6 +2144,7 @@ package require msgcat
 ::msgcat::mcset bg {the TODO list (same as /tasks)} {списъкът TODO (същото като /tasks)}
 ::msgcat::mcset bg {the TODO list (same as /todos)} {списъкът TODO (същото като /todos)}
 ::msgcat::mcset bg {the TUI has no '%{other}' pane — /help lists what it does have} {TUI няма панел '%{other}' — /help изброява какво има}
+::msgcat::mcset bg {the Town's surface route (owner)} {маршрутът на повърхността на Town (собственик)}
 ::msgcat::mcset bg {the agent's task list and plan} {списъкът със задачи и планът на агента}
 ::msgcat::mcset bg {the agent's todo list and its plan} {списъкът todo на агента и неговият план}
 ::msgcat::mcset bg {the answers changed, so that is a fresh preview — press “Write it” again to write it} {отговорите са променени, така че това е нов преглед — натисни „Запиши го“ отново, за да запишеш}
@@ -2208,6 +2238,7 @@ package require msgcat
 ::msgcat::mcset bg {unknown theme '%{name}'} {непозната тема '%{name}'}
 ::msgcat::mcset bg {unknown theme '%{rest}' · /themes to list} {непозната тема '%{rest}' · /themes за списък}
 ::msgcat::mcset bg {unloaded %1$s (%2$s kept)} {разтоварени %1$s (%2$s запазени)}
+::msgcat::mcset bg {unreachable — is the gateway up?} {недостъпен — работи ли gateway-ът?}
 ::msgcat::mcset bg {unreachable: %s} {недостижимо: %s}
 ::msgcat::mcset bg {upstream plan credits and windows — /usage is the local ledger} {кредити и прозорци на плана при доставчика — /usage е локалният регистър}
 ::msgcat::mcset bg {upstream plan quota} {квота на upstream плана}
@@ -2249,6 +2280,7 @@ package require msgcat
 ::msgcat::mcset bg {wait (seconds)} {пауза (секунди)}
 ::msgcat::mcset bg {waiting for first poll…} {чакам първото запитване…}
 ::msgcat::mcset bg {wake session} {събуди сесия}
+::msgcat::mcset bg {wakes today} {събуждания днес}
 ::msgcat::mcset bg {warn after N identical calls} {предупреди след N еднакви повиквания}
 ::msgcat::mcset bg what какво
 ::msgcat::mcset bg {what promote would do, in the engine's words} {какво би направил promote, по думите на engine-а}

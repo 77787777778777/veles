@@ -2358,6 +2358,58 @@ pub fn builtin_registry(
     r
 }
 
+/// The Town's self-wake registry: EXACTLY the D11 allowlist, RESIDENT.
+///
+/// The rc3 live bug: `run_delve_wake` built `base_registry`, which holds
+/// the builtin tables only — the Town tools are MODULE tools registered
+/// through `register_global_tool`, so the first live wake had no
+/// `delve_read`/`delve_post`/`delve_notes` at all ("Unknown deferred
+/// tool"). `builtin_registry` folds the globals in but at Tier::Deferred,
+/// and `tool_search`/`tool_call` are NOT on the self allowlist — a
+/// deferred Town tool would be undiscoverable AND uninvocable: deadlock.
+/// So this registry is tight (only `SELF_TOOLS` that answer) and every
+/// entry is resident via plain `register`, immune to `[tools] tier`
+/// demotion: the model sees each allowlisted schema directly and calls
+/// it by name. Module tools stay late-bound (`session_tool`) so a reload
+/// reaches the new build; `delve_next_wake` and `web_extract` are the
+/// builtin two. Everything off the allowlist is absent by construction,
+/// not gate-refused — the allowlist in `acl::gate_denial` remains the
+/// second fence.
+pub fn delve_wake_registry(
+    store: Arc<std::sync::Mutex<crate::store::Store>>,
+    session_id: &str,
+) -> ToolRegistry {
+    let mut r = ToolRegistry::new()
+        .for_session(session_id)
+        .with_store(store.clone());
+    // The two BUILTIN allowlisted tools, resident. delve_next_wake's cap
+    // is Chat (the allowlist in gate_denial bounds it to delve:self); the
+    // declaration is process-global and idempotent, same as base_registry.
+    crate::acl::declare_tool_cap("delve_next_wake", crate::acl::Cap::Chat);
+    r.register(Arc::new(crate::delve_wake::NextWakeTool {
+        store: store.clone(),
+        session_id: session_id.to_string(),
+    }));
+    r.register(Arc::new(crate::webtools::WebExtractTool));
+    // The MODULE tools: only names on the D11 allowlist, resident and
+    // late-bound (a reload reaches the new build). Everything else the
+    // module registered stays out — a tight list, not a gate-refused
+    // superset.
+    for (t, owner) in extra_tools().values_with_owners() {
+        if crate::delve_self::SELF_TOOLS.contains(&t.name()) {
+            r.register(session_tool(t, owner, session_id));
+        }
+    }
+    // Train-shaped aliases: the config table overlays the defaults, same
+    // as every other registry. An alias only resolves to a tool that
+    // answers HERE, and the gate classifies on the resolved target, so
+    // this cannot open a door off the allowlist.
+    if let Ok(cfg) = crate::config::load() {
+        r.set_aliases(cfg.tool_aliases);
+    }
+    r
+}
+
 /// Registry for contexts that must NOT manage cron jobs — currently cron
 /// JOB sessions themselves (recursion guard by construction: a scheduled
 /// job gets no `cronjob` tool, so it cannot schedule more jobs; hermes
@@ -2414,6 +2466,19 @@ pub fn base_registry(
     );
     r.register_tiered(
         Arc::new(crate::secret_tools::SecretListTool {
+            session_id: session_id.to_string(),
+        }),
+        Tier::Deferred,
+    );
+    // T5: the Town's own wake setter. Deferred — only the delve:self
+    // principal may call it (the tool checks the caller), so an ordinary
+    // session gains nothing from its schema in the resident prefix.
+    // Its cap is Chat: the allowlist in gate_denial is what actually
+    // bounds it to delve:self.
+    crate::acl::declare_tool_cap("delve_next_wake", crate::acl::Cap::Chat);
+    r.register_tiered(
+        Arc::new(crate::delve_wake::NextWakeTool {
+            store: store.clone(),
             session_id: session_id.to_string(),
         }),
         Tier::Deferred,
@@ -4860,5 +4925,112 @@ mod tests {
         let core: Arc<dyn Tool> = Arc::new(V("core"));
         let held = session_tool(core.clone(), None, "sess-lb");
         assert!(Arc::ptr_eq(&core, &held), "a core tool is held directly");
+    }
+
+    /// The rc3 wake-registry bug: run_delve_wake built base_registry, so
+    /// the Town's MODULE tools (register_global_tool) were absent — the
+    /// first live wake had no delve_read/delve_post/delve_notes, and the
+    /// discovery trio is off the self allowlist, so a deferred Town tool
+    /// would be unreachable too. The wake registry must hold EXACTLY the
+    /// allowlisted names that answer, RESIDENT in the model-facing schema,
+    /// and a stub module tool's call must land through it.
+    #[tokio::test]
+    async fn the_wake_registry_holds_the_allowlisted_tools_resident() {
+        let (_home, _env) = crate::testenv::scratch_home();
+        struct Stub(&'static str);
+        #[async_trait::async_trait]
+        impl Tool for Stub {
+            fn name(&self) -> &str {
+                self.0
+            }
+            fn description(&self) -> &str {
+                "stub Town tool"
+            }
+            fn schema(&self) -> Value {
+                serde_json::json!({"type": "object", "properties": {"action": {"type": "string"}}})
+            }
+            async fn call(&self, args: Value) -> String {
+                format!("stub:{}:{}", self.0, args["action"].as_str().unwrap_or(""))
+            }
+        }
+        // The module tools, registered the way the plugin registers them
+        // (owner-tagged, so teardown purges exactly these).
+        let owner = "module:wake-registry-probe";
+        let prev = crate::lifecycle::thread_owner();
+        crate::lifecycle::set_thread_owner(owner);
+        for n in [
+            "delve_read",
+            "delve_post",
+            "delve_react",
+            "delve_stop_interacting",
+            "delve_notes",
+        ] {
+            register_global_tool(Arc::new(Stub(n)));
+            crate::acl::declare_self_gated(n);
+        }
+        crate::lifecycle::clear_thread_owner_for_test(prev);
+
+        let dir = tempfile::tempdir().unwrap();
+        let store = Arc::new(std::sync::Mutex::new(
+            crate::store::Store::open(&dir.path().join("state.db")).unwrap(),
+        ));
+        let sid = crate::delve_self::TOWN_SESSION;
+        let r = delve_wake_registry(store.clone(), sid);
+
+        // Every allowlisted name that answers is RESIDENT: in names()
+        // (dispatchable) AND in openai_schemas() (the model sees it).
+        let names = r.names();
+        let schema_names: Vec<String> = r
+            .openai_schemas()
+            .iter()
+            .filter_map(|s| s["function"]["name"].as_str().map(str::to_string))
+            .collect();
+        for n in crate::delve_self::SELF_TOOLS {
+            // delve_query is the legacy spelling of delve_read (D11's
+            // list keeps both); only the real name is registered.
+            if *n == "delve_query" {
+                continue;
+            }
+            assert!(names.contains(&n.to_string()), "{n} resident: {names:?}");
+            assert!(
+                schema_names.contains(&n.to_string()),
+                "{n} in the model schema: {schema_names:?}"
+            );
+        }
+        // Nothing off the allowlist is present — not gate-refused, ABSENT.
+        for n in [
+            "terminal",
+            "shell",
+            "cronjob",
+            "delegate_task",
+            "tool_search",
+            "tool_describe",
+            "tool_call",
+            "batch",
+            "config",
+            "clarify",
+        ] {
+            assert!(
+                !names.contains(&n.to_string()),
+                "{n} must be absent: {names:?}"
+            );
+            assert!(
+                !schema_names.contains(&n.to_string()),
+                "{n} must not be in the schema"
+            );
+        }
+        // A stub delve_read call reaches the stub, through dispatch, with
+        // the self principal published (the gate admits the allowlist).
+        crate::acl::set_session_principal(sid, crate::delve_self::self_principal());
+        let out = r
+            .dispatch("delve_read", serde_json::json!({"action": "notifications"}))
+            .await;
+        assert_eq!(
+            out, "stub:delve_read:notifications",
+            "the call lands: {out}"
+        );
+        crate::acl::clear_session_principal(sid);
+        purge_owner_tools(Some(owner));
+        crate::acl::purge_owner_self_gated(Some(owner));
     }
 }

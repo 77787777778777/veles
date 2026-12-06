@@ -2593,6 +2593,10 @@ impl GatewayCore {
                 );
                 agent.set_principal(principal);
             }
+            // T6: a resumed session follows its surface's route table
+            // (which may have changed since the session was born), unless
+            // the owner overrode it by hand. No-op without a table.
+            agent.apply_surface_route(platform);
             Ok(agent)
         }
     }
@@ -7844,6 +7848,82 @@ mod tests {
             .try_recv()
             .expect("shutting the telegram door must not shut IRC's");
         assert!(out.text.contains("veles gateway"), "{}", out.text);
+    }
+
+    /// D6 (owner 2026-12-05): the Town opens to strangers while Bluesky
+    /// stays shut — the TWO doors must agree. The adapter's half is
+    /// `[platforms.atproto.delve] strangers_policy` (veles-atproto
+    /// `admit_for`); THIS half is `[acl.strangers] delve`. A Town stranger
+    /// the adapter admits must resolve as a guest here (a turn), and a
+    /// Bluesky stranger under the same ACL must be dropped at this door.
+    /// `delve = "ignore"` would drop them HERE even after the adapter
+    /// admitted them — the docs say both keys must change together.
+    #[tokio::test]
+    async fn the_town_door_and_the_bluesky_door_are_independent_at_the_gateway() {
+        let town_ctx = veles_core::acl::SenderContext {
+            platform: Some("delve".into()),
+            network: Some("delve".into()),
+            ..Default::default()
+        };
+        // The open-Town ACL. The guard is dropped at the end of this
+        // block: scratch_home's ENV_LOCK is NOT reentrant, so a second
+        // acl_core_with while the first guard lives hangs the binary
+        // (testenv.rs's own warning).
+        {
+            let (core, _rx, _home, _guard) = acl_core_with(
+                "default_role: guest\nstrangers: {delve: guest, atproto: ignore}\n\
+                 owner: [\"atproto:did:plc:op\"]",
+            );
+            // The Town stranger: admitted, a guest (Chat, read-only), a turn.
+            let town = core.resolve(Some("atproto:did:plc:stranger"), &town_ctx);
+            assert_eq!(town.role, veles_core::acl::Role::Guest);
+            assert!(town.has(veles_core::acl::Cap::Chat));
+            assert!(!core.door_shut(&delve_msg("atproto:did:plc:stranger")));
+            // The Bluesky stranger under the SAME ACL: dropped at this door.
+            assert!(core.door_shut(&bsky_msg("atproto:did:plc:stranger")));
+            // The operator is named: in on both, whatever the doors say.
+            assert!(!core.door_shut(&delve_msg("atproto:did:plc:op")));
+            assert!(!core.door_shut(&bsky_msg("atproto:did:plc:op")));
+        }
+        // The inconsistency the docs warn about: delve = "ignore" drops
+        // the Town stranger HERE even when the adapter admitted them.
+        {
+            let (shut, _rx2, _h2, _g2) = acl_core_with(
+                "default_role: guest\nstrangers: {delve: ignore, atproto: ignore}\n\
+                 owner: [\"atproto:did:plc:op\"]",
+            );
+            assert!(
+                shut.door_shut(&delve_msg("atproto:did:plc:stranger")),
+                "both doors must change: the gateway half alone still drops them"
+            );
+        }
+    }
+
+    /// A Town inbound message (the adapter's to_inbound shape: platform
+    /// `delve`, the DID-keyed sender_id, the thread as the chat).
+    fn delve_msg(sender_id: &str) -> InboundMessage {
+        InboundMessage {
+            platform: "delve".into(),
+            sender_ctx: veles_core::acl::SenderContext {
+                platform: Some("delve".into()),
+                network: Some("delve".into()),
+                ..Default::default()
+            },
+            ..acl_msg(Some(sender_id), "hello?")
+        }
+    }
+
+    /// A Bluesky inbound message under the same ACL.
+    fn bsky_msg(sender_id: &str) -> InboundMessage {
+        InboundMessage {
+            platform: "atproto".into(),
+            sender_ctx: veles_core::acl::SenderContext {
+                platform: Some("atproto".into()),
+                network: Some("atproto".into()),
+                ..Default::default()
+            },
+            ..acl_msg(Some(sender_id), "hello?")
+        }
     }
 
     #[tokio::test]

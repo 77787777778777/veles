@@ -61,6 +61,9 @@ default = ["frontend-gateway-http"]
 # Gates the gateway's HTTP servers (A2A, desktop API, the OpenAI proxy).
 frontend-gateway-http = ["veles-core/frontend-gateway-http"]
 
+[build-dependencies]
+blake3 = "1"
+
 [dev-dependencies]
 veles-core = { path = "../veles-core", features = ["test-support"] }
 veles-install = { path = "../veles-install", features = ["test-support"] }

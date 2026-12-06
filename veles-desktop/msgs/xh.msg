@@ -58,6 +58,7 @@ package require msgcat
 ::msgcat::mcset xh {%1$s is set to something this box cannot edit (%2$s)} {%1$s isetelwe kwinto esi sixhobo singenako ukuyihlela (%2$s)}
 ::msgcat::mcset xh {%1$s is unreachable: %2$s} {%1$s ayifikeleleki: %2$s}
 ::msgcat::mcset xh {%1$s is up, but its node binding is wrong: %2$s} {%1$s iyasebenza, kodwa ukudibanisa kwayo nenode akulungile: %2$s}
+::msgcat::mcset xh {%1$s left this hour · %2$s left today · reactions: %3$s left this hour} {kusele %1$s kule yure · kusele %2$s namhlanje · ukuthandwa: kusele %3$s kule yure}
 ::msgcat::mcset xh {%1$s not compared: %2$s} {%1$s ayithelekiswanga: %2$s}
 ::msgcat::mcset xh {%1$s of %2$s characters} {%1$s kwe-%2$s oonobumba}
 ::msgcat::mcset xh {%1$s of %2$s sessions} {%1$s kwezi-%2$s iiseshoni}
@@ -365,6 +366,7 @@ package require msgcat
 ::msgcat::mcset xh {Delete trigger %s?} {Cima isixhokozelo %s?}
 ::msgcat::mcset xh {Delete user} {Cima umsebenzi}
 ::msgcat::mcset xh {Delete workspace?} {Cima indawo yokusebenza?}
+::msgcat::mcset xh Delvetown Delvetown
 ::msgcat::mcset xh Deop {Susa i-op}
 ::msgcat::mcset xh {Deployment consistency unknown: %s node(s) could not be compared.} {Ukwangqinelana kokuthunyelwa akwaziwa: iinode ezi-%s azikwazanga kuthelekiswa.}
 ::msgcat::mcset xh {Deployment consistency: not checked yet (Drift… compares every node).} {Ukwangqinelana kokuthunyelwa: akukahlolwa (Ukwahluka… kuthelekisa yonke inode).}
@@ -703,6 +705,7 @@ package require msgcat
 ::msgcat::mcset xh Paste Ncamathisela
 ::msgcat::mcset xh {Paste the API key below: it goes into the encrypted vault on the gateway's machine, never into config.toml, and the agent can use it without ever seeing it.} {Ncamathisela isitshixo se-API ngezantsi: siya kwisisefo esifihliweyo kumatshini we-gateway, singaze siye kwi-config.toml, kwaye iarhente inokusisebenzisa ingazange isibone.}
 ::msgcat::mcset xh {Paste the code instead} {Endaweni yoko ncamathisela ikhowudi}
+::msgcat::mcset xh {Pause Town} {Misa i-Town}
 ::msgcat::mcset xh {Pause scheduler} {Yekisa ishedyuli}
 ::msgcat::mcset xh {Peek (C-c C-p)} {Peek (C-c C-p)}
 ::msgcat::mcset xh {Peek definition} {Jonga inkcazelo}
@@ -713,6 +716,7 @@ package require msgcat
 ::msgcat::mcset xh {Phones made by %s also stop apps on their own. In veles' app settings, let it start by itself and run in the background.} {Iifowuni ezenziwe ngu-%s nazo zimisa ii-app ngokwazo. Kwiisetingi ze-app ye-veles, yivumele iqale ngokwayo kwaye isebenze ngasemva.}
 ::msgcat::mcset xh {Pin / unpin} {Qhoboshela / khulula}
 ::msgcat::mcset xh {Pin to home screen} {Qhoboshela kwiskrini sasekhaya}
+::msgcat::mcset xh Platforms Iiplatifomu
 ::msgcat::mcset xh {Plugin author guide} {Isikhokelo sombhali weeplagin}
 ::msgcat::mcset xh {Plugin history} {Imbali yeplagin}
 ::msgcat::mcset xh Plugins Iiplagin
@@ -811,6 +815,7 @@ package require msgcat
 ::msgcat::mcset xh {Restore selected} {Buyisela okukhethiweyo}
 ::msgcat::mcset xh {Restore this commit} {Buyisela le commit}
 ::msgcat::mcset xh {Restore this revision} {Buyisela le nguqulelo}
+::msgcat::mcset xh {Resume Town} {Qhubeka ne-Town}
 ::msgcat::mcset xh {Resume scheduler} {Phinda uqalise umcwangcisi}
 ::msgcat::mcset xh {Resume unfinished operation} {Qhubeka nomsebenzi ongagqitywanga}
 ::msgcat::mcset xh Revert {Buyisela umva}
@@ -1002,7 +1007,7 @@ package require msgcat
 ::msgcat::mcset xh {The editor opens gateway files, including remote instances, and runs the language server for the file's language on the gateway: typescript-language-server (TypeScript and JavaScript), rust-analyzer (a Rust plugin crate or module), clangd (C), racket-langserver, a Common Lisp server, and tcl-lsp for Tcl where the gateway has it (the Linux packages of veles ship it). Hover, go to definition, completion and live diagnostics work for every language the gateway has a server for; when it has none, the editor says which program to install there and keeps syntax highlighting. Check runs the matching checker on the gateway: tsc --noEmit, node --check, cargo check, clang -fsyntax-only, the Racket and Lisp readers, and for Tcl the engine's own tclsh (a completeness check, or tcl-lsp's lint where installed). Save, reload in Manage extensions, and test the extension without publishing local state.} {I-editha ivula iifayile ze-gateway, kubandakanywa neeinstansi ezikude, kwaye iqhuba iserver yolwimi yaloo lwimi lwefayile kwi-gateway: typescript-language-server (TypeScript ne-JavaScript), rust-analyzer (i-crate yeplagin ye-Rust okanye imodyuli), clangd (C), racket-langserver, iserver ye-Common Lisp, kunye ne-tcl-lsp ye-Tcl apho i-gateway inayo (iipakethe ze-Linux ze-veles ziyayifaka). Ukubhengeza, ukuya kwinkcazo, ukugqibezela nokuxilonga okuphilayo kuyasebenza kulo lonke ulwimi i-gateway eneserver yalo; xa ingenayo, i-editha ichaza ukuba yeyiphi inkqubo emayifakwe apho kwaye igcina ukuqaqambisa kwe-syntax. I-Check iqhuba isihloli esihambelanayo kwi-gateway: tsc --noEmit, node --check, cargo check, clang -fsyntax-only, i-Racket ne-Lisp readers, kwaye ye-Tcl i-tclsh yomatshini ngokwawo (uhlolo lokuphelela, okanye i-lint ye-tcl-lsp apho ikhoyo). Gcina, layisha kwakhona ku-Lawula ulwandiso, kwaye uvavanye ulwandiso ngaphandle kokupapasha imeko yalapha.}
 ::msgcat::mcset xh {The first handoff prepares secrets, the pinned image and runtime files but does not start the PDS. Back up the KEK and PLC rotation key offline, then make a newly reviewed request with backup acknowledgement to set up HTTP-01 TLS and activation. DNS records must point directly to this host; no CDN proxy or DNS changes are made by veles.} {Udiluliselo lokuqala lungiselela iimfihlo, umfanekiso obotshiweyo neefayile zexesha lokuqhuba, kodwa asiyiqalisi i-PDS. Yenza iikhopya ezigciniweyo zesitshixo se-KEK nesokujikeleza se-PLC ngaphandle kwe-intanethi, emva koko wenze isicelo esijongwe ngokutsha esinokuqinisekisa okwam kokuba ndizenzile iikhopya zokugcina ukuze umise i-TLS ye-HTTP-01 nokuqalisa ukusebenza. Iirekhodi ze-DNS kufuneka zikhombe ngqo kule khompyutha; u-veles akayitshintshi proksi ye-CDN okanye i-DNS.}
 ::msgcat::mcset xh {The fleet is NOT consistent: %s node(s) differ.} {Iflethi AYIHAMBELANI: iinode ezi-%s ziyahluka.}
-::msgcat::mcset xh {The fleet is consistent: %s node(s) run the same release and commit.} {Iflethi iyahambelana: i-node ezi-%s ziqhuba inguqulelo efanayo ne-commit efanayo.}
+::msgcat::mcset xh {The fleet is consistent: %s node(s) run the same release version.} {Iflethi iyavumelana: ii-node ezi-%s zisebenzisa inguqulelo yokukhutshwa efanayo.}
 ::msgcat::mcset xh {The form changed since the extension was generated. Generate again, or preview the plain scaffold.} {Ifom itshintshile ukususela oko ulwandiso lwaveliswa. Velisa kwakhona, okanye bonisa kuqala isakhiwo sokuqala esilula.}
 ::msgcat::mcset xh {The gateway did not receive the purpose as written. Nothing was created.} {I-gateway ayifumananga injongo njengoko ibhaliwe. Akukho nto yenziweyo.}
 ::msgcat::mcset xh {The gateway does not serve the extension guides (it is older than 0.2.2), and this desktop has no copy of them.} {I-gateway ayizibonisi izikhokelo zolwandiso (indala kune-0.2.2), kwaye le dekstop ayinayo ikopi yazo.}
@@ -1062,6 +1067,9 @@ package require msgcat
 ::msgcat::mcset xh {Topic for %s} {Isihloko se %s}
 ::msgcat::mcset xh {Touch and hold a session, or anything else that has a menu, to open the menu. A tap outside it, or Back, closes it.} {Chukumisa uze ubambe iseshoni, okanye nantoni na enye enemenyu, ukuze uvule imenyu. Ukucofa ngaphandle kwayo, okanye Emva, kuyayivala.}
 ::msgcat::mcset xh {Touch and hold a word to select it. When you lift your finger, its menu opens, with Copy at the top.} {Chukumisa uze ubambe igama ukuze ulikhethe. Xa uphakamisa umnwe wakho, imenyu yalo iyavuleka, Khuphela iphezulu.}
+::msgcat::mcset xh {Town paused} {I-Town imisiwe}
+::msgcat::mcset xh {Town resumed} {I-Town iqalisiwe kwakhona}
+::msgcat::mcset xh {Town writes} {I-Town iyabhala}
 ::msgcat::mcset xh Translate Humusha
 ::msgcat::mcset xh {Translate selection} {Humusha okukhethiweyo}
 ::msgcat::mcset xh Translating… Iyahumushwa…
@@ -1149,11 +1157,13 @@ package require msgcat
 ::msgcat::mcset xh {a keyboard} ikhibhodi
 ::msgcat::mcset xh {a plugin} i-plugin
 ::msgcat::mcset xh {a server} iseva
+::msgcat::mcset xh {a surface's default route (owner)} {irothi emiselweyo yomphezulu (umnini)}
 ::msgcat::mcset xh {a trigger needs a name} {itrigger ifuna igama}
 ::msgcat::mcset xh {a turn finished in another session} {Ijiko ligqibile kwesinye iseshoni}
 ::msgcat::mcset xh {a turn is running — /cancel first} {Ijiko liyasebenza — /cancel kuqala}
 ::msgcat::mcset xh {a turn is running — /queue parks text, /steer redirects it} {Ijiko liyasebenza — /queue ligcina umbhalo, /steer liwujikisa}
 ::msgcat::mcset xh {abort / cancel (emacs law)} {Yekisa / rhoxisa (emacs law)}
+::msgcat::mcset xh absent ayikho
 ::msgcat::mcset xh {acl not configured (legacy mode)} {i-acl ayimiselwanga (imodi endala)}
 ::msgcat::mcset xh {acl: %s → %s%s} {acl: %s → %s%s}
 ::msgcat::mcset xh {acl: grant failed: %s} {acl: ukunikezela kusilele: %s}
@@ -1220,6 +1230,7 @@ package require msgcat
 ::msgcat::mcset xh {attached to %s} {iqhotyoshelwe ku %s}
 ::msgcat::mcset xh {attached to child session %1$s} {iqhotyoshelwe kwiseshoni yomntwana %1$s}
 ::msgcat::mcset xh automatic ngokuzenzekelayo
+::msgcat::mcset xh autonomy ukuzimela
 ::msgcat::mcset xh {aux model} {Imodeli ye-aux}
 ::msgcat::mcset xh {aux provider} {umboneleli we-aux}
 ::msgcat::mcset xh available iyafumaneka
@@ -1454,6 +1465,7 @@ package require msgcat
 ::msgcat::mcset xh failover_next_route {  umendo olandelayo ungaba: %{provider} (%{model})}
 ::msgcat::mcset xh failover_no_more_routes {  akukho mendo umbi umiselweyo}
 ::msgcat::mcset xh failover_what_next {mandenze ntoni?}
+::msgcat::mcset xh fallback ibuyelo
 ::msgcat::mcset xh {fetch from %s} {ukulanda ku-%s}
 ::msgcat::mcset xh {field: %s} {inkundla: %s}
 ::msgcat::mcset xh file ifayile
@@ -1561,6 +1573,7 @@ package require msgcat
 ::msgcat::mcset xh {join rollback on %s failed: %s} {Ukubuyisela umva kokujoyina ku-%s kusilele: %s}
 ::msgcat::mcset xh {join someone's session: what you write goes there and runs with your rights} {joyina iseshini yomnye umntu: oko ukubhalayo kuya apho kwaye kusebenza ngamalungelo akho}
 ::msgcat::mcset xh {join: attach to %s failed; previous view kept} {Ukujoyina: ukunanyathiselwa ku-%s kusilele; umbono wangaphambili ugciniwe}
+::msgcat::mcset xh joined ujoyinile
 ::msgcat::mcset xh {joined %s on %s with owner rights; /leave returns to %s/%s} {Ujoyine u-%s ku-%s ngamalungelo omnini; /leave ubuyela ku-%s/%s}
 ::msgcat::mcset xh {jump to the latest output and keep following} {tsiba kumveliso wokutsha, uqhubeka ulandela}
 ::msgcat::mcset xh {jump to transcript} {tshumanela incwadi-yencoko}
@@ -1606,6 +1619,7 @@ package require msgcat
 ::msgcat::mcset xh {list skills} {dwelisa izakhono}
 ::msgcat::mcset xh {list tools} {dwelisa izixhobo}
 ::msgcat::mcset xh {listed here only; [notify] fleet_alerts is off} {kudweliswe apha kuphela; i-[notify] fleet_alerts icinyiwe}
+::msgcat::mcset xh live ephilayo
 ::msgcat::mcset xh {live patching ARMED} {ukulungisa okuqhubekayo KUVULIWE}
 ::msgcat::mcset xh {live patching ARMED — an agent can now redefine procs in this window} {ukulungisa okuqhubekayo KUVULIWE — i-agent isenokuchaza kwakhona ii-proc kule festile}
 ::msgcat::mcset xh {live patching disarmed} {ukulungisa okuqhubekayo kuvaliwe}
@@ -1634,6 +1648,7 @@ package require msgcat
 ::msgcat::mcset xh {mechanism %1$s failed: %2$s} {imekanizimu %1$s yehlulekile: %2$s}
 ::msgcat::mcset xh {mechanisms failed: %s} {iimekanizma zehlile: %s}
 ::msgcat::mcset xh {mechanisms unreachable: %s} {iimekanizimu azifikeleleki: %s}
+::msgcat::mcset xh membership ubulungu
 ::msgcat::mcset xh {memory entries} {iingeniselo zememori}
 ::msgcat::mcset xh {memory files} {iifayile zememori}
 ::msgcat::mcset xh {memory stats} {amanani ememori}
@@ -1679,6 +1694,7 @@ package require msgcat
 ::msgcat::mcset xh {next buffer} {i-buffer elandelayo}
 ::msgcat::mcset xh {next match} {okulandelayo okhambelanayo}
 ::msgcat::mcset xh {next session} {iseshoni elandelayo}
+::msgcat::mcset xh {next wake} {ukuvuka okulandelayo}
 ::msgcat::mcset xh {no IRC buffer selected} {akukho buffer ye-IRC ekhethiweyo}
 ::msgcat::mcset xh {no MCP servers configured — Add server… writes one into config.toml} {akukho iiseva ze-MCP ezimiselweyo — Yongeza iseva… ibhala enye ku-config.toml}
 ::msgcat::mcset xh {no URLs in this buffer} {akukho URL kule buffer}
@@ -1720,7 +1736,9 @@ package require msgcat
 ::msgcat::mcset xh {no plugins yet — New… scaffolds one} {akukho ama-plugin okwangoku — Yakha… isakha esinye}
 ::msgcat::mcset xh {no program to open URLs} {akukho nkqubo yokuvula ii-URL}
 ::msgcat::mcset xh {no provider is configured — add a [[custom_providers]] entry and set the [model] pair before running a turn} {akukho mboneleli uqwalaselweyo — yongeza ungeniso lwe-[[custom_providers]] kwaye umisele isibini se-[model] phambi kokuqhuba ijika}
+::msgcat::mcset xh {no reading} {akukho kufundwa}
 ::msgcat::mcset xh {no reading yet — press Refresh} {akukho fundo okwangoku — cofa uVuselela}
+::msgcat::mcset xh {no reading — staying on the base route} {akukho kufundwa — kuhlala kwi-rothi esisiseko}
 ::msgcat::mcset xh {no sample available} {akukho isampuli ekhona}
 ::msgcat::mcset xh {no search bar on this surface} {akukho ibha yokukhangela kule ndawo}
 ::msgcat::mcset xh {no session matching %s} {akukho seshoni ihambelana ne-%s}
@@ -1762,9 +1780,12 @@ package require msgcat
 ::msgcat::mcset xh {not allowlisted} {akuluhlwini lokuvunyelwa}
 ::msgcat::mcset xh {not attached} akanamathiselwanga
 ::msgcat::mcset xh {not attached to a gateway} {akanamathiselwanga kwi-gateway}
+::msgcat::mcset xh {not available} ayifumaneki
+::msgcat::mcset xh {not available — %s} {ayifumaneki — %s}
 ::msgcat::mcset xh {not configured} ayimiswanga
 ::msgcat::mcset xh {not ignoring %s} {akucashwanga %s}
 ::msgcat::mcset xh {not installed} ayifakiwe
+::msgcat::mcset xh {not joined} akukajoyinwa
 ::msgcat::mcset xh {not reported} akubikiwanga
 ::msgcat::mcset xh {not running} ayiqhubi
 ::msgcat::mcset xh {not saved: drafting the change as an extension} {akugcinwanga: kwenziwa utshintsho lube lulwandiso}
@@ -1833,6 +1854,7 @@ package require msgcat
 ::msgcat::mcset xh {patches reloaded} {amapatchi alayishwe kwakhona}
 ::msgcat::mcset xh patches.tcl patches.tcl
 ::msgcat::mcset xh {path, e.g. reference/topic.md} {indlela, umz. reference/topic.md}
+::msgcat::mcset xh paused imisiwe
 ::msgcat::mcset xh {peek the definition} {jonga ngobukhwenxwa i-chazimiseleko}
 ::msgcat::mcset xh {pick a binding scheme (↑↓ Enter · Esc)} {khetha isikhima sokubopha (↑↓ Enter · Esc)}
 ::msgcat::mcset xh {pick a language (↑↓ Enter · Esc) · ◆ active · ★ default · ⇄ swap target} {khetha ulwimi (↑↓ Enter · Esc) · ◆ olusebenzayo · ★ okumiselweyo · ⇄ ulwimi lokutshintshana}
@@ -1867,6 +1889,7 @@ package require msgcat
 ::msgcat::mcset xh {previous command was not a yank} {umyalelo wangaphambili wawungeyiyo i-yank}
 ::msgcat::mcset xh {previous match} {umtshasi wangaphambili}
 ::msgcat::mcset xh {previous session} {iseshoni edlulileyo}
+::msgcat::mcset xh {principal pair} {isibini se-principal}
 ::msgcat::mcset xh {probing %s…} {kuyavavanywa i-%s…}
 ::msgcat::mcset xh {proc body} {umzimba we-proc}
 ::msgcat::mcset xh {profile unavailable: %s} {iprofayile ayifumaneki: %s}
@@ -1884,6 +1907,8 @@ package require msgcat
 ::msgcat::mcset xh {queue failed: %{e}} {i-queue ayiphumelelanga: %{e}}
 ::msgcat::mcset xh {queued #%{seq} — runs when this turn ends (/queue to see or cancel)} {ifakwe kuluhlu #%{seq} — iza kuqhuba xa uphela lo mjikelo (/queue ukubona okanye ukurhoxisa)}
 ::msgcat::mcset xh quit phuma
+::msgcat::mcset xh quota isabelo
+::msgcat::mcset xh {re-read the platform rows} {phinda ufunde imigca yeplatifomu}
 ::msgcat::mcset xh {re-source every plugin} {phinda ulayishe yonke i-plugin}
 ::msgcat::mcset xh {re-sync the slopdrop state mirror} {Vumelanisa kwakhona isibuko semeko se-slopdrop}
 ::msgcat::mcset xh {read and set the clipboard} {ukufunda nokuseta i-clipboard}
@@ -1929,6 +1954,8 @@ package require msgcat
 ::msgcat::mcset xh {repaired desktop state — %s} {imeko yedesktop ilungisiwe — %s}
 ::msgcat::mcset xh {research freely, change nothing · /plan show|tasks|status [session]} {phanda ngokukhululekileyo, ungatshintshi nto · /plan show|tasks|status [session]}
 ::msgcat::mcset xh {resend the last prompt} {thumela kwakhona isikhumbuzo sokugqibela}
+::msgcat::mcset xh resets {kuyaphinda kuqale}
+::msgcat::mcset xh {restart the Town's turns and writes (owner)} {Qalisa kwakhona iiturani ze-Town nemibhalo yayo (umnini)}
 ::msgcat::mcset xh {restore a checkpoint} {buyisela i-checkpoint}
 ::msgcat::mcset xh {restore failed: %s} {ukubuyisela akuphumelelanga: %s}
 ::msgcat::mcset xh {restored %s window(s)} {kubuyiselwe iifestile %s}
@@ -1947,6 +1974,7 @@ package require msgcat
 ::msgcat::mcset xh {roles and capabilities explained} {iindima namandla acacisiweyo}
 ::msgcat::mcset xh {roll back one revision} {buyisela umva inguqulelo enye}
 ::msgcat::mcset xh {rolled back to %s} {ibuyiselwe umva kwi-%s}
+::msgcat::mcset xh route irothi
 ::msgcat::mcset xh {route removed — Save globally to keep it} {umendo ususiwe — Save ngokubanzi ukuze kugcinwe}
 ::msgcat::mcset xh {routes NEW sessions start on; /model is this session only} {imendo eqala kuyo iiseshini EZINTSHA; i-/model yeyale seshini kuphela}
 ::msgcat::mcset xh {run a command as a background shell} {qhuba umyalelo njenge-shell engasemva}
@@ -2069,6 +2097,7 @@ package require msgcat
 ::msgcat::mcset xh {steer queued: %s} {i-steer ifakwe kuluhlu: %s}
 ::msgcat::mcset xh {steer queued: '%{msg}' — will inject after the next tool call} {i-steer ifakwe kuluhlu: '%{msg}' — iza kungeniswa emva komnxeba olandelayo we-tool}
 ::msgcat::mcset xh {stop requested…} {kuceliwe ukumisa…}
+::msgcat::mcset xh {stop the Town's turns and writes (owner)} {Misa iiturani ze-Town nemibhalo yayo (umnini)}
 ::msgcat::mcset xh {stop the running turn} {misa umjikelo oqhubekayo}
 ::msgcat::mcset xh {stop the turn} {misa itheku}
 ::msgcat::mcset xh {stop writing into the session you joined} {yeka ukubhala kwiseshini oyijoyineyo}
@@ -2115,6 +2144,7 @@ package require msgcat
 ::msgcat::mcset xh {the TODO list (same as /tasks)} {uluhlu lwe-TODO (luyafana ne-/tasks)}
 ::msgcat::mcset xh {the TODO list (same as /todos)} {uluhlu lwe-TODO (luyafana ne-/todos)}
 ::msgcat::mcset xh {the TUI has no '%{other}' pane — /help lists what it does have} {i-TUI ayinayo i-pane '%{other}' — /help idwelisa into enayo}
+::msgcat::mcset xh {the Town's surface route (owner)} {irothi yomphezulu we-Town (umnini)}
 ::msgcat::mcset xh {the agent's task list and plan} {uluhlu lwemisebenzi nesicwangciso se-agent}
 ::msgcat::mcset xh {the agent's todo list and its plan} {uluhlu lwe-todo lomsebenzisi-weengqiqo kunye nocwangciso lwayo}
 ::msgcat::mcset xh {the answers changed, so that is a fresh preview — press “Write it” again to write it} {iimpendulo zitshintshile, ngoko le yi-preview entsha — cofa kwakhona ku-“Write it” ukuyibhala}
@@ -2208,6 +2238,7 @@ package require msgcat
 ::msgcat::mcset xh {unknown theme '%{name}'} {umxholo ongaziwayo '%{name}'}
 ::msgcat::mcset xh {unknown theme '%{rest}' · /themes to list} {itheme engaziwayo '%{rest}' · /themes ikubonisa uluhlu}
 ::msgcat::mcset xh {unloaded %1$s (%2$s kept)} {ayilayishwanga %1$s (%2$s zigciniwe)}
+::msgcat::mcset xh {unreachable — is the gateway up?} {ayifikeleleki — ingaba i-gateway iyasebenza?}
 ::msgcat::mcset xh {unreachable: %s} {ayifikeleleki: %s}
 ::msgcat::mcset xh {upstream plan credits and windows — /usage is the local ledger} {iikhredithi neefestile zesicwangciso esiphezulu — /usage yileja yasekhaya}
 ::msgcat::mcset xh {upstream plan quota} {umyinge wesicwangciso ongasentla}
@@ -2249,6 +2280,7 @@ package require msgcat
 ::msgcat::mcset xh {wait (seconds)} {linda (iisekhondi)}
 ::msgcat::mcset xh {waiting for first poll…} {ilindele i-poll yokuqala…}
 ::msgcat::mcset xh {wake session} {vusa iseshoni}
+::msgcat::mcset xh {wakes today} {ukuvuka namhlanje}
 ::msgcat::mcset xh {warn after N identical calls} {lumkisa emva kweentloko ezilinganayo zeemaindalwa ezifanayo}
 ::msgcat::mcset xh what intoni
 ::msgcat::mcset xh {what promote would do, in the engine's words} {into eza kuyenza i-promote, ngamazwi enjini}

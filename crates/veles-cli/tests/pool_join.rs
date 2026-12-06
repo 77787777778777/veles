@@ -134,7 +134,11 @@ fn a2a_up(port: u16) -> bool {
     TcpStream::connect_timeout(&addr, PROBE).is_ok()
 }
 
-fn wait_until(what: &str, secs: u64, mut f: impl FnMut() -> bool) {
+/// Wait for `f`, and on a timeout say WHY: the last lines of each gateway's
+/// log. The scratch homes are gone by the time anyone reads a failed nix
+/// check, and the bare "timed out" of gate #9 (2026-12-06, 90 s under load)
+/// left nothing to tell a slow start from a port that was taken.
+fn wait_until(what: &str, secs: u64, homes: &[&Path], mut f: impl FnMut() -> bool) {
     let deadline = Instant::now() + Duration::from_secs(secs);
     while Instant::now() < deadline {
         if f() {
@@ -142,7 +146,17 @@ fn wait_until(what: &str, secs: u64, mut f: impl FnMut() -> bool) {
         }
         std::thread::sleep(Duration::from_millis(200));
     }
-    panic!("timed out waiting for {what}");
+    let mut msg = format!("timed out waiting for {what} ({secs} s)");
+    for h in homes {
+        for log in ["gw.err", "gw.log"] {
+            msg.push_str(&format!(
+                "\n--- {}/{log}, last lines ---\n{}",
+                h.file_name().and_then(|n| n.to_str()).unwrap_or("?"),
+                tail(&h.join(log))
+            ));
+        }
+    }
+    panic!("{msg}");
 }
 
 fn tail(p: &Path) -> String {
@@ -251,7 +265,7 @@ fn a_fresh_node_joins_the_whole_pool_from_one_invite() {
 
     let _ga = gateway(&a, a_a2a, a_desk);
     let _gm = gateway(&m, m_a2a, m_desk);
-    wait_until("A and M", 90, || {
+    wait_until("A and M", 90, &[&a, &m], || {
         up(a_desk) && up(m_desk) && a2a_up(a_a2a) && a2a_up(m_a2a)
     });
 
@@ -373,7 +387,7 @@ fn a_fresh_node_joins_the_whole_pool_from_one_invite() {
     // The links are real: N, now up, mails a session M holds, with the
     // tokens the join minted; M answers N's list over its own new link.
     let _gn = gateway(&n, n_a2a, n_desk);
-    wait_until("N", 90, || up(n_desk) && a2a_up(n_a2a));
+    wait_until("N", 90, &[&n], || up(n_desk) && a2a_up(n_a2a));
     let o = veles(&m)
         .args(["session", "send", "n/no-such-session", "hello from m"])
         .output()

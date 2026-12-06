@@ -96,6 +96,12 @@ veles-core = { path = "../veles-core", features = ["test-support"] }
 veles-install = { path = "../veles-install", features = ["test-support"] }
 veles-frontends = { path = "../veles-frontends" }
 veles-runtime = { path = "../veles-runtime", features = ["test-support"] }
+# tests/delve_dispatch.rs starts the REAL /atproto module in-process (its
+# registrations applied) and drives /delve through every surface's actual
+# dispatch path. The library, not the dylib: the test names its module
+# shell directly, as the bin's unit tests name veles_core. One copy still
+# (the runtime dylib carries core); this only adds the module's own code.
+veles-atproto-cmd = { path = "../veles-atproto-cmd" }
 tokio = { version = "1", features = ["full"] }
 serde_json = "1"
 anyhow = "1"

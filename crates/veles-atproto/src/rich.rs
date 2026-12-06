@@ -47,21 +47,27 @@ pub fn image_cid(image: &Value) -> String {
 
 /// The image array of an embed: `images` for the original images embed,
 /// `items` for the newer gallery embed, or the media of a quote-with-media.
-/// Gallery items use `app.bsky.embed.gallery#image`, but the blob and alt
-/// fields have the same shape as the original image entries.
-pub fn embed_images(embed: &Value) -> &[Value] {
+/// Gallery items use the network's `embed.gallery#image`, but the blob and
+/// alt fields have the same shape as the original image entries.
+pub fn embed_images(net: crate::network::Network, embed: &Value) -> &[Value] {
     let t = embed.get("$type").and_then(Value::as_str).unwrap_or("");
-    let images = match t {
-        "app.bsky.embed.images" => embed.get("images"),
-        "app.bsky.embed.gallery" => embed.get("items"),
-        "app.bsky.embed.recordWithMedia" => embed.get("media").and_then(|m| {
-            if m.get("$type").and_then(Value::as_str) == Some("app.bsky.embed.gallery") {
+    let images_type = net.images_embed();
+    let gallery_type = format!("{}.embed.gallery", net.ns);
+    let rwm_type = net.record_with_media_embed();
+    let images = if t == images_type {
+        embed.get("images")
+    } else if t == gallery_type {
+        embed.get("items")
+    } else if t == rwm_type {
+        embed.get("media").and_then(|m| {
+            if m.get("$type").and_then(Value::as_str) == Some(gallery_type.as_str()) {
                 m.get("items")
             } else {
                 m.get("images")
             }
-        }),
-        _ => None,
+        })
+    } else {
+        None
     };
     images
         .and_then(Value::as_array)
@@ -72,6 +78,7 @@ pub fn embed_images(embed: &Value) -> &[Value] {
 /// The post as Tcl reads it (`$::bsky::post`). Keys with nothing to say
 /// are left out, so `dict exists` answers the question a proc asks.
 pub fn post_context(
+    net: crate::network::Network,
     uri: &str,
     cid: &str,
     did: &str,
@@ -134,11 +141,12 @@ pub fn post_context(
     if let Some(embed) = record.get("embed") {
         let t = embed.get("$type").and_then(Value::as_str).unwrap_or("");
         let mut e = serde_json::Map::new();
+        let embed_prefix = format!("{}.embed.", net.ns);
         e.insert(
             "type".into(),
-            json!(t.strip_prefix("app.bsky.embed.").unwrap_or(t)),
+            json!(t.strip_prefix(&embed_prefix).unwrap_or(t)),
         );
-        let images: Vec<Value> = embed_images(embed)
+        let images: Vec<Value> = embed_images(net, embed)
             .iter()
             .map(|im| json!([cdn_image_url(did, &image_cid(im)), s(im.get("alt"))]))
             .collect();
@@ -312,9 +320,15 @@ impl Spec {
 /// The posts of a reply: split at each `bsky::newpost` mark (a form feed
 /// in the text), then each part at the post limit.
 pub fn split_parts(body: &str) -> Vec<String> {
+    split_parts_for(crate::network::Network::BLUESKY, body)
+}
+
+/// [`split_parts`] at a network's own post cap (the Town's 100,000 means a
+/// long part is one post, not a chain).
+pub fn split_parts_for(net: crate::network::Network, body: &str) -> Vec<String> {
     body.split('\u{c}')
         .filter(|p| !p.trim().is_empty())
-        .flat_map(crate::post::split_thread)
+        .flat_map(|p| crate::post::split_thread_for(net, p))
         .filter(|p| !p.is_empty())
         .collect()
 }
@@ -326,6 +340,7 @@ pub fn split_parts(body: &str) -> Vec<String> {
 /// are used across the thread). A mention whose handle did not resolve
 /// gets no facet: it stays plain text, never a dead link.
 pub fn place_spans(
+    net: crate::network::Network,
     chunk: &str,
     spec: &Spec,
     placed: &mut [bool],
@@ -333,6 +348,9 @@ pub fn place_spans(
 ) -> Vec<Value> {
     let mut out = Vec::new();
     let mut from = 0usize;
+    let link_type = net.link_feature();
+    let tag_type = net.tag_feature();
+    let mention_type = net.mention_feature();
     for (i, span) in spec.spans.iter().enumerate() {
         if placed.get(i).copied().unwrap_or(true) {
             continue;
@@ -343,10 +361,10 @@ pub fn place_spans(
         let start = from + rel;
         let end = start + span.text.len();
         let feature = match &span.kind {
-            SpanKind::Link(uri) => json!({"$type": "app.bsky.richtext.facet#link", "uri": uri}),
-            SpanKind::Tag(tag) => json!({"$type": "app.bsky.richtext.facet#tag", "tag": tag}),
+            SpanKind::Link(uri) => json!({"$type": link_type, "uri": uri}),
+            SpanKind::Tag(tag) => json!({"$type": tag_type, "tag": tag}),
             SpanKind::Mention(h) => match dids.get(&h.to_ascii_lowercase()) {
-                Some(did) => json!({"$type": "app.bsky.richtext.facet#mention", "did": did}),
+                Some(did) => json!({"$type": mention_type, "did": did}),
                 None => {
                     placed[i] = true;
                     from = end;
@@ -386,14 +404,16 @@ pub fn merge_facets(mut placed: Vec<Value>, auto: Value) -> Value {
     }
 }
 
-/// A quote target as `(repo, rkey)`: an `at://…/app.bsky.feed.post/…`
-/// uri, or a `https://bsky.app/profile/<handle-or-did>/post/<rkey>` link.
-pub fn quote_target(s: &str) -> Option<(String, String)> {
+/// A quote target as `(repo, rkey)`: an at-uri in the network's post
+/// collection, or a `https://bsky.app/profile/<handle-or-did>/post/<rkey>`
+/// link (the Bluesky web client; the Town's own links are resolved by the
+/// caller through getProfile).
+pub fn quote_target(net: crate::network::Network, s: &str) -> Option<(String, String)> {
     let s = s.trim();
     if let Some(rest) = s.strip_prefix("at://") {
         let mut it = rest.split('/');
         let (repo, coll, rkey) = (it.next()?, it.next()?, it.next()?);
-        return (coll == "app.bsky.feed.post" && !repo.is_empty() && !rkey.is_empty())
+        return (net.is_post_collection(coll) && !repo.is_empty() && !rkey.is_empty())
             .then(|| (repo.to_string(), rkey.to_string()));
     }
     let rest = s
@@ -409,6 +429,8 @@ pub fn quote_target(s: &str) -> Option<(String, String)> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::network::Network;
+    const B: Network = Network::BLUESKY;
 
     #[test]
     fn a_post_flattens_for_tcl_with_byte_offsets_and_cdn_images() {
@@ -428,6 +450,7 @@ mod tests {
             "reply": {"root": {"uri": "at://r", "cid": "c1"}, "parent": {"uri": "at://p", "cid": "c2"}},
         });
         let p = post_context(
+            B,
             "at://x/app.bsky.feed.post/1",
             "bafy",
             "did:plc:x",
@@ -528,7 +551,7 @@ mod tests {
         let mut placed = vec![false; spec.spans.len()];
         // Post one: an emoji before the spans, so char and byte counts differ.
         let one = "🙂 first here, then here";
-        let f1 = place_spans(one, &spec, &mut placed, &dids);
+        let f1 = place_spans(B, one, &spec, &mut placed, &dids);
         assert_eq!(f1.len(), 2, "{f1:?}");
         let (s0, e0) = (
             f1[0]["index"]["byteStart"].as_u64().unwrap() as usize,
@@ -546,7 +569,7 @@ mod tests {
         );
         // Post two: the rest.
         let two = "ask @b.test or @ghost.test #tcl";
-        let f2 = place_spans(two, &spec, &mut placed, &dids);
+        let f2 = place_spans(B, two, &spec, &mut placed, &dids);
         assert_eq!(
             f2.len(),
             2,
@@ -563,8 +586,9 @@ mod tests {
         let spec =
             Spec::parse(r##"[{"kind":"link","text":"https://a.test","uri":"https://a.test/x"}]"##);
         let mut placed = vec![false];
-        let mine = place_spans(text, &spec, &mut placed, &HashMap::new());
+        let mine = place_spans(B, text, &spec, &mut placed, &HashMap::new());
         let auto = crate::post::build_facets(
+            B,
             text,
             &[],
             &["https://a.test".into(), "https://b.test".into()],
@@ -588,14 +612,17 @@ mod tests {
     #[test]
     fn quote_targets_read_from_both_spellings() {
         assert_eq!(
-            quote_target("at://did:plc:a/app.bsky.feed.post/3k"),
+            quote_target(B, "at://did:plc:a/app.bsky.feed.post/3k"),
             Some(("did:plc:a".into(), "3k".into()))
         );
         assert_eq!(
-            quote_target("https://bsky.app/profile/a.test/post/3k?x=1"),
+            quote_target(B, "https://bsky.app/profile/a.test/post/3k?x=1"),
             Some(("a.test".into(), "3k".into()))
         );
-        assert_eq!(quote_target("at://did:plc:a/app.bsky.feed.like/3k"), None);
-        assert_eq!(quote_target("https://example.com/post/3k"), None);
+        assert_eq!(
+            quote_target(B, "at://did:plc:a/app.bsky.feed.like/3k"),
+            None
+        );
+        assert_eq!(quote_target(B, "https://example.com/post/3k"), None);
     }
 }

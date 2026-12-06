@@ -1,0 +1,40 @@
+# deploy/atproto/mailsink.container
+# (~veles/.config/containers/systemd/) — a mail sink for vlpds, local only.
+#
+# vlpds mails account codes (PLC-operation and account-deletion codes, email
+# confirmation, password reset) and notices (sign-in alerts). Without a
+# mailer it logs only that a mail was due, never its code, so an identity
+# change on one of our own accounts could not be finished (2026-12-04:
+# jackma's ident.link agent-of entry, PLAN-delve-town.md T2). vlpds now
+# delivers over SMTP to this mailpit on veles-net (smtp://mailsink:1025,
+# plaintext, inside the bridge); nothing is relayed anywhere. The operator
+# reads mail from the VPS itself: http://127.0.0.1:8025/api/v1/messages
+# (loopback only; not behind nginx). Messages are kept in memory, so a
+# restart empties the box.
+#
+# Image: docker.io/axllent/mailpit, pulled 2026-12-04 by wrath and loaded
+# into user veles's store as localhost/mailpit:v1.34.1 (`mailpit version`:
+# v1.34.1). Pull=never, as for the other quadlets here.
+[Unit]
+Description=mail sink for vlpds (mailpit, local only, no relay)
+Wants=network-online.target
+After=network-online.target
+Before=vlpds.service
+
+[Container]
+ContainerName=mailsink
+Image=localhost/mailpit:v1.34.1
+Pull=never
+Network=veles-net
+PublishPort=127.0.0.1:8025:8025
+Environment=MP_SMTP_BIND_ADDR=0.0.0.0:1025
+Environment=MP_UI_BIND_ADDR=0.0.0.0:8025
+Environment=MP_MAX_MESSAGES=200
+Environment=MP_SMTP_DISABLE_RDNS=true
+
+[Service]
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=default.target

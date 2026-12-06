@@ -346,7 +346,7 @@ set diff [dict create checked true consistent true verdict consistent \
         lacking [list [dict create id $remote_id name winbox]]]]]
 set out [join [::vfleetmanage::consistency_lines $diff] \n]
 ok "a node lacking a module leaves the fleet consistent" {
-    [string match "*The fleet is consistent: 3 node(s) run the same release and commit.*" $out]
+    [string match "*The fleet is consistent: 3 node(s) run the same release version.*" $out]
     && ![string match "*with differences*" $out]
     && ![string match "*unknown*" $out]
     && ![string match "*NOT consistent*" $out]
@@ -356,7 +356,7 @@ ok "a node lacking a module leaves the fleet consistent" {
 set old [dict replace $diff consistent false verdict consistent_with_differences]
 set old_out [join [::vfleetmanage::consistency_lines $old] \n]
 ok "…also when a 0.2.2 gateway says it its way" {
-    [string match "*The fleet is consistent: 3 node(s) run the same release and commit.*" $old_out]
+    [string match "*The fleet is consistent: 3 node(s) run the same release version.*" $old_out]
     && [string match "*module:racket is not on: winbox*" $old_out]
     && ![string match "*unknown*" $old_out]
 }

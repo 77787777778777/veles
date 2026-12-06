@@ -58,6 +58,7 @@ package require msgcat
 ::msgcat::mcset or {%1$s is set to something this box cannot edit (%2$s)} {%1$s ଏପରି କିଛିରେ ସେଟ ଅଛି ଯାହାକୁ ଏହି ମେସିନ ଏଡିଟ୍ କରିପାରିବ ନାହିଁ (%2$s)}
 ::msgcat::mcset or {%1$s is unreachable: %2$s} {%1$s ପହଞ୍ଚଣାଯୋଗ୍ୟ ନୁହେଁ: %2$s}
 ::msgcat::mcset or {%1$s is up, but its node binding is wrong: %2$s} {%1$s ଚାଲୁଛି, କିନ୍ତୁ ଏହାର ନୋଡ୍ ବାଇଣ୍ଡିଂ ଭୁଲ: %2$s}
+::msgcat::mcset or {%1$s left this hour · %2$s left today · reactions: %3$s left this hour} {%1$s ଏହି ଘଣ୍ଟାରେ ବାକି · %2$s ଆଜି ବାକି · ପ୍ରତିକ୍ରିୟା: %3$s ଏହି ଘଣ୍ଟାରେ ବାକି}
 ::msgcat::mcset or {%1$s not compared: %2$s} {%1$s ତୁଳନା ହୋଇନାହିଁ: %2$s}
 ::msgcat::mcset or {%1$s of %2$s characters} {%1$s (%2$s ଅକ୍ଷର ମଧ୍ୟରୁ)}
 ::msgcat::mcset or {%1$s of %2$s sessions} {%2$sଟିରୁ %1$sଟି ସେସନ୍}
@@ -365,6 +366,7 @@ package require msgcat
 ::msgcat::mcset or {Delete trigger %s?} {ଟ୍ରିଗର %s ଡିଲିଟ୍ କରିବେ?}
 ::msgcat::mcset or {Delete user} {ଉପଭୋକ୍ତା ଡିଲିଟ୍ କରନ୍ତୁ}
 ::msgcat::mcset or {Delete workspace?} {ୱାର୍କସ୍ପେସ ଡିଲିଟ୍ କରିବେ?}
+::msgcat::mcset or Delvetown Delvetown
 ::msgcat::mcset or Deop {ଅପ୍ ହଟାନ୍ତୁ}
 ::msgcat::mcset or {Deployment consistency unknown: %s node(s) could not be compared.} {ଡିପ୍ଲୟମେଣ୍ଟ ସଙ୍ଗତି ଅଜ୍ଞାତ: %sଟି ନୋଡ୍ ତୁଳନା କରାଯାଇପାରିଲା ନାହିଁ।}
 ::msgcat::mcset or {Deployment consistency: not checked yet (Drift… compares every node).} {ଡିପ୍ଲୟମେଣ୍ଟ ସଙ୍ଗତି: ଏପର୍ଯ୍ୟନ୍ତ ଯାଞ୍ଚ ହୋଇନାହିଁ (Drift… ପ୍ରତ୍ୟେକ ନୋଡ୍ ତୁଳନା କରେ)।}
@@ -703,6 +705,7 @@ package require msgcat
 ::msgcat::mcset or Paste {ପେଷ୍ଟ କରନ୍ତୁ}
 ::msgcat::mcset or {Paste the API key below: it goes into the encrypted vault on the gateway's machine, never into config.toml, and the agent can use it without ever seeing it.} {API key ତଳେ ପେଷ୍ଟ କରନ୍ତୁ: ଏହା ଗେଟୱେର ମେସିନର ଏନକ୍ରିପ୍ଟ ହୋଇଥିବା ଭଲ୍ଟକୁ ଯାଏ, କେବେ ବି config.tomlକୁ ନୁହେଁ, ଏବଂ ଏଜେଣ୍ଟ ଏହାକୁ କେବେ ନ ଦେଖି ବ୍ୟବହାର କରିପାରେ।}
 ::msgcat::mcset or {Paste the code instead} {ବଦଳରେ କୋଡ୍ ପେଷ୍ଟ କରନ୍ତୁ}
+::msgcat::mcset or {Pause Town} {Town ସ୍ଥଗିତ କରନ୍ତୁ}
 ::msgcat::mcset or {Pause scheduler} {ସିଡ୍ୟୁଲର୍ ବିରାମ}
 ::msgcat::mcset or {Peek (C-c C-p)} {ଝଲକ (C-c C-p)}
 ::msgcat::mcset or {Peek definition} {ସଂଜ୍ଞା ଦେଖନ୍ତୁ}
@@ -713,6 +716,7 @@ package require msgcat
 ::msgcat::mcset or {Phones made by %s also stop apps on their own. In veles' app settings, let it start by itself and run in the background.} {%s ତିଆରି ଫୋନଗୁଡ଼ିକ ନିଜେ ମଧ୍ୟ ଆପ୍ ବନ୍ଦ କରିଦିଅନ୍ତି। veles ର ଆପ୍ ସେଟିଂରେ ଏହାକୁ ନିଜେ ଆରମ୍ଭ ହେବାକୁ ଓ ପୃଷ୍ଠଭୂମିରେ ଚାଲିବାକୁ ଅନୁମତି ଦିଅନ୍ତୁ।}
 ::msgcat::mcset or {Pin / unpin} {ପିନ୍ / ଅନପିନ୍}
 ::msgcat::mcset or {Pin to home screen} {ହୋମ୍ ସ୍କ୍ରିନରେ ପିନ୍ କରନ୍ତୁ}
+::msgcat::mcset or Platforms ପ୍ଲାଟଫର୍ମ
 ::msgcat::mcset or {Plugin author guide} {ପ୍ଲଗିନ୍ ଲେଖକ ମାର୍ଗଦର୍ଶିକା}
 ::msgcat::mcset or {Plugin history} {ପ୍ଲଗିନ ଇତିହାସ}
 ::msgcat::mcset or Plugins ପ୍ଲଗିନ
@@ -811,6 +815,7 @@ package require msgcat
 ::msgcat::mcset or {Restore selected} {ବଛାଯାଇଥିବାଟି ପୁନରୁଦ୍ଧାର କରନ୍ତୁ}
 ::msgcat::mcset or {Restore this commit} {ଏହି commit ପୁନରୁଦ୍ଧାର କରନ୍ତୁ}
 ::msgcat::mcset or {Restore this revision} {ଏହି ସଂସ୍କରଣ ପୁନରୁଦ୍ଧାର କରନ୍ତୁ}
+::msgcat::mcset or {Resume Town} {Town ପୁଣି ଆରମ୍ଭ କରନ୍ତୁ}
 ::msgcat::mcset or {Resume scheduler} {ସିଡ୍ୟୁଲର୍ ପୁନରାରମ୍ଭ}
 ::msgcat::mcset or {Resume unfinished operation} {ଅସମ୍ପୂର୍ଣ୍ଣ କାର୍ଯ୍ୟ ଜାରି ରଖନ୍ତୁ}
 ::msgcat::mcset or Revert ଫେରାନ୍ତୁ
@@ -1002,7 +1007,7 @@ package require msgcat
 ::msgcat::mcset or {The editor opens gateway files, including remote instances, and runs the language server for the file's language on the gateway: typescript-language-server (TypeScript and JavaScript), rust-analyzer (a Rust plugin crate or module), clangd (C), racket-langserver, a Common Lisp server, and tcl-lsp for Tcl where the gateway has it (the Linux packages of veles ship it). Hover, go to definition, completion and live diagnostics work for every language the gateway has a server for; when it has none, the editor says which program to install there and keeps syntax highlighting. Check runs the matching checker on the gateway: tsc --noEmit, node --check, cargo check, clang -fsyntax-only, the Racket and Lisp readers, and for Tcl the engine's own tclsh (a completeness check, or tcl-lsp's lint where installed). Save, reload in Manage extensions, and test the extension without publishing local state.} {ଏଡିଟର ଗେଟୱେ ଫାଇଲଗୁଡ଼ିକ ଖୋଲେ, ଦୂର ଇନସ୍ଟାନ୍ସ ସହିତ, ଏବଂ ଗେଟୱେରେ ଫାଇଲର ଭାଷା ପାଇଁ ଭାଷା ସର୍ଭର ଚଲାଏ: typescript-language-server (TypeScript ଓ JavaScript), rust-analyzer (ଏକ Rust ପ୍ଲଗିନ୍ କ୍ରେଟ କିମ୍ବା ମଡ୍ୟୁଲ), clangd (C), racket-langserver, ଏକ Common Lisp ସର୍ଭର, ଏବଂ Tcl ପାଇଁ tcl-lsp ଯେଉଁଠି ଗେଟୱେରେ ଏହା ଅଛି (veles ର Linux ପ୍ୟାକେଜଗୁଡ଼ିକରେ ଏହା ଆସେ)। Hover, ସଂଜ୍ଞାକୁ ଯିବା, ସମ୍ପୂର୍ଣ୍ଣକରଣ ଏବଂ ଲାଇଭ୍ ଡାଇଗ୍ନୋଷ୍ଟିକ୍ସ ପ୍ରତ୍ୟେକ ସେହି ଭାଷା ପାଇଁ କାମ କରେ ଯାହା ପାଇଁ ଗେଟୱେରେ ସର୍ଭର ଅଛି; ନଥିଲେ ଏଡିଟର ସେଠାରେ କେଉଁ ପ୍ରୋଗ୍ରାମ ଇନଷ୍ଟଲ କରିବାକୁ ହେବ କୁହେ ଏବଂ syntax highlighting ରଖେ। Check ଗେଟୱେରେ ମେଳ ଖାଉଥିବା ଚେକର ଚଲାଏ: tsc --noEmit, node --check, cargo check, clang -fsyntax-only, Racket ଓ Lisp ରିଡର, ଏବଂ Tcl ପାଇଁ ଇଞ୍ଜିନର ନିଜ tclsh (ଏକ ସମ୍ପୂର୍ଣ୍ଣତା ଯାଞ୍ଚ, କିମ୍ବା ଇନଷ୍ଟଲ ଥିଲେ tcl-lsp ର lint)। ସେଭ କରନ୍ତୁ, Manage extensions ରେ ରିଲୋଡ୍ କରନ୍ତୁ, ଏବଂ ସ୍ଥାନୀୟ state ପ୍ରକାଶ ନ କରି ଏକ୍ସଟେନସନ ପରୀକ୍ଷା କରନ୍ତୁ।}
 ::msgcat::mcset or {The first handoff prepares secrets, the pinned image and runtime files but does not start the PDS. Back up the KEK and PLC rotation key offline, then make a newly reviewed request with backup acknowledgement to set up HTTP-01 TLS and activation. DNS records must point directly to this host; no CDN proxy or DNS changes are made by veles.} {ପ୍ରଥମ ହ୍ୟାଣ୍ଡଅଫ୍ ଗୋପନ ଚାବି, ସ୍ଥିର କରାଥିବା ଇମେଜ ଓ ରନ୍‌ଟାଇମ ଫାଇଲ ପ୍ରସ୍ତୁତ କରେ, କିନ୍ତୁ PDS ଆରମ୍ଭ କରେ ନାହିଁ। KEK ଓ PLC ରୋଟେସନ୍ ଚାବିର ଅଫ୍‌ଲାଇନ୍ ବ୍ୟାକଅପ୍ ନିଅନ୍ତୁ, ତା'ପରେ "ବ୍ୟାକଅପ୍ ନେଇଛି" ବୋଲି ସ୍ୱୀକାର କରି ନୂଆ କରି ସମୀକ୍ଷିତ ଅନୁରୋଧ କରି HTTP-01 TLS ଓ ସକ୍ରିୟକରଣ ସଜାଡ଼ନ୍ତୁ। DNS ରେକର୍ଡ ସିଧା ଏହି ହୋଷ୍ଟକୁ ଦେଖାଇବାକୁ ହେବ; veles କୌଣସି CDN ପ୍ରକ୍ସି ବା DNS ପରିବର୍ତ୍ତନ କରେ ନାହିଁ।}
 ::msgcat::mcset or {The fleet is NOT consistent: %s node(s) differ.} {ଫ୍ଲିଟ୍ ସଙ୍ଗତ ନୁହେଁ: %sଟି ନୋଡ୍ ଅଲଗା।}
-::msgcat::mcset or {The fleet is consistent: %s node(s) run the same release and commit.} {ଫ୍ଲିଟ୍ ସୁସଙ୍ଗତ: %sଟି ନୋଡ୍ ସମାନ ରିଲିଜ୍ ଏବଂ commit ଚଲାଉଛନ୍ତି।}
+::msgcat::mcset or {The fleet is consistent: %s node(s) run the same release version.} {ଫ୍ଲିଟ୍ ସୁସଙ୍ଗତ: %sଟି ନୋଡ୍ ସମାନ ରିଲିଜ୍ ସଂସ୍କରଣ ଚଲାଉଛି।}
 ::msgcat::mcset or {The form changed since the extension was generated. Generate again, or preview the plain scaffold.} {ଏକ୍ସଟେନସନ ଜେନେରେଟ୍ ହେବା ପରଠାରୁ ଫର୍ମ ବଦଳିଛି। ପୁଣି ଜେନେରେଟ୍ କରନ୍ତୁ, କିମ୍ବା ସାଧାରଣ ସ୍କାଫୋଲ୍ଡ ପ୍ରିଭ୍ୟୁ କରନ୍ତୁ।}
 ::msgcat::mcset or {The gateway did not receive the purpose as written. Nothing was created.} {ଗେଟୱେ ଲେଖା ଯାଇଥିବା ପରି ଉଦ୍ଦେଶ୍ୟ ପାଇଲା ନାହିଁ। କିଛି ସୃଷ୍ଟି ହେଲା ନାହିଁ।}
 ::msgcat::mcset or {The gateway does not serve the extension guides (it is older than 0.2.2), and this desktop has no copy of them.} {ଗେଟୱେ ଏକ୍ସଟେନସନ ମାର୍ଗଦର୍ଶିକାଗୁଡ଼ିକ ସେବା କରେ ନାହିଁ (ଏହା 0.2.2 ରୁ ପୁରୁଣା), ଏବଂ ଏହି ଡେସ୍କଟପ୍ ପାଖରେ ସେଗୁଡ଼ିକର କୌଣସି ପ୍ରତିଲିପି ନାହିଁ।}
@@ -1062,6 +1067,9 @@ package require msgcat
 ::msgcat::mcset or {Topic for %s} {%s ପାଇଁ ଟପିକ୍}
 ::msgcat::mcset or {Touch and hold a session, or anything else that has a menu, to open the menu. A tap outside it, or Back, closes it.} {ମେନୁ ଖୋଲିବାକୁ ଏକ ସେସନ, କିମ୍ବା ମେନୁ ଥିବା ଅନ୍ୟ ଯେକୌଣସି ଜିନିଷକୁ ଛୁଇଁ ଧରି ରଖନ୍ତୁ। ତାହା ବାହାରେ ଟ୍ୟାପ୍, କିମ୍ବା ପଛକୁ, ଏହାକୁ ବନ୍ଦ କରେ।}
 ::msgcat::mcset or {Touch and hold a word to select it. When you lift your finger, its menu opens, with Copy at the top.} {ଏକ ଶବ୍ଦ ବାଛିବାକୁ ତାହାକୁ ଛୁଇଁ ଧରି ରଖନ୍ତୁ। ଆଙ୍ଗୁଠି ଉଠାଇଲେ ତାହାର ମେନୁ ଖୋଲେ, ସବୁଠାରୁ ଉପରେ କପି କରନ୍ତୁ ସହିତ।}
+::msgcat::mcset or {Town paused} {Town ସ୍ଥଗିତ ଅଛି}
+::msgcat::mcset or {Town resumed} {Town ପୁଣି ଆରମ୍ଭ ହେଲା}
+::msgcat::mcset or {Town writes} {Town ଲେଖେ}
 ::msgcat::mcset or Translate {ଅନୁବାଦ କରନ୍ତୁ}
 ::msgcat::mcset or {Translate selection} {ଚୟନ ଅନୁବାଦ କରନ୍ତୁ}
 ::msgcat::mcset or Translating… {ଅନୁବାଦ ହେଉଛି…}
@@ -1149,11 +1157,13 @@ package require msgcat
 ::msgcat::mcset or {a keyboard} {ଏକ କିବୋର୍ଡ}
 ::msgcat::mcset or {a plugin} {ଏକ ପ୍ଲଗିନ୍}
 ::msgcat::mcset or {a server} {ଏକ ସର୍ଭର}
+::msgcat::mcset or {a surface's default route (owner)} {ଏକ ସର୍ଫେସର ଡିଫଲ୍ଟ ରାଉଟ (ମାଲିକ)}
 ::msgcat::mcset or {a trigger needs a name} {ଟ୍ରିଗର୍ ପାଇଁ ଏକ ନାମ ଦରକାର}
 ::msgcat::mcset or {a turn finished in another session} {ଅନ୍ୟ ସେସନରେ ଗୋଟିଏ ଟର୍ଣ୍ଣ ସରିଲା}
 ::msgcat::mcset or {a turn is running — /cancel first} {ଗୋଟିଏ ଟର୍ଣ୍ଣ ଚାଲିଛି — ପ୍ରଥମେ /cancel}
 ::msgcat::mcset or {a turn is running — /queue parks text, /steer redirects it} {ଗୋଟିଏ ଟର୍ଣ୍ଣ ଚାଲିଛି — /queue ଲେଖାକୁ ପାର୍କ କରେ, /steer ପଠାଇ ଦିଏ}
 ::msgcat::mcset or {abort / cancel (emacs law)} {ବାତିଲ୍ / କ୍ୟାନ୍ସେଲ୍ (emacs law)}
+::msgcat::mcset or absent ଅନୁପସ୍ଥିତ
 ::msgcat::mcset or {acl not configured (legacy mode)} {acl କନଫିଗର୍ ହୋଇନାହିଁ (ଲେଗାସି ମୋଡ୍)}
 ::msgcat::mcset or {acl: %s → %s%s} {acl: %s → %s%s}
 ::msgcat::mcset or {acl: grant failed: %s} {acl: ଅନୁମତି ବିଫଳ: %s}
@@ -1220,6 +1230,7 @@ package require msgcat
 ::msgcat::mcset or {attached to %s} {%s ସହ ସଂଲଗ୍ନ}
 ::msgcat::mcset or {attached to child session %1$s} {ଶିଶୁ ସେସନ୍ %1$s ସହ ସଂଲଗ୍ନ}
 ::msgcat::mcset or automatic ସ୍ୱୟଂଚାଳିତ
+::msgcat::mcset or autonomy ସ୍ୱାୟତ୍ତତା
 ::msgcat::mcset or {aux model} {aux ମଡେଲ୍}
 ::msgcat::mcset or {aux provider} {aux ପ୍ରଦାତା}
 ::msgcat::mcset or available ଉପଲବ୍ଧ
@@ -1454,6 +1465,7 @@ package require msgcat
 ::msgcat::mcset or failover_next_route {  ପରବର୍ତ୍ତୀ ରୁଟ ହେବ: %{provider} (%{model})}
 ::msgcat::mcset or failover_no_more_routes {  ଆଉ କୌଣସି ରୁଟ କନଫିଗର ହୋଇନାହିଁ}
 ::msgcat::mcset or failover_what_next {ମୁଁ କଣ କରିବି?}
+::msgcat::mcset or fallback ଫଲବ୍ୟାକ୍
 ::msgcat::mcset or {fetch from %s} {%s ରୁ ଆଣିବା}
 ::msgcat::mcset or {field: %s} {ଫିଲ୍ଡ: %s}
 ::msgcat::mcset or file ଫାଇଲ
@@ -1561,6 +1573,7 @@ package require msgcat
 ::msgcat::mcset or {join rollback on %s failed: %s} {%s ରେ ଯୋଗ ରୋଲବ୍ୟାକ୍ ବିଫଳ: %s}
 ::msgcat::mcset or {join someone's session: what you write goes there and runs with your rights} {ଅନ୍ୟ କାହାର ସେସନରେ ଯୋଗ ଦିଅନ୍ତୁ: ଆପଣ ଯାହା ଲେଖନ୍ତି ତାହା ସେଠାକୁ ଯାଏ ଏବଂ ଆପଣଙ୍କ ଅଧିକାରରେ ଚାଲେ}
 ::msgcat::mcset or {join: attach to %s failed; previous view kept} {ଯୋଗ: %s ସହ ସଂଯୁକ୍ତ ହେବା ବିଫଳ; ପୁରୁଣା ଭ୍ୟୁ ରଖାଗଲା}
+::msgcat::mcset or joined ସାମିଲ
 ::msgcat::mcset or {joined %s on %s with owner rights; /leave returns to %s/%s} {%s ସେସନ୍‌କୁ %s ରେ ମାଲିକ ଅଧିକାର ସହ ଯୋଗ ଦେଲେ; /leave ଆପଣଙ୍କୁ %s/%s କୁ ଫେରାଇବ}
 ::msgcat::mcset or {jump to the latest output and keep following} {ସବୁଠାରୁ ନୂଆ ଆଉଟପୁଟ୍‌କୁ ଯାଇ ଅନୁସରଣ ଜାରି ରଖନ୍ତୁ}
 ::msgcat::mcset or {jump to transcript} {ଟ୍ରାନ୍ସକ୍ରିପ୍ଟକୁ ଯାଆନ୍ତୁ}
@@ -1606,6 +1619,7 @@ package require msgcat
 ::msgcat::mcset or {list skills} {ସ୍କିଲ ତାଲିକା}
 ::msgcat::mcset or {list tools} {ଟୁଲ ତାଲିକା}
 ::msgcat::mcset or {listed here only; [notify] fleet_alerts is off} {କେବଳ ଏଠାରେ ତାଲିକାଭୁକ୍ତ; [notify] fleet_alerts ବନ୍ଦ ଅଛି}
+::msgcat::mcset or live ଲାଇଭ୍
 ::msgcat::mcset or {live patching ARMED} {ଲାଇଭ୍ ପ୍ୟାଚିଂ ସକ୍ରିୟ}
 ::msgcat::mcset or {live patching ARMED — an agent can now redefine procs in this window} {ଲାଇଭ୍ ପ୍ୟାଚିଂ ସକ୍ରିୟ — ଏବେ ଏଜେଣ୍ଟ ଏହି ୱିଣ୍ଡୋରେ proc ପୁନଃପରିଭାଷିତ କରିପାରିବ}
 ::msgcat::mcset or {live patching disarmed} {ଲାଇଭ୍ ପ୍ୟାଚିଂ ନିଷ୍କ୍ରିୟ}
@@ -1634,6 +1648,7 @@ package require msgcat
 ::msgcat::mcset or {mechanism %1$s failed: %2$s} {ପ୍ରଣାଳୀ %1$s ବିଫଳ: %2$s}
 ::msgcat::mcset or {mechanisms failed: %s} {ମେକାନିଜମ୍ ବିଫଳ ହେଲା: %s}
 ::msgcat::mcset or {mechanisms unreachable: %s} {ପ୍ରଣାଳୀଗୁଡ଼ିକ ଉପଲବ୍ଧ ନୁହଁନ୍ତି: %s}
+::msgcat::mcset or membership ସଦସ୍ୟତା
 ::msgcat::mcset or {memory entries} {ମେମୋରୀ ଏଣ୍ଟ୍ରି}
 ::msgcat::mcset or {memory files} {ମେମୋରି ଫାଇଲ}
 ::msgcat::mcset or {memory stats} {ମେମୋରି ପରିସଂଖ୍ୟାନ}
@@ -1679,6 +1694,7 @@ package require msgcat
 ::msgcat::mcset or {next buffer} {ପରବର୍ତ୍ତୀ ବଫର୍}
 ::msgcat::mcset or {next match} {ପରବର୍ତ୍ତୀ ମେଳ}
 ::msgcat::mcset or {next session} {ପରବର୍ତ୍ତୀ ସେସନ୍}
+::msgcat::mcset or {next wake} {ପରବର୍ତ୍ତୀ ଜାଗରଣ}
 ::msgcat::mcset or {no IRC buffer selected} {କୌଣସି IRC ବଫର୍ ଚୟନ ହୋଇନାହିଁ}
 ::msgcat::mcset or {no MCP servers configured — Add server… writes one into config.toml} {କୌଣସି MCP ସର୍ଭର ବିନ୍ୟାସିତ ନାହିଁ — Add server… ଗୋଟିଏ config.toml ରେ ଲେଖିଦିଏ}
 ::msgcat::mcset or {no URLs in this buffer} {ଏହି ବଫରରେ କୌଣସି URL ନାହିଁ}
@@ -1720,7 +1736,9 @@ package require msgcat
 ::msgcat::mcset or {no plugins yet — New… scaffolds one} {ଏପର୍ଯ୍ୟନ୍ତ କୌଣସି ପ୍ଲଗିନ୍ ନାହିଁ — New… ଗୋଟିଏ ସୃଷ୍ଟି କରେ}
 ::msgcat::mcset or {no program to open URLs} {URL ଖୋଲିବାକୁ କୌଣସି ପ୍ରୋଗ୍ରାମ ନାହିଁ}
 ::msgcat::mcset or {no provider is configured — add a [[custom_providers]] entry and set the [model] pair before running a turn} {କୌଣସି ପ୍ରୋଭାଇଡର୍ କନଫିଗର୍ କରାଯାଇନାହିଁ — ଏକ ଟର୍ନ ଚଳାଇବା ପୂର୍ବରୁ [[custom_providers]] ଏଣ୍ଟ୍ରି ଯୋଡ଼ନ୍ତୁ ଏବଂ [model] ଯୋଡ଼ି ସେଟ୍ କରନ୍ତୁ}
+::msgcat::mcset or {no reading} {କୌଣସି ରିଡିଂ ନାହିଁ}
 ::msgcat::mcset or {no reading yet — press Refresh} {ଏପର୍ଯ୍ୟନ୍ତ କିଛି ପଢ଼ାଯାଇ ନାହିଁ — Refresh ଦବାନ୍ତୁ}
+::msgcat::mcset or {no reading — staying on the base route} {କୌଣସି ରିଡିଂ ନାହିଁ — ମୂଳ ରାଉଟରେ ରହୁଛି}
 ::msgcat::mcset or {no sample available} {କୌଣସି ନମୁନା ଉପଲବ୍ଧ ନାହିଁ}
 ::msgcat::mcset or {no search bar on this surface} {ଏହି ସର୍ଫେସରେ କୌଣସି ସର୍ଚ୍ଚ ବାର୍ ନାହିଁ}
 ::msgcat::mcset or {no session matching %s} {%s ସହ ମେଳ ଖାଉଥିବା କୌଣସି ସେସନ୍ ନାହିଁ}
@@ -1762,9 +1780,12 @@ package require msgcat
 ::msgcat::mcset or {not allowlisted} {ଅନୁମୋଦିତ ନୁହେଁ}
 ::msgcat::mcset or {not attached} {ସଂଲଗ୍ନ ନୁହେଁ}
 ::msgcat::mcset or {not attached to a gateway} {କୌଣସି ଗେଟୱେ ସହ ସଂଲଗ୍ନ ନୁହେଁ}
+::msgcat::mcset or {not available} {ଉପଲବ୍ଧ ନାହିଁ}
+::msgcat::mcset or {not available — %s} {ଉପଲବ୍ଧ ନାହିଁ — %s}
 ::msgcat::mcset or {not configured} {ବିନ୍ୟାସିତ ନୁହେଁ}
 ::msgcat::mcset or {not ignoring %s} {%s କୁ ଅଣଦେଖା କରୁନାହିଁ}
 ::msgcat::mcset or {not installed} {ଇନଷ୍ଟଲ୍ ହୋଇନାହିଁ}
+::msgcat::mcset or {not joined} {ସଦସ୍ୟ ହୋଇନାହିଁ}
 ::msgcat::mcset or {not reported} {ରିପୋର୍ଟ ହୋଇନାହିଁ}
 ::msgcat::mcset or {not running} ଚାଲୁନାହିଁ
 ::msgcat::mcset or {not saved: drafting the change as an extension} {ସଞ୍ଚିତ ହେଲା ନାହିଁ: ପରିବର୍ତ୍ତନକୁ ଏକ ଏକ୍ସଟେନସନ ଭାବେ ଡ୍ରାଫ୍ଟ କରୁଛି}
@@ -1833,6 +1854,7 @@ package require msgcat
 ::msgcat::mcset or {patches reloaded} {ପ୍ୟାଚ୍‌ଗୁଡ଼ିକ ପୁନଃଲୋଡ୍ ହେଲା}
 ::msgcat::mcset or patches.tcl patches.tcl
 ::msgcat::mcset or {path, e.g. reference/topic.md} {ପଥ, ଯେପରି reference/topic.md}
+::msgcat::mcset or paused ସ୍ଥଗିତ
 ::msgcat::mcset or {peek the definition} {ଡିଫିନିସନ୍ ଦେଖନ୍ତୁ}
 ::msgcat::mcset or {pick a binding scheme (↑↓ Enter · Esc)} {ଏକ ବାଇଣ୍ଡିଂ ସ୍କିମ୍ ବାଛନ୍ତୁ (↑↓ Enter · Esc)}
 ::msgcat::mcset or {pick a language (↑↓ Enter · Esc) · ◆ active · ★ default · ⇄ swap target} {ଭାଷା ବାଛ (↑↓ Enter · Esc) · ◆ ସକ୍ରିୟ · ★ ଡିଫଲ୍ଟ · ⇄ ବଦଳ ଭାଷା}
@@ -1867,6 +1889,7 @@ package require msgcat
 ::msgcat::mcset or {previous command was not a yank} {ପୂର୍ବ କମାଣ୍ଡ yank ନୁହେଁ}
 ::msgcat::mcset or {previous match} {ପୂର୍ବ ମେଳ}
 ::msgcat::mcset or {previous session} {ପୂର୍ବ ସେସନ୍}
+::msgcat::mcset or {principal pair} {ପ୍ରିନ୍ସିପାଲ ଯୋଡ଼ି}
 ::msgcat::mcset or {probing %s…} {%s ପ୍ରୋବ୍ କରୁଛି…}
 ::msgcat::mcset or {proc body} {proc ବଡି}
 ::msgcat::mcset or {profile unavailable: %s} {ପ୍ରୋଫାଇଲ୍ ଉପଲବ୍ଧ ନାହିଁ: %s}
@@ -1884,6 +1907,8 @@ package require msgcat
 ::msgcat::mcset or {queue failed: %{e}} {କ୍ୟୁ ବିଫଳ: %{e}}
 ::msgcat::mcset or {queued #%{seq} — runs when this turn ends (/queue to see or cancel)} {#%{seq} କ୍ୟୁରେ — ଏହି ଟର୍ଣ୍ଣ ଶେଷ ହେଲେ ଚାଲିବ (/queue ଦେଖିବାକୁ କିମ୍ବା ବାତିଲ ପାଇଁ)}
 ::msgcat::mcset or quit ବାହାର
+::msgcat::mcset or quota କୋଟା
+::msgcat::mcset or {re-read the platform rows} {ପ୍ଲାଟଫର୍ମ ଧାଡ଼ିଗୁଡ଼ିକ ପୁଣି ପଢ଼ନ୍ତୁ}
 ::msgcat::mcset or {re-source every plugin} {ପ୍ରତ୍ୟେକ ପ୍ଲଗଇନ ପୁଣି ଲୋଡ଼ କର}
 ::msgcat::mcset or {re-sync the slopdrop state mirror} {slopdrop ଷ୍ଟେଟ୍ ମିରର୍ ପୁଣି ସିଙ୍କ କରନ୍ତୁ}
 ::msgcat::mcset or {read and set the clipboard} {କ୍ଲିପବୋର୍ଡ ପଢ଼ିବା ଓ ସେଟ୍ କରିବା}
@@ -1929,6 +1954,8 @@ package require msgcat
 ::msgcat::mcset or {repaired desktop state — %s} {ଡେସ୍କଟପ ସ୍ଥିତି ମରାମତି ହେଲା — %s}
 ::msgcat::mcset or {research freely, change nothing · /plan show|tasks|status [session]} {ମୁକ୍ତ ଭାବେ ଖୋଜ, କିଛି ବଦଳାଅ ନାହିଁ · /plan show|tasks|status [session]}
 ::msgcat::mcset or {resend the last prompt} {ଶେଷ ପ୍ରମ୍ପ୍ଟ ପୁଣି ପଠାଅ}
+::msgcat::mcset or resets {ରିସେଟ୍ ହେବ}
+::msgcat::mcset or {restart the Town's turns and writes (owner)} {Town ର ଟର୍ନ ଓ ପୋଷ୍ଟ-ଉତ୍ତର ପୁଣି ଆରମ୍ଭ କରନ୍ତୁ (ମାଲିକ)}
 ::msgcat::mcset or {restore a checkpoint} {ଏକ ଚେକପଏଣ୍ଟ ପୁନରୁଦ୍ଧାର କର}
 ::msgcat::mcset or {restore failed: %s} {ପୁନରୁଦ୍ଧାର ବିଫଳ: %s}
 ::msgcat::mcset or {restored %s window(s)} {%s ୱିଣ୍ଡୋ ଫେରାଇ ଦିଆଗଲା}
@@ -1947,6 +1974,7 @@ package require msgcat
 ::msgcat::mcset or {roles and capabilities explained} {ଭୂମିକା ଓ କ୍ଷମତା ବୁଝାଇ ଦିଆଯାଇଛି}
 ::msgcat::mcset or {roll back one revision} {ଗୋଟିଏ ସଂସ୍କରଣ ପଛକୁ}
 ::msgcat::mcset or {rolled back to %s} {%s କୁ ଫେରାଇ ଦିଆଗଲା}
+::msgcat::mcset or route ରାଉଟ
 ::msgcat::mcset or {route removed — Save globally to keep it} {ରୁଟ ହଟିଲା — ରଖିବାକୁ ହେଲେ Save globally କର}
 ::msgcat::mcset or {routes NEW sessions start on; /model is this session only} {ନୂଆ ସେସନ ଆରମ୍ଭ ହେଉଥିବା ରୁଟ; /model କେବଳ ଏହି ସେସନ ପାଇଁ}
 ::msgcat::mcset or {run a command as a background shell} {କମାଣ୍ଡକୁ ପୃଷ୍ଠଭୂମି ଶେଲ ଭାବେ ଚଲାଅ}
@@ -2069,6 +2097,7 @@ package require msgcat
 ::msgcat::mcset or {steer queued: %s} {steer କ୍ୟୁରେ: %s}
 ::msgcat::mcset or {steer queued: '%{msg}' — will inject after the next tool call} {steer କ୍ୟୁରେ: '%{msg}' — ପରବର୍ତ୍ତୀ tool କଲ ପରେ ଭର୍ତ୍ତି ହେବ}
 ::msgcat::mcset or {stop requested…} {ବନ୍ଦ କରିବାକୁ ଅନୁରୋଧ…}
+::msgcat::mcset or {stop the Town's turns and writes (owner)} {Town ର ଟର୍ନ ଓ ପୋଷ୍ଟ-ଉତ୍ତର ବନ୍ଦ କରନ୍ତୁ (ମାଲିକ)}
 ::msgcat::mcset or {stop the running turn} {ଚାଲୁଥିବା ଟର୍ଣ୍ଣ ବନ୍ଦ କର}
 ::msgcat::mcset or {stop the turn} {ଟର୍ଣ୍ଣ୍ ବନ୍ଦ କରନ୍ତୁ}
 ::msgcat::mcset or {stop writing into the session you joined} {ଯୋଗ ଦେଇଥିବା ସେସନରେ ଲେଖିବା ବନ୍ଦ କରନ୍ତୁ}
@@ -2115,6 +2144,7 @@ package require msgcat
 ::msgcat::mcset or {the TODO list (same as /tasks)} {TODO ତାଲିକା (/tasks ପରି)}
 ::msgcat::mcset or {the TODO list (same as /todos)} {TODO ତାଲିକା (/todos ପରି)}
 ::msgcat::mcset or {the TUI has no '%{other}' pane — /help lists what it does have} {TUI ରେ '%{other}' ପେନ ନାହିଁ — /help ରେ ଯାହା ଅଛି ତାହା ଦେଖାଯାଏ}
+::msgcat::mcset or {the Town's surface route (owner)} {Town ର ସର୍ଫେସ୍ ରାଉଟ (ମାଲିକ)}
 ::msgcat::mcset or {the agent's task list and plan} {ଏଜେଣ୍ଟର କାର୍ଯ୍ୟ ତାଲିକା ଓ ଯୋଜନା}
 ::msgcat::mcset or {the agent's todo list and its plan} {ଏଜେଣ୍ଟର todo ତାଲିକା ଏବଂ ଏହାର ଯୋଜନା}
 ::msgcat::mcset or {the answers changed, so that is a fresh preview — press “Write it” again to write it} {ଉତ୍ତର ବଦଳିଛି, ତେଣୁ ଏହା ଏକ ନୂଆ ପ୍ରିଭ୍ୟୁ — ଲେଖିବା ପାଇଁ “Write it” ପୁଣି ଦବାଅ}
@@ -2208,6 +2238,7 @@ package require msgcat
 ::msgcat::mcset or {unknown theme '%{name}'} {ଅଜଣା ଥିମ '%{name}'}
 ::msgcat::mcset or {unknown theme '%{rest}' · /themes to list} {ଅଜଣା ଥିମ '%{rest}' · ତାଲିକା ପାଇଁ /themes}
 ::msgcat::mcset or {unloaded %1$s (%2$s kept)} {%1$s ଅନଲୋଡ଼ ହେଲା (%2$s ରଖାଗଲା)}
+::msgcat::mcset or {unreachable — is the gateway up?} {ପହଞ୍ଚଣାଯୋଗ୍ୟ ନୁହେଁ — ଗେଟୱେ ଚାଲୁଛି କି?}
 ::msgcat::mcset or {unreachable: %s} {ଅପହଞ୍ଚ: %s}
 ::msgcat::mcset or {upstream plan credits and windows — /usage is the local ledger} {ଅପଷ୍ଟ୍ରିମ ପ୍ଲାନର କ୍ରେଡିଟ ଓ ସମୟ ଅବଧି — /usage ହେଉଛି ସ୍ଥାନୀୟ ଖାତା}
 ::msgcat::mcset or {upstream plan quota} {ଅପସ୍ଟ୍ରିମ ଯୋଜନା କୋଟା}
@@ -2249,6 +2280,7 @@ package require msgcat
 ::msgcat::mcset or {wait (seconds)} {ଅପେକ୍ଷା (ସେକେଣ୍ଡ)}
 ::msgcat::mcset or {waiting for first poll…} {ପ୍ରଥମ poll ଅପେକ୍ଷା…}
 ::msgcat::mcset or {wake session} {ସେସନ୍ ଜାଗୃତ କରନ୍ତୁ}
+::msgcat::mcset or {wakes today} {ଆଜିର ଜାଗରଣ}
 ::msgcat::mcset or {warn after N identical calls} {N ଟି ସମାନ କଲ୍ ପରେ ଚେତାବନୀ ଦିଅନ୍ତୁ}
 ::msgcat::mcset or what କ'ଣ
 ::msgcat::mcset or {what promote would do, in the engine's words} {ଇଞ୍ଜିନର ଭାଷାରେ, promote କ'ଣ କରିବ}

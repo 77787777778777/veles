@@ -58,6 +58,7 @@ package require msgcat
 ::msgcat::mcset as {%1$s is set to something this box cannot edit (%2$s)} {%1$s এনে এটা মানত সেট আছে যিটো এই বক্সে এডিট কৰিব নোৱাৰে (%2$s)}
 ::msgcat::mcset as {%1$s is unreachable: %2$s} {%1$s লৈ যাব পৰা নাই: %2$s}
 ::msgcat::mcset as {%1$s is up, but its node binding is wrong: %2$s} {%1$s চলি আছে, কিন্তু ইয়াৰ ন'ড বাইণ্ডিং ভুল: %2$s}
+::msgcat::mcset as {%1$s left this hour · %2$s left today · reactions: %3$s left this hour} {%1$s এই ঘণ্টাত বাকী · %2$s আজি বাকী · প্ৰতিক্ৰিয়া: %3$s এই ঘণ্টাত বাকী}
 ::msgcat::mcset as {%1$s not compared: %2$s} {%1$s তুলনা কৰা নহ'ল: %2$s}
 ::msgcat::mcset as {%1$s of %2$s characters} {%1$s (%2$s আখৰৰ ভিতৰত)}
 ::msgcat::mcset as {%1$s of %2$s sessions} {%2$s টা ছেছনৰ ভিতৰত %1$s টা}
@@ -365,6 +366,7 @@ package require msgcat
 ::msgcat::mcset as {Delete trigger %s?} {%s ট্ৰিগাৰটো মচিবনে?}
 ::msgcat::mcset as {Delete user} {ব্যৱহাৰকৰ্তা মচক}
 ::msgcat::mcset as {Delete workspace?} {ৱৰ্কস্পেচটো মচিবনে?}
+::msgcat::mcset as Delvetown Delvetown
 ::msgcat::mcset as Deop {অপ আঁতৰাওক}
 ::msgcat::mcset as {Deployment consistency unknown: %s node(s) could not be compared.} {ডিপ্লয়মেণ্টৰ সামঞ্জস্য অজ্ঞাত: %s টা ন'ড তুলনা কৰিব পৰা নগ'ল।}
 ::msgcat::mcset as {Deployment consistency: not checked yet (Drift… compares every node).} {ডিপ্লয়মেণ্টৰ সামঞ্জস্য: এতিয়াও পৰীক্ষা কৰা নাই (Drift… এ প্ৰতিটো ন'ড তুলনা কৰে)।}
@@ -703,6 +705,7 @@ package require msgcat
 ::msgcat::mcset as Paste {পেষ্ট কৰক}
 ::msgcat::mcset as {Paste the API key below: it goes into the encrypted vault on the gateway's machine, never into config.toml, and the agent can use it without ever seeing it.} {API key তলত পেষ্ট কৰক: ই গেটৱেৰ মেচিনৰ এনক্ৰিপ্ট কৰা ভল্টলৈ যায়, কেতিয়াও config.tomlলৈ নহয়, আৰু এজেণ্টে ইয়াক কেতিয়াও নেদেখাকৈ ব্যৱহাৰ কৰিব পাৰে।}
 ::msgcat::mcset as {Paste the code instead} {তাৰ সলনি কোডটো পেষ্ট কৰক}
+::msgcat::mcset as {Pause Town} {Town বিৰাম কৰক}
 ::msgcat::mcset as {Pause scheduler} {ছিডিউলাৰ পজ কৰক}
 ::msgcat::mcset as {Peek (C-c C-p)} {ঝলক (C-c C-p)}
 ::msgcat::mcset as {Peek definition} {সংজ্ঞা ঝলকাই চাওক}
@@ -713,6 +716,7 @@ package require msgcat
 ::msgcat::mcset as {Phones made by %s also stop apps on their own. In veles' app settings, let it start by itself and run in the background.} {%s এ বনোৱা ফোনে নিজেও এপ বন্ধ কৰি দিয়ে। veles ৰ এপ ছেটিংছত ইয়াক নিজে আৰম্ভ হ'বলৈ আৰু নেপথ্যত চলিবলৈ অনুমতি দিয়ক।}
 ::msgcat::mcset as {Pin / unpin} {পিন / আনপিন}
 ::msgcat::mcset as {Pin to home screen} {হ'ম স্ক্ৰীণত পিন কৰক}
+::msgcat::mcset as Platforms প্লেটফৰ্মসমূহ
 ::msgcat::mcset as {Plugin author guide} {প্লাগইন লেখকৰ গাইড}
 ::msgcat::mcset as {Plugin history} {প্লাগইন ইতিহাস}
 ::msgcat::mcset as Plugins প্লাগইন
@@ -811,6 +815,7 @@ package require msgcat
 ::msgcat::mcset as {Restore selected} {নিৰ্বাচিত পুনৰুদ্ধাৰ}
 ::msgcat::mcset as {Restore this commit} {এই কমিট পুনৰুদ্ধাৰ}
 ::msgcat::mcset as {Restore this revision} {এই সংশোধন পুনৰুদ্ধাৰ কৰক}
+::msgcat::mcset as {Resume Town} {Town পুনৰ আৰম্ভ কৰক}
 ::msgcat::mcset as {Resume scheduler} {ছিডিউলাৰ পুনৰ আৰম্ভ কৰক}
 ::msgcat::mcset as {Resume unfinished operation} {অসমাপ্ত কাৰ্য পুনৰ আৰম্ভ কৰক}
 ::msgcat::mcset as Revert উভটাওক
@@ -1002,7 +1007,7 @@ package require msgcat
 ::msgcat::mcset as {The editor opens gateway files, including remote instances, and runs the language server for the file's language on the gateway: typescript-language-server (TypeScript and JavaScript), rust-analyzer (a Rust plugin crate or module), clangd (C), racket-langserver, a Common Lisp server, and tcl-lsp for Tcl where the gateway has it (the Linux packages of veles ship it). Hover, go to definition, completion and live diagnostics work for every language the gateway has a server for; when it has none, the editor says which program to install there and keeps syntax highlighting. Check runs the matching checker on the gateway: tsc --noEmit, node --check, cargo check, clang -fsyntax-only, the Racket and Lisp readers, and for Tcl the engine's own tclsh (a completeness check, or tcl-lsp's lint where installed). Save, reload in Manage extensions, and test the extension without publishing local state.} {এডিটৰে গেটৱেৰ ফাইল খোলে, দূৰৱৰ্তী ইনষ্টেন্সকে ধৰি, আৰু ফাইলৰ ভাষাৰ বাবে গেটৱেত ভাষা চাৰ্ভাৰ চলায়: typescript-language-server (TypeScript আৰু JavaScript), rust-analyzer (Rust প্লাগইন crate বা মডিউল), clangd (C), racket-langserver, এটা Common Lisp চাৰ্ভাৰ, আৰু Tcl ৰ বাবে tcl-lsp য'ত গেটৱেৰ ওচৰত আছে (veles ৰ লিনাক্স পেকেজবোৰত সেয়া অন্তৰ্ভুক্ত থাকে)। গেটৱেত যি ভাষাৰ চাৰ্ভাৰ আছে তাৰ প্ৰতিটোৰে বাবে hover, সংজ্ঞালৈ যোৱা, কমপ্লিশ্যন আৰু জীৱন্ত ডায়াগনষ্টিক্স কাম কৰে; নাথাকিলে এডিটৰে তাত কোনটো প্ৰগ্ৰাম ইনষ্টল কৰিব লাগে কয় আৰু চিনটেক্স হাইলাইটিং ৰাখে। Check এ গেটৱেত মিলোৱা চেকাৰ চলায়: tsc --noEmit, node --check, cargo check, clang -fsyntax-only, Racket আৰু Lisp ৰিডাৰবোৰ, আৰু Tcl ৰ বাবে ইঞ্জিনৰ নিজৰ tclsh (সম্পূৰ্ণতাৰ পৰীক্ষা, বা য'ত ইনষ্টল আছে তাত tcl-lsp ৰ lint)। সংৰক্ষণ কৰক, Manage extensions ত পুনৰ ল'ড কৰক, আৰু স্থানীয় অৱস্থা প্ৰকাশ নকৰাকৈ এক্সটেনশ্যনটো পৰীক্ষা কৰক।}
 ::msgcat::mcset as {The first handoff prepares secrets, the pinned image and runtime files but does not start the PDS. Back up the KEK and PLC rotation key offline, then make a newly reviewed request with backup acknowledgement to set up HTTP-01 TLS and activation. DNS records must point directly to this host; no CDN proxy or DNS changes are made by veles.} {প্ৰথম হেণ্ডঅফে গোপন তথ্য, পিন কৰা ইমেজ আৰু ৰানটাইম ফাইল প্ৰস্তুত কৰে কিন্তু PDS আৰম্ভ নকৰে। KEK আৰু PLC ৰোটেশ্বন key অফলাইনত ব্যাক আপ কৰক, তাৰ পিছত HTTP-01 TLS আৰু সক্ৰিয়কৰণ স্থাপন কৰিবলৈ নতুনভাৱে পৰ্যালোচনা কৰা অনুৰোধ, বেকআপ স্বীকৃতিসহ জনাওক। DNS ৰেকৰ্ডবোৰে এই হোষ্টলৈ পোনে পোনে পইণ্ট কৰিব লাগিব; veles-এ কোনো CDN প্ৰক্সি বা DNS পৰিৱৰ্তন নকৰে।}
 ::msgcat::mcset as {The fleet is NOT consistent: %s node(s) differ.} {ফ্লীট সামঞ্জস্যপূৰ্ণ নহয়: %s টা ন'ড পৃথক।}
-::msgcat::mcset as {The fleet is consistent: %s node(s) run the same release and commit.} {ফ্লীট সামঞ্জস্যপূৰ্ণ: %s টা ন'ডে একেই ৰিলিজ আৰু কমিট চলায়।}
+::msgcat::mcset as {The fleet is consistent: %s node(s) run the same release version.} {ফ্লিটটো সংগতিপূৰ্ণ: %s টা ন'ডে একেই ৰিলিজ সংস্কৰণ চলায়।}
 ::msgcat::mcset as {The form changed since the extension was generated. Generate again, or preview the plain scaffold.} {এক্সটেনশ্যন সৃষ্টিৰ পিছত ফৰ্মখন সলনি হৈছে। পুনৰ সৃষ্টি কৰক, বা সাধাৰণ স্কেফ'ল্ড পূৰ্বদৰ্শন কৰক।}
 ::msgcat::mcset as {The gateway did not receive the purpose as written. Nothing was created.} {গেটৱেৱে লিখা ধৰণে উদ্দেশ্য নাপালে। একো সৃষ্টি কৰা নহ'ল।}
 ::msgcat::mcset as {The gateway does not serve the extension guides (it is older than 0.2.2), and this desktop has no copy of them.} {গেটৱেৱে এক্সটেনশ্যন গাইডবোৰ পৰিৱেশন নকৰে (ই 0.2.2 তকৈ পুৰণি), আৰু এই ডেস্কটপত সিহঁতৰ কোনো প্ৰতিলিপি নাই।}
@@ -1062,6 +1067,9 @@ package require msgcat
 ::msgcat::mcset as {Topic for %s} {%s-ৰ বিষয়}
 ::msgcat::mcset as {Touch and hold a session, or anything else that has a menu, to open the menu. A tap outside it, or Back, closes it.} {মেনু খুলিবলৈ এটা ছেছন, বা মেনু থকা আন যিকোনো বস্তু স্পৰ্শ কৰি ধৰি ৰাখক। বাহিৰত এটা টেপ, বা পিছলৈ বুটামে, ইয়াক বন্ধ কৰে।}
 ::msgcat::mcset as {Touch and hold a word to select it. When you lift your finger, its menu opens, with Copy at the top.} {এটা শব্দ বাছিবলৈ স্পৰ্শ কৰি ধৰি ৰাখক। আঙুলি উঠালে ইয়াৰ মেনু খোল খায়, ওপৰত কপি থাকে।}
+::msgcat::mcset as {Town paused} {Town বিৰামত আছে}
+::msgcat::mcset as {Town resumed} {Town পুনৰ আৰম্ভ হ'ল}
+::msgcat::mcset as {Town writes} {Town এ লিখে}
 ::msgcat::mcset as Translate {অনুবাদ কৰক}
 ::msgcat::mcset as {Translate selection} {নিৰ্বাচন অনুবাদ কৰক}
 ::msgcat::mcset as Translating… {অনুবাদ হৈছে…}
@@ -1149,11 +1157,13 @@ package require msgcat
 ::msgcat::mcset as {a keyboard} {এখন কীবৰ্ড}
 ::msgcat::mcset as {a plugin} {এটা প্লাগিন}
 ::msgcat::mcset as {a server} {এটা চাৰ্ভাৰ}
+::msgcat::mcset as {a surface's default route (owner)} {চাৰফেচৰ ডিফল্ট ৰুট (মালিক)}
 ::msgcat::mcset as {a trigger needs a name} {এটা ট্ৰিগাৰৰ বাবে এটা নাম লাগে}
 ::msgcat::mcset as {a turn finished in another session} {আন এটা ছেশ্যনত এটা টাৰ্ন শেষ হ'ল}
 ::msgcat::mcset as {a turn is running — /cancel first} {এটা টাৰ্ন চলি আছে — প্ৰথমে /cancel}
 ::msgcat::mcset as {a turn is running — /queue parks text, /steer redirects it} {এটা টাৰ্ন চলি আছে — /queue-এ পাঠ পাৰ্ক কৰে, /steer-এ পুনঃনিৰ্দেশ কৰে}
 ::msgcat::mcset as {abort / cancel (emacs law)} {এৰাই দিয়ে / বাতিল কৰে (emacs নিয়ম)}
+::msgcat::mcset as absent অনুপস্থিত
 ::msgcat::mcset as {acl not configured (legacy mode)} {acl কনফিগাৰ কৰা নাই (legacy mode)}
 ::msgcat::mcset as {acl: %s → %s%s} {acl: %s → %s%s}
 ::msgcat::mcset as {acl: grant failed: %s} {acl: grant ব্যৰ্থ: %s}
@@ -1220,6 +1230,7 @@ package require msgcat
 ::msgcat::mcset as {attached to %s} {%s-ত সংযুক্ত}
 ::msgcat::mcset as {attached to child session %1$s} {চাইল্ড ছেশ্যন %1$s-ত সংযুক্ত}
 ::msgcat::mcset as automatic স্বয়ংক্ৰিয়
+::msgcat::mcset as autonomy স্বায়ত্তশাসন
 ::msgcat::mcset as {aux model} {aux মডেল}
 ::msgcat::mcset as {aux provider} {aux প্ৰভাইডাৰ}
 ::msgcat::mcset as available উপলব্ধ
@@ -1454,6 +1465,7 @@ package require msgcat
 ::msgcat::mcset as failover_next_route {  পিছৰ ৰুট হ'ব: %{provider} (%{model})}
 ::msgcat::mcset as failover_no_more_routes {  আৰু কোনো ৰুট কনফিগাৰ কৰা নাই}
 ::msgcat::mcset as failover_what_next {মই কি কৰিম?}
+::msgcat::mcset as fallback ফলব্যাক
 ::msgcat::mcset as {fetch from %s} {%sৰ পৰা আনা}
 ::msgcat::mcset as {field: %s} {ক্ষেত্ৰ: %s}
 ::msgcat::mcset as file ফাইল
@@ -1561,6 +1573,7 @@ package require msgcat
 ::msgcat::mcset as {join rollback on %s failed: %s} {%s ত যোগদান ৰোলব্যাক বিফল: %s}
 ::msgcat::mcset as {join someone's session: what you write goes there and runs with your rights} {আন কাৰোবাৰ ছেছনত যোগ দিয়ক: আপুনি যি লিখে সেয়া তালৈ যায় আৰু আপোনাৰ অধিকাৰেৰে চলে}
 ::msgcat::mcset as {join: attach to %s failed; previous view kept} {যোগদান: %s লৈ সংযোগ বিফল; আগৰ দৃশ্য ৰখা হ'ল}
+::msgcat::mcset as joined {যোগদান কৰিছে}
 ::msgcat::mcset as {joined %s on %s with owner rights; /leave returns to %s/%s} {%s লৈ %s ত মালিক অধিকাৰে যোগদান হ'ল; /leave %s/%s লৈ ঘূৰায়}
 ::msgcat::mcset as {jump to the latest output and keep following} {আটাইতকৈ নতুন আউটপুটলৈ জপিয়াই অনুসৰণ চলাই ৰাখক}
 ::msgcat::mcset as {jump to transcript} {ট্ৰান্সক্ৰিপ্টলৈ জপিয়াওক}
@@ -1606,6 +1619,7 @@ package require msgcat
 ::msgcat::mcset as {list skills} {দক্ষতাৰ তালিকা}
 ::msgcat::mcset as {list tools} {টুলৰ তালিকা}
 ::msgcat::mcset as {listed here only; [notify] fleet_alerts is off} {কেৱল ইয়াত তালিকাভুক্ত; [notify] fleet_alerts বন্ধ আছে}
+::msgcat::mcset as live সক্ৰিয়
 ::msgcat::mcset as {live patching ARMED} {লাইভ পেচিং সজ্জিত}
 ::msgcat::mcset as {live patching ARMED — an agent can now redefine procs in this window} {লাইভ পেচিং সজ্জিত — এজেন্টে এতিয়া এই খিৰিকীত proc-বোৰ পুনৰ সংজ্ঞায়িত কৰিব পাৰে}
 ::msgcat::mcset as {live patching disarmed} {লাইভ পেচিং নিষ্ক্রিয়}
@@ -1634,6 +1648,7 @@ package require msgcat
 ::msgcat::mcset as {mechanism %1$s failed: %2$s} {মেকানিজম %1$s বিফল: %2$s}
 ::msgcat::mcset as {mechanisms failed: %s} {mechanisms বিফল: %s}
 ::msgcat::mcset as {mechanisms unreachable: %s} {মেকানিজমসমূহ পাব পৰা নাই: %s}
+::msgcat::mcset as membership সদস্যতা
 ::msgcat::mcset as {memory entries} {মেম'ৰি এণ্ট্ৰিসমূহ}
 ::msgcat::mcset as {memory files} {মেমৰি ফাইল}
 ::msgcat::mcset as {memory stats} {মেমৰিৰ পৰিসংখ্যা}
@@ -1679,6 +1694,7 @@ package require msgcat
 ::msgcat::mcset as {next buffer} {পৰৱৰ্তী বাফাৰ}
 ::msgcat::mcset as {next match} {পৰৱৰ্তী মিল}
 ::msgcat::mcset as {next session} {পৰৱৰ্তী ছেচন}
+::msgcat::mcset as {next wake} {পৰৱৰ্তী জাগৰণ}
 ::msgcat::mcset as {no IRC buffer selected} {কোনো IRC বাফাৰ নিৰ্বাচিত নাই}
 ::msgcat::mcset as {no MCP servers configured — Add server… writes one into config.toml} {কোনো MCP চাৰ্ভাৰ কনফিগাৰ কৰা নাই — Add server… এটা config.toml ত লিখি দিয়ে}
 ::msgcat::mcset as {no URLs in this buffer} {এই বাফাৰত কোনো URL নাই}
@@ -1720,7 +1736,9 @@ package require msgcat
 ::msgcat::mcset as {no plugins yet — New… scaffolds one} {এতিয়াও কোনো প্লাগিন নাই — New… এটা সাজি দিয়ে}
 ::msgcat::mcset as {no program to open URLs} {URL খোলিবলৈ কোনো প্ৰগ্ৰাম নাই}
 ::msgcat::mcset as {no provider is configured — add a [[custom_providers]] entry and set the [model] pair before running a turn} {কোনো প্ৰভাইডাৰ কনফিগাৰ কৰা হোৱা নাই — এটা টাৰ্ণ চলোৱাৰ আগতে [[custom_providers]] এণ্ট্ৰি যোগ কৰক আৰু [model] যোৰা ছেট কৰক}
+::msgcat::mcset as {no reading} {কোনো পঠন নাই}
 ::msgcat::mcset as {no reading yet — press Refresh} {এতিয়াও কোনো পঢ়া নাই — Refresh টিপক}
+::msgcat::mcset as {no reading — staying on the base route} {কোনো পঠন নাই — মূল ৰুটতে থাকি আছে}
 ::msgcat::mcset as {no sample available} {কোনো নমুনা উপলব্ধ নাই}
 ::msgcat::mcset as {no search bar on this surface} {এই পৃষ্ঠত সন্ধান-বাৰ নাই}
 ::msgcat::mcset as {no session matching %s} {%s ৰ সৈতে মিলা কোনো ছেছন নাই}
@@ -1762,9 +1780,12 @@ package require msgcat
 ::msgcat::mcset as {not allowlisted} {অনুমোদন-তালিকাত নাই}
 ::msgcat::mcset as {not attached} {সংলগ্ন নহয়}
 ::msgcat::mcset as {not attached to a gateway} {গেটৱেত সংলগ্ন নহয়}
+::msgcat::mcset as {not available} {উপলব্ধ নহয়}
+::msgcat::mcset as {not available — %s} {উপলব্ধ নহয় — %s}
 ::msgcat::mcset as {not configured} {কনফিগাৰ হোৱা নাই}
 ::msgcat::mcset as {not ignoring %s} {%s অৱহেলা কৰা নাই}
 ::msgcat::mcset as {not installed} {ইনষ্টল কৰা নাই}
+::msgcat::mcset as {not joined} {যোগদান কৰা নাই}
 ::msgcat::mcset as {not reported} {ৰিপৰ্ট কৰা নাই}
 ::msgcat::mcset as {not running} {চলি থকা নাই}
 ::msgcat::mcset as {not saved: drafting the change as an extension} {সংৰক্ষিত নহ'ল: সলনিটো এক্সটেনশ্যন হিচাপে খচৰা কৰা হৈছে}
@@ -1833,6 +1854,7 @@ package require msgcat
 ::msgcat::mcset as {patches reloaded} {পেচসমূহ পুনৰ লোড হ'ল}
 ::msgcat::mcset as patches.tcl patches.tcl
 ::msgcat::mcset as {path, e.g. reference/topic.md} {পথ, যেনে reference/topic.md}
+::msgcat::mcset as paused বিৰামত
 ::msgcat::mcset as {peek the definition} {সংজ্ঞা ঝলকাই চাওক}
 ::msgcat::mcset as {pick a binding scheme (↑↓ Enter · Esc)} {বাইণ্ডিং স্কিম বাছক (↑↓ Enter · Esc)}
 ::msgcat::mcset as {pick a language (↑↓ Enter · Esc) · ◆ active · ★ default · ⇄ swap target} {ভাষা বাছক (↑↓ Enter · Esc) · ◆ সক্ৰিয় · ★ ডিফল্ট · ⇄ সলাওকৰ ভাষা}
@@ -1867,6 +1889,7 @@ package require msgcat
 ::msgcat::mcset as {previous command was not a yank} {পূৰ্বৱৰ্তী কমান্ডটো yank নাছিল}
 ::msgcat::mcset as {previous match} {পূৰ্বৱৰ্তী মিল}
 ::msgcat::mcset as {previous session} {পূৰ্বৱৰ্তী ছেচন}
+::msgcat::mcset as {principal pair} {প্ৰিন্সিপাল যুটি}
 ::msgcat::mcset as {probing %s…} {%s প্ৰোব কৰি আছে…}
 ::msgcat::mcset as {proc body} {proc-ৰ দেহ}
 ::msgcat::mcset as {profile unavailable: %s} {প্ৰফাইল উপলব্ধ নহয়: %s}
@@ -1884,6 +1907,8 @@ package require msgcat
 ::msgcat::mcset as {queue failed: %{e}} {কিউ বিফল: %{e}}
 ::msgcat::mcset as {queued #%{seq} — runs when this turn ends (/queue to see or cancel)} {কিউত #%{seq} — এই টাৰ্ণ শেষ হ'লে চলিব (/queue চাব বা বাতিল কৰিবলৈ)}
 ::msgcat::mcset as quit প্ৰস্থান
+::msgcat::mcset as quota কোটা
+::msgcat::mcset as {re-read the platform rows} {প্লেটফৰ্ম শাৰীবোৰ পুনৰ পঢ়ক}
 ::msgcat::mcset as {re-source every plugin} {আটাইবোৰ প্লাগিন পুনঃলোড কৰক}
 ::msgcat::mcset as {re-sync the slopdrop state mirror} {slopdrop ৰ মিৰৰ-অৱস্থা পুনৰ সিংক কৰক}
 ::msgcat::mcset as {read and set the clipboard} {ক্লিপব'ৰ্ড পঢ়া আৰু ছেট কৰা}
@@ -1929,6 +1954,8 @@ package require msgcat
 ::msgcat::mcset as {repaired desktop state — %s} {ডেস্কটপ অৱস্থা মেৰামতি হ'ল — %s}
 ::msgcat::mcset as {research freely, change nothing · /plan show|tasks|status [session]} {মুকলিকৈ অনুসন্ধান কৰক, একো সলনি নকৰিব · /plan show|tasks|status [session]}
 ::msgcat::mcset as {resend the last prompt} {শেষ প্ৰম্পট পুনৰ পঠিয়াওক}
+::msgcat::mcset as resets {পুনৰ আৰম্ভ হয়}
+::msgcat::mcset as {restart the Town's turns and writes (owner)} {Town ৰ টাৰ্ন আৰু পোষ্ট-উত্তৰ পুনৰ আৰম্ভ কৰক (মালিক)}
 ::msgcat::mcset as {restore a checkpoint} {এটা চেকপইণ্ট পুনৰুদ্ধাৰ কৰক}
 ::msgcat::mcset as {restore failed: %s} {পুনৰুদ্ধাৰ বিফল: %s}
 ::msgcat::mcset as {restored %s window(s)} {%s উইণ্ড' পুনৰুদ্ধাৰ হ'ল}
@@ -1947,6 +1974,7 @@ package require msgcat
 ::msgcat::mcset as {roles and capabilities explained} {ভূমিকা আৰু ক্ষমতাৰ ব্যাখ্যা}
 ::msgcat::mcset as {roll back one revision} {এটা সংশোধনলৈ ঘূৰি যাওক}
 ::msgcat::mcset as {rolled back to %s} {%s লৈ ঘূৰাই দিয়া হ'ল}
+::msgcat::mcset as route ৰুট
 ::msgcat::mcset as {route removed — Save globally to keep it} {ৰুট আঁতৰোৱা হ'ল — ৰাখিবলৈ globally Save কৰক}
 ::msgcat::mcset as {routes NEW sessions start on; /model is this session only} {নতুন ছেছন যি ৰুটত আৰম্ভ হয়; /model কেৱল এই ছেছনৰ বাবে}
 ::msgcat::mcset as {run a command as a background shell} {কমাণ্ডক পৃষ্ঠভূমিৰ শ্বেল হিচাপে চলাওক}
@@ -2069,6 +2097,7 @@ package require msgcat
 ::msgcat::mcset as {steer queued: %s} {steer কিউত: %s}
 ::msgcat::mcset as {steer queued: '%{msg}' — will inject after the next tool call} {steer কিউত: '%{msg}' — পৰৱৰ্তী tool call ৰ পিছত ইনজেক্ট হ'ব}
 ::msgcat::mcset as {stop requested…} {বন্ধ কৰিবলৈ অনুৰোধ…}
+::msgcat::mcset as {stop the Town's turns and writes (owner)} {Town ৰ টাৰ্ন আৰু পোষ্ট-উত্তৰ বন্ধ কৰক (মালিক)}
 ::msgcat::mcset as {stop the running turn} {চলি থকা টাৰ্ণ ৰখাওক}
 ::msgcat::mcset as {stop the turn} {টাৰ্নটো থমকাওক}
 ::msgcat::mcset as {stop writing into the session you joined} {আপুনি যোগ দিয়া ছেছনত লিখা বন্ধ কৰক}
@@ -2115,6 +2144,7 @@ package require msgcat
 ::msgcat::mcset as {the TODO list (same as /tasks)} {TODO তালিকা (/tasks ৰ দৰেই)}
 ::msgcat::mcset as {the TODO list (same as /todos)} {TODO তালিকা (/todos ৰ দৰেই)}
 ::msgcat::mcset as {the TUI has no '%{other}' pane — /help lists what it does have} {TUI ত '%{other}' পেন নাই — /help ত থকা বস্তুৰ তালিকা আছে}
+::msgcat::mcset as {the Town's surface route (owner)} {Town ৰ ছাৰফেছ ৰুট (মালিক)}
 ::msgcat::mcset as {the agent's task list and plan} {এজেণ্টৰ কামৰ তালিকা আৰু পৰিকল্পনা}
 ::msgcat::mcset as {the agent's todo list and its plan} {এজেণ্টৰ টুডু তালিকা আৰু ইয়াৰ পৰিকল্পনা}
 ::msgcat::mcset as {the answers changed, so that is a fresh preview — press “Write it” again to write it} {উত্তৰবোৰ সলনি হৈছে, গতিকে এয়া এতিয়াৰ এখন নতুন প্ৰিভিউ — লিখিবলৈ আকৌ “Write it” টিপক}
@@ -2208,6 +2238,7 @@ package require msgcat
 ::msgcat::mcset as {unknown theme '%{name}'} {অজ্ঞাত থিম '%{name}'}
 ::msgcat::mcset as {unknown theme '%{rest}' · /themes to list} {অজ্ঞাত থিম '%{rest}' · তালিকা চাবলৈ /themes}
 ::msgcat::mcset as {unloaded %1$s (%2$s kept)} {%1$s আনল'ড হ'ল (%2$s ৰখা হ'ল)}
+::msgcat::mcset as {unreachable — is the gateway up?} {সংযোগ কৰিব নোৱাৰি — গেটৱে চলি আছেনে?}
 ::msgcat::mcset as {unreachable: %s} {অভিগম্য নহয়: %s}
 ::msgcat::mcset as {upstream plan credits and windows — /usage is the local ledger} {আপষ্ট্ৰীম প্লেনৰ ক্ৰেডিট আৰু সময়সীমা — /usage হৈছে স্থানীয় খতিয়ান}
 ::msgcat::mcset as {upstream plan quota} {উপৰীয়া পৰিকল্পনা কোটা}
@@ -2249,6 +2280,7 @@ package require msgcat
 ::msgcat::mcset as {wait (seconds)} {অপেক্ষা (ছেকেণ্ড)}
 ::msgcat::mcset as {waiting for first poll…} {প্ৰথম পোললৈ অপেক্ষা…}
 ::msgcat::mcset as {wake session} {ছেচন জগাওক}
+::msgcat::mcset as {wakes today} {আজিৰ জাগৰণ}
 ::msgcat::mcset as {warn after N identical calls} {N টা একেধৰণৰ কলৰ পিছত সতৰ্ক কৰে}
 ::msgcat::mcset as what কি
 ::msgcat::mcset as {what promote would do, in the engine's words} {promote য়ে কি কৰিব, ইঞ্জিনৰ ভাষাত}

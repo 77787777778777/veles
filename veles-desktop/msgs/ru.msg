@@ -58,6 +58,7 @@ package require msgcat
 ::msgcat::mcset ru {%1$s is set to something this box cannot edit (%2$s)} {%1$s установлено в то, что эта машина изменить не может (%2$s)}
 ::msgcat::mcset ru {%1$s is unreachable: %2$s} {%1$s недоступен: %2$s}
 ::msgcat::mcset ru {%1$s is up, but its node binding is wrong: %2$s} {%1$s работает, но его привязка к узлу неверна: %2$s}
+::msgcat::mcset ru {%1$s left this hour · %2$s left today · reactions: %3$s left this hour} {осталось %1$s в этот час · %2$s на сегодня · реакции: %3$s в этот час}
 ::msgcat::mcset ru {%1$s not compared: %2$s} {%1$s не сравнивался: %2$s}
 ::msgcat::mcset ru {%1$s of %2$s characters} {%1$s из %2$s символов}
 ::msgcat::mcset ru {%1$s of %2$s sessions} {%1$s из %2$s сессий}
@@ -365,6 +366,7 @@ package require msgcat
 ::msgcat::mcset ru {Delete trigger %s?} {Удалить триггер %s?}
 ::msgcat::mcset ru {Delete user} {Удалить пользователя}
 ::msgcat::mcset ru {Delete workspace?} {Удалить рабочую область?}
+::msgcat::mcset ru Delvetown Delvetown
 ::msgcat::mcset ru Deop {Снять op}
 ::msgcat::mcset ru {Deployment consistency unknown: %s node(s) could not be compared.} {Согласованность развёртывания неизвестна: не удалось сравнить узлов: %s.}
 ::msgcat::mcset ru {Deployment consistency: not checked yet (Drift… compares every node).} {Согласованность развёртывания: ещё не проверялась («Расхождения…» сравнивает все узлы).}
@@ -703,6 +705,7 @@ package require msgcat
 ::msgcat::mcset ru Paste Вставить
 ::msgcat::mcset ru {Paste the API key below: it goes into the encrypted vault on the gateway's machine, never into config.toml, and the agent can use it without ever seeing it.} {Вставьте API-ключ ниже: он попадёт в зашифрованное хранилище на машине шлюза, а не в config.toml, и агент сможет им пользоваться, ни разу его не увидев.}
 ::msgcat::mcset ru {Paste the code instead} {Вставить код вместо этого}
+::msgcat::mcset ru {Pause Town} {Приостановить Town}
 ::msgcat::mcset ru {Pause scheduler} {Приостановить планировщик}
 ::msgcat::mcset ru {Peek (C-c C-p)} {Просмотр (C-c C-p)}
 ::msgcat::mcset ru {Peek definition} {Просмотр определения}
@@ -713,6 +716,7 @@ package require msgcat
 ::msgcat::mcset ru {Phones made by %s also stop apps on their own. In veles' app settings, let it start by itself and run in the background.} {Телефоны %s и сами останавливают приложения. В настройках приложения veles разрешите ему запускаться самостоятельно и работать в фоне.}
 ::msgcat::mcset ru {Pin / unpin} {Закрепить / открепить}
 ::msgcat::mcset ru {Pin to home screen} {Закрепить на главном экране}
+::msgcat::mcset ru Platforms Платформы
 ::msgcat::mcset ru {Plugin author guide} {Руководство автора плагинов}
 ::msgcat::mcset ru {Plugin history} {История плагинов}
 ::msgcat::mcset ru Plugins Плагины
@@ -811,6 +815,7 @@ package require msgcat
 ::msgcat::mcset ru {Restore selected} {Восстановить выбранное}
 ::msgcat::mcset ru {Restore this commit} {Восстановить этот коммит}
 ::msgcat::mcset ru {Restore this revision} {Восстановить эту версию}
+::msgcat::mcset ru {Resume Town} {Возобновить Town}
 ::msgcat::mcset ru {Resume scheduler} {Возобновить планировщик}
 ::msgcat::mcset ru {Resume unfinished operation} {Продолжить незавершённую операцию}
 ::msgcat::mcset ru Revert Откатить
@@ -1002,7 +1007,7 @@ package require msgcat
 ::msgcat::mcset ru {The editor opens gateway files, including remote instances, and runs the language server for the file's language on the gateway: typescript-language-server (TypeScript and JavaScript), rust-analyzer (a Rust plugin crate or module), clangd (C), racket-langserver, a Common Lisp server, and tcl-lsp for Tcl where the gateway has it (the Linux packages of veles ship it). Hover, go to definition, completion and live diagnostics work for every language the gateway has a server for; when it has none, the editor says which program to install there and keeps syntax highlighting. Check runs the matching checker on the gateway: tsc --noEmit, node --check, cargo check, clang -fsyntax-only, the Racket and Lisp readers, and for Tcl the engine's own tclsh (a completeness check, or tcl-lsp's lint where installed). Save, reload in Manage extensions, and test the extension without publishing local state.} {Редактор открывает файлы шлюза, включая удалённые экземпляры, и запускает на шлюзе языковой сервер для языка файла: typescript-language-server (TypeScript и JavaScript), rust-analyzer (крейт или модуль Rust-плагина), clangd (C), racket-langserver, сервер Common Lisp и tcl-lsp для Tcl, где он есть у шлюза (пакеты veles для Linux поставляются с ним). Наведение, переход к определению, автодополнение и живая диагностика работают для каждого языка, для которого у шлюза есть сервер; когда сервера нет, редактор сообщает, какую программу туда установить, и сохраняет подсветку синтаксиса. «Проверить» запускает на шлюзе соответствующую проверку: tsc --noEmit, node --check, cargo check, clang -fsyntax-only, читатели Racket и Lisp, а для Tcl — собственный tclsh движка (проверка полноты или lint от tcl-lsp, где он установлен). Сохраните, перезагрузите в разделе «Управление расширениями» и протестируйте расширение, не публикуя локальное состояние.}
 ::msgcat::mcset ru {The first handoff prepares secrets, the pinned image and runtime files but does not start the PDS. Back up the KEK and PLC rotation key offline, then make a newly reviewed request with backup acknowledgement to set up HTTP-01 TLS and activation. DNS records must point directly to this host; no CDN proxy or DNS changes are made by veles.} {Первая передача готовит секреты, закреплённый образ и файлы среды выполнения, но не запускает PDS. Сохраните ключ KEK и ключ ротации PLC в офлайн-копию, затем сформируйте заново проверенный запрос с подтверждением резервной копии, чтобы настроить TLS по HTTP-01 и активацию. Записи DNS должны указывать напрямую на этот хост; veles не ставит прокси CDN и не меняет DNS.}
 ::msgcat::mcset ru {The fleet is NOT consistent: %s node(s) differ.} {Флот НЕ согласован: отличаются узлы: %s.}
-::msgcat::mcset ru {The fleet is consistent: %s node(s) run the same release and commit.} {Флот согласован: узлов на одном релизе и коммите: %s.}
+::msgcat::mcset ru {The fleet is consistent: %s node(s) run the same release version.} {Флот согласован: %s узлов работают на одной и той же версии релиза.}
 ::msgcat::mcset ru {The form changed since the extension was generated. Generate again, or preview the plain scaffold.} {Форма изменилась после генерации расширения. Сгенерируйте заново или посмотрите предпросмотр простого каркаса.}
 ::msgcat::mcset ru {The gateway did not receive the purpose as written. Nothing was created.} {Шлюз не получил назначение в том виде, как оно написано. Ничего не создано.}
 ::msgcat::mcset ru {The gateway does not serve the extension guides (it is older than 0.2.2), and this desktop has no copy of them.} {Шлюз не отдаёт руководства по расширениям (он старше 0.2.2), а в этом настольном приложении их копии нет.}
@@ -1062,6 +1067,9 @@ package require msgcat
 ::msgcat::mcset ru {Topic for %s} {Тема для %s}
 ::msgcat::mcset ru {Touch and hold a session, or anything else that has a menu, to open the menu. A tap outside it, or Back, closes it.} {Коснитесь сессии или чего-то другого с меню и удерживайте, чтобы открыть меню. Касание за его пределами или «Назад» закрывает его.}
 ::msgcat::mcset ru {Touch and hold a word to select it. When you lift your finger, its menu opens, with Copy at the top.} {Коснитесь слова и удерживайте, чтобы выделить его. Когда вы поднимете палец, откроется его меню, вверху — Копировать.}
+::msgcat::mcset ru {Town paused} {Town на паузе}
+::msgcat::mcset ru {Town resumed} {Town возобновлён}
+::msgcat::mcset ru {Town writes} {Запись в Town}
 ::msgcat::mcset ru Translate Перевести
 ::msgcat::mcset ru {Translate selection} {Перевести выделение}
 ::msgcat::mcset ru Translating… {Идёт перевод…}
@@ -1149,11 +1157,13 @@ package require msgcat
 ::msgcat::mcset ru {a keyboard} клавиатура
 ::msgcat::mcset ru {a plugin} плагин
 ::msgcat::mcset ru {a server} сервер
+::msgcat::mcset ru {a surface's default route (owner)} {маршрут поверхности по умолчанию (владелец)}
 ::msgcat::mcset ru {a trigger needs a name} {триггеру нужно имя}
 ::msgcat::mcset ru {a turn finished in another session} {ход завершился в другом сеансе}
 ::msgcat::mcset ru {a turn is running — /cancel first} {идёт ход — сначала /cancel}
 ::msgcat::mcset ru {a turn is running — /queue parks text, /steer redirects it} {идёт ход — /queue отложит текст, /steer перенаправит его}
 ::msgcat::mcset ru {abort / cancel (emacs law)} {прервать / отменить (закон emacs)}
+::msgcat::mcset ru absent отсутствует
 ::msgcat::mcset ru {acl not configured (legacy mode)} {acl не настроен (режим legacy)}
 ::msgcat::mcset ru {acl: %s → %s%s} {acl: %s → %s%s}
 ::msgcat::mcset ru {acl: grant failed: %s} {acl: не удалось выдать право: %s}
@@ -1220,6 +1230,7 @@ package require msgcat
 ::msgcat::mcset ru {attached to %s} {подключено к %s}
 ::msgcat::mcset ru {attached to child session %1$s} {подключено к дочернему сеансу %1$s}
 ::msgcat::mcset ru automatic автоматически
+::msgcat::mcset ru autonomy автономность
 ::msgcat::mcset ru {aux model} {вспомогательная модель}
 ::msgcat::mcset ru {aux provider} {вспомогательный провайдер}
 ::msgcat::mcset ru available доступно
@@ -1454,6 +1465,7 @@ package require msgcat
 ::msgcat::mcset ru failover_next_route {  следующий маршрут: %{provider} (%{model})}
 ::msgcat::mcset ru failover_no_more_routes {  других маршрутов не настроено}
 ::msgcat::mcset ru failover_what_next {что мне делать?}
+::msgcat::mcset ru fallback {запасной маршрут}
 ::msgcat::mcset ru {fetch from %s} {загружать с %s}
 ::msgcat::mcset ru {field: %s} {поле: %s}
 ::msgcat::mcset ru file файл
@@ -1561,6 +1573,7 @@ package require msgcat
 ::msgcat::mcset ru {join rollback on %s failed: %s} {откат присоединения на %s не удался: %s}
 ::msgcat::mcset ru {join someone's session: what you write goes there and runs with your rights} {присоединиться к чужой сессии: написанное вами уходит туда и выполняется с вашими правами}
 ::msgcat::mcset ru {join: attach to %s failed; previous view kept} {присоединение: подключиться к %s не удалось; прежний вид сохранён}
+::msgcat::mcset ru joined состоит
 ::msgcat::mcset ru {joined %s on %s with owner rights; /leave returns to %s/%s} {присоединились к %s на %s с правами владельца; /leave возвращает в %s/%s}
 ::msgcat::mcset ru {jump to the latest output and keep following} {перейти к последнему выводу и следить дальше}
 ::msgcat::mcset ru {jump to transcript} {перейти к переписке}
@@ -1606,6 +1619,7 @@ package require msgcat
 ::msgcat::mcset ru {list skills} {список навыков}
 ::msgcat::mcset ru {list tools} {список инструментов}
 ::msgcat::mcset ru {listed here only; [notify] fleet_alerts is off} {показано только здесь; [notify] fleet_alerts выключен}
+::msgcat::mcset ru live активный
 ::msgcat::mcset ru {live patching ARMED} {горячий патчинг ВКЛЮЧЁН}
 ::msgcat::mcset ru {live patching ARMED — an agent can now redefine procs in this window} {горячий патчинг ВКЛЮЧЁН — агент теперь может переопределять процедуры в этом окне}
 ::msgcat::mcset ru {live patching disarmed} {горячий патчинг выключен}
@@ -1634,6 +1648,7 @@ package require msgcat
 ::msgcat::mcset ru {mechanism %1$s failed: %2$s} {механизм %1$s не сработал: %2$s}
 ::msgcat::mcset ru {mechanisms failed: %s} {механизмы не сработали: %s}
 ::msgcat::mcset ru {mechanisms unreachable: %s} {механизмы недоступны: %s}
+::msgcat::mcset ru membership членство
 ::msgcat::mcset ru {memory entries} {записи памяти}
 ::msgcat::mcset ru {memory files} {файлы памяти}
 ::msgcat::mcset ru {memory stats} {статистика памяти}
@@ -1679,6 +1694,7 @@ package require msgcat
 ::msgcat::mcset ru {next buffer} {следующий буфер}
 ::msgcat::mcset ru {next match} {следующее совпадение}
 ::msgcat::mcset ru {next session} {следующая сессия}
+::msgcat::mcset ru {next wake} {следующее пробуждение}
 ::msgcat::mcset ru {no IRC buffer selected} {буфер IRC не выбран}
 ::msgcat::mcset ru {no MCP servers configured — Add server… writes one into config.toml} {серверы MCP не настроены — «Добавить сервер…» запишет его в config.toml}
 ::msgcat::mcset ru {no URLs in this buffer} {в этом буфере нет URL}
@@ -1720,7 +1736,9 @@ package require msgcat
 ::msgcat::mcset ru {no plugins yet — New… scaffolds one} {плагинов пока нет — «Создать…» сделает заготовку}
 ::msgcat::mcset ru {no program to open URLs} {нет программы для открытия URL}
 ::msgcat::mcset ru {no provider is configured — add a [[custom_providers]] entry and set the [model] pair before running a turn} {провайдер не настроен — добавьте запись [[custom_providers]] и задайте пару [model], прежде чем запускать ход}
+::msgcat::mcset ru {no reading} {нет показаний}
 ::msgcat::mcset ru {no reading yet — press Refresh} {чтения пока нет — нажмите «Обновить»}
+::msgcat::mcset ru {no reading — staying on the base route} {нет показаний — остаёмся на базовом маршруте}
 ::msgcat::mcset ru {no sample available} {пример недоступен}
 ::msgcat::mcset ru {no search bar on this surface} {на этом интерфейсе нет строки поиска}
 ::msgcat::mcset ru {no session matching %s} {нет сессии, совпадающей с %s}
@@ -1762,9 +1780,12 @@ package require msgcat
 ::msgcat::mcset ru {not allowlisted} {нет в списке разрешённых}
 ::msgcat::mcset ru {not attached} {не подключено}
 ::msgcat::mcset ru {not attached to a gateway} {не подключено к шлюзу}
+::msgcat::mcset ru {not available} недоступно
+::msgcat::mcset ru {not available — %s} {недоступно — %s}
 ::msgcat::mcset ru {not configured} {не настроено}
 ::msgcat::mcset ru {not ignoring %s} {не игнорирую %s}
 ::msgcat::mcset ru {not installed} {не установлено}
+::msgcat::mcset ru {not joined} {не вступил}
 ::msgcat::mcset ru {not reported} {не сообщено}
 ::msgcat::mcset ru {not running} {не запущено}
 ::msgcat::mcset ru {not saved: drafting the change as an extension} {не сохранено: изменение оформляется как расширение}
@@ -1833,6 +1854,7 @@ package require msgcat
 ::msgcat::mcset ru {patches reloaded} {патчи перезагружены}
 ::msgcat::mcset ru patches.tcl patches.tcl
 ::msgcat::mcset ru {path, e.g. reference/topic.md} {путь, напр. reference/topic.md}
+::msgcat::mcset ru paused {на паузе}
 ::msgcat::mcset ru {peek the definition} {посмотреть определение}
 ::msgcat::mcset ru {pick a binding scheme (↑↓ Enter · Esc)} {выберите схему клавиш (↑↓ Enter · Esc)}
 ::msgcat::mcset ru {pick a language (↑↓ Enter · Esc) · ◆ active · ★ default · ⇄ swap target} {выберите язык (↑↓ Enter · Esc) · ◆ активный · ★ основной · ⇄ цель переключения}
@@ -1867,6 +1889,7 @@ package require msgcat
 ::msgcat::mcset ru {previous command was not a yank} {предыдущая команда была не yank}
 ::msgcat::mcset ru {previous match} {предыдущее совпадение}
 ::msgcat::mcset ru {previous session} {предыдущая сессия}
+::msgcat::mcset ru {principal pair} {пара principal}
 ::msgcat::mcset ru {probing %s…} {проверка %s…}
 ::msgcat::mcset ru {proc body} {тело proc}
 ::msgcat::mcset ru {profile unavailable: %s} {профиль недоступен: %s}
@@ -1884,6 +1907,8 @@ package require msgcat
 ::msgcat::mcset ru {queue failed: %{e}} {не удалось поставить в очередь: %{e}}
 ::msgcat::mcset ru {queued #%{seq} — runs when this turn ends (/queue to see or cancel)} {в очереди #%{seq} — запустится по окончании текущего хода (/queue — посмотреть или отменить)}
 ::msgcat::mcset ru quit выход
+::msgcat::mcset ru quota квота
+::msgcat::mcset ru {re-read the platform rows} {перечитать строки платформ}
 ::msgcat::mcset ru {re-source every plugin} {перечитать все плагины}
 ::msgcat::mcset ru {re-sync the slopdrop state mirror} {Пересинхронизировать зеркало состояния slopdrop}
 ::msgcat::mcset ru {read and set the clipboard} {читать и менять буфер обмена}
@@ -1929,6 +1954,8 @@ package require msgcat
 ::msgcat::mcset ru {repaired desktop state — %s} {состояние десктопа восстановлено — %s}
 ::msgcat::mcset ru {research freely, change nothing · /plan show|tasks|status [session]} {исследовать свободно, ничего не менять · /plan show|tasks|status [session]}
 ::msgcat::mcset ru {resend the last prompt} {повторно отправить последний промпт}
+::msgcat::mcset ru resets сбросится
+::msgcat::mcset ru {restart the Town's turns and writes (owner)} {перезапустить ходы и записи Town (владелец)}
 ::msgcat::mcset ru {restore a checkpoint} {восстановить контрольную точку}
 ::msgcat::mcset ru {restore failed: %s} {не удалось восстановить: %s}
 ::msgcat::mcset ru {restored %s window(s)} {восстановлено окон: %s}
@@ -1947,6 +1974,7 @@ package require msgcat
 ::msgcat::mcset ru {roles and capabilities explained} {роли и возможности — с пояснениями}
 ::msgcat::mcset ru {roll back one revision} {откатить одну версию}
 ::msgcat::mcset ru {rolled back to %s} {откачено к %s}
+::msgcat::mcset ru route маршрут
 ::msgcat::mcset ru {route removed — Save globally to keep it} {маршрут удалён — «Save globally» сохранит его}
 ::msgcat::mcset ru {routes NEW sessions start on; /model is this session only} {маршруты, с которых начинаются НОВЫЕ сессии; /model — только для этой сессии}
 ::msgcat::mcset ru {run a command as a background shell} {запустить команду как фоновую оболочку}
@@ -2069,6 +2097,7 @@ package require msgcat
 ::msgcat::mcset ru {steer queued: %s} {подсказка в очереди: %s}
 ::msgcat::mcset ru {steer queued: '%{msg}' — will inject after the next tool call} {подсказка в очереди: '%{msg}' — будет вставлена после следующего вызова инструмента}
 ::msgcat::mcset ru {stop requested…} {запрошена остановка…}
+::msgcat::mcset ru {stop the Town's turns and writes (owner)} {остановить ходы и записи Town (владелец)}
 ::msgcat::mcset ru {stop the running turn} {остановить текущий ход}
 ::msgcat::mcset ru {stop the turn} {остановить ход}
 ::msgcat::mcset ru {stop writing into the session you joined} {перестать писать в сессию, к которой вы присоединились}
@@ -2115,6 +2144,7 @@ package require msgcat
 ::msgcat::mcset ru {the TODO list (same as /tasks)} {список TODO (то же, что /tasks)}
 ::msgcat::mcset ru {the TODO list (same as /todos)} {список TODO (то же, что /todos)}
 ::msgcat::mcset ru {the TUI has no '%{other}' pane — /help lists what it does have} {в TUI нет панели '%{other}' — /help перечисляет, что есть}
+::msgcat::mcset ru {the Town's surface route (owner)} {маршрут поверхности Town (владелец)}
 ::msgcat::mcset ru {the agent's task list and plan} {список задач и план агента}
 ::msgcat::mcset ru {the agent's todo list and its plan} {список задач агента и его план}
 ::msgcat::mcset ru {the answers changed, so that is a fresh preview — press “Write it” again to write it} {ответы изменились, так что это свежий предпросмотр — нажмите «Записать» ещё раз, чтобы записать}
@@ -2208,6 +2238,7 @@ package require msgcat
 ::msgcat::mcset ru {unknown theme '%{name}'} {неизвестная тема '%{name}'}
 ::msgcat::mcset ru {unknown theme '%{rest}' · /themes to list} {неизвестная тема '%{rest}' · список: /themes}
 ::msgcat::mcset ru {unloaded %1$s (%2$s kept)} {выгружено %1$s (оставлено: %2$s)}
+::msgcat::mcset ru {unreachable — is the gateway up?} {недоступно — шлюз работает?}
 ::msgcat::mcset ru {unreachable: %s} {недоступно: %s}
 ::msgcat::mcset ru {upstream plan credits and windows — /usage is the local ledger} {кредиты и окна вышестоящего плана — /usage это локальный учёт}
 ::msgcat::mcset ru {upstream plan quota} {квота вышестоящего плана}
@@ -2249,6 +2280,7 @@ package require msgcat
 ::msgcat::mcset ru {wait (seconds)} {ожидание (секунды)}
 ::msgcat::mcset ru {waiting for first poll…} {жду первый опрос…}
 ::msgcat::mcset ru {wake session} {разбудить сессию}
+::msgcat::mcset ru {wakes today} {пробуждений сегодня}
 ::msgcat::mcset ru {warn after N identical calls} {предупреждать после N одинаковых вызовов}
 ::msgcat::mcset ru what что
 ::msgcat::mcset ru {what promote would do, in the engine's words} {что сделал бы promote, словами движка}

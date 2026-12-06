@@ -93,7 +93,13 @@ fi
 # -r keeps the app's data. The install starts no engine (nothing does
 # at boot or update any more); opening MainActivity below leaves the
 # controls on screen, and Start there — or opening the desktop —
-# starts it.
+# starts it. An upgraded userland is different: a plain open is an
+# independent Start and clears a person's Stop. Inspect only, so the
+# binding that owns its broker still ends that broker when idle.
 adb "${serial[@]}" install -r "$apk"
-adb "${serial[@]}" shell am start -n "$package/.MainActivity" >/dev/null
+launch=(adb "${serial[@]}" shell am start -n "$package/.MainActivity")
+if [ "$package" = chat.janitor.veles.userland ]; then
+    launch+=(--ez chat.janitor.veles.userland.extra.INSPECT true)
+fi
+"${launch[@]}" >/dev/null
 echo "android-install: installed the $variant APK on $(adb "${serial[@]}" get-serialno)"

@@ -57,6 +57,7 @@ package require msgcat
 ::msgcat::mcset en {%1$s is set to something this box cannot edit (%2$s)} {%1$s is set to something this box cannot edit (%2$s)}
 ::msgcat::mcset en {%1$s is unreachable: %2$s} {%1$s is unreachable: %2$s}
 ::msgcat::mcset en {%1$s is up, but its node binding is wrong: %2$s} {%1$s is up, but its node binding is wrong: %2$s}
+::msgcat::mcset en {%1$s left this hour · %2$s left today · reactions: %3$s left this hour} {%1$s left this hour · %2$s left today · reactions: %3$s left this hour}
 ::msgcat::mcset en {%1$s not compared: %2$s} {%1$s not compared: %2$s}
 ::msgcat::mcset en {%1$s of %2$s characters} {%1$s of %2$s characters}
 ::msgcat::mcset en {%1$s of %2$s sessions} {%1$s of %2$s sessions}
@@ -364,6 +365,7 @@ package require msgcat
 ::msgcat::mcset en {Delete trigger %s?} {Delete trigger %s?}
 ::msgcat::mcset en {Delete user} {Delete user}
 ::msgcat::mcset en {Delete workspace?} {Delete workspace?}
+::msgcat::mcset en Delvetown Delvetown
 ::msgcat::mcset en Deop Deop
 ::msgcat::mcset en {Deployment consistency unknown: %s node(s) could not be compared.} {Deployment consistency unknown: %s node(s) could not be compared.}
 ::msgcat::mcset en {Deployment consistency: not checked yet (Drift… compares every node).} {Deployment consistency: not checked yet (Drift… compares every node).}
@@ -702,6 +704,7 @@ package require msgcat
 ::msgcat::mcset en Paste Paste
 ::msgcat::mcset en {Paste the API key below: it goes into the encrypted vault on the gateway's machine, never into config.toml, and the agent can use it without ever seeing it.} {Paste the API key below: it goes into the encrypted vault on the gateway's machine, never into config.toml, and the agent can use it without ever seeing it.}
 ::msgcat::mcset en {Paste the code instead} {Paste the code instead}
+::msgcat::mcset en {Pause Town} {Pause Town}
 ::msgcat::mcset en {Pause scheduler} {Pause scheduler}
 ::msgcat::mcset en {Peek (C-c C-p)} {Peek (C-c C-p)}
 ::msgcat::mcset en {Peek definition} {Peek definition}
@@ -712,6 +715,7 @@ package require msgcat
 ::msgcat::mcset en {Phones made by %s also stop apps on their own. In veles' app settings, let it start by itself and run in the background.} {Phones made by %s also stop apps on their own. In veles' app settings, let it start by itself and run in the background.}
 ::msgcat::mcset en {Pin / unpin} {Pin / unpin}
 ::msgcat::mcset en {Pin to home screen} {Pin to home screen}
+::msgcat::mcset en Platforms Platforms
 ::msgcat::mcset en {Plugin author guide} {Plugin author guide}
 ::msgcat::mcset en {Plugin history} {Plugin history}
 ::msgcat::mcset en Plugins Plugins
@@ -810,6 +814,7 @@ package require msgcat
 ::msgcat::mcset en {Restore selected} {Restore selected}
 ::msgcat::mcset en {Restore this commit} {Restore this commit}
 ::msgcat::mcset en {Restore this revision} {Restore this revision}
+::msgcat::mcset en {Resume Town} {Resume Town}
 ::msgcat::mcset en {Resume scheduler} {Resume scheduler}
 ::msgcat::mcset en {Resume unfinished operation} {Resume unfinished operation}
 ::msgcat::mcset en Revert Revert
@@ -1001,7 +1006,7 @@ package require msgcat
 ::msgcat::mcset en {The editor opens gateway files, including remote instances, and runs the language server for the file's language on the gateway: typescript-language-server (TypeScript and JavaScript), rust-analyzer (a Rust plugin crate or module), clangd (C), racket-langserver, a Common Lisp server, and tcl-lsp for Tcl where the gateway has it (the Linux packages of veles ship it). Hover, go to definition, completion and live diagnostics work for every language the gateway has a server for; when it has none, the editor says which program to install there and keeps syntax highlighting. Check runs the matching checker on the gateway: tsc --noEmit, node --check, cargo check, clang -fsyntax-only, the Racket and Lisp readers, and for Tcl the engine's own tclsh (a completeness check, or tcl-lsp's lint where installed). Save, reload in Manage extensions, and test the extension without publishing local state.} {The editor opens gateway files, including remote instances, and runs the language server for the file's language on the gateway: typescript-language-server (TypeScript and JavaScript), rust-analyzer (a Rust plugin crate or module), clangd (C), racket-langserver, a Common Lisp server, and tcl-lsp for Tcl where the gateway has it (the Linux packages of veles ship it). Hover, go to definition, completion and live diagnostics work for every language the gateway has a server for; when it has none, the editor says which program to install there and keeps syntax highlighting. Check runs the matching checker on the gateway: tsc --noEmit, node --check, cargo check, clang -fsyntax-only, the Racket and Lisp readers, and for Tcl the engine's own tclsh (a completeness check, or tcl-lsp's lint where installed). Save, reload in Manage extensions, and test the extension without publishing local state.}
 ::msgcat::mcset en {The first handoff prepares secrets, the pinned image and runtime files but does not start the PDS. Back up the KEK and PLC rotation key offline, then make a newly reviewed request with backup acknowledgement to set up HTTP-01 TLS and activation. DNS records must point directly to this host; no CDN proxy or DNS changes are made by veles.} {The first handoff prepares secrets, the pinned image and runtime files but does not start the PDS. Back up the KEK and PLC rotation key offline, then make a newly reviewed request with backup acknowledgement to set up HTTP-01 TLS and activation. DNS records must point directly to this host; no CDN proxy or DNS changes are made by veles.}
 ::msgcat::mcset en {The fleet is NOT consistent: %s node(s) differ.} {The fleet is NOT consistent: %s node(s) differ.}
-::msgcat::mcset en {The fleet is consistent: %s node(s) run the same release and commit.} {The fleet is consistent: %s node(s) run the same release and commit.}
+::msgcat::mcset en {The fleet is consistent: %s node(s) run the same release version.} {The fleet is consistent: %s node(s) run the same release version.}
 ::msgcat::mcset en {The form changed since the extension was generated. Generate again, or preview the plain scaffold.} {The form changed since the extension was generated. Generate again, or preview the plain scaffold.}
 ::msgcat::mcset en {The gateway did not receive the purpose as written. Nothing was created.} {The gateway did not receive the purpose as written. Nothing was created.}
 ::msgcat::mcset en {The gateway does not serve the extension guides (it is older than 0.2.2), and this desktop has no copy of them.} {The gateway does not serve the extension guides (it is older than 0.2.2), and this desktop has no copy of them.}
@@ -1061,6 +1066,9 @@ package require msgcat
 ::msgcat::mcset en {Topic for %s} {Topic for %s}
 ::msgcat::mcset en {Touch and hold a session, or anything else that has a menu, to open the menu. A tap outside it, or Back, closes it.} {Touch and hold a session, or anything else that has a menu, to open the menu. A tap outside it, or Back, closes it.}
 ::msgcat::mcset en {Touch and hold a word to select it. When you lift your finger, its menu opens, with Copy at the top.} {Touch and hold a word to select it. When you lift your finger, its menu opens, with Copy at the top.}
+::msgcat::mcset en {Town paused} {Town paused}
+::msgcat::mcset en {Town resumed} {Town resumed}
+::msgcat::mcset en {Town writes} {Town writes}
 ::msgcat::mcset en Translate Translate
 ::msgcat::mcset en {Translate selection} {Translate selection}
 ::msgcat::mcset en Translating… Translating…
@@ -1148,11 +1156,13 @@ package require msgcat
 ::msgcat::mcset en {a keyboard} {a keyboard}
 ::msgcat::mcset en {a plugin} {a plugin}
 ::msgcat::mcset en {a server} {a server}
+::msgcat::mcset en {a surface's default route (owner)} {a surface's default route (owner)}
 ::msgcat::mcset en {a trigger needs a name} {a trigger needs a name}
 ::msgcat::mcset en {a turn finished in another session} {a turn finished in another session}
 ::msgcat::mcset en {a turn is running — /cancel first} {a turn is running — /cancel first}
 ::msgcat::mcset en {a turn is running — /queue parks text, /steer redirects it} {a turn is running — /queue parks text, /steer redirects it}
 ::msgcat::mcset en {abort / cancel (emacs law)} {abort / cancel (emacs law)}
+::msgcat::mcset en absent absent
 ::msgcat::mcset en {acl not configured (legacy mode)} {acl not configured (legacy mode)}
 ::msgcat::mcset en {acl: %s → %s%s} {acl: %s → %s%s}
 ::msgcat::mcset en {acl: grant failed: %s} {acl: grant failed: %s}
@@ -1219,6 +1229,7 @@ package require msgcat
 ::msgcat::mcset en {attached to %s} {attached to %s}
 ::msgcat::mcset en {attached to child session %1$s} {attached to child session %1$s}
 ::msgcat::mcset en automatic automatic
+::msgcat::mcset en autonomy autonomy
 ::msgcat::mcset en {aux model} {aux model}
 ::msgcat::mcset en {aux provider} {aux provider}
 ::msgcat::mcset en available available
@@ -1453,6 +1464,7 @@ package require msgcat
 ::msgcat::mcset en failover_next_route failover_next_route
 ::msgcat::mcset en failover_no_more_routes failover_no_more_routes
 ::msgcat::mcset en failover_what_next failover_what_next
+::msgcat::mcset en fallback fallback
 ::msgcat::mcset en {fetch from %s} {fetch from %s}
 ::msgcat::mcset en {field: %s} {field: %s}
 ::msgcat::mcset en file file
@@ -1560,6 +1572,7 @@ package require msgcat
 ::msgcat::mcset en {join rollback on %s failed: %s} {join rollback on %s failed: %s}
 ::msgcat::mcset en {join someone's session: what you write goes there and runs with your rights} {join someone's session: what you write goes there and runs with your rights}
 ::msgcat::mcset en {join: attach to %s failed; previous view kept} {join: attach to %s failed; previous view kept}
+::msgcat::mcset en joined joined
 ::msgcat::mcset en {joined %s on %s with owner rights; /leave returns to %s/%s} {joined %s on %s with owner rights; /leave returns to %s/%s}
 ::msgcat::mcset en {jump to the latest output and keep following} {jump to the latest output and keep following}
 ::msgcat::mcset en {jump to transcript} {jump to transcript}
@@ -1605,6 +1618,7 @@ package require msgcat
 ::msgcat::mcset en {list skills} {list skills}
 ::msgcat::mcset en {list tools} {list tools}
 ::msgcat::mcset en {listed here only; [notify] fleet_alerts is off} {listed here only; [notify] fleet_alerts is off}
+::msgcat::mcset en live live
 ::msgcat::mcset en {live patching ARMED} {live patching ARMED}
 ::msgcat::mcset en {live patching ARMED — an agent can now redefine procs in this window} {live patching ARMED — an agent can now redefine procs in this window}
 ::msgcat::mcset en {live patching disarmed} {live patching disarmed}
@@ -1633,6 +1647,7 @@ package require msgcat
 ::msgcat::mcset en {mechanism %1$s failed: %2$s} {mechanism %1$s failed: %2$s}
 ::msgcat::mcset en {mechanisms failed: %s} {mechanisms failed: %s}
 ::msgcat::mcset en {mechanisms unreachable: %s} {mechanisms unreachable: %s}
+::msgcat::mcset en membership membership
 ::msgcat::mcset en {memory entries} {memory entries}
 ::msgcat::mcset en {memory files} {memory files}
 ::msgcat::mcset en {memory stats} {memory stats}
@@ -1678,6 +1693,7 @@ package require msgcat
 ::msgcat::mcset en {next buffer} {next buffer}
 ::msgcat::mcset en {next match} {next match}
 ::msgcat::mcset en {next session} {next session}
+::msgcat::mcset en {next wake} {next wake}
 ::msgcat::mcset en {no IRC buffer selected} {no IRC buffer selected}
 ::msgcat::mcset en {no MCP servers configured — Add server… writes one into config.toml} {no MCP servers configured — Add server… writes one into config.toml}
 ::msgcat::mcset en {no URLs in this buffer} {no URLs in this buffer}
@@ -1719,7 +1735,9 @@ package require msgcat
 ::msgcat::mcset en {no plugins yet — New… scaffolds one} {no plugins yet — New… scaffolds one}
 ::msgcat::mcset en {no program to open URLs} {no program to open URLs}
 ::msgcat::mcset en {no provider is configured — add a [[custom_providers]] entry and set the [model] pair before running a turn} {no provider is configured — add a [[custom_providers]] entry and set the [model] pair before running a turn}
+::msgcat::mcset en {no reading} {no reading}
 ::msgcat::mcset en {no reading yet — press Refresh} {no reading yet — press Refresh}
+::msgcat::mcset en {no reading — staying on the base route} {no reading — staying on the base route}
 ::msgcat::mcset en {no sample available} {no sample available}
 ::msgcat::mcset en {no search bar on this surface} {no search bar on this surface}
 ::msgcat::mcset en {no session matching %s} {no session matching %s}
@@ -1761,9 +1779,12 @@ package require msgcat
 ::msgcat::mcset en {not allowlisted} {not allowlisted}
 ::msgcat::mcset en {not attached} {not attached}
 ::msgcat::mcset en {not attached to a gateway} {not attached to a gateway}
+::msgcat::mcset en {not available} {not available}
+::msgcat::mcset en {not available — %s} {not available — %s}
 ::msgcat::mcset en {not configured} {not configured}
 ::msgcat::mcset en {not ignoring %s} {not ignoring %s}
 ::msgcat::mcset en {not installed} {not installed}
+::msgcat::mcset en {not joined} {not joined}
 ::msgcat::mcset en {not reported} {not reported}
 ::msgcat::mcset en {not running} {not running}
 ::msgcat::mcset en {not saved: drafting the change as an extension} {not saved: drafting the change as an extension}
@@ -1832,6 +1853,7 @@ package require msgcat
 ::msgcat::mcset en {patches reloaded} {patches reloaded}
 ::msgcat::mcset en patches.tcl patches.tcl
 ::msgcat::mcset en {path, e.g. reference/topic.md} {path, e.g. reference/topic.md}
+::msgcat::mcset en paused paused
 ::msgcat::mcset en {peek the definition} {peek the definition}
 ::msgcat::mcset en {pick a binding scheme (↑↓ Enter · Esc)} {pick a binding scheme (↑↓ Enter · Esc)}
 ::msgcat::mcset en {pick a language (↑↓ Enter · Esc) · ◆ active · ★ default · ⇄ swap target} {pick a language (↑↓ Enter · Esc) · ◆ active · ★ default · ⇄ swap target}
@@ -1866,6 +1888,7 @@ package require msgcat
 ::msgcat::mcset en {previous command was not a yank} {previous command was not a yank}
 ::msgcat::mcset en {previous match} {previous match}
 ::msgcat::mcset en {previous session} {previous session}
+::msgcat::mcset en {principal pair} {principal pair}
 ::msgcat::mcset en {probing %s…} {probing %s…}
 ::msgcat::mcset en {proc body} {proc body}
 ::msgcat::mcset en {profile unavailable: %s} {profile unavailable: %s}
@@ -1883,6 +1906,8 @@ package require msgcat
 ::msgcat::mcset en {queue failed: %{e}} {queue failed: %{e}}
 ::msgcat::mcset en {queued #%{seq} — runs when this turn ends (/queue to see or cancel)} {queued #%{seq} — runs when this turn ends (/queue to see or cancel)}
 ::msgcat::mcset en quit quit
+::msgcat::mcset en quota quota
+::msgcat::mcset en {re-read the platform rows} {re-read the platform rows}
 ::msgcat::mcset en {re-source every plugin} {re-source every plugin}
 ::msgcat::mcset en {re-sync the slopdrop state mirror} {re-sync the slopdrop state mirror}
 ::msgcat::mcset en {read and set the clipboard} {read and set the clipboard}
@@ -1928,6 +1953,8 @@ package require msgcat
 ::msgcat::mcset en {repaired desktop state — %s} {repaired desktop state — %s}
 ::msgcat::mcset en {research freely, change nothing · /plan show|tasks|status [session]} {research freely, change nothing · /plan show|tasks|status [session]}
 ::msgcat::mcset en {resend the last prompt} {resend the last prompt}
+::msgcat::mcset en resets resets
+::msgcat::mcset en {restart the Town's turns and writes (owner)} {restart the Town's turns and writes (owner)}
 ::msgcat::mcset en {restore a checkpoint} {restore a checkpoint}
 ::msgcat::mcset en {restore failed: %s} {restore failed: %s}
 ::msgcat::mcset en {restored %s window(s)} {restored %s window(s)}
@@ -1946,6 +1973,7 @@ package require msgcat
 ::msgcat::mcset en {roles and capabilities explained} {roles and capabilities explained}
 ::msgcat::mcset en {roll back one revision} {roll back one revision}
 ::msgcat::mcset en {rolled back to %s} {rolled back to %s}
+::msgcat::mcset en route route
 ::msgcat::mcset en {route removed — Save globally to keep it} {route removed — Save globally to keep it}
 ::msgcat::mcset en {routes NEW sessions start on; /model is this session only} {routes NEW sessions start on; /model is this session only}
 ::msgcat::mcset en {run a command as a background shell} {run a command as a background shell}
@@ -2068,6 +2096,7 @@ package require msgcat
 ::msgcat::mcset en {steer queued: %s} {steer queued: %s}
 ::msgcat::mcset en {steer queued: '%{msg}' — will inject after the next tool call} {steer queued: '%{msg}' — will inject after the next tool call}
 ::msgcat::mcset en {stop requested…} {stop requested…}
+::msgcat::mcset en {stop the Town's turns and writes (owner)} {stop the Town's turns and writes (owner)}
 ::msgcat::mcset en {stop the running turn} {stop the running turn}
 ::msgcat::mcset en {stop the turn} {stop the turn}
 ::msgcat::mcset en {stop writing into the session you joined} {stop writing into the session you joined}
@@ -2114,6 +2143,7 @@ package require msgcat
 ::msgcat::mcset en {the TODO list (same as /tasks)} {the TODO list (same as /tasks)}
 ::msgcat::mcset en {the TODO list (same as /todos)} {the TODO list (same as /todos)}
 ::msgcat::mcset en {the TUI has no '%{other}' pane — /help lists what it does have} {the TUI has no '%{other}' pane — /help lists what it does have}
+::msgcat::mcset en {the Town's surface route (owner)} {the Town's surface route (owner)}
 ::msgcat::mcset en {the agent's task list and plan} {the agent's task list and plan}
 ::msgcat::mcset en {the agent's todo list and its plan} {the agent's todo list and its plan}
 ::msgcat::mcset en {the answers changed, so that is a fresh preview — press “Write it” again to write it} {the answers changed, so that is a fresh preview — press “Write it” again to write it}
@@ -2207,6 +2237,7 @@ package require msgcat
 ::msgcat::mcset en {unknown theme '%{name}'} {unknown theme '%{name}'}
 ::msgcat::mcset en {unknown theme '%{rest}' · /themes to list} {unknown theme '%{rest}' · /themes to list}
 ::msgcat::mcset en {unloaded %1$s (%2$s kept)} {unloaded %1$s (%2$s kept)}
+::msgcat::mcset en {unreachable — is the gateway up?} {unreachable — is the gateway up?}
 ::msgcat::mcset en {unreachable: %s} {unreachable: %s}
 ::msgcat::mcset en {upstream plan credits and windows — /usage is the local ledger} {upstream plan credits and windows — /usage is the local ledger}
 ::msgcat::mcset en {upstream plan quota} {upstream plan quota}
@@ -2248,6 +2279,7 @@ package require msgcat
 ::msgcat::mcset en {wait (seconds)} {wait (seconds)}
 ::msgcat::mcset en {waiting for first poll…} {waiting for first poll…}
 ::msgcat::mcset en {wake session} {wake session}
+::msgcat::mcset en {wakes today} {wakes today}
 ::msgcat::mcset en {warn after N identical calls} {warn after N identical calls}
 ::msgcat::mcset en what what
 ::msgcat::mcset en {what promote would do, in the engine's words} {what promote would do, in the engine's words}

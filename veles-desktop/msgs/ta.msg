@@ -58,6 +58,7 @@ package require msgcat
 ::msgcat::mcset ta {%1$s is set to something this box cannot edit (%2$s)} {%1$s இந்த இயந்திரத்தால் திருத்த முடியாத ஒன்றாக அமைக்கப்பட்டுள்ளது (%2$s)}
 ::msgcat::mcset ta {%1$s is unreachable: %2$s} {%1$s அணுக முடியவில்லை: %2$s}
 ::msgcat::mcset ta {%1$s is up, but its node binding is wrong: %2$s} {%1$s இயங்குகிறது, ஆனால் அதன் முனை இணைப்பு தவறானது: %2$s}
+::msgcat::mcset ta {%1$s left this hour · %2$s left today · reactions: %3$s left this hour} {%1$s இந்த மணிநேரத்தில் மீதம் · %2$s இன்று மீதம் · எதிர்வினைகள்: %3$s இந்த மணிநேரத்தில் மீதம்}
 ::msgcat::mcset ta {%1$s not compared: %2$s} {%1$s ஒப்பிடப்படவில்லை: %2$s}
 ::msgcat::mcset ta {%1$s of %2$s characters} {எழுத்து எண்ணிக்கை: %1$s / %2$s}
 ::msgcat::mcset ta {%1$s of %2$s sessions} {%2$s இல் %1$s அமர்வுகள்}
@@ -365,6 +366,7 @@ package require msgcat
 ::msgcat::mcset ta {Delete trigger %s?} {%s தூண்டுதலை நீக்கவா?}
 ::msgcat::mcset ta {Delete user} {பயனரை நீக்கு}
 ::msgcat::mcset ta {Delete workspace?} {பணியிடத்தை நீக்கவா?}
+::msgcat::mcset ta Delvetown Delvetown
 ::msgcat::mcset ta Deop {op-ஐ நீக்கு}
 ::msgcat::mcset ta {Deployment consistency unknown: %s node(s) could not be compared.} {நிறுவல் ஒருமைப்பாடு தெரியவில்லை: %s முனை(களை) ஒப்பிட முடியவில்லை.}
 ::msgcat::mcset ta {Deployment consistency: not checked yet (Drift… compares every node).} {நிறுவல் ஒருமைப்பாடு: இன்னும் சரிபார்க்கப்படவில்லை (Drift… ஒவ்வொரு முனையையும் ஒப்பிடும்).}
@@ -703,6 +705,7 @@ package require msgcat
 ::msgcat::mcset ta Paste ஒட்டு
 ::msgcat::mcset ta {Paste the API key below: it goes into the encrypted vault on the gateway's machine, never into config.toml, and the agent can use it without ever seeing it.} {API key-ஐக் கீழே ஒட்டுங்கள்: அது நுழைவாயிலின் கணினியில் உள்ள குறியாக்கம் செய்யப்பட்ட பெட்டகத்துக்குச் செல்லும், ஒருபோதும் config.toml-க்கு அல்ல, முகவர் அதை ஒருபோதும் பார்க்காமலே பயன்படுத்த முடியும்.}
 ::msgcat::mcset ta {Paste the code instead} {அதற்கு பதிலாக குறியீட்டை ஒட்டு}
+::msgcat::mcset ta {Pause Town} {Town இடைநிறுத்து}
 ::msgcat::mcset ta {Pause scheduler} {திட்டமிடாளை இடைநிறுத்து}
 ::msgcat::mcset ta {Peek (C-c C-p)} {எட்டிப்பார் (C-c C-p)}
 ::msgcat::mcset ta {Peek definition} {வரையறையை முன்தோற்றம் காண்}
@@ -713,6 +716,7 @@ package require msgcat
 ::msgcat::mcset ta {Phones made by %s also stop apps on their own. In veles' app settings, let it start by itself and run in the background.} {%s தயாரித்த தொலைபேசிகள் தாமாகவும் ஆப்ஸை நிறுத்துகின்றன. veles-இன் ஆப் அமைப்புகளில் அது தானாகத் தொடங்கவும் பின்னணியில் இயங்கவும் அனுமதியுங்கள்.}
 ::msgcat::mcset ta {Pin / unpin} {பின் / அன்பின்}
 ::msgcat::mcset ta {Pin to home screen} {முகப்புத் திரையில் பின் செய்}
+::msgcat::mcset ta Platforms தளங்கள்
 ::msgcat::mcset ta {Plugin author guide} {செருகுநிரல் ஆசிரியர் கையேடு}
 ::msgcat::mcset ta {Plugin history} {plugin வரலாறு}
 ::msgcat::mcset ta Plugins செருகுநிரல்கள்
@@ -811,6 +815,7 @@ package require msgcat
 ::msgcat::mcset ta {Restore selected} {தேர்ந்தெடுத்ததை மீட்டெடு}
 ::msgcat::mcset ta {Restore this commit} {இந்த commit-ஐ மீட்டெடு}
 ::msgcat::mcset ta {Restore this revision} {இந்தத் திருத்தத்தை மீட்டெடு}
+::msgcat::mcset ta {Resume Town} {Town மீண்டும் தொடங்கு}
 ::msgcat::mcset ta {Resume scheduler} {திட்டமிடாளை தொடர்}
 ::msgcat::mcset ta {Resume unfinished operation} {முடியாத செயல்பாட்டைத் தொடர்}
 ::msgcat::mcset ta Revert மீளமை
@@ -1002,7 +1007,7 @@ package require msgcat
 ::msgcat::mcset ta {The editor opens gateway files, including remote instances, and runs the language server for the file's language on the gateway: typescript-language-server (TypeScript and JavaScript), rust-analyzer (a Rust plugin crate or module), clangd (C), racket-langserver, a Common Lisp server, and tcl-lsp for Tcl where the gateway has it (the Linux packages of veles ship it). Hover, go to definition, completion and live diagnostics work for every language the gateway has a server for; when it has none, the editor says which program to install there and keeps syntax highlighting. Check runs the matching checker on the gateway: tsc --noEmit, node --check, cargo check, clang -fsyntax-only, the Racket and Lisp readers, and for Tcl the engine's own tclsh (a completeness check, or tcl-lsp's lint where installed). Save, reload in Manage extensions, and test the extension without publishing local state.} {இந்தத் திருத்தி தொலைநிலை instance-கள் உட்பட கேட்வே கோப்புகளைத் திறக்கும், மேலும் கோப்பின் மொழிக்கான மொழி சேவையகத்தைக் கேட்வேயில் இயக்கும்: typescript-language-server (TypeScript மற்றும் JavaScript), rust-analyzer (Rust செருகுநிரல் crate அல்லது module), clangd (C), racket-langserver, ஒரு Common Lisp சேவையகம், மற்றும் Tcl-க்கு tcl-lsp - கேட்வேயில் அது இருந்தால் (veles-இன் Linux தொகுப்புகள் அதை உள்ளடக்குகின்றன). கேட்வேயில் சேவையகம் உள்ள ஒவ்வொரு மொழிக்கும் hover, வரையறைக்குச் செல்லுதல், நிறைவுசெய்தல், நேரடிப் பிழைக் கண்டறிதல் ஆகியவை செயல்படும்; எதுவும் இல்லாதபோது, அங்கே எந்த நிரலை நிறுவ வேண்டும் என்பதைத் திருத்தி சொல்லும், தொடரியல் வண்ணக்கோட்பாடு தொடரும். Check கேட்வேயில் பொருத்தமான சரிபார்ப்பானை இயக்கும்: tsc --noEmit, node --check, cargo check, clang -fsyntax-only, Racket மற்றும் Lisp படிப்பான்கள், Tcl-க்கு இயந்திரத்தின் சொந்த tclsh (முழுமைச் சரிபார்ப்பு, அல்லது நிறுவப்பட்டிருந்தால் tcl-lsp-இன் lint). சேமித்து, Manage extensions இல் மீண்டும் ஏற்றி, உள்ளூர் நிலையை வெளியிடாமல் நீட்டிப்பைச் சோதிக்கவும்.}
 ::msgcat::mcset ta {The first handoff prepares secrets, the pinned image and runtime files but does not start the PDS. Back up the KEK and PLC rotation key offline, then make a newly reviewed request with backup acknowledgement to set up HTTP-01 TLS and activation. DNS records must point directly to this host; no CDN proxy or DNS changes are made by veles.} {முதல் handoff, ரகசியங்களையும், பொருத்தப்பட்ட படத்தையும், இயக்க நேரக் கோப்புகளையும் தயார் செய்கிறது, ஆனால் PDS-ஐத் தொடங்குவதில்லை. KEK மற்றும் PLC சுழற்சி விசையை ஆஃப்லைனில் காப்புப் பிரதி எடுத்து, காப்புப்பிரதி செய்ததை உறுதிப்படுத்தி, புதிதாக மதிப்பீடு செய்யப்பட்ட கோரிக்கையை அளித்து HTTP-01 TLS மற்றும் செயல்பாட்டை அமைக்கவும். DNS பதிவுகள் நேரடியாக இந்த ஹோஸ்ட்டைக் குறிக்க வேண்டும்; CDN ப்ராக்ஸி அல்லது DNS மாற்றங்களை veles செய்யாது.}
 ::msgcat::mcset ta {The fleet is NOT consistent: %s node(s) differ.} {குழு ஒத்திசைவாக இல்லை: %s முனை(கள்) வேறுபடுகின்றன.}
-::msgcat::mcset ta {The fleet is consistent: %s node(s) run the same release and commit.} {குழு ஒரே மாதிரியாக உள்ளது: %s முனை(கள்) ஒரே வெளியீட்டையும் commit-ஐயும் இயக்குகின்றன.}
+::msgcat::mcset ta {The fleet is consistent: %s node(s) run the same release version.} {தொகுப்பு ஒத்திசைவாக உள்ளது: %s முனை(கள்) ஒரே வெளியீட்டு பதிப்பை இயக்குகின்றன.}
 ::msgcat::mcset ta {The form changed since the extension was generated. Generate again, or preview the plain scaffold.} {நீட்டிப்பு உருவாக்கப்பட்ட பிறகு படிவம் மாறிவிட்டது. மீண்டும் உருவாக்குங்கள், அல்லது வெறும் scaffold-ஐ முன்னோட்டமாகப் பார்க்கவும்.}
 ::msgcat::mcset ta {The gateway did not receive the purpose as written. Nothing was created.} {எழுதியபடியே கேட்வே நோக்கத்தைப் பெறவில்லை. எதுவும் உருவாக்கப்படவில்லை.}
 ::msgcat::mcset ta {The gateway does not serve the extension guides (it is older than 0.2.2), and this desktop has no copy of them.} {கேட்வே நீட்டிப்பு வழிகாட்டிகளை வழங்கவில்லை (அது 0.2.2-ஐ விடப் பழையது), இந்த desktop-இல் அவற்றின் நகல் இல்லை.}
@@ -1062,6 +1067,9 @@ package require msgcat
 ::msgcat::mcset ta {Topic for %s} {%s க்கான தலைப்பு}
 ::msgcat::mcset ta {Touch and hold a session, or anything else that has a menu, to open the menu. A tap outside it, or Back, closes it.} {மெனுவைத் திறக்க ஒரு அமர்வை, அல்லது மெனு உள்ள வேறு எதையும் தொட்டுப் பிடிக்கவும். அதற்கு வெளியே ஒரு தட்டல், அல்லது பின்செல், அதை மூடும்.}
 ::msgcat::mcset ta {Touch and hold a word to select it. When you lift your finger, its menu opens, with Copy at the top.} {ஒரு சொல்லைத் தேர்ந்தெடுக்க அதைத் தொட்டுப் பிடிக்கவும். விரலை எடுக்கும்போது அதன் மெனு திறக்கும், மேலே நகலெடு இருக்கும்.}
+::msgcat::mcset ta {Town paused} {Town இடைநிறுத்தப்பட்டது}
+::msgcat::mcset ta {Town resumed} {Town மீண்டும் தொடங்கப்பட்டது}
+::msgcat::mcset ta {Town writes} {Town எழுதுகிறது}
 ::msgcat::mcset ta Translate மொழிபெயர்
 ::msgcat::mcset ta {Translate selection} {தேர்வை மொழிபெயர்}
 ::msgcat::mcset ta Translating… மொழிபெயர்க்கிறது…
@@ -1149,11 +1157,13 @@ package require msgcat
 ::msgcat::mcset ta {a keyboard} {ஒரு விசைப்பலகை}
 ::msgcat::mcset ta {a plugin} {ஒரு சொருகி}
 ::msgcat::mcset ta {a server} {ஒரு சேவையகம்}
+::msgcat::mcset ta {a surface's default route (owner)} {ஒரு மேற்பரப்பின் இயல்புநிலை ரூட் (உரிமையாளர்)}
 ::msgcat::mcset ta {a trigger needs a name} {ஒரு தூண்டுதலுக்கு பெயர் தேவை}
 ::msgcat::mcset ta {a turn finished in another session} {மற்றொரு அமர்வில் ஒரு சுற்று முடிந்தது}
 ::msgcat::mcset ta {a turn is running — /cancel first} {ஒரு சுற்று இயங்குகிறது — முதலில் /cancel}
 ::msgcat::mcset ta {a turn is running — /queue parks text, /steer redirects it} {ஒரு சுற்று இயங்குகிறது — /queue உரையை நிறுத்தி வைக்கும், /steer அதை வழிமாற்றும்}
 ::msgcat::mcset ta {abort / cancel (emacs law)} {கைவிடு / ரத்து (emacs விதி)}
+::msgcat::mcset ta absent இல்லை
 ::msgcat::mcset ta {acl not configured (legacy mode)} {acl உள்ளமைக்கப்படவில்லை (பழைய முறை)}
 ::msgcat::mcset ta {acl: %s → %s%s} {acl: %s → %s%s}
 ::msgcat::mcset ta {acl: grant failed: %s} {acl: அனுமதி தோல்வியடைந்தது: %s}
@@ -1220,6 +1230,7 @@ package require msgcat
 ::msgcat::mcset ta {attached to %s} {%s உடன் இணைக்கப்பட்டது}
 ::msgcat::mcset ta {attached to child session %1$s} {துணை அமர்வு %1$s உடன் இணைக்கப்பட்டது}
 ::msgcat::mcset ta automatic தானியங்கி
+::msgcat::mcset ta autonomy தன்னாட்சி
 ::msgcat::mcset ta {aux model} {துணை மாடல்}
 ::msgcat::mcset ta {aux provider} {துணை வழங்குநர்}
 ::msgcat::mcset ta available கிடைக்கிறது
@@ -1454,6 +1465,7 @@ package require msgcat
 ::msgcat::mcset ta failover_next_route {  அடுத்த தடம்: %{provider} (%{model})}
 ::msgcat::mcset ta failover_no_more_routes {  வேறு தடங்கள் அமைக்கப்படவில்லை}
 ::msgcat::mcset ta failover_what_next {நான் என்ன செய்ய வேண்டும்?}
+::msgcat::mcset ta fallback {மாற்று வழி}
 ::msgcat::mcset ta {fetch from %s} {%s இலிருந்து பெறுவது}
 ::msgcat::mcset ta {field: %s} {புலம்: %s}
 ::msgcat::mcset ta file கோப்பு
@@ -1561,6 +1573,7 @@ package require msgcat
 ::msgcat::mcset ta {join rollback on %s failed: %s} {%s-இல் இணைப்பு மீள்மாற்றம் தோல்வி: %s}
 ::msgcat::mcset ta {join someone's session: what you write goes there and runs with your rights} {மற்றொருவரின் அமர்வில் சேரவும்: நீங்கள் எழுதுவது அங்கே செல்லும், உங்கள் உரிமைகளுடன் இயங்கும்}
 ::msgcat::mcset ta {join: attach to %s failed; previous view kept} {இணைப்பு: %s-உடன் இணைப்பு தோல்வி; முந்தைய காட்சி வைத்திருக்கப்பட்டது}
+::msgcat::mcset ta joined இணைந்துள்ளது
 ::msgcat::mcset ta {joined %s on %s with owner rights; /leave returns to %s/%s} {%s உரிமையாளர் உரிமைகளுடன் %s-இல் இணைக்கப்பட்டது; /leave %s/%s-க்குத் திரும்பும்}
 ::msgcat::mcset ta {jump to the latest output and keep following} {சமீபத்திய வெளியீட்டிற்கு தாவி தொடர்ந்து பின்தொடர்}
 ::msgcat::mcset ta {jump to transcript} {உரைப்பதிவுக்குச் செல்}
@@ -1606,6 +1619,7 @@ package require msgcat
 ::msgcat::mcset ta {list skills} {திறன்களைப் பட்டியலிடு}
 ::msgcat::mcset ta {list tools} {கருவிகளைப் பட்டியலிடு}
 ::msgcat::mcset ta {listed here only; [notify] fleet_alerts is off} {இங்கே மட்டும் பட்டியலிடப்பட்டது; [notify] fleet_alerts அணைக்கப்பட்டுள்ளது}
+::msgcat::mcset ta live நடப்பு
 ::msgcat::mcset ta {live patching ARMED} {நேரடி இணைப்பு ARMED}
 ::msgcat::mcset ta {live patching ARMED — an agent can now redefine procs in this window} {நேரடி இணைப்பு ARMED — இப்போது இந்த சாளரத்தில் ஒரு ஏஜெண்ட் procs-ஐ மறுவரையறை செய்யலாம்}
 ::msgcat::mcset ta {live patching disarmed} {நேரடி இணைப்பு செயலிழக்கப்பட்டது}
@@ -1634,6 +1648,7 @@ package require msgcat
 ::msgcat::mcset ta {mechanism %1$s failed: %2$s} {வழிமுறை %1$s தோல்வியடைந்தது: %2$s}
 ::msgcat::mcset ta {mechanisms failed: %s} {இயக்கங்கள் தோல்வி: %s}
 ::msgcat::mcset ta {mechanisms unreachable: %s} {வழிமுறைகள் அடைய முடியவில்லை: %s}
+::msgcat::mcset ta membership {உறுப்பினர் நிலை}
 ::msgcat::mcset ta {memory entries} {நினைவக உள்ளீடுகள்}
 ::msgcat::mcset ta {memory files} {நினைவகக் கோப்புகள்}
 ::msgcat::mcset ta {memory stats} {நினைவகப் புள்ளிவிவரம்}
@@ -1679,6 +1694,7 @@ package require msgcat
 ::msgcat::mcset ta {next buffer} {அடுத்த பஃபர்}
 ::msgcat::mcset ta {next match} {அடுத்த பொருத்தம்}
 ::msgcat::mcset ta {next session} {அடுத்த அமர்வு}
+::msgcat::mcset ta {next wake} {அடுத்த விழிப்பு}
 ::msgcat::mcset ta {no IRC buffer selected} {IRC பஃபர் தேர்ந்தெடுக்கப்படவில்லை}
 ::msgcat::mcset ta {no MCP servers configured — Add server… writes one into config.toml} {MCP சர்வர்கள் உள்ளமைக்கப்படவில்லை — Add server… config.toml-இல் ஒன்றை எழுதும்}
 ::msgcat::mcset ta {no URLs in this buffer} {இந்த பஃபரில் URLகள் இல்லை}
@@ -1720,7 +1736,9 @@ package require msgcat
 ::msgcat::mcset ta {no plugins yet — New… scaffolds one} {இன்னும் பிளக்கின்கள் இல்லை — New… ஒன்றை உருவாக்கும்}
 ::msgcat::mcset ta {no program to open URLs} {URLகளை திறக்க நிரல் இல்லை}
 ::msgcat::mcset ta {no provider is configured — add a [[custom_providers]] entry and set the [model] pair before running a turn} {எந்த வழங்குநரும் கட்டமைக்கப்படவில்லை — ஒரு சுற்றை இயக்கும் முன் [[custom_providers]] உள்ளீட்டைச் சேர்த்து [model] இணையை அமைக்கவும்}
+::msgcat::mcset ta {no reading} {அளவீடு இல்லை}
 ::msgcat::mcset ta {no reading yet — press Refresh} {இன்னும் வாசிப்பு இல்லை — Refresh அழுத்தவும்}
+::msgcat::mcset ta {no reading — staying on the base route} {அளவீடு இல்லை — அடிப்படை வழித்தடத்திலேயே தொடர்கிறது}
 ::msgcat::mcset ta {no sample available} {மாதிரி கிடைக்கவில்லை}
 ::msgcat::mcset ta {no search bar on this surface} {இந்த மேற்பரப்பில் தேடல் பட்டை இல்லை}
 ::msgcat::mcset ta {no session matching %s} {%s உடன் பொருந்தும் அமர்வு இல்லை}
@@ -1762,9 +1780,12 @@ package require msgcat
 ::msgcat::mcset ta {not allowlisted} {அனுமதிப்பட்டியலில் இல்லை}
 ::msgcat::mcset ta {not attached} இணைக்கப்படவில்லை
 ::msgcat::mcset ta {not attached to a gateway} {கேட்வேயுடன் இணைக்கப்படவில்லை}
+::msgcat::mcset ta {not available} கிடைக்கவில்லை
+::msgcat::mcset ta {not available — %s} {கிடைக்கவில்லை — %s}
 ::msgcat::mcset ta {not configured} உள்ளமைக்கப்படவில்லை
 ::msgcat::mcset ta {not ignoring %s} {%s-ஐ புறக்கணிக்கவில்லை}
 ::msgcat::mcset ta {not installed} நிறுவப்படவில்லை
+::msgcat::mcset ta {not joined} சேரவில்லை
 ::msgcat::mcset ta {not reported} தெரிவிக்கப்படவில்லை
 ::msgcat::mcset ta {not running} இயங்கவில்லை
 ::msgcat::mcset ta {not saved: drafting the change as an extension} {சேமிக்கப்படவில்லை: மாற்றம் நீட்டிப்பாக வரைவு செய்யப்படுகிறது}
@@ -1833,6 +1854,7 @@ package require msgcat
 ::msgcat::mcset ta {patches reloaded} {patches மீண்டும் ஏற்றப்பட்டது}
 ::msgcat::mcset ta patches.tcl patches.tcl
 ::msgcat::mcset ta {path, e.g. reference/topic.md} {பாதை, எ.கா. reference/topic.md}
+::msgcat::mcset ta paused இடைநிறுத்தப்பட்டது
 ::msgcat::mcset ta {peek the definition} {வரையறையைப் பார்}
 ::msgcat::mcset ta {pick a binding scheme (↑↓ Enter · Esc)} {பைண்டிங் திட்டத்தை தேர்வு (↑↓ Enter · Esc)}
 ::msgcat::mcset ta {pick a language (↑↓ Enter · Esc) · ◆ active · ★ default · ⇄ swap target} {மொழியைத் தேர்ந்தெடு (↑↓ Enter · Esc) · ◆ செயலில் · ★ இயல்புநிலை · ⇄ மாற்று மொழி}
@@ -1867,6 +1889,7 @@ package require msgcat
 ::msgcat::mcset ta {previous command was not a yank} {முந்தைய கட்டளை yank அல்ல}
 ::msgcat::mcset ta {previous match} {முந்தைய பொருத்தம்}
 ::msgcat::mcset ta {previous session} {முந்தைய அமர்வு}
+::msgcat::mcset ta {principal pair} {முதன்மை இணை}
 ::msgcat::mcset ta {probing %s…} {%s ஆய்வு செய்யப்படுகிறது…}
 ::msgcat::mcset ta {proc body} {proc body}
 ::msgcat::mcset ta {profile unavailable: %s} {சுயவிவரம் கிடைக்கவில்லை: %s}
@@ -1884,6 +1907,8 @@ package require msgcat
 ::msgcat::mcset ta {queue failed: %{e}} {வரிசை தோல்வி: %{e}}
 ::msgcat::mcset ta {queued #%{seq} — runs when this turn ends (/queue to see or cancel)} {வரிசையில் #%{seq} — இந்த திருப்பம் முடிந்ததும் இயங்கும் (/queue பார்க்க அல்லது ரத்து)}
 ::msgcat::mcset ta quit வெளியேறு
+::msgcat::mcset ta quota ஒதுக்கீடு
+::msgcat::mcset ta {re-read the platform rows} {தள வரிசைகளை மீண்டும் படி}
 ::msgcat::mcset ta {re-source every plugin} {ஒவ்வொரு செருகுநிரலையும் மீண்டும் source செய்}
 ::msgcat::mcset ta {re-sync the slopdrop state mirror} {slopdrop நிலை mirror-ஐ மறு-ஒத்திசை}
 ::msgcat::mcset ta {read and set the clipboard} {கிளிப்போர்டைப் படித்து அமைப்பது}
@@ -1929,6 +1954,8 @@ package require msgcat
 ::msgcat::mcset ta {repaired desktop state — %s} {டெஸ்க்டாப் நிலை சரிசெய்யப்பட்டது — %s}
 ::msgcat::mcset ta {research freely, change nothing · /plan show|tasks|status [session]} {சுதந்திரமாக ஆராய், எதையும் மாற்றாதே · /plan show|tasks|status [session]}
 ::msgcat::mcset ta {resend the last prompt} {கடைசி வரியுரையை மீண்டும் அனுப்பு}
+::msgcat::mcset ta resets மீட்டமைக்கும்
+::msgcat::mcset ta {restart the Town's turns and writes (owner)} {Town-இன் வரம்புகளையும் இடுகைகள்/பதில்களையும் மீண்டும் தொடங்கு (உரிமையாளர்)}
 ::msgcat::mcset ta {restore a checkpoint} {ஒரு சோதனைப்புள்ளியை மீட்டெடு}
 ::msgcat::mcset ta {restore failed: %s} {மீட்டமைப்பு தோல்வி: %s}
 ::msgcat::mcset ta {restored %s window(s)} {%s சாளரங்கள் மீட்டமைக்கப்பட்டன}
@@ -1947,6 +1974,7 @@ package require msgcat
 ::msgcat::mcset ta {roles and capabilities explained} {பங்குகள் மற்றும் திறன்கள் விளக்கப்பட்டுள்ளன}
 ::msgcat::mcset ta {roll back one revision} {ஒரு திருத்தம் பின்னோக்கு}
 ::msgcat::mcset ta {rolled back to %s} {%s-க்கு பின்னோக்கப்பட்டது}
+::msgcat::mcset ta route வழித்தடம்
 ::msgcat::mcset ta {route removed — Save globally to keep it} {தடம் நீக்கப்பட்டது — நிரந்தரமாக Save-ஐ அழுத்தவும்}
 ::msgcat::mcset ta {routes NEW sessions start on; /model is this session only} {புதிய அமர்வுகள் தொடங்கும் தடங்கள்; /model இந்த அமர்வுக்கு மட்டும்}
 ::msgcat::mcset ta {run a command as a background shell} {ஒரு கட்டளையைப் பின்னணி ஷெல்லாக இயக்கு}
@@ -2069,6 +2097,7 @@ package require msgcat
 ::msgcat::mcset ta {steer queued: %s} {steer வரிசையில்: %s}
 ::msgcat::mcset ta {steer queued: '%{msg}' — will inject after the next tool call} {steer வரிசையில்: '%{msg}' — அடுத்த tool அழைப்பிற்குப் பிறகு செருகப்படும்}
 ::msgcat::mcset ta {stop requested…} {நிறுத்த கோரப்பட்டது…}
+::msgcat::mcset ta {stop the Town's turns and writes (owner)} {Town-இன் வரம்புகளையும் இடுகைகள்/பதில்களையும் நிறுத்து (உரிமையாளர்)}
 ::msgcat::mcset ta {stop the running turn} {இயங்கும் திருப்பத்தை நிறுத்து}
 ::msgcat::mcset ta {stop the turn} {சுழற்சியை நிறுத்து}
 ::msgcat::mcset ta {stop writing into the session you joined} {நீங்கள் சேர்ந்த அமர்வில் எழுதுவதை நிறுத்தவும்}
@@ -2115,6 +2144,7 @@ package require msgcat
 ::msgcat::mcset ta {the TODO list (same as /tasks)} {TODO பட்டியல் (/tasks போலவே)}
 ::msgcat::mcset ta {the TODO list (same as /todos)} {TODO பட்டியல் (/todos போலவே)}
 ::msgcat::mcset ta {the TUI has no '%{other}' pane — /help lists what it does have} {TUI-க்கு '%{other}' பலகம் இல்லை — /help உள்ளவற்றை பட்டியலிடும்}
+::msgcat::mcset ta {the Town's surface route (owner)} {Town-இன் மேற்பரப்பு வழித்தடம் (உரிமையாளர்)}
 ::msgcat::mcset ta {the agent's task list and plan} {முகவரின் பணி பட்டியல் மற்றும் திட்டம்}
 ::msgcat::mcset ta {the agent's todo list and its plan} {ஏஜென்டின் todo பட்டியல் மற்றும் திட்டம்}
 ::msgcat::mcset ta {the answers changed, so that is a fresh preview — press “Write it” again to write it} {பதில்கள் மாறிவிட்டன, எனவே இது புதிய முன்தோற்றம் — எழுத மீண்டும் “Write it”-ஐ அழுத்துங்கள்}
@@ -2208,6 +2238,7 @@ package require msgcat
 ::msgcat::mcset ta {unknown theme '%{name}'} {தெரியாத தீம் '%{name}'}
 ::msgcat::mcset ta {unknown theme '%{rest}' · /themes to list} {அறியப்படாத தீம் '%{rest}' · பட்டியலுக்கு /themes}
 ::msgcat::mcset ta {unloaded %1$s (%2$s kept)} {%1$s இறக்கப்பட்டது (%2$s வைத்துக்கொள்ளப்பட்டது)}
+::msgcat::mcset ta {unreachable — is the gateway up?} {அணுக முடியவில்லை — கேட்வே இயங்குகிறதா?}
 ::msgcat::mcset ta {unreachable: %s} {சென்றடைய முடியாதது: %s}
 ::msgcat::mcset ta {upstream plan credits and windows — /usage is the local ledger} {மேல்நிலைத் திட்டத்தின் வரவுகளும் கால அளவுகளும் — /usage என்பது உள்ளூர் பேரேடு}
 ::msgcat::mcset ta {upstream plan quota} {மேல்நிலை திட்ட ஒதுக்கீடு}
@@ -2249,6 +2280,7 @@ package require msgcat
 ::msgcat::mcset ta {wait (seconds)} {காத்திரு (விநாடிகள்)}
 ::msgcat::mcset ta {waiting for first poll…} {முதல் கணக்கெடுப்புக்காக காத்திருக்கிறது…}
 ::msgcat::mcset ta {wake session} {அமர்வை விழிப்பூட்டு}
+::msgcat::mcset ta {wakes today} {இன்றைய விழிப்புகள்}
 ::msgcat::mcset ta {warn after N identical calls} {N ஒரே மாதிரியான அழைப்புகளுக்குப் பிறகு எச்சரி}
 ::msgcat::mcset ta what என்ன
 ::msgcat::mcset ta {what promote would do, in the engine's words} {இயந்திரத்தின் வார்த்தைகளில் promote எப்படி செயல்படும்}

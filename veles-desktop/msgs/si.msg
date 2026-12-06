@@ -58,6 +58,7 @@ package require msgcat
 ::msgcat::mcset si {%1$s is set to something this box cannot edit (%2$s)} {%1$s සකසා ඇත්තේ මෙම පරිගණකයට සංස්කරණය කළ නොහැකි දෙයකටයි (%2$s)}
 ::msgcat::mcset si {%1$s is unreachable: %2$s} {%1$s වෙත ළඟා විය නොහැක: %2$s}
 ::msgcat::mcset si {%1$s is up, but its node binding is wrong: %2$s} {%1$s ක්‍රියාත්මකයි, නමුත් එහි නෝඩ් බැඳීම වැරදියි: %2$s}
+::msgcat::mcset si {%1$s left this hour · %2$s left today · reactions: %3$s left this hour} {%1$s මෙම පැයට ඉතිරියි · %2$s අදට ඉතිරියි · ප්‍රතික්‍රියා: %3$s මෙම පැයට ඉතිරියි}
 ::msgcat::mcset si {%1$s not compared: %2$s} {%1$s සංසන්දනය කළේ නැත: %2$s}
 ::msgcat::mcset si {%1$s of %2$s characters} {%1$s / %2$s අක්ෂර}
 ::msgcat::mcset si {%1$s of %2$s sessions} {සැසි %2$s න් %1$s}
@@ -365,6 +366,7 @@ package require msgcat
 ::msgcat::mcset si {Delete trigger %s?} {%s ට්රිගරය මකන්නද?}
 ::msgcat::mcset si {Delete user} {පරිශීලකයා මකන්න}
 ::msgcat::mcset si {Delete workspace?} {වැඩබිම මකන්නද?}
+::msgcat::mcset si Delvetown Delvetown
 ::msgcat::mcset si Deop {op ඉවත් කරන්න}
 ::msgcat::mcset si {Deployment consistency unknown: %s node(s) could not be compared.} {යෙදවීමේ සංගතතාව නොදනී: නෝඩ %s ක් සංසන්දනය කළ නොහැකි විය.}
 ::msgcat::mcset si {Deployment consistency: not checked yet (Drift… compares every node).} {යෙදවීමේ සංගතතාව: තවම පරීක්ෂා කර නැත (අපගමනය… සෑම නෝඩයක්ම සංසන්දනය කරයි).}
@@ -703,6 +705,7 @@ package require msgcat
 ::msgcat::mcset si Paste අලවන්න
 ::msgcat::mcset si {Paste the API key below: it goes into the encrypted vault on the gateway's machine, never into config.toml, and the agent can use it without ever seeing it.} {API key එක පහතින් අලවන්න: එය ද්වාරයේ යන්ත්‍රයේ සංකේතනය කළ සුරක්ෂිතාගාරයට යයි, කිසිදා config.toml වෙත නොවේ, නියෝජිතයාට එය කිසිදා නොදැක භාවිත කළ හැක.}
 ::msgcat::mcset si {Paste the code instead} {ඒ වෙනුවට කේතය අලවන්න}
+::msgcat::mcset si {Pause Town} {Town නවත්වන්න}
 ::msgcat::mcset si {Pause scheduler} {කාලසටහන්කරු විරාම කරන්න}
 ::msgcat::mcset si {Peek (C-c C-p)} {බලන්න (C-c C-p)}
 ::msgcat::mcset si {Peek definition} {නිර්වචනය බලන්න}
@@ -713,6 +716,7 @@ package require msgcat
 ::msgcat::mcset si {Phones made by %s also stop apps on their own. In veles' app settings, let it start by itself and run in the background.} {%s නිපදවූ දුරකථන තමන් විසින්ද යෙදුම් නවත්වයි. veles හි යෙදුම් සැකසුම් තුළ එයට තනිවම ආරම්භ වීමට සහ පසුබිමින් ධාවනය වීමට ඉඩ දෙන්න.}
 ::msgcat::mcset si {Pin / unpin} {අමුණන්න / ගලවන්න}
 ::msgcat::mcset si {Pin to home screen} {මුල් තිරයට අමුණන්න}
+::msgcat::mcset si Platforms වේදිකා
 ::msgcat::mcset si {Plugin author guide} {ප්ලගින් කර්තෘ මාර්ගෝපදේශය}
 ::msgcat::mcset si {Plugin history} {ප්ලගින ඉතිහාසය}
 ::msgcat::mcset si Plugins ප්ලගින
@@ -811,6 +815,7 @@ package require msgcat
 ::msgcat::mcset si {Restore selected} {තෝරාගත් දේ ප්රතිස්ථාපනය කරන්න}
 ::msgcat::mcset si {Restore this commit} {මෙම commit එක ප්රතිස්ථාපනය කරන්න}
 ::msgcat::mcset si {Restore this revision} {මෙම සංශෝධනය ප්‍රතිසාධනය කරන්න}
+::msgcat::mcset si {Resume Town} {Town නැවත අරඹන්න}
 ::msgcat::mcset si {Resume scheduler} {කාලසටහන්කරු නැවත අරඹන්න}
 ::msgcat::mcset si {Resume unfinished operation} {අසම්පූර්ණ ක්‍රියාකාරකම නැවත අරඹන්න}
 ::msgcat::mcset si Revert {ආපසු හරවන්න}
@@ -1002,7 +1007,7 @@ package require msgcat
 ::msgcat::mcset si {The editor opens gateway files, including remote instances, and runs the language server for the file's language on the gateway: typescript-language-server (TypeScript and JavaScript), rust-analyzer (a Rust plugin crate or module), clangd (C), racket-langserver, a Common Lisp server, and tcl-lsp for Tcl where the gateway has it (the Linux packages of veles ship it). Hover, go to definition, completion and live diagnostics work for every language the gateway has a server for; when it has none, the editor says which program to install there and keeps syntax highlighting. Check runs the matching checker on the gateway: tsc --noEmit, node --check, cargo check, clang -fsyntax-only, the Racket and Lisp readers, and for Tcl the engine's own tclsh (a completeness check, or tcl-lsp's lint where installed). Save, reload in Manage extensions, and test the extension without publishing local state.} {සංස්කාරකය gateway ගොනු විවෘත කරයි, දුරස්ථ අවස්ථා ඇතුළුව, සහ ගොනුවේ භාෂාව සඳහා වන භාෂා සේවාදායකය gateway මත ධාවනය කරයි: typescript-language-server (TypeScript සහ JavaScript), rust-analyzer (Rust ප්ලගින් crate එකක් හෝ module එකක්), clangd (C), racket-langserver, Common Lisp සේවාදායකයක්, සහ gateway සතුව ඇති විට Tcl සඳහා tcl-lsp (veles හි Linux පැකේජ එය නැව්ගත කරයි). gateway සේවාදායකයක් ඇති සෑම භාෂාවකටම hover, නිර්වචනයට යාම, සම්පූර්ණ කිරීම සහ සජීවී රෝග විනිශ්චය ක්‍රියා කරයි; කිසිවක් නොමැති විට, එහි ස්ථාපනය කළ යුතු වැඩසටහන සංස්කාරකය කියයි, වාක්‍ය රටා ඉස්මතු කිරීම දිගටම තබා ගනී. පරීක්ෂාව මඟින් gateway මත ගැළපෙන පරීක්ෂකය ධාවනය කරයි: tsc --noEmit, node --check, cargo check, clang -fsyntax-only, Racket සහ Lisp පාඨක, සහ Tcl සඳහා එන්ජිමේම tclsh (සම්පූර්ණතා පරීක්ෂාවක්, හෝ ස්ථාපිත නම් tcl-lsp හි lint). සුරකින්න, දිගු කළමනාකරණය තුළ නැවත පූරණය කරන්න, සහ දේශීය තත්ත්වය ප්‍රකාශයට පත් නොකර දිගුව පරීක්ෂා කරන්න.}
 ::msgcat::mcset si {The first handoff prepares secrets, the pinned image and runtime files but does not start the PDS. Back up the KEK and PLC rotation key offline, then make a newly reviewed request with backup acknowledgement to set up HTTP-01 TLS and activation. DNS records must point directly to this host; no CDN proxy or DNS changes are made by veles.} {පළමු handoff එක රහස්, pinned image එක සහ runtime ගොනු සකස් කරයි, නමුත් PDS එක ආරම්භ නොකරයි. KEK සහ PLC rotation key යන්නන් නොබැඳිව උපස්ථ කරගෙන, ඉන්පසු HTTP-01 TLS සක්‍රිය කිරීම සඳහා backup acknowledgement සහිතව නවතින් සමාලෝචනය කළ ඉල්ලීමක් කරන්න. DNS වාර්තා මෙම host එකට සෘජුවම යොමු විය යුතුය; veles විසින් CDN proxy හෝ DNS වෙනස් කිරීම් සිදු නොකෙරේ.}
 ::msgcat::mcset si {The fleet is NOT consistent: %s node(s) differ.} {fleet සංගත නොවේ: නෝඩ %s ක් වෙනස් වේ.}
-::msgcat::mcset si {The fleet is consistent: %s node(s) run the same release and commit.} {ෆ්ලීට් එක සමපාතයි: නෝඩ %s ක් එකම නිකුතුව සහ commit එක ධාවනය කරයි.}
+::msgcat::mcset si {The fleet is consistent: %s node(s) run the same release version.} {නෝඩ සමූහය සුසංගතයි: නෝඩ %s ක් එකම නිකුතු අනුවාදය ධාවනය කරයි.}
 ::msgcat::mcset si {The form changed since the extension was generated. Generate again, or preview the plain scaffold.} {දිගුව උත්පාදනය කළ පසු පෝරමය වෙනස් වී ඇත. නැවත උත්පාදනය කරන්න, නැතහොත් සරල ඇටසැකිල්ල පෙරදසුන් කරන්න.}
 ::msgcat::mcset si {The gateway did not receive the purpose as written. Nothing was created.} {gateway ට අරමුණ ලියූ පරිදි ලැබුණේ නැත. කිසිවක් සාදා නැත.}
 ::msgcat::mcset si {The gateway does not serve the extension guides (it is older than 0.2.2), and this desktop has no copy of them.} {gateway මඟින් දිගු මාර්ගෝපදේශ සපයන්නේ නැත (එය 0.2.2 ට වඩා පැරණියි), මෙම ඩෙස්ක්ටොප් එකේ ඒවායේ පිටපතක් නැත.}
@@ -1062,6 +1067,9 @@ package require msgcat
 ::msgcat::mcset si {Topic for %s} {%s සඳහා මාතෘකාව}
 ::msgcat::mcset si {Touch and hold a session, or anything else that has a menu, to open the menu. A tap outside it, or Back, closes it.} {මෙනුව විවෘත කිරීමට සැසියක්, හෝ මෙනුවක් ඇති වෙනත් ඕනෑම දෙයක් ස්පර්ශ කර අල්ලාගෙන සිටින්න. එයින් පිටත තට්ටුවක්, හෝ ආපසු, එය වසයි.}
 ::msgcat::mcset si {Touch and hold a word to select it. When you lift your finger, its menu opens, with Copy at the top.} {වචනයක් තේරීමට එය ස්පර්ශ කර අල්ලාගෙන සිටින්න. ඇඟිල්ල ඔසවන විට එහි මෙනුව විවෘත වේ, ඉහළින්ම පිටපත් කරන්න සමඟ.}
+::msgcat::mcset si {Town paused} {Town නවතා ඇත}
+::msgcat::mcset si {Town resumed} {Town නැවත ඇරඹිණි}
+::msgcat::mcset si {Town writes} {Town ලියයි}
 ::msgcat::mcset si Translate {පරිවර්තනය කරන්න}
 ::msgcat::mcset si {Translate selection} {තේරීම පරිවර්තනය කරන්න}
 ::msgcat::mcset si Translating… {පරිවර්තනය කරමින්…}
@@ -1149,11 +1157,13 @@ package require msgcat
 ::msgcat::mcset si {a keyboard} {යතුරු පුවරුවක්}
 ::msgcat::mcset si {a plugin} ප්ලගිනයක්
 ::msgcat::mcset si {a server} සර්වරයක්
+::msgcat::mcset si {a surface's default route (owner)} {වේදිකාවක පෙරනිමි මාර්ගය (හිමිකරු)}
 ::msgcat::mcset si {a trigger needs a name} {ප්රේරකයකට නමක් අවශ්යයි}
 ::msgcat::mcset si {a turn finished in another session} {වෙනත් සැසියක turn එකක් අවසන් විය}
 ::msgcat::mcset si {a turn is running — /cancel first} {turn එකක් ධාවනය වේ — මුලින් /cancel}
 ::msgcat::mcset si {a turn is running — /queue parks text, /steer redirects it} {turn එකක් ධාවනය වේ — /queue පෙළ රඳවයි, /steer හරවා යවයි}
 ::msgcat::mcset si {abort / cancel (emacs law)} {abort / cancel (emacs නීතිය)}
+::msgcat::mcset si absent නොමැත
 ::msgcat::mcset si {acl not configured (legacy mode)} {acl වින්යාස කර නැත (legacy ප්රකාරය)}
 ::msgcat::mcset si {acl: %s → %s%s} {acl: %s → %s%s}
 ::msgcat::mcset si {acl: grant failed: %s} {acl: grant අසමත්: %s}
@@ -1220,6 +1230,7 @@ package require msgcat
 ::msgcat::mcset si {attached to %s} {%s වෙත අමුණා ඇත}
 ::msgcat::mcset si {attached to child session %1$s} {ළමා සැසිය %1$s වෙත අමුණා ඇත}
 ::msgcat::mcset si automatic ස්වයංක්‍රීය
+::msgcat::mcset si autonomy ස්වාධීනත්වය
 ::msgcat::mcset si {aux model} {aux ආකෘතිය}
 ::msgcat::mcset si {aux provider} {aux සැපයුම්කරු}
 ::msgcat::mcset si available {ලබා ගත හැක}
@@ -1454,6 +1465,7 @@ package require msgcat
 ::msgcat::mcset si failover_next_route {  ඊළඟ මාර්ගය වනු ඇත: %{provider} (%{model})}
 ::msgcat::mcset si failover_no_more_routes {  වෙනත් මාර්ග වින්‍යාස කර නැත}
 ::msgcat::mcset si failover_what_next {මම කුමක් කළ යුතුද?}
+::msgcat::mcset si fallback විකල්පය
 ::msgcat::mcset si {fetch from %s} {%s වෙතින් ගෙන ඒම}
 ::msgcat::mcset si {field: %s} {ක්ෂේත්‍රය: %s}
 ::msgcat::mcset si file ගොනුව
@@ -1561,6 +1573,7 @@ package require msgcat
 ::msgcat::mcset si {join rollback on %s failed: %s} {%s මත සම්බන්ධීකරණය ආපසු හැරවීම අසාර්ථක විය: %s}
 ::msgcat::mcset si {join someone's session: what you write goes there and runs with your rights} {වෙනත් කෙනෙකුගේ සැසියකට එක් වන්න: ඔබ ලියන දේ එහි යන අතර ඔබේ අයිතිවාසිකම් සමඟ ක්‍රියාත්මක වේ}
 ::msgcat::mcset si {join: attach to %s failed; previous view kept} {සම්බන්ධ වීම: %s වෙත අමුණීම අසාර්ථක විය; පෙර දර්ශනය රඳවා ඇත}
+::msgcat::mcset si joined {සම්බන්ධ වී ඇත}
 ::msgcat::mcset si {joined %s on %s with owner rights; /leave returns to %s/%s} {%s මත %s වෙත හිමිකරු අයිතිවාසිකම් සමඟ සම්බන්ධ විය; /leave %s/%s වෙත ආපසු පැමිණේ}
 ::msgcat::mcset si {jump to the latest output and keep following} {නවතම ප්‍රතිදානයට පැන අනුගමනය කරගෙන යන්න}
 ::msgcat::mcset si {jump to transcript} {සංඥානමය වාර්තාවට පනින්න}
@@ -1606,6 +1619,7 @@ package require msgcat
 ::msgcat::mcset si {list skills} {කුසලතා ලැයිස්තුව}
 ::msgcat::mcset si {list tools} {මෙවලම් ලැයිස්තුව}
 ::msgcat::mcset si {listed here only; [notify] fleet_alerts is off} {මෙහි පෙන්වා ඇත පමණි; [notify] fleet_alerts ක්‍රියා විරහිතයි}
+::msgcat::mcset si live ක්‍රියාත්මක
 ::msgcat::mcset si {live patching ARMED} {live patching සක්‍රීයයි}
 ::msgcat::mcset si {live patching ARMED — an agent can now redefine procs in this window} {live patching සක්‍රීයයි — agent කෙනෙකුට දැන් මෙම කවුළුවේ procs නැවත අර්ථ දැක්විය හැක}
 ::msgcat::mcset si {live patching disarmed} {live patching අක්‍රියයි}
@@ -1634,6 +1648,7 @@ package require msgcat
 ::msgcat::mcset si {mechanism %1$s failed: %2$s} {යාන්ත්‍රණය %1$s අසාර්ථකයි: %2$s}
 ::msgcat::mcset si {mechanisms failed: %s} {යාන්ත්‍රණ අසාර්ථක විය: %s}
 ::msgcat::mcset si {mechanisms unreachable: %s} {යාන්ත්‍රණ වෙත ළඟා විය නොහැක: %s}
+::msgcat::mcset si membership සාමාජිකත්වය
 ::msgcat::mcset si {memory entries} {මතක අයිතම}
 ::msgcat::mcset si {memory files} {මතක ගොනු}
 ::msgcat::mcset si {memory stats} {මතක සංඛ්‍යාලේඛන}
@@ -1679,6 +1694,7 @@ package require msgcat
 ::msgcat::mcset si {next buffer} {ඊළඟ buffer}
 ::msgcat::mcset si {next match} {ඊළඟ ගැලපීම}
 ::msgcat::mcset si {next session} {ඊළඟ සැසිය}
+::msgcat::mcset si {next wake} {ඊළඟ අවදිවීම}
 ::msgcat::mcset si {no IRC buffer selected} {IRC buffer එකක් තෝරාගෙන නැත}
 ::msgcat::mcset si {no MCP servers configured — Add server… writes one into config.toml} {MCP සේවාදායක කිසිවක් වින්‍යාස කර නැත — සේවාදායකය එක් කරන්න… එකක් config.toml තුළට ලියයි}
 ::msgcat::mcset si {no URLs in this buffer} {මෙම buffer එකේ URL නැත}
@@ -1720,7 +1736,9 @@ package require msgcat
 ::msgcat::mcset si {no plugins yet — New… scaffolds one} {තවම plugins නැත — New… එකක් සාදයි}
 ::msgcat::mcset si {no program to open URLs} {URL විවෘත කිරීමට වැඩසටහනක් නැත}
 ::msgcat::mcset si {no provider is configured — add a [[custom_providers]] entry and set the [model] pair before running a turn} {කිසිදු සැපයුම්කරුවෙකු වින්‍යාස කර නැත — වාරයක් ධාවනය කිරීමට පෙර [[custom_providers]] ඇතුළත් කිරීමක් එක් කර [model] යුගලය සකසන්න}
+::msgcat::mcset si {no reading} {කියවීමක් නැත}
 ::msgcat::mcset si {no reading yet — press Refresh} {තවම කියවීමක් නැත — Refresh ඔබන්න}
+::msgcat::mcset si {no reading — staying on the base route} {කියවීමක් නැත — මූලික මාර්ගයේම රැඳේ}
 ::msgcat::mcset si {no sample available} {නියැදියක් නොමැත}
 ::msgcat::mcset si {no search bar on this surface} {මෙම අතුරුමුහුණතේ සෙවුම් තීරුවක් නැත}
 ::msgcat::mcset si {no session matching %s} {%s ට ගැළපෙන සැසියක් නැත}
@@ -1762,9 +1780,12 @@ package require msgcat
 ::msgcat::mcset si {not allowlisted} {අවසර ලැයිස්තුවේ නැත}
 ::msgcat::mcset si {not attached} {අමුණා නැත}
 ::msgcat::mcset si {not attached to a gateway} {gateway එකකට අමුණා නැත}
+::msgcat::mcset si {not available} {ලබාගත නොහැක}
+::msgcat::mcset si {not available — %s} {ලබාගත නොහැක — %s}
 ::msgcat::mcset si {not configured} {වින්‍යාස කර නැත}
 ::msgcat::mcset si {not ignoring %s} {%s නොසලකා හරින්නේ නැත}
 ::msgcat::mcset si {not installed} {ස්ථාපනය කර නැත}
+::msgcat::mcset si {not joined} {එක්වී නැත}
 ::msgcat::mcset si {not reported} {වාර්තා කර නැත}
 ::msgcat::mcset si {not running} {ධාවනය නොවේ}
 ::msgcat::mcset si {not saved: drafting the change as an extension} {සුරැකුණේ නැත: වෙනස දිගුවක් ලෙස කෙටුම්පත් කරමින්}
@@ -1833,6 +1854,7 @@ package require msgcat
 ::msgcat::mcset si {patches reloaded} {patches නැවත පූරණය කෙරිණි}
 ::msgcat::mcset si patches.tcl patches.tcl
 ::msgcat::mcset si {path, e.g. reference/topic.md} {මාර්ගය, උදා. reference/topic.md}
+::msgcat::mcset si paused {නවතා ඇත}
 ::msgcat::mcset si {peek the definition} {නිර්වචනය එළියට බලන්න}
 ::msgcat::mcset si {pick a binding scheme (↑↓ Enter · Esc)} {යතුරු බන්ධන ක්‍රමයක් තෝරන්න (↑↓ Enter · Esc)}
 ::msgcat::mcset si {pick a language (↑↓ Enter · Esc) · ◆ active · ★ default · ⇄ swap target} {භාෂාව තෝරන්න (↑↓ Enter · Esc) · ◆ සක්‍රිය · ★ පෙරනිමිය · ⇄ මාරු භාෂාව}
@@ -1867,6 +1889,7 @@ package require msgcat
 ::msgcat::mcset si {previous command was not a yank} {පෙර විධානය yank එකක් නොවේ}
 ::msgcat::mcset si {previous match} {පෙර ගැළපීම}
 ::msgcat::mcset si {previous session} {පෙර සැසිය}
+::msgcat::mcset si {principal pair} {ප්‍රධාන යුගලය}
 ::msgcat::mcset si {probing %s…} {%s පරීක්ෂා කරමින්…}
 ::msgcat::mcset si {proc body} {proc අන්තර්ගතය}
 ::msgcat::mcset si {profile unavailable: %s} {පැතිකඩ ලබාගත නොහැක: %s}
@@ -1884,6 +1907,8 @@ package require msgcat
 ::msgcat::mcset si {queue failed: %{e}} {පෝලිම අසාර්ථකයි: %{e}}
 ::msgcat::mcset si {queued #%{seq} — runs when this turn ends (/queue to see or cancel)} {#%{seq} පෝලිම් කර ඇත — මෙම වාරය අවසන් වූ විට ධාවනය වේ (/queue බලන්න හෝ අවලංගු කරන්න)}
 ::msgcat::mcset si quit පිටවන්න
+::msgcat::mcset si quota කෝටාව
+::msgcat::mcset si {re-read the platform rows} {වේදිකා පේළි නැවත කියවන්න}
 ::msgcat::mcset si {re-source every plugin} {සෑම ප්ලගිනයක්ම නැවත source කරන්න}
 ::msgcat::mcset si {re-sync the slopdrop state mirror} {slopdrop state mirror එක නැවත සමමුහුර්ත කරන්න}
 ::msgcat::mcset si {read and set the clipboard} {පසුරු පුවරුව කියවීම සහ සැකසීම}
@@ -1929,6 +1954,8 @@ package require msgcat
 ::msgcat::mcset si {repaired desktop state — %s} {ඩෙස්ක්ටොප් තත්ත්වය අලුත්වැඩියා කරන ලදී — %s}
 ::msgcat::mcset si {research freely, change nothing · /plan show|tasks|status [session]} {නිදහසේ පර්යේෂණය කරන්න, කිසිවක් වෙනස් නොකරන්න · /plan show|tasks|status [session]}
 ::msgcat::mcset si {resend the last prompt} {අවසාන විමසුම නැවත යවන්න}
+::msgcat::mcset si resets {නැවත ආරම්භ වේ}
+::msgcat::mcset si {restart the Town's turns and writes (owner)} {Town හි වාර සහ ලියවීම් නැවත ආරම්භ කරන්න (හිමිකරු)}
 ::msgcat::mcset si {restore a checkpoint} {මුරපොළක් ප්‍රතිසාධනය කරන්න}
 ::msgcat::mcset si {restore failed: %s} {ප්රතිෂ්ඨාපනය අසාර්ථකයි: %s}
 ::msgcat::mcset si {restored %s window(s)} {%s කවුළු (වන්) ප්රතිෂ්ඨාපනය විය}
@@ -1947,6 +1974,7 @@ package require msgcat
 ::msgcat::mcset si {roles and capabilities explained} {භූමිකා සහ හැකියාවන් පැහැදිලි කෙරේ}
 ::msgcat::mcset si {roll back one revision} {එක් සංශෝධනයක් ආපසු හරවන්න}
 ::msgcat::mcset si {rolled back to %s} {%s වෙත ආපසු හරවන ලදී}
+::msgcat::mcset si route මාර්ගය
 ::msgcat::mcset si {route removed — Save globally to keep it} {මාර්ගය ඉවත් කරන ලදී — තබා ගැනීමට ගෝලීය Save කරන්න}
 ::msgcat::mcset si {routes NEW sessions start on; /model is this session only} {නව සැසි ආරම්භ වන මාර්ග; /model මෙම සැසියට පමණි}
 ::msgcat::mcset si {run a command as a background shell} {විධානයක් පසුබිම් ෂෙල් එකක් ලෙස ධාවනය කරන්න}
@@ -2069,6 +2097,7 @@ package require msgcat
 ::msgcat::mcset si {steer queued: %s} {steer පෝලිම්ගතයි: %s}
 ::msgcat::mcset si {steer queued: '%{msg}' — will inject after the next tool call} {steer පෝලිම්ගතයි: '%{msg}' — ඊළඟ මෙවලම් ඇමතුමෙන් පසු එන්නත් වේ}
 ::msgcat::mcset si {stop requested…} {නැවැත්වීම ඉල්ලා ඇත…}
+::msgcat::mcset si {stop the Town's turns and writes (owner)} {Town හි වාර සහ ලියවීම් නවත්වන්න (හිමිකරු)}
 ::msgcat::mcset si {stop the running turn} {ධාවනය වන වාරය නවත්වන්න}
 ::msgcat::mcset si {stop the turn} {වටය නවත්වන්න}
 ::msgcat::mcset si {stop writing into the session you joined} {ඔබ එක් වූ සැසියට ලිවීම නවත්වන්න}
@@ -2115,6 +2144,7 @@ package require msgcat
 ::msgcat::mcset si {the TODO list (same as /tasks)} {TODO ලැයිස්තුව (/tasks හා සමානයි)}
 ::msgcat::mcset si {the TODO list (same as /todos)} {TODO ලැයිස්තුව (/todos හා සමානයි)}
 ::msgcat::mcset si {the TUI has no '%{other}' pane — /help lists what it does have} {TUI හි '%{other}' පුවරුවක් නැත — ඇති දේ /help ලැයිස්තුගත කරයි}
+::msgcat::mcset si {the Town's surface route (owner)} {Town හි මතුපිට මාර්ගය (හිමිකරු)}
 ::msgcat::mcset si {the agent's task list and plan} {නියෝජිතයාගේ කාර්ය ලැයිස්තුව සහ සැලැස්ම}
 ::msgcat::mcset si {the agent's todo list and its plan} {නියුක්තිකයාගේ todo ලැයිස්තුව සහ එහි සැලැස්ම}
 ::msgcat::mcset si {the answers changed, so that is a fresh preview — press “Write it” again to write it} {පිළිතුරු වෙනස් විය, එබැවින් එය නැවුම් පෙරදසුනකි — එය ලිවීමට නැවත “Write it” ඔබන්න}
@@ -2208,6 +2238,7 @@ package require msgcat
 ::msgcat::mcset si {unknown theme '%{name}'} {නොදන්නා තේමාව '%{name}'}
 ::msgcat::mcset si {unknown theme '%{rest}' · /themes to list} {නොදන්නා තේමාව '%{rest}' · ලැයිස්තුවට /themes}
 ::msgcat::mcset si {unloaded %1$s (%2$s kept)} {%1$s ඉවත් කරන ලදී (%2$s තබා ඇත)}
+::msgcat::mcset si {unreachable — is the gateway up?} {ළඟා විය නොහැක — gateway ක්‍රියාත්මකද?}
 ::msgcat::mcset si {unreachable: %s} {ළඟා විය නොහැක: %s}
 ::msgcat::mcset si {upstream plan credits and windows — /usage is the local ledger} {ඉහළ සැලසුමේ ණය සහ කාල කවුළු — /usage යනු දේශීය ලෙජරයයි}
 ::msgcat::mcset si {upstream plan quota} {ඉහළ මට්ටමේ සැලැස්මේ කෝටාව}
@@ -2249,6 +2280,7 @@ package require msgcat
 ::msgcat::mcset si {wait (seconds)} {රැඳී සිටින්න (තත්පර)}
 ::msgcat::mcset si {waiting for first poll…} {පළමු විමසීම එනතුරු රැඳී සිටිමින්…}
 ::msgcat::mcset si {wake session} {සැසිය අවදි කරන්න}
+::msgcat::mcset si {wakes today} {අද අවදිවීම්}
 ::msgcat::mcset si {warn after N identical calls} {සමාන ඇමතුම් N න් පසු අනතුරු ඇඟවීම}
 ::msgcat::mcset si what කුමක්ද
 ::msgcat::mcset si {what promote would do, in the engine's words} {promote කළොත් කුමක් වේද, එන්ජිමේ වචනවලින්}

@@ -18,7 +18,11 @@ serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 tracing = "0.1"
 anyhow = "1"
+# The delve tools implement veles_core::tools::Tool (an #[async_trait]).
+# Already in the lockfile (veles-core, veles-irc use it).
+async-trait = "0.1"
 
 [dev-dependencies]
 # The flow tests register stub services in the real registry.
 tokio = { version = "1", features = ["full"] }
+tempfile = "3"

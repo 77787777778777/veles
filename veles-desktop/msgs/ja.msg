@@ -58,6 +58,7 @@ package require msgcat
 ::msgcat::mcset ja {%1$s is set to something this box cannot edit (%2$s)} {%1$s はこのマシンでは編集できない値に設定されています (%2$s)}
 ::msgcat::mcset ja {%1$s is unreachable: %2$s} {%1$s に到達できません: %2$s}
 ::msgcat::mcset ja {%1$s is up, but its node binding is wrong: %2$s} {%1$s は稼働中ですが、ノードの紐付けが誤っています: %2$s}
+::msgcat::mcset ja {%1$s left this hour · %2$s left today · reactions: %3$s left this hour} {この1時間は残り %1$s · 本日は残り %2$s · リアクション: この1時間は残り %3$s}
 ::msgcat::mcset ja {%1$s not compared: %2$s} {%1$s は比較されませんでした: %2$s}
 ::msgcat::mcset ja {%1$s of %2$s characters} {%1$s / %2$s 文字}
 ::msgcat::mcset ja {%1$s of %2$s sessions} {%2$s 件中 %1$s 件のセッション}
@@ -365,6 +366,7 @@ package require msgcat
 ::msgcat::mcset ja {Delete trigger %s?} {トリガー %s を削除しますか？}
 ::msgcat::mcset ja {Delete user} ユーザーを削除
 ::msgcat::mcset ja {Delete workspace?} ワークスペースを削除しますか？
+::msgcat::mcset ja Delvetown Delvetown
 ::msgcat::mcset ja Deop オペレーター権限を外す
 ::msgcat::mcset ja {Deployment consistency unknown: %s node(s) could not be compared.} {デプロイの一貫性は不明: %s ノードを比較できませんでした。}
 ::msgcat::mcset ja {Deployment consistency: not checked yet (Drift… compares every node).} {デプロイの一貫性: まだチェックしていません (ドリフト… で全ノードを比較します)。}
@@ -703,6 +705,7 @@ package require msgcat
 ::msgcat::mcset ja Paste 貼り付け
 ::msgcat::mcset ja {Paste the API key below: it goes into the encrypted vault on the gateway's machine, never into config.toml, and the agent can use it without ever seeing it.} {API キーを下に貼り付けてください。キーはゲートウェイのマシンの暗号化された保管庫に入り、config.toml には決して書かれません。エージェントは一度も見ずにそれを使えます。}
 ::msgcat::mcset ja {Paste the code instead} 代わりにコードを貼り付ける
+::msgcat::mcset ja {Pause Town} {Town を一時停止}
 ::msgcat::mcset ja {Pause scheduler} スケジューラを一時停止
 ::msgcat::mcset ja {Peek (C-c C-p)} {ピーク (C-c C-p)}
 ::msgcat::mcset ja {Peek definition} 定義をプレビュー
@@ -713,6 +716,7 @@ package require msgcat
 ::msgcat::mcset ja {Phones made by %s also stop apps on their own. In veles' app settings, let it start by itself and run in the background.} {%s 製のスマートフォンは、アプリを独自に停止することもあります。veles のアプリ設定で、自動起動とバックグラウンドでの実行を許可してください。}
 ::msgcat::mcset ja {Pin / unpin} {ピン留め / 解除}
 ::msgcat::mcset ja {Pin to home screen} ホーム画面に固定
+::msgcat::mcset ja Platforms プラットフォーム
 ::msgcat::mcset ja {Plugin author guide} プラグイン作成者ガイド
 ::msgcat::mcset ja {Plugin history} プラグイン履歴
 ::msgcat::mcset ja Plugins プラグイン
@@ -811,6 +815,7 @@ package require msgcat
 ::msgcat::mcset ja {Restore selected} 選択を復元
 ::msgcat::mcset ja {Restore this commit} このコミットを復元
 ::msgcat::mcset ja {Restore this revision} このリビジョンを復元
+::msgcat::mcset ja {Resume Town} {Town を再開}
 ::msgcat::mcset ja {Resume scheduler} スケジューラを再開
 ::msgcat::mcset ja {Resume unfinished operation} 未完了の操作を再開
 ::msgcat::mcset ja Revert リバート
@@ -1002,7 +1007,7 @@ package require msgcat
 ::msgcat::mcset ja {The editor opens gateway files, including remote instances, and runs the language server for the file's language on the gateway: typescript-language-server (TypeScript and JavaScript), rust-analyzer (a Rust plugin crate or module), clangd (C), racket-langserver, a Common Lisp server, and tcl-lsp for Tcl where the gateway has it (the Linux packages of veles ship it). Hover, go to definition, completion and live diagnostics work for every language the gateway has a server for; when it has none, the editor says which program to install there and keeps syntax highlighting. Check runs the matching checker on the gateway: tsc --noEmit, node --check, cargo check, clang -fsyntax-only, the Racket and Lisp readers, and for Tcl the engine's own tclsh (a completeness check, or tcl-lsp's lint where installed). Save, reload in Manage extensions, and test the extension without publishing local state.} {エディターは、リモートインスタンスを含むゲートウェイのファイルを開き、そのファイルの言語に対応する言語サーバーをゲートウェイ上で実行します: typescript-language-server (TypeScript と JavaScript)、rust-analyzer (Rust プラグインのクレートまたはモジュール)、clangd (C)、racket-langserver、Common Lisp サーバー、そして Tcl ではゲートウェイにあれば tcl-lsp です (veles の Linux パッケージに同梱されています)。ホバー、定義へ移動、補完、ライブ診断は、ゲートウェイにサーバーがある言語ならどれでも動作します。サーバーがない場合、エディターはそこにインストールすべきプログラムを示し、シンタックスハイライトはそのまま維持します。チェック はゲートウェイ上で対応するチェッカーを実行します: tsc --noEmit、node --check、cargo check、clang -fsyntax-only、Racket と Lisp のリーダー、そして Tcl ではエンジン自身の tclsh (完全性チェック。インストールされていれば tcl-lsp の lint) です。保存し、拡張機能の管理 で再読み込みして、ローカル状態を公開せずに拡張機能をテストしてください。}
 ::msgcat::mcset ja {The first handoff prepares secrets, the pinned image and runtime files but does not start the PDS. Back up the KEK and PLC rotation key offline, then make a newly reviewed request with backup acknowledgement to set up HTTP-01 TLS and activation. DNS records must point directly to this host; no CDN proxy or DNS changes are made by veles.} {最初のハンドオフでは、シークレット、固定したイメージ、ランタイムファイルを準備しますが、PDS は起動しません。KEK と PLC ローテーションキーをオフラインでバックアップし、バックアップ確認付きの新たなレビュー済みリクエストを作成して、HTTP-01 TLS と有効化を設定してください。DNS レコードはこのホストに直接向ける必要があります。CDN プロキシや DNS の変更は veles では行いません。}
 ::msgcat::mcset ja {The fleet is NOT consistent: %s node(s) differ.} {フリートは一致していません: %s ノードが異なります。}
-::msgcat::mcset ja {The fleet is consistent: %s node(s) run the same release and commit.} {フリートは一致しています: ノード %s 台が同じリリースとコミットを実行しています。}
+::msgcat::mcset ja {The fleet is consistent: %s node(s) run the same release version.} {フリートは一貫しています: %s ノードが同じリリースバージョンを実行しています。}
 ::msgcat::mcset ja {The form changed since the extension was generated. Generate again, or preview the plain scaffold.} 拡張機能の生成後にフォームが変更されました。もう一度生成するか、素のスキャフォールドをプレビューしてください。
 ::msgcat::mcset ja {The gateway did not receive the purpose as written. Nothing was created.} ゲートウェイは目的を書かれたとおりには受け取りませんでした。何も作成されていません。
 ::msgcat::mcset ja {The gateway does not serve the extension guides (it is older than 0.2.2), and this desktop has no copy of them.} {このゲートウェイは拡張機能ガイドを提供していません (0.2.2 より古いため)。このデスクトップにもそのコピーはありません。}
@@ -1062,6 +1067,9 @@ package require msgcat
 ::msgcat::mcset ja {Topic for %s} {%s のトピック}
 ::msgcat::mcset ja {Touch and hold a session, or anything else that has a menu, to open the menu. A tap outside it, or Back, closes it.} セッション、またはメニューのある何かを長押しするとメニューが開きます。メニューの外をタップするか「戻る」で閉じます。
 ::msgcat::mcset ja {Touch and hold a word to select it. When you lift your finger, its menu opens, with Copy at the top.} 単語を長押しすると選択されます。指を離すとメニューが開き、一番上に「コピー」があります。
+::msgcat::mcset ja {Town paused} {Town は一時停止中}
+::msgcat::mcset ja {Town resumed} {Town を再開しました}
+::msgcat::mcset ja {Town writes} {Town の書き込み}
 ::msgcat::mcset ja Translate 翻訳
 ::msgcat::mcset ja {Translate selection} 選択範囲を翻訳
 ::msgcat::mcset ja Translating… 翻訳中…
@@ -1149,11 +1157,13 @@ package require msgcat
 ::msgcat::mcset ja {a keyboard} キーボード
 ::msgcat::mcset ja {a plugin} プラグイン
 ::msgcat::mcset ja {a server} サーバー
+::msgcat::mcset ja {a surface's default route (owner)} サーフェスのデフォルトルート（オーナー）
 ::msgcat::mcset ja {a trigger needs a name} トリガーには名前が必要です
 ::msgcat::mcset ja {a turn finished in another session} 別のセッションでターンが終了しました
 ::msgcat::mcset ja {a turn is running — /cancel first} {ターン実行中 — 先に /cancel}
 ::msgcat::mcset ja {a turn is running — /queue parks text, /steer redirects it} {ターン実行中 — /queue はテキストを待機させ、/steer はリダイレクトします}
 ::msgcat::mcset ja {abort / cancel (emacs law)} {中止 / キャンセル（emacs流儀）}
+::msgcat::mcset ja absent データなし
 ::msgcat::mcset ja {acl not configured (legacy mode)} {acl が設定されていません（レガシーモード）}
 ::msgcat::mcset ja {acl: %s → %s%s} {acl: %s → %s%s}
 ::msgcat::mcset ja {acl: grant failed: %s} {acl: 付与に失敗: %s}
@@ -1220,6 +1230,7 @@ package require msgcat
 ::msgcat::mcset ja {attached to %s} {%s に接続しました}
 ::msgcat::mcset ja {attached to child session %1$s} {子セッション %1$s に接続しました}
 ::msgcat::mcset ja automatic 自動
+::msgcat::mcset ja autonomy 自律性
 ::msgcat::mcset ja {aux model} 補助モデル
 ::msgcat::mcset ja {aux provider} 補助プロバイダー
 ::msgcat::mcset ja available 利用可能
@@ -1454,6 +1465,7 @@ package require msgcat
 ::msgcat::mcset ja failover_next_route {  次のルート：%{provider}（%{model}）}
 ::msgcat::mcset ja failover_no_more_routes {  ほかに設定されたルートはありません}
 ::msgcat::mcset ja failover_what_next どうしますか？
+::msgcat::mcset ja fallback フォールバック
 ::msgcat::mcset ja {fetch from %s} {%s から取得する}
 ::msgcat::mcset ja {field: %s} {フィールド: %s}
 ::msgcat::mcset ja file ファイル
@@ -1561,6 +1573,7 @@ package require msgcat
 ::msgcat::mcset ja {join rollback on %s failed: %s} {%s への参加ロールバックに失敗しました: %s}
 ::msgcat::mcset ja {join someone's session: what you write goes there and runs with your rights} {他の人のセッションに参加: 書いた内容はそこへ送られ、あなたの権限で実行されます}
 ::msgcat::mcset ja {join: attach to %s failed; previous view kept} {参加: %s への接続に失敗しました; 以前のビューは保持されています}
+::msgcat::mcset ja joined 参加済み
 ::msgcat::mcset ja {joined %s on %s with owner rights; /leave returns to %s/%s} {%s に %s でオーナー権限で参加しました; /leave で %s/%s に戻ります}
 ::msgcat::mcset ja {jump to the latest output and keep following} 最新の出力へジャンプしてフォローを継続
 ::msgcat::mcset ja {jump to transcript} トランスクリプトへ移動
@@ -1606,6 +1619,7 @@ package require msgcat
 ::msgcat::mcset ja {list skills} スキル一覧
 ::msgcat::mcset ja {list tools} ツール一覧
 ::msgcat::mcset ja {listed here only; [notify] fleet_alerts is off} {ここに表示のみ; [notify] fleet_alerts がオフです}
+::msgcat::mcset ja live 使用中
 ::msgcat::mcset ja {live patching ARMED} {ライブパッチ: 有効}
 ::msgcat::mcset ja {live patching ARMED — an agent can now redefine procs in this window} {ライブパッチ: 有効 — エージェントがこのウィンドウのプロシージャを再定義できます}
 ::msgcat::mcset ja {live patching disarmed} ライブパッチを無効化しました
@@ -1634,6 +1648,7 @@ package require msgcat
 ::msgcat::mcset ja {mechanism %1$s failed: %2$s} {メカニズム %1$s 失敗: %2$s}
 ::msgcat::mcset ja {mechanisms failed: %s} {メカニズム失敗: %s}
 ::msgcat::mcset ja {mechanisms unreachable: %s} {メカニズムに到達できません: %s}
+::msgcat::mcset ja membership メンバーシップ
 ::msgcat::mcset ja {memory entries} メモリエントリ
 ::msgcat::mcset ja {memory files} メモリファイル
 ::msgcat::mcset ja {memory stats} メモリの統計
@@ -1679,6 +1694,7 @@ package require msgcat
 ::msgcat::mcset ja {next buffer} 次のバッファ
 ::msgcat::mcset ja {next match} 次の一致
 ::msgcat::mcset ja {next session} 次のセッション
+::msgcat::mcset ja {next wake} 次回の自律起動
 ::msgcat::mcset ja {no IRC buffer selected} {IRC バッファが選択されていません}
 ::msgcat::mcset ja {no MCP servers configured — Add server… writes one into config.toml} {MCP サーバーが設定されていません — 「サーバー追加…」で config.toml に 1 件書き込まれます}
 ::msgcat::mcset ja {no URLs in this buffer} {このバッファに URL はありません}
@@ -1720,7 +1736,9 @@ package require msgcat
 ::msgcat::mcset ja {no plugins yet — New… scaffolds one} {プラグインはまだありません — 新規作成… で雛形を作成できます}
 ::msgcat::mcset ja {no program to open URLs} {URL を開くプログラムがありません}
 ::msgcat::mcset ja {no provider is configured — add a [[custom_providers]] entry and set the [model] pair before running a turn} {プロバイダーが設定されていません — ターンを実行する前に [[custom_providers]] エントリを追加し、[model] の組を設定してください}
+::msgcat::mcset ja {no reading} 未計測
 ::msgcat::mcset ja {no reading yet — press Refresh} {まだ読み込みがありません — 「更新」を押してください}
+::msgcat::mcset ja {no reading — staying on the base route} {未計測 — ベースルートのまま}
 ::msgcat::mcset ja {no sample available} サンプルはありません
 ::msgcat::mcset ja {no search bar on this surface} このサーフェスには検索バーがありません
 ::msgcat::mcset ja {no session matching %s} {%s に一致するセッションはありません}
@@ -1762,9 +1780,12 @@ package require msgcat
 ::msgcat::mcset ja {not allowlisted} 許可リストにありません
 ::msgcat::mcset ja {not attached} 未接続
 ::msgcat::mcset ja {not attached to a gateway} ゲートウェイに未接続
+::msgcat::mcset ja {not available} 利用不可
+::msgcat::mcset ja {not available — %s} {利用不可 — %s}
 ::msgcat::mcset ja {not configured} 未設定
 ::msgcat::mcset ja {not ignoring %s} {%s を無視していません}
 ::msgcat::mcset ja {not installed} 未インストール
+::msgcat::mcset ja {not joined} 未参加
 ::msgcat::mcset ja {not reported} 未報告
 ::msgcat::mcset ja {not running} 実行されていません
 ::msgcat::mcset ja {not saved: drafting the change as an extension} {未保存: 変更を拡張機能として下書きしています}
@@ -1833,6 +1854,7 @@ package require msgcat
 ::msgcat::mcset ja {patches reloaded} パッチを再読み込みしました
 ::msgcat::mcset ja patches.tcl patches.tcl
 ::msgcat::mcset ja {path, e.g. reference/topic.md} {パス (例: reference/topic.md)}
+::msgcat::mcset ja paused 一時停止中
 ::msgcat::mcset ja {peek the definition} 定義をプレビュー
 ::msgcat::mcset ja {pick a binding scheme (↑↓ Enter · Esc)} {キーバインド方式を選択 (↑↓ Enter · Esc)}
 ::msgcat::mcset ja {pick a language (↑↓ Enter · Esc) · ◆ active · ★ default · ⇄ swap target} {言語を選択（↑↓ Enter · Esc）· ◆ 使用中 · ★ デフォルト · ⇄ 切り替え先}
@@ -1867,6 +1889,7 @@ package require msgcat
 ::msgcat::mcset ja {previous command was not a yank} 直前のコマンドはヤンクではない
 ::msgcat::mcset ja {previous match} 前の候補
 ::msgcat::mcset ja {previous session} 前のセッション
+::msgcat::mcset ja {principal pair} プリンシパルペア
 ::msgcat::mcset ja {probing %s…} {%s をプローブ中…}
 ::msgcat::mcset ja {proc body} {proc 本体}
 ::msgcat::mcset ja {profile unavailable: %s} {プロファイル利用不可: %s}
@@ -1884,6 +1907,8 @@ package require msgcat
 ::msgcat::mcset ja {queue failed: %{e}} {キュー失敗: %{e}}
 ::msgcat::mcset ja {queued #%{seq} — runs when this turn ends (/queue to see or cancel)} {#%{seq} をキュー登録 — このターン終了時に実行 (/queue で確認・取消)}
 ::msgcat::mcset ja quit 終了
+::msgcat::mcset ja quota クォータ
+::msgcat::mcset ja {re-read the platform rows} プラットフォームの行を再読み込み
 ::msgcat::mcset ja {re-source every plugin} 全プラグインを再読込
 ::msgcat::mcset ja {re-sync the slopdrop state mirror} {slopdrop 状態ミラーを再同期}
 ::msgcat::mcset ja {read and set the clipboard} クリップボードの読み書き
@@ -1929,6 +1954,8 @@ package require msgcat
 ::msgcat::mcset ja {repaired desktop state — %s} {デスクトップ状態を修復 — %s}
 ::msgcat::mcset ja {research freely, change nothing · /plan show|tasks|status [session]} {自由に調査し、何も変更しない · /plan show|tasks|status [session]}
 ::msgcat::mcset ja {resend the last prompt} 最後のプロンプトを再送
+::msgcat::mcset ja resets リセット
+::msgcat::mcset ja {restart the Town's turns and writes (owner)} {Town のターンと投稿・返信を再開 (オーナー)}
 ::msgcat::mcset ja {restore a checkpoint} チェックポイントを復元
 ::msgcat::mcset ja {restore failed: %s} {復元失敗: %s}
 ::msgcat::mcset ja {restored %s window(s)} {%s 個のウィンドウを復元}
@@ -1947,6 +1974,7 @@ package require msgcat
 ::msgcat::mcset ja {roles and capabilities explained} ロールと権限の説明
 ::msgcat::mcset ja {roll back one revision} 1リビジョン戻す
 ::msgcat::mcset ja {rolled back to %s} {%s にロールバック}
+::msgcat::mcset ja route ルート
 ::msgcat::mcset ja {route removed — Save globally to keep it} {ルート削除 — 保持するならグローバル保存}
 ::msgcat::mcset ja {routes NEW sessions start on; /model is this session only} {新しいセッションが開始するルート；/model はこのセッションのみ}
 ::msgcat::mcset ja {run a command as a background shell} コマンドをバックグラウンドのシェルとして実行
@@ -2069,6 +2097,7 @@ package require msgcat
 ::msgcat::mcset ja {steer queued: %s} {steer キュー登録: %s}
 ::msgcat::mcset ja {steer queued: '%{msg}' — will inject after the next tool call} {steer キュー登録: '%{msg}' — 次のツール呼び出し後に注入}
 ::msgcat::mcset ja {stop requested…} 停止要求済み…
+::msgcat::mcset ja {stop the Town's turns and writes (owner)} {Town のターンと投稿・返信を停止 (オーナー)}
 ::msgcat::mcset ja {stop the running turn} 実行中のターンを停止
 ::msgcat::mcset ja {stop the turn} ターンを停止
 ::msgcat::mcset ja {stop writing into the session you joined} 参加したセッションへの書き込みをやめる
@@ -2115,6 +2144,7 @@ package require msgcat
 ::msgcat::mcset ja {the TODO list (same as /tasks)} {TODO リスト（/tasks と同じ）}
 ::msgcat::mcset ja {the TODO list (same as /todos)} {TODO リスト（/todos と同じ）}
 ::msgcat::mcset ja {the TUI has no '%{other}' pane — /help lists what it does have} {TUI に '%{other}' ペインはない — /help で一覧を確認}
+::msgcat::mcset ja {the Town's surface route (owner)} {Town の表示ルート (オーナー)}
 ::msgcat::mcset ja {the agent's task list and plan} エージェントのタスク一覧とプラン
 ::msgcat::mcset ja {the agent's todo list and its plan} エージェントのTODOリストとプラン
 ::msgcat::mcset ja {the answers changed, so that is a fresh preview — press “Write it” again to write it} {回答が変わったため、これは新しいプレビューです — 書き込むにはもう一度「書き込む」を押してください}
@@ -2208,6 +2238,7 @@ package require msgcat
 ::msgcat::mcset ja {unknown theme '%{name}'} {不明なテーマ '%{name}'}
 ::msgcat::mcset ja {unknown theme '%{rest}' · /themes to list} {不明なテーマ '%{rest}' · 一覧は /themes}
 ::msgcat::mcset ja {unloaded %1$s (%2$s kept)} {%1$s をアンロード (%2$s 保持)}
+::msgcat::mcset ja {unreachable — is the gateway up?} {到達不可 — ゲートウェイは稼働していますか？}
 ::msgcat::mcset ja {unreachable: %s} {到達不可: %s}
 ::msgcat::mcset ja {upstream plan credits and windows — /usage is the local ledger} {上流プランのクレジットと期間 — /usage はローカルの台帳}
 ::msgcat::mcset ja {upstream plan quota} 上流のプラン枠
@@ -2249,6 +2280,7 @@ package require msgcat
 ::msgcat::mcset ja {wait (seconds)} {待機 (秒)}
 ::msgcat::mcset ja {waiting for first poll…} 最初のポーリング待ち…
 ::msgcat::mcset ja {wake session} 起こすセッション
+::msgcat::mcset ja {wakes today} 本日の自律起動回数
 ::msgcat::mcset ja {warn after N identical calls} {同一呼び出しが N 回続いた後に警告}
 ::msgcat::mcset ja what 内容
 ::msgcat::mcset ja {what promote would do, in the engine's words} {promote が行う内容 (エンジンの言葉)}

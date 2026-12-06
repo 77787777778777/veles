@@ -70,6 +70,15 @@ table inet veles {
 		ip daddr 10.0.30.1 tcp dport { 8889, 9050 } accept
 		# The other nodes' A2A.
 		ip daddr { 10.0.30.2, 10.0.30.3, 10.0.30.4 } tcp dport 9900 accept
+		# The VPS's own nginx, by the host's own public address (pasta maps a container's
+		# 169.254.1.2 to it, and nft sees that address). jackma's PDS (vlpds) is behind veles.7778777.online on
+		# THIS host: the gateway's OAuth and PDS reads, and vlpds fetching the OAuth
+		# client metadata, all go to that public name. vlpds refuses to fetch from a
+		# private or link-local address, so it reaches nginx by the host's second public
+		# address. 443 only, nothing else local. setup.sh fills in the host's
+		# own public IPv4s (every non-private global address, a second NIC's
+		# too); they are the host's, so they do not live in this tree.
+		ip daddr { @HOST_PUBLIC_V4@ } tcp dport 443 accept
 		fib daddr type local drop
 		ip daddr @private4 drop
 		ip6 daddr @private6 drop

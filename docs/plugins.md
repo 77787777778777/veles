@@ -649,7 +649,8 @@ from the thread tag, so a purge removes exactly your entries:
 - tools: `tools::register_global_tool` (sessions created after pick it
   up; a session holds a tool late-bound, so a reload is seamless);
 - commands: `commands::register_command` (`CommandBody::Native` or
-  `Direct` for a command that answers without a prompt);
+  `Direct` for a command that answers without a prompt; since 0.12 a
+  name a builtin owns is refused — the builtin keeps answering);
 - hooks: `rustplugins::register_plugin` / the `VelesPlugin::hooks`
   list;
 - HTTP routes: `moduleroutes::register_routes` →
@@ -930,7 +931,10 @@ transcript, like a `tool_call`.
 **Two providers of one name:** the later registration answers; when it
 goes (unload, reload, a process plugin exiting) the earlier one answers
 again. That is how a plugin overrides another's service, and how a
-script can stand in for a module's.
+script can stand in for a module's. Since 0.12 a service CORE provides
+is the exception: it is core's to answer unless it is a declared
+override point, and a plugin registering such a name is refused with a
+note naming both (core keeps answering).
 
 **Wrapping: `next`.** A provider can also ask what the layer below it
 would answer, and change that instead of replacing it: every call hands

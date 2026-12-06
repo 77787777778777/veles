@@ -1349,7 +1349,7 @@ mod tests {
         let buffer = ExtensionBuffer {
             path: PathBuf::from("/user/plugins/demo/plugin.tcl"),
             name: "demo".into(),
-            manifest: "api = \"0.11\"".into(),
+            manifest: format!("api = \"{}\"", veles_types::plugin::EXT_API_VERSION),
             base_sha: "base".into(),
         };
         let (_route, request) =
@@ -1357,7 +1357,9 @@ mod tests {
         assert!(request.tools.is_empty());
         assert_eq!(request.messages.len(), 2);
         assert!(request.messages[0].content.contains("extension API"));
-        assert!(request.messages[0].content.contains("0.11"));
+        assert!(request.messages[0]
+            .content
+            .contains(veles_types::plugin::EXT_API_VERSION));
         assert!(request.messages[1].content.contains("add a hook"));
         assert!(request.messages[1].content.contains("warning"));
     }
@@ -1371,7 +1373,7 @@ mod tests {
         let buffer = ExtensionBuffer {
             path: PathBuf::from("/user/plugins/demo/plugin.tcl"),
             name: "demo".into(),
-            manifest: "api = \"0.11\"".into(),
+            manifest: format!("api = \"{}\"", veles_types::plugin::EXT_API_VERSION),
             base_sha: "base".into(),
         };
         let leaked = format!("set token {token}\n");

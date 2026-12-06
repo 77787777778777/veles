@@ -58,6 +58,7 @@ package require msgcat
 ::msgcat::mcset zh_hant {%1$s is set to something this box cannot edit (%2$s)} {%1$s 被設為此機器無法編輯的值（%2$s）}
 ::msgcat::mcset zh_hant {%1$s is unreachable: %2$s} {%1$s 無法連線：%2$s}
 ::msgcat::mcset zh_hant {%1$s is up, but its node binding is wrong: %2$s} {%1$s 已上線，但其節點綁定有誤：%2$s}
+::msgcat::mcset zh_hant {%1$s left this hour · %2$s left today · reactions: %3$s left this hour} {本小時剩餘 %1$s · 今日剩餘 %2$s · 互動反應：本小時剩餘 %3$s}
 ::msgcat::mcset zh_hant {%1$s not compared: %2$s} {%1$s 未比較：%2$s}
 ::msgcat::mcset zh_hant {%1$s of %2$s characters} {%1$s / %2$s 字元}
 ::msgcat::mcset zh_hant {%1$s of %2$s sessions} {%2$s 個工作階段中的 %1$s 個}
@@ -365,6 +366,7 @@ package require msgcat
 ::msgcat::mcset zh_hant {Delete trigger %s?} {刪除觸發器 %s？}
 ::msgcat::mcset zh_hant {Delete user} 刪除使用者
 ::msgcat::mcset zh_hant {Delete workspace?} 刪除工作區？
+::msgcat::mcset zh_hant Delvetown Delvetown
 ::msgcat::mcset zh_hant Deop 撤銷頻道管理員
 ::msgcat::mcset zh_hant {Deployment consistency unknown: %s node(s) could not be compared.} {部署一致性未知：%s 個節點無法比較。}
 ::msgcat::mcset zh_hant {Deployment consistency: not checked yet (Drift… compares every node).} 部署一致性：尚未檢查（「漂移…」會比較每個節點）。
@@ -703,6 +705,7 @@ package require msgcat
 ::msgcat::mcset zh_hant Paste 貼上
 ::msgcat::mcset zh_hant {Paste the API key below: it goes into the encrypted vault on the gateway's machine, never into config.toml, and the agent can use it without ever seeing it.} {把 API 金鑰貼到下面：它會進入閘道所在機器的加密保險庫，絕不會寫進 config.toml，代理程式不必看到它就能使用。}
 ::msgcat::mcset zh_hant {Paste the code instead} 改為貼上代碼
+::msgcat::mcset zh_hant {Pause Town} {暫停 Town}
 ::msgcat::mcset zh_hant {Pause scheduler} 暫停排程器
 ::msgcat::mcset zh_hant {Peek (C-c C-p)} {預覽 (C-c C-p)}
 ::msgcat::mcset zh_hant {Peek definition} 預覽定義
@@ -713,6 +716,7 @@ package require msgcat
 ::msgcat::mcset zh_hant {Phones made by %s also stop apps on their own. In veles' app settings, let it start by itself and run in the background.} {%s 生產的手機也會自行停止應用程式。請在 veles 的應用程式設定中允許它自行啟動並在背景執行。}
 ::msgcat::mcset zh_hant {Pin / unpin} 釘選／取消釘選
 ::msgcat::mcset zh_hant {Pin to home screen} 釘選到主畫面
+::msgcat::mcset zh_hant Platforms 平台
 ::msgcat::mcset zh_hant {Plugin author guide} 外掛作者指南
 ::msgcat::mcset zh_hant {Plugin history} 外掛歷史
 ::msgcat::mcset zh_hant Plugins 外掛
@@ -811,6 +815,7 @@ package require msgcat
 ::msgcat::mcset zh_hant {Restore selected} 還原選取項目
 ::msgcat::mcset zh_hant {Restore this commit} 還原此提交
 ::msgcat::mcset zh_hant {Restore this revision} 還原此版本
+::msgcat::mcset zh_hant {Resume Town} {恢復 Town}
 ::msgcat::mcset zh_hant {Resume scheduler} 恢復排程器
 ::msgcat::mcset zh_hant {Resume unfinished operation} 繼續未完成的操作
 ::msgcat::mcset zh_hant Revert 還原
@@ -1002,7 +1007,7 @@ package require msgcat
 ::msgcat::mcset zh_hant {The editor opens gateway files, including remote instances, and runs the language server for the file's language on the gateway: typescript-language-server (TypeScript and JavaScript), rust-analyzer (a Rust plugin crate or module), clangd (C), racket-langserver, a Common Lisp server, and tcl-lsp for Tcl where the gateway has it (the Linux packages of veles ship it). Hover, go to definition, completion and live diagnostics work for every language the gateway has a server for; when it has none, the editor says which program to install there and keeps syntax highlighting. Check runs the matching checker on the gateway: tsc --noEmit, node --check, cargo check, clang -fsyntax-only, the Racket and Lisp readers, and for Tcl the engine's own tclsh (a completeness check, or tcl-lsp's lint where installed). Save, reload in Manage extensions, and test the extension without publishing local state.} {編輯器會開啟閘道檔案（含遠端實例），並在閘道上為該檔案的語言執行語言伺服器：typescript-language-server（TypeScript 與 JavaScript）、rust-analyzer（Rust 外掛 crate 或模組）、clangd（C）、racket-langserver、Common Lisp 伺服器，以及閘道有提供時的 Tcl 用 tcl-lsp（veles 的 Linux 套件會隨附它）。對閘道設有伺服器的每一種語言，皆可使用懸停、前往定義、補全與即時診斷；若閘道沒有該語言的伺服器，編輯器會說明該安裝哪個程式，並保留語法醒目提示。「檢查」會在閘道上執行對應的檢查器：tsc --noEmit、node --check、cargo check、clang -fsyntax-only、Racket 與 Lisp 讀取器，Tcl 則用引擎自身的 tclsh（完整性檢查，或已安裝時用 tcl-lsp 的 lint）。儲存、在「管理擴充功能」中重新載入，即可在不發佈本機狀態的情況下測試該擴充功能。}
 ::msgcat::mcset zh_hant {The first handoff prepares secrets, the pinned image and runtime files but does not start the PDS. Back up the KEK and PLC rotation key offline, then make a newly reviewed request with backup acknowledgement to set up HTTP-01 TLS and activation. DNS records must point directly to this host; no CDN proxy or DNS changes are made by veles.} {第一次 handoff 會準備密鑰、固定的映像和執行階段檔案，但不會啟動 PDS。請離線備份 KEK 與 PLC 輪替金鑰，然後提出一項已重新審查且已勾選「我已備份」的請求，以設定 HTTP-01 TLS 與啟用。DNS 記錄必須直接指向此主機；veles 不會進行任何 CDN 代理或 DNS 變更。}
 ::msgcat::mcset zh_hant {The fleet is NOT consistent: %s node(s) differ.} {機群不一致：%s 個節點有差異。}
-::msgcat::mcset zh_hant {The fleet is consistent: %s node(s) run the same release and commit.} {機群一致：%s 個節點執行相同的發行版與提交。}
+::msgcat::mcset zh_hant {The fleet is consistent: %s node(s) run the same release version.} {整體叢集一致：%s 個節點執行相同的發行版本。}
 ::msgcat::mcset zh_hant {The form changed since the extension was generated. Generate again, or preview the plain scaffold.} 表單在擴充功能產生後已變更。請重新產生，或預覽純粹的骨架。
 ::msgcat::mcset zh_hant {The gateway did not receive the purpose as written. Nothing was created.} 閘道未收到所填寫的用途。未建立任何內容。
 ::msgcat::mcset zh_hant {The gateway does not serve the extension guides (it is older than 0.2.2), and this desktop has no copy of them.} {此閘道未提供擴充功能指南（版本早於 0.2.2），而此桌面端也沒有其副本。}
@@ -1062,6 +1067,9 @@ package require msgcat
 ::msgcat::mcset zh_hant {Topic for %s} {%s 的主題}
 ::msgcat::mcset zh_hant {Touch and hold a session, or anything else that has a menu, to open the menu. A tap outside it, or Back, closes it.} 按住工作階段或任何有選單的東西即可開啟選單。輕觸選單外部或按「返回」即可關閉。
 ::msgcat::mcset zh_hant {Touch and hold a word to select it. When you lift your finger, its menu opens, with Copy at the top.} 按住一個字詞即可選取它。抬起手指時會開啟它的選單，最上方是「複製」。
+::msgcat::mcset zh_hant {Town paused} {Town 已暫停}
+::msgcat::mcset zh_hant {Town resumed} {Town 已恢復}
+::msgcat::mcset zh_hant {Town writes} {Town 寫入}
 ::msgcat::mcset zh_hant Translate 翻譯
 ::msgcat::mcset zh_hant {Translate selection} 翻譯選取文字
 ::msgcat::mcset zh_hant Translating… 翻譯中…
@@ -1149,11 +1157,13 @@ package require msgcat
 ::msgcat::mcset zh_hant {a keyboard} 鍵盤
 ::msgcat::mcset zh_hant {a plugin} 一個外掛
 ::msgcat::mcset zh_hant {a server} 一個伺服器
+::msgcat::mcset zh_hant {a surface's default route (owner)} 介面的預設路由（擁有者）
 ::msgcat::mcset zh_hant {a trigger needs a name} 觸發器需要名稱
 ::msgcat::mcset zh_hant {a turn finished in another session} 另一個工作階段中有回合結束了
 ::msgcat::mcset zh_hant {a turn is running — /cancel first} {有回合正在執行 — 先 /cancel}
 ::msgcat::mcset zh_hant {a turn is running — /queue parks text, /steer redirects it} {有回合正在執行 — /queue 會暫存文字，/steer 會將它改道}
 ::msgcat::mcset zh_hant {abort / cancel (emacs law)} {中止 / 取消(emacs 法則)}
+::msgcat::mcset zh_hant absent 缺少
 ::msgcat::mcset zh_hant {acl not configured (legacy mode)} {acl 未設定（舊版模式）}
 ::msgcat::mcset zh_hant {acl: %s → %s%s} {acl：%s → %s%s}
 ::msgcat::mcset zh_hant {acl: grant failed: %s} acl：授權失敗：%s
@@ -1220,6 +1230,7 @@ package require msgcat
 ::msgcat::mcset zh_hant {attached to %s} {已附加至 %s}
 ::msgcat::mcset zh_hant {attached to child session %1$s} {已附加至子工作階段 %1$s}
 ::msgcat::mcset zh_hant automatic 自動
+::msgcat::mcset zh_hant autonomy 自主
 ::msgcat::mcset zh_hant {aux model} 輔助模型
 ::msgcat::mcset zh_hant {aux provider} 輔助提供者
 ::msgcat::mcset zh_hant available 可用
@@ -1454,6 +1465,7 @@ package require msgcat
 ::msgcat::mcset zh_hant failover_next_route {  下一個路由會是：%{provider}（%{model}）}
 ::msgcat::mcset zh_hant failover_no_more_routes {  沒有設定更多路由}
 ::msgcat::mcset zh_hant failover_what_next 我該怎麼做？
+::msgcat::mcset zh_hant fallback 後備
 ::msgcat::mcset zh_hant {fetch from %s} {從 %s 取得內容}
 ::msgcat::mcset zh_hant {field: %s} 欄位：%s
 ::msgcat::mcset zh_hant file 檔案
@@ -1561,6 +1573,7 @@ package require msgcat
 ::msgcat::mcset zh_hant {join rollback on %s failed: %s} {在 %s 上復原加入失敗：%s}
 ::msgcat::mcset zh_hant {join someone's session: what you write goes there and runs with your rights} 加入別人的工作階段：你寫的內容會送到那裡，並以你的權限執行
 ::msgcat::mcset zh_hant {join: attach to %s failed; previous view kept} {加入：附加到 %s 失敗；保留先前的檢視}
+::msgcat::mcset zh_hant joined 已加入
 ::msgcat::mcset zh_hant {joined %s on %s with owner rights; /leave returns to %s/%s} {已加入 %s（在 %s 上），權限為擁有者；/leave 會返回 %s/%s}
 ::msgcat::mcset zh_hant {jump to the latest output and keep following} 跳到最新輸出並持續跟隨
 ::msgcat::mcset zh_hant {jump to transcript} 跳至對話記錄
@@ -1606,6 +1619,7 @@ package require msgcat
 ::msgcat::mcset zh_hant {list skills} 列出技能
 ::msgcat::mcset zh_hant {list tools} 列出工具
 ::msgcat::mcset zh_hant {listed here only; [notify] fleet_alerts is off} {僅列於此處；[notify] fleet_alerts 已關閉}
+::msgcat::mcset zh_hant live 現行
 ::msgcat::mcset zh_hant {live patching ARMED} 即時修補已就緒
 ::msgcat::mcset zh_hant {live patching ARMED — an agent can now redefine procs in this window} {即時修補已就緒 — 代理現在可在這個視窗重新定義程序}
 ::msgcat::mcset zh_hant {live patching disarmed} 即時修補已解除
@@ -1634,6 +1648,7 @@ package require msgcat
 ::msgcat::mcset zh_hant {mechanism %1$s failed: %2$s} {機制 %1$s 失敗：%2$s}
 ::msgcat::mcset zh_hant {mechanisms failed: %s} 機制失敗：%s
 ::msgcat::mcset zh_hant {mechanisms unreachable: %s} 機制無法連線：%s
+::msgcat::mcset zh_hant membership 成員資格
 ::msgcat::mcset zh_hant {memory entries} 記憶條目
 ::msgcat::mcset zh_hant {memory files} 記憶檔案
 ::msgcat::mcset zh_hant {memory stats} 記憶統計
@@ -1679,6 +1694,7 @@ package require msgcat
 ::msgcat::mcset zh_hant {next buffer} 下一個緩衝區
 ::msgcat::mcset zh_hant {next match} 下一個相符
 ::msgcat::mcset zh_hant {next session} 下一個工作階段
+::msgcat::mcset zh_hant {next wake} 下次喚醒
 ::msgcat::mcset zh_hant {no IRC buffer selected} {未選取 IRC 緩衝區}
 ::msgcat::mcset zh_hant {no MCP servers configured — Add server… writes one into config.toml} {未設定 MCP 伺服器 — 「新增伺服器…」會在 config.toml 寫入一個}
 ::msgcat::mcset zh_hant {no URLs in this buffer} {此緩衝區沒有 URL}
@@ -1720,7 +1736,9 @@ package require msgcat
 ::msgcat::mcset zh_hant {no plugins yet — New… scaffolds one} {尚無外掛 — 「新增…」會建立範本}
 ::msgcat::mcset zh_hant {no program to open URLs} {沒有可開啟 URL 的程式}
 ::msgcat::mcset zh_hant {no provider is configured — add a [[custom_providers]] entry and set the [model] pair before running a turn} {尚未設定供應商——執行一輪對話前，請新增 [[custom_providers]] 項目並設定 [model] 組合}
+::msgcat::mcset zh_hant {no reading} 尚無讀數
 ::msgcat::mcset zh_hant {no reading yet — press Refresh} {尚未讀取 — 按「重新整理」}
+::msgcat::mcset zh_hant {no reading — staying on the base route} {尚無讀數 — 維持在基礎路由}
 ::msgcat::mcset zh_hant {no sample available} 沒有可用的範例
 ::msgcat::mcset zh_hant {no search bar on this surface} 此介面沒有搜尋列
 ::msgcat::mcset zh_hant {no session matching %s} {沒有與 %s 相符的工作階段}
@@ -1762,9 +1780,12 @@ package require msgcat
 ::msgcat::mcset zh_hant {not allowlisted} 不在允許清單中
 ::msgcat::mcset zh_hant {not attached} 未附加
 ::msgcat::mcset zh_hant {not attached to a gateway} 未附加到閘道
+::msgcat::mcset zh_hant {not available} 無法取得
+::msgcat::mcset zh_hant {not available — %s} {無法取得 — %s}
 ::msgcat::mcset zh_hant {not configured} 尚未設定
 ::msgcat::mcset zh_hant {not ignoring %s} {未忽略 %s}
 ::msgcat::mcset zh_hant {not installed} 未安裝
+::msgcat::mcset zh_hant {not joined} 尚未加入
 ::msgcat::mcset zh_hant {not reported} 未回報
 ::msgcat::mcset zh_hant {not running} 未執行
 ::msgcat::mcset zh_hant {not saved: drafting the change as an extension} 未儲存：正在將此變更草擬為擴充功能
@@ -1833,6 +1854,7 @@ package require msgcat
 ::msgcat::mcset zh_hant {patches reloaded} 已重新載入補丁
 ::msgcat::mcset zh_hant patches.tcl patches.tcl
 ::msgcat::mcset zh_hant {path, e.g. reference/topic.md} {路徑，例如 reference/topic.md}
+::msgcat::mcset zh_hant paused 已暫停
 ::msgcat::mcset zh_hant {peek the definition} 檢視定義
 ::msgcat::mcset zh_hant {pick a binding scheme (↑↓ Enter · Esc)} {選擇按鍵配置方案（↑↓ Enter · Esc）}
 ::msgcat::mcset zh_hant {pick a language (↑↓ Enter · Esc) · ◆ active · ★ default · ⇄ swap target} {選擇語言（↑↓ Enter · Esc）· ◆ 目前 · ★ 預設 · ⇄ 切換目標}
@@ -1867,6 +1889,7 @@ package require msgcat
 ::msgcat::mcset zh_hant {previous command was not a yank} {前一個指令並非 yank}
 ::msgcat::mcset zh_hant {previous match} 上一個相符項目
 ::msgcat::mcset zh_hant {previous session} 上一個工作階段
+::msgcat::mcset zh_hant {principal pair} 主體配對
 ::msgcat::mcset zh_hant {probing %s…} {正在探查 %s…}
 ::msgcat::mcset zh_hant {proc body} 程序主體
 ::msgcat::mcset zh_hant {profile unavailable: %s} 設定檔不可用：%s
@@ -1884,6 +1907,8 @@ package require msgcat
 ::msgcat::mcset zh_hant {queue failed: %{e}} 佇列失敗：%{e}
 ::msgcat::mcset zh_hant {queued #%{seq} — runs when this turn ends (/queue to see or cancel)} {已排入 #%{seq} — 本回合結束後執行（/queue 可查看或取消）}
 ::msgcat::mcset zh_hant quit 離開
+::msgcat::mcset zh_hant quota 配額
+::msgcat::mcset zh_hant {re-read the platform rows} 重新讀取平台列
 ::msgcat::mcset zh_hant {re-source every plugin} 重新載入所有外掛
 ::msgcat::mcset zh_hant {re-sync the slopdrop state mirror} {重新同步 slopdrop 狀態鏡像}
 ::msgcat::mcset zh_hant {read and set the clipboard} 讀取和設定剪貼簿
@@ -1929,6 +1954,8 @@ package require msgcat
 ::msgcat::mcset zh_hant {repaired desktop state — %s} {已修復桌面狀態 — %s}
 ::msgcat::mcset zh_hant {research freely, change nothing · /plan show|tasks|status [session]} {自由研究，不做變更 · /plan show|tasks|status [session]}
 ::msgcat::mcset zh_hant {resend the last prompt} 重新送出上一則提示
+::msgcat::mcset zh_hant resets 重設
+::msgcat::mcset zh_hant {restart the Town's turns and writes (owner)} {重新啟動 Town 的回合與發文（擁有者）}
 ::msgcat::mcset zh_hant {restore a checkpoint} 還原檢查點
 ::msgcat::mcset zh_hant {restore failed: %s} 還原失敗：%s
 ::msgcat::mcset zh_hant {restored %s window(s)} {已還原 %s 個視窗}
@@ -1947,6 +1974,7 @@ package require msgcat
 ::msgcat::mcset zh_hant {roles and capabilities explained} 角色與權限說明
 ::msgcat::mcset zh_hant {roll back one revision} 回退一個版本
 ::msgcat::mcset zh_hant {rolled back to %s} {已回退至 %s}
+::msgcat::mcset zh_hant route 路由
 ::msgcat::mcset zh_hant {route removed — Save globally to keep it} {路由已刪除 — Save globally 才會保留}
 ::msgcat::mcset zh_hant {routes NEW sessions start on; /model is this session only} {新工作階段的起始路由；/model 只作用於此工作階段}
 ::msgcat::mcset zh_hant {run a command as a background shell} {以背景 shell 執行指令}
@@ -2069,6 +2097,7 @@ package require msgcat
 ::msgcat::mcset zh_hant {steer queued: %s} {steer 已排入：%s}
 ::msgcat::mcset zh_hant {steer queued: '%{msg}' — will inject after the next tool call} {steer 已排入：'%{msg}' — 將在下次工具呼叫後注入}
 ::msgcat::mcset zh_hant {stop requested…} 已要求停止…
+::msgcat::mcset zh_hant {stop the Town's turns and writes (owner)} {停止 Town 的回合與發文（擁有者）}
 ::msgcat::mcset zh_hant {stop the running turn} 停止執行中的回合
 ::msgcat::mcset zh_hant {stop the turn} 停止此輪
 ::msgcat::mcset zh_hant {stop writing into the session you joined} 停止向已加入的工作階段寫入
@@ -2115,6 +2144,7 @@ package require msgcat
 ::msgcat::mcset zh_hant {the TODO list (same as /tasks)} {TODO 清單（同 /tasks）}
 ::msgcat::mcset zh_hant {the TODO list (same as /todos)} {TODO 清單（同 /todos）}
 ::msgcat::mcset zh_hant {the TUI has no '%{other}' pane — /help lists what it does have} {TUI 沒有 '%{other}' 窗格 — /help 列出可用的窗格}
+::msgcat::mcset zh_hant {the Town's surface route (owner)} {Town 的表面路由（擁有者）}
 ::msgcat::mcset zh_hant {the agent's task list and plan} 代理的任務清單與計畫
 ::msgcat::mcset zh_hant {the agent's todo list and its plan} 代理的待辦清單與其計畫
 ::msgcat::mcset zh_hant {the answers changed, so that is a fresh preview — press “Write it” again to write it} {答案有變更，所以那是全新的預覽 — 再按一次「寫入」才會寫入}
@@ -2208,6 +2238,7 @@ package require msgcat
 ::msgcat::mcset zh_hant {unknown theme '%{name}'} {未知主題 '%{name}'}
 ::msgcat::mcset zh_hant {unknown theme '%{rest}' · /themes to list} {未知主題 '%{rest}' · /themes 列出全部}
 ::msgcat::mcset zh_hant {unloaded %1$s (%2$s kept)} {已卸載 %1$s（保留 %2$s）}
+::msgcat::mcset zh_hant {unreachable — is the gateway up?} {無法連線 — 閘道是否已啟動？}
 ::msgcat::mcset zh_hant {unreachable: %s} 無法連接：%s
 ::msgcat::mcset zh_hant {upstream plan credits and windows — /usage is the local ledger} {上游方案的額度與時段 — /usage 是本機帳本}
 ::msgcat::mcset zh_hant {upstream plan quota} 上游計畫額度
@@ -2249,6 +2280,7 @@ package require msgcat
 ::msgcat::mcset zh_hant {wait (seconds)} 等待（秒）
 ::msgcat::mcset zh_hant {waiting for first poll…} 等待首次輪詢…
 ::msgcat::mcset zh_hant {wake session} 喚醒工作階段
+::msgcat::mcset zh_hant {wakes today} 今日喚醒次數
 ::msgcat::mcset zh_hant {warn after N identical calls} {在 N 次相同呼叫後發出警告}
 ::msgcat::mcset zh_hant what 內容
 ::msgcat::mcset zh_hant {what promote would do, in the engine's words} {promote 會做的事，以引擎的措辭說明}

@@ -58,6 +58,7 @@ package require msgcat
 ::msgcat::mcset pcm {%1$s is set to something this box cannot edit (%2$s)} {%1$s don set to somtin wey dis box no fit edit (%2$s)}
 ::msgcat::mcset pcm {%1$s is unreachable: %2$s} {%1$s no dey reachable: %2$s}
 ::msgcat::mcset pcm {%1$s is up, but its node binding is wrong: %2$s} {%1$s dey up, but im node binding no correct: %2$s}
+::msgcat::mcset pcm {%1$s left this hour · %2$s left today · reactions: %3$s left this hour} {%1$s remain for dis hour · %2$s remain today · reactions: %3$s remain for dis hour}
 ::msgcat::mcset pcm {%1$s not compared: %2$s} {dem no compare %1$s: %2$s}
 ::msgcat::mcset pcm {%1$s of %2$s characters} {%1$s of %2$s characters}
 ::msgcat::mcset pcm {%1$s of %2$s sessions} {%1$s for %2$s sessions}
@@ -365,6 +366,7 @@ package require msgcat
 ::msgcat::mcset pcm {Delete trigger %s?} {Delete trigger %s?}
 ::msgcat::mcset pcm {Delete user} {Delete user}
 ::msgcat::mcset pcm {Delete workspace?} {Delete workspace?}
+::msgcat::mcset pcm Delvetown Delvetown
 ::msgcat::mcset pcm Deop {Collect op}
 ::msgcat::mcset pcm {Deployment consistency unknown: %s node(s) could not be compared.} {Deployment consistency no dey known: dem no fit compare %s node(s).}
 ::msgcat::mcset pcm {Deployment consistency: not checked yet (Drift… compares every node).} {Deployment consistency: dem never check am (Drift… dey compare every node).}
@@ -703,6 +705,7 @@ package require msgcat
 ::msgcat::mcset pcm Paste {Paste am}
 ::msgcat::mcset pcm {Paste the API key below: it goes into the encrypted vault on the gateway's machine, never into config.toml, and the agent can use it without ever seeing it.} {Paste di API key for down: e go enter di encrypted vault for di gateway machine, e no go ever enter config.toml, and di agent fit use am without ever seeing am.}
 ::msgcat::mcset pcm {Paste the code instead} {Paste di code instead}
+::msgcat::mcset pcm {Pause Town} {Paus Town}
 ::msgcat::mcset pcm {Pause scheduler} {Pause scheduler}
 ::msgcat::mcset pcm {Peek (C-c C-p)} {Peek (C-c C-p)}
 ::msgcat::mcset pcm {Peek definition} {Peek di definition}
@@ -713,6 +716,7 @@ package require msgcat
 ::msgcat::mcset pcm {Phones made by %s also stop apps on their own. In veles' app settings, let it start by itself and run in the background.} {Phone wey %s make dey stop app by demself too. For veles app settings, allow am make e fit start by imself and run for background.}
 ::msgcat::mcset pcm {Pin / unpin} {Pin am / unpin am}
 ::msgcat::mcset pcm {Pin to home screen} {Pin am for home screen}
+::msgcat::mcset pcm Platforms Platforms
 ::msgcat::mcset pcm {Plugin author guide} {Guide for plugin author}
 ::msgcat::mcset pcm {Plugin history} {Plugin history}
 ::msgcat::mcset pcm Plugins Plugins
@@ -811,6 +815,7 @@ package require msgcat
 ::msgcat::mcset pcm {Restore selected} {Restore selected}
 ::msgcat::mcset pcm {Restore this commit} {Restore dis commit}
 ::msgcat::mcset pcm {Restore this revision} {Restore this revision}
+::msgcat::mcset pcm {Resume Town} {Kontinu Town}
 ::msgcat::mcset pcm {Resume scheduler} {Continue scheduler}
 ::msgcat::mcset pcm {Resume unfinished operation} {Continue operation wey never finish}
 ::msgcat::mcset pcm Revert Revert
@@ -1002,7 +1007,7 @@ package require msgcat
 ::msgcat::mcset pcm {The editor opens gateway files, including remote instances, and runs the language server for the file's language on the gateway: typescript-language-server (TypeScript and JavaScript), rust-analyzer (a Rust plugin crate or module), clangd (C), racket-langserver, a Common Lisp server, and tcl-lsp for Tcl where the gateway has it (the Linux packages of veles ship it). Hover, go to definition, completion and live diagnostics work for every language the gateway has a server for; when it has none, the editor says which program to install there and keeps syntax highlighting. Check runs the matching checker on the gateway: tsc --noEmit, node --check, cargo check, clang -fsyntax-only, the Racket and Lisp readers, and for Tcl the engine's own tclsh (a completeness check, or tcl-lsp's lint where installed). Save, reload in Manage extensions, and test the extension without publishing local state.} {Di editor dey open gateway files, including remote instances, and e dey run di language server for di file im language for di gateway: typescript-language-server (TypeScript and JavaScript), rust-analyzer (Rust plugin crate or module), clangd (C), racket-langserver, Common Lisp server, and tcl-lsp for Tcl where di gateway get am (di Linux packages of veles dey ship am). Hover, go to definition, completion and live diagnostics dey work for every language wey di gateway get server for; when e no get one, di editor dey talk which program to install der and e dey keep syntax highlighting. Check dey run di matching checker for di gateway: tsc --noEmit, node --check, cargo check, clang -fsyntax-only, di Racket and Lisp readers, and for Tcl di engine im own tclsh (completeness check, or tcl-lsp im lint where dem install am). Save, reload am inside Manage extensions, and test di extension without publishing local state.}
 ::msgcat::mcset pcm {The first handoff prepares secrets, the pinned image and runtime files but does not start the PDS. Back up the KEK and PLC rotation key offline, then make a newly reviewed request with backup acknowledgement to set up HTTP-01 TLS and activation. DNS records must point directly to this host; no CDN proxy or DNS changes are made by veles.} {Di first handoff dey prepare secrets, di pinned image and runtime files but e no go start di PDS. Back up di KEK and PLC rotation key offline, then make one request wey dem review newly, with acknowledgement say I don back up, make dem set up HTTP-01 TLS and activation. DNS records gatz point directly to dis host; veles no go make any CDN proxy or DNS change.}
 ::msgcat::mcset pcm {The fleet is NOT consistent: %s node(s) differ.} {Di fleet NO consistent: %s node(s) no be di same.}
-::msgcat::mcset pcm {The fleet is consistent: %s node(s) run the same release and commit.} {Di fleet consistent: %s node(s) dey run di same release and commit.}
+::msgcat::mcset pcm {The fleet is consistent: %s node(s) run the same release version.} {Di fleet dey consistent: %s node(s) dey run di same release version.}
 ::msgcat::mcset pcm {The form changed since the extension was generated. Generate again, or preview the plain scaffold.} {Di form don change since dem generate di extension. Generate again, or preview di plain scaffold.}
 ::msgcat::mcset pcm {The gateway did not receive the purpose as written. Nothing was created.} {Di gateway no receive di purpose as dem write am. Nothing create.}
 ::msgcat::mcset pcm {The gateway does not serve the extension guides (it is older than 0.2.2), and this desktop has no copy of them.} {Di gateway no dey serve di extension guides (e old pass 0.2.2), and dis desktop no get copy of dem.}
@@ -1062,6 +1067,9 @@ package require msgcat
 ::msgcat::mcset pcm {Topic for %s} {Topic for %s}
 ::msgcat::mcset pcm {Touch and hold a session, or anything else that has a menu, to open the menu. A tap outside it, or Back, closes it.} {Touch and hold session, or any oda tin wey get menu, make di menu open. Tap outside am, or Back, go close am.}
 ::msgcat::mcset pcm {Touch and hold a word to select it. When you lift your finger, its menu opens, with Copy at the top.} {Touch and hold one word make you select am. When you raise your finger, im menu go open, with Copy for di top.}
+::msgcat::mcset pcm {Town paused} {Town don paus}
+::msgcat::mcset pcm {Town resumed} {Town don kontinu}
+::msgcat::mcset pcm {Town writes} {Town dey write}
 ::msgcat::mcset pcm Translate Translate
 ::msgcat::mcset pcm {Translate selection} {Translate selection}
 ::msgcat::mcset pcm Translating… {Dey translate…}
@@ -1149,11 +1157,13 @@ package require msgcat
 ::msgcat::mcset pcm {a keyboard} keyboard
 ::msgcat::mcset pcm {a plugin} {wan plugin}
 ::msgcat::mcset pcm {a server} {wan server}
+::msgcat::mcset pcm {a surface's default route (owner)} {di default route for one surface (owner)}
 ::msgcat::mcset pcm {a trigger needs a name} {wan trigger wey need name}
 ::msgcat::mcset pcm {a turn finished in another session} {wan turn don finish for another session}
 ::msgcat::mcset pcm {a turn is running — /cancel first} {wan turn dey run — do /cancel first}
 ::msgcat::mcset pcm {a turn is running — /queue parks text, /steer redirects it} {wan turn dey run — /queue dey park text, /steer dey redirect am}
 ::msgcat::mcset pcm {abort / cancel (emacs law)} {abort / cancel (emacs law)}
+::msgcat::mcset pcm absent {no dey}
 ::msgcat::mcset pcm {acl not configured (legacy mode)} {acl no dey set up (legacy mode)}
 ::msgcat::mcset pcm {acl: %s → %s%s} {acl: %s → %s%s}
 ::msgcat::mcset pcm {acl: grant failed: %s} {acl: grant no gree: %s}
@@ -1220,6 +1230,7 @@ package require msgcat
 ::msgcat::mcset pcm {attached to %s} {don attach to %s}
 ::msgcat::mcset pcm {attached to child session %1$s} {don attach to child session %1$s}
 ::msgcat::mcset pcm automatic automatic
+::msgcat::mcset pcm autonomy autonomy
 ::msgcat::mcset pcm {aux model} {aux model}
 ::msgcat::mcset pcm {aux provider} {aux provider}
 ::msgcat::mcset pcm available {e dey available}
@@ -1454,6 +1465,7 @@ package require msgcat
 ::msgcat::mcset pcm failover_next_route {  the next route go be: %{provider} (%{model})}
 ::msgcat::mcset pcm failover_no_more_routes {  no other route dey configured}
 ::msgcat::mcset pcm failover_what_next {wetin make I do?}
+::msgcat::mcset pcm fallback fallback
 ::msgcat::mcset pcm {fetch from %s} {carry tins from %s}
 ::msgcat::mcset pcm {field: %s} {field: %s}
 ::msgcat::mcset pcm file file
@@ -1561,6 +1573,7 @@ package require msgcat
 ::msgcat::mcset pcm {join rollback on %s failed: %s} {join rollback for %s no work: %s}
 ::msgcat::mcset pcm {join someone's session: what you write goes there and runs with your rights} {join anoda person session: wetin you write go enter there and e go run with your rights}
 ::msgcat::mcset pcm {join: attach to %s failed; previous view kept} {join: attach to %s no work; previous view still dey}
+::msgcat::mcset pcm joined {don join}
 ::msgcat::mcset pcm {joined %s on %s with owner rights; /leave returns to %s/%s} {don join %s for %s wit owner rights; /leave go bring you back to %s/%s}
 ::msgcat::mcset pcm {jump to the latest output and keep following} {jump go di latest output and still dey follow}
 ::msgcat::mcset pcm {jump to transcript} {jump go transcript}
@@ -1606,6 +1619,7 @@ package require msgcat
 ::msgcat::mcset pcm {list skills} {list skills}
 ::msgcat::mcset pcm {list tools} {list tools}
 ::msgcat::mcset pcm {listed here only; [notify] fleet_alerts is off} {na only here e dey list; [notify] fleet_alerts don off}
+::msgcat::mcset pcm live {dey active}
 ::msgcat::mcset pcm {live patching ARMED} {live patching ARMED}
 ::msgcat::mcset pcm {live patching ARMED — an agent can now redefine procs in this window} {live patching ARMED — agent fit now redefine procs inside dis window}
 ::msgcat::mcset pcm {live patching disarmed} {live patching don disarm}
@@ -1634,6 +1648,7 @@ package require msgcat
 ::msgcat::mcset pcm {mechanism %1$s failed: %2$s} {mechanism %1$s don fail: %2$s}
 ::msgcat::mcset pcm {mechanisms failed: %s} {mechanisms no work: %s}
 ::msgcat::mcset pcm {mechanisms unreachable: %s} {no fit reach mechanisms: %s}
+::msgcat::mcset pcm membership membership
 ::msgcat::mcset pcm {memory entries} {memory entries}
 ::msgcat::mcset pcm {memory files} {memory files}
 ::msgcat::mcset pcm {memory stats} {memory stats}
@@ -1679,6 +1694,7 @@ package require msgcat
 ::msgcat::mcset pcm {next buffer} {di next buffer}
 ::msgcat::mcset pcm {next match} {next match}
 ::msgcat::mcset pcm {next session} {next session}
+::msgcat::mcset pcm {next wake} {wake wey dey come}
 ::msgcat::mcset pcm {no IRC buffer selected} {dem no select IRC buffer}
 ::msgcat::mcset pcm {no MCP servers configured — Add server… writes one into config.toml} {no MCP server dey — Add server… go write one inside config.toml}
 ::msgcat::mcset pcm {no URLs in this buffer} {no URL dey for dis buffer}
@@ -1720,7 +1736,9 @@ package require msgcat
 ::msgcat::mcset pcm {no plugins yet — New… scaffolds one} {no plugin yet — New… go create one}
 ::msgcat::mcset pcm {no program to open URLs} {no program wey go open URL}
 ::msgcat::mcset pcm {no provider is configured — add a [[custom_providers]] entry and set the [model] pair before running a turn} {no provider don set — add one [[custom_providers]] entry and set di [model] pair before you run one turn}
+::msgcat::mcset pcm {no reading} {no reading dey yet}
 ::msgcat::mcset pcm {no reading yet — press Refresh} {no reading dey yet — press Refresh}
+::msgcat::mcset pcm {no reading — staying on the base route} {no reading dey yet — e dey stay for di base route}
 ::msgcat::mcset pcm {no sample available} {no sample dey}
 ::msgcat::mcset pcm {no search bar on this surface} {no search bar dey for dis surface}
 ::msgcat::mcset pcm {no session matching %s} {no session wey match %s}
@@ -1762,9 +1780,12 @@ package require msgcat
 ::msgcat::mcset pcm {not allowlisted} {e no dey for di allowlist}
 ::msgcat::mcset pcm {not attached} {e no dey attach}
 ::msgcat::mcset pcm {not attached to a gateway} {e no dey attach to gateway}
+::msgcat::mcset pcm {not available} {no dey available}
+::msgcat::mcset pcm {not available — %s} {no dey available — %s}
 ::msgcat::mcset pcm {not configured} {dem no configure am}
 ::msgcat::mcset pcm {not ignoring %s} {we no dey ignore %s}
 ::msgcat::mcset pcm {not installed} {no dey installed}
+::msgcat::mcset pcm {not joined} {e never join}
 ::msgcat::mcset pcm {not reported} {dem no report am}
 ::msgcat::mcset pcm {not running} {e no dey run}
 ::msgcat::mcset pcm {not saved: drafting the change as an extension} {never save: e dey draft di change as extension}
@@ -1833,6 +1854,7 @@ package require msgcat
 ::msgcat::mcset pcm {patches reloaded} {dem don reload patches}
 ::msgcat::mcset pcm patches.tcl patches.tcl
 ::msgcat::mcset pcm {path, e.g. reference/topic.md} {path, like reference/topic.md}
+::msgcat::mcset pcm paused {don paus}
 ::msgcat::mcset pcm {peek the definition} {peek di definition}
 ::msgcat::mcset pcm {pick a binding scheme (↑↓ Enter · Esc)} {pick binding scheme (↑↓ Enter · Esc)}
 ::msgcat::mcset pcm {pick a language (↑↓ Enter · Esc) · ◆ active · ★ default · ⇄ swap target} {pick language (↑↓ Enter · Esc) · ◆ active · ★ default · ⇄ swap target}
@@ -1867,6 +1889,7 @@ package require msgcat
 ::msgcat::mcset pcm {previous command was not a yank} {the last command no be yank}
 ::msgcat::mcset pcm {previous match} {the match before am}
 ::msgcat::mcset pcm {previous session} {previous session}
+::msgcat::mcset pcm {principal pair} {principal pair}
 ::msgcat::mcset pcm {probing %s…} {dey probe %s…}
 ::msgcat::mcset pcm {proc body} {proc body}
 ::msgcat::mcset pcm {profile unavailable: %s} {profile no dey: %s}
@@ -1884,6 +1907,8 @@ package require msgcat
 ::msgcat::mcset pcm {queue failed: %{e}} {queue no work: %{e}}
 ::msgcat::mcset pcm {queued #%{seq} — runs when this turn ends (/queue to see or cancel)} {#%{seq} don enter queue — e go run when this turn finish (/queue to see or cancel am)}
 ::msgcat::mcset pcm quit comot
+::msgcat::mcset pcm quota quota
+::msgcat::mcset pcm {re-read the platform rows} {read di platform rows again}
 ::msgcat::mcset pcm {re-source every plugin} {source all the plugin again}
 ::msgcat::mcset pcm {re-sync the slopdrop state mirror} {re-sync di slopdrop state mirror}
 ::msgcat::mcset pcm {read and set the clipboard} {read and set di clipboard}
@@ -1929,6 +1954,8 @@ package require msgcat
 ::msgcat::mcset pcm {repaired desktop state — %s} {don fix the desktop state — %s}
 ::msgcat::mcset pcm {research freely, change nothing · /plan show|tasks|status [session]} {research as you like, no change anything · /plan show|tasks|status [session]}
 ::msgcat::mcset pcm {resend the last prompt} {send the last prompt again}
+::msgcat::mcset pcm resets {e dey reset}
+::msgcat::mcset pcm {restart the Town's turns and writes (owner)} {restart di Town im turns and writes (owner)}
 ::msgcat::mcset pcm {restore a checkpoint} {restore checkpoint}
 ::msgcat::mcset pcm {restore failed: %s} {restore no work: %s}
 ::msgcat::mcset pcm {restored %s window(s)} {don bring back %s window(s)}
@@ -1947,6 +1974,7 @@ package require msgcat
 ::msgcat::mcset pcm {roles and capabilities explained} {how roles and capabilities take work}
 ::msgcat::mcset pcm {roll back one revision} {go back one revision}
 ::msgcat::mcset pcm {rolled back to %s} {don go back to %s}
+::msgcat::mcset pcm route route
 ::msgcat::mcset pcm {route removed — Save globally to keep it} {route don comot — press Save globally to keep am}
 ::msgcat::mcset pcm {routes NEW sessions start on; /model is this session only} {routes wey NEW sessions dey start with; /model na for this session only}
 ::msgcat::mcset pcm {run a command as a background shell} {run command as background shell}
@@ -2069,6 +2097,7 @@ package require msgcat
 ::msgcat::mcset pcm {steer queued: %s} {steer dey queue: %s}
 ::msgcat::mcset pcm {steer queued: '%{msg}' — will inject after the next tool call} {steer dey queue: '%{msg}' — e go enter after the next tool call}
 ::msgcat::mcset pcm {stop requested…} {don ask am to stop…}
+::msgcat::mcset pcm {stop the Town's turns and writes (owner)} {stop di Town im turns and writes (owner)}
 ::msgcat::mcset pcm {stop the running turn} {stop the turn wey dey run}
 ::msgcat::mcset pcm {stop the turn} {stop the turn}
 ::msgcat::mcset pcm {stop writing into the session you joined} {stop to dey write inside di session wey you join}
@@ -2115,6 +2144,7 @@ package require msgcat
 ::msgcat::mcset pcm {the TODO list (same as /tasks)} {the TODO list (the same as /tasks)}
 ::msgcat::mcset pcm {the TODO list (same as /todos)} {the TODO list (the same as /todos)}
 ::msgcat::mcset pcm {the TUI has no '%{other}' pane — /help lists what it does have} {the TUI no get '%{other}' pane — /help list the ones wey e get}
+::msgcat::mcset pcm {the Town's surface route (owner)} {di Town im surface route (owner)}
 ::msgcat::mcset pcm {the agent's task list and plan} {the agent him task list and plan}
 ::msgcat::mcset pcm {the agent's todo list and its plan} {the agent's todo list and im plan}
 ::msgcat::mcset pcm {the answers changed, so that is a fresh preview — press “Write it” again to write it} {di answers don change, so na fresh preview — press “Write it” again go write am}
@@ -2208,6 +2238,7 @@ package require msgcat
 ::msgcat::mcset pcm {unknown theme '%{name}'} {theme '%{name}' no dey}
 ::msgcat::mcset pcm {unknown theme '%{rest}' · /themes to list} {theme '%{rest}' no dey · /themes go show di list}
 ::msgcat::mcset pcm {unloaded %1$s (%2$s kept)} {don unload %1$s (%2$s remain)}
+::msgcat::mcset pcm {unreachable — is the gateway up?} {no dey reachable — di gateway dey up?}
 ::msgcat::mcset pcm {unreachable: %s} {no fit reach: %s}
 ::msgcat::mcset pcm {upstream plan credits and windows — /usage is the local ledger} {upstream plan credits and windows — /usage na the local ledger}
 ::msgcat::mcset pcm {upstream plan quota} {quota for di upstream plan}
@@ -2249,6 +2280,7 @@ package require msgcat
 ::msgcat::mcset pcm {wait (seconds)} {wait (seconds)}
 ::msgcat::mcset pcm {waiting for first poll…} {dey wait for the first poll…}
 ::msgcat::mcset pcm {wake session} {wake session}
+::msgcat::mcset pcm {wakes today} {wakes for today}
 ::msgcat::mcset pcm {warn after N identical calls} {warn after N identical calls}
 ::msgcat::mcset pcm what wetin
 ::msgcat::mcset pcm {what promote would do, in the engine's words} {wetin promote go do, as the engine take talk am}

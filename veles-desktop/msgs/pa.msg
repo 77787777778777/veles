@@ -58,6 +58,7 @@ package require msgcat
 ::msgcat::mcset pa {%1$s is set to something this box cannot edit (%2$s)} {%1$s ਕਿਸੇ ਅਜਿਹੀ ਚੀਜ਼ 'ਤੇ ਸੈੱਟ ਹੈ ਜੋ ਇਹ ਮਸ਼ੀਨ ਐਡਿਟ ਨਹੀਂ ਕਰ ਸਕਦੀ (%2$s)}
 ::msgcat::mcset pa {%1$s is unreachable: %2$s} {%1$s ਤੱਕ ਪਹੁੰਚ ਨਹੀਂ: %2$s}
 ::msgcat::mcset pa {%1$s is up, but its node binding is wrong: %2$s} {%1$s ਚਾਲੂ ਹੈ, ਪਰ ਇਸਦੀ ਨੋਡ ਬਾਈਂਡਿੰਗ ਗ਼ਲਤ ਹੈ: %2$s}
+::msgcat::mcset pa {%1$s left this hour · %2$s left today · reactions: %3$s left this hour} {%1$s ਇਸ ਘੰਟੇ ਬਾਕੀ · %2$s ਅੱਜ ਬਾਕੀ · ਪ੍ਰਤੀਕਰਮ: %3$s ਇਸ ਘੰਟੇ ਬਾਕੀ}
 ::msgcat::mcset pa {%1$s not compared: %2$s} {%1$s ਦੀ ਤੁਲਨਾ ਨਹੀਂ ਹੋਈ: %2$s}
 ::msgcat::mcset pa {%1$s of %2$s characters} {%1$s %2$s ਅੱਖਰਾਂ ਵਿੱਚੋਂ}
 ::msgcat::mcset pa {%1$s of %2$s sessions} {%2$s ਵਿੱਚੋਂ %1$s ਸੈਸ਼ਨ}
@@ -365,6 +366,7 @@ package require msgcat
 ::msgcat::mcset pa {Delete trigger %s?} {ਟਰਿਗਰ %s ਮਿਟਾਓ?}
 ::msgcat::mcset pa {Delete user} {ਉਪਭੋਗਤਾ ਮਿਟਾਓ}
 ::msgcat::mcset pa {Delete workspace?} {ਵਰਕਸਪੇਸ ਮਿਟਾਓ?}
+::msgcat::mcset pa Delvetown Delvetown
 ::msgcat::mcset pa Deop {ਓਪ ਹਟਾਓ}
 ::msgcat::mcset pa {Deployment consistency unknown: %s node(s) could not be compared.} {ਡਿਪਲੌਇਮੈਂਟ ਦੀ ਇਕਸਾਰਤਾ ਅਣਜਾਣ: %s ਨੋਡਾਂ ਦੀ ਤੁਲਨਾ ਨਹੀਂ ਹੋ ਸਕੀ।}
 ::msgcat::mcset pa {Deployment consistency: not checked yet (Drift… compares every node).} {ਡਿਪਲੌਇਮੈਂਟ ਦੀ ਇਕਸਾਰਤਾ: ਹਾਲੇ ਜਾਂਚੀ ਨਹੀਂ (Drift… ਹਰ ਨੋਡ ਦੀ ਤੁਲਨਾ ਕਰਦਾ ਹੈ)।}
@@ -703,6 +705,7 @@ package require msgcat
 ::msgcat::mcset pa Paste {ਪੇਸਟ ਕਰੋ}
 ::msgcat::mcset pa {Paste the API key below: it goes into the encrypted vault on the gateway's machine, never into config.toml, and the agent can use it without ever seeing it.} {API key ਹੇਠਾਂ ਪੇਸਟ ਕਰੋ: ਇਹ ਗੇਟਵੇ ਦੀ ਮਸ਼ੀਨ ਦੀ ਇਨਕ੍ਰਿਪਟ ਕੀਤੀ ਤਿਜੋਰੀ ਵਿੱਚ ਜਾਂਦੀ ਹੈ, ਕਦੇ ਵੀ config.toml ਵਿੱਚ ਨਹੀਂ, ਅਤੇ ਏਜੰਟ ਇਸਨੂੰ ਕਦੇ ਵੇਖੇ ਬਿਨਾਂ ਵਰਤ ਸਕਦਾ ਹੈ।}
 ::msgcat::mcset pa {Paste the code instead} {ਇਸਦੀ ਬਜਾਏ ਕੋਡ ਪੇਸਟ ਕਰੋ}
+::msgcat::mcset pa {Pause Town} {Town ਰੋਕੋ}
 ::msgcat::mcset pa {Pause scheduler} {ਸ਼ਡਿਊਲਰ ਰੋਕੋ}
 ::msgcat::mcset pa {Peek (C-c C-p)} {ਝਾਤ (C-c C-p)}
 ::msgcat::mcset pa {Peek definition} {ਪਰਿਭਾਸ਼ਾ ਵੇਖੋ}
@@ -713,6 +716,7 @@ package require msgcat
 ::msgcat::mcset pa {Phones made by %s also stop apps on their own. In veles' app settings, let it start by itself and run in the background.} {%s ਦੇ ਬਣਾਏ ਫ਼ੋਨ ਆਪਣੇ ਆਪ ਵੀ ਐਪਾਂ ਬੰਦ ਕਰ ਦਿੰਦੇ ਹਨ। veles ਦੀਆਂ ਐਪ ਸੈਟਿੰਗਾਂ ਵਿੱਚ ਇਸਨੂੰ ਆਪਣੇ ਆਪ ਸ਼ੁਰੂ ਹੋਣ ਅਤੇ ਪਿਛੋਕੜ ਵਿੱਚ ਚੱਲਣ ਦਿਓ।}
 ::msgcat::mcset pa {Pin / unpin} {ਪਿੰਨ / ਅਨਪਿੰਨ}
 ::msgcat::mcset pa {Pin to home screen} {ਹੋਮ ਸਕ੍ਰੀਨ 'ਤੇ ਪਿੰਨ ਕਰੋ}
+::msgcat::mcset pa Platforms ਪਲੇਟਫਾਰਮ
 ::msgcat::mcset pa {Plugin author guide} {ਪਲੱਗਇਨ ਲੇਖਕ ਗਾਈਡ}
 ::msgcat::mcset pa {Plugin history} {ਪਲੱਗਇਨ ਇਤਿਹਾਸ}
 ::msgcat::mcset pa Plugins ਪਲੱਗਇਨਾਂ
@@ -811,6 +815,7 @@ package require msgcat
 ::msgcat::mcset pa {Restore selected} {ਚੁਣੇ ਹੋਏ ਰੀਸਟੋਰ ਕਰੋ}
 ::msgcat::mcset pa {Restore this commit} {ਇਹ ਕਮਿਟ ਰੀਸਟੋਰ ਕਰੋ}
 ::msgcat::mcset pa {Restore this revision} {ਇਹ ਰੀਵਿਜ਼ਨ ਬਹਾਲ ਕਰੋ}
+::msgcat::mcset pa {Resume Town} {Town ਮੁੜ ਚਾਲੂ ਕਰੋ}
 ::msgcat::mcset pa {Resume scheduler} {ਸ਼ਡਿਊਲਰ ਮੁੜ ਚਾਲੂ ਕਰੋ}
 ::msgcat::mcset pa {Resume unfinished operation} {ਅਧੂਰੀ ਕਾਰਵਾਈ ਮੁੜ ਸ਼ੁਰੂ ਕਰੋ}
 ::msgcat::mcset pa Revert {ਵਾਪਸ ਕਰੋ}
@@ -1002,7 +1007,7 @@ package require msgcat
 ::msgcat::mcset pa {The editor opens gateway files, including remote instances, and runs the language server for the file's language on the gateway: typescript-language-server (TypeScript and JavaScript), rust-analyzer (a Rust plugin crate or module), clangd (C), racket-langserver, a Common Lisp server, and tcl-lsp for Tcl where the gateway has it (the Linux packages of veles ship it). Hover, go to definition, completion and live diagnostics work for every language the gateway has a server for; when it has none, the editor says which program to install there and keeps syntax highlighting. Check runs the matching checker on the gateway: tsc --noEmit, node --check, cargo check, clang -fsyntax-only, the Racket and Lisp readers, and for Tcl the engine's own tclsh (a completeness check, or tcl-lsp's lint where installed). Save, reload in Manage extensions, and test the extension without publishing local state.} {ਐਡੀਟਰ ਗੇਟਵੇ ਫ਼ਾਈਲਾਂ ਖੋਲ੍ਹਦਾ ਹੈ, ਰਿਮੋਟ instance ਸਮੇਤ, ਅਤੇ ਗੇਟਵੇ 'ਤੇ ਫ਼ਾਈਲ ਦੀ ਭਾਸ਼ਾ ਲਈ ਭਾਸ਼ਾ ਸਰਵਰ ਚਲਾਉਂਦਾ ਹੈ: typescript-language-server (TypeScript ਅਤੇ JavaScript), rust-analyzer (Rust ਪਲੱਗਇਨ crate ਜਾਂ module), clangd (C), racket-langserver, ਇੱਕ Common Lisp ਸਰਵਰ, ਅਤੇ Tcl ਲਈ tcl-lsp ਜਿੱਥੇ ਗੇਟਵੇ ਕੋਲ ਹੈ (veles ਦੇ Linux ਪੈਕੇਜ ਇਸ ਨੂੰ ਸ਼ਾਮਲ ਕਰਦੇ ਹਨ)। Hover, ਪਰਿਭਾਸ਼ਾ 'ਤੇ ਜਾਣਾ, ਪੂਰਨਤਾ ਅਤੇ ਲਾਈਵ ਡਾਇਗਨੋਸਟਿਕਸ ਹਰ ਉਸ ਭਾਸ਼ਾ ਲਈ ਕੰਮ ਕਰਦੇ ਹਨ ਜਿਸ ਲਈ ਗੇਟਵੇ 'ਤੇ ਸਰਵਰ ਹੈ; ਜਦੋਂ ਨਹੀਂ ਹੈ, ਐਡੀਟਰ ਦੱਸਦਾ ਹੈ ਕਿ ਉੱਥੇ ਕਿਹੜਾ ਪ੍ਰੋਗਰਾਮ ਇੰਸਟਾਲ ਕਰਨਾ ਹੈ ਅਤੇ ਸਿੰਟੈਕਸ ਹਾਈਲਾਈਟਿੰਗ ਰੱਖਦਾ ਹੈ। ਜਾਂਚ ਗੇਟਵੇ 'ਤੇ ਮੇਲ ਖਾਂਦਾ ਜਾਂਚਕ ਚਲਾਉਂਦੀ ਹੈ: tsc --noEmit, node --check, cargo check, clang -fsyntax-only, Racket ਅਤੇ Lisp ਰੀਡਰ, ਅਤੇ Tcl ਲਈ ਇੰਜਣ ਦਾ ਆਪਣਾ tclsh (ਪੂਰਨਤਾ ਜਾਂਚ, ਜਾਂ tcl-lsp ਦਾ lint ਜਿੱਥੇ ਇੰਸਟਾਲ ਹੈ)। ਸੰਭਾਲੋ, Manage extensions ਵਿੱਚ ਮੁੜ ਲੋਡ ਕਰੋ, ਅਤੇ ਸਥਾਨਕ ਹਾਲਤ ਪ੍ਰਕਾਸ਼ਿਤ ਕੀਤੇ ਬਿਨਾਂ ਐਕਸਟੈਂਸ਼ਨ ਦੀ ਜਾਂਚ ਕਰੋ।}
 ::msgcat::mcset pa {The first handoff prepares secrets, the pinned image and runtime files but does not start the PDS. Back up the KEK and PLC rotation key offline, then make a newly reviewed request with backup acknowledgement to set up HTTP-01 TLS and activation. DNS records must point directly to this host; no CDN proxy or DNS changes are made by veles.} {ਪਹਿਲੀ ਹੈਂਡਆਫ਼ ਸੀਕ੍ਰੇਟ, ਪਿੰਨ ਕੀਤੀ ਇਮੇਜ਼ ਅਤੇ ਰਨਟਾਈਮ ਫਾਈਲਾਂ ਤਿਆਰ ਕਰਦੀ ਹੈ ਪਰ PDS ਨਹੀਂ ਚਲਾਉਂਦੀ। KEK ਅਤੇ PLC ਰੋਟੇਸ਼ਨ ਕੁੰਜੀ ਆਫਲਾਈਨ ਬੈਕਅਪ ਕਰੋ, ਫਿਰ ਬੈਕਅਪ ਸਵੀਕਾਰਨ ਨਾਲ ਇੱਕ ਨਵੀਂ ਪੜਤਾਲੀ ਬੇਨਤੀ ਕਰੋ ਤਾਂ ਜੋ HTTP-01 TLS ਅਤੇ ਐਕਟੀਵੇਸ਼ਨ ਸੈੱਟ ਕੀਤਾ ਜਾ ਸਕੇ। DNS ਰਿਕਾਰਡ ਸਿੱਧੇ ਇਸ ਹੋਸਟ ’ਤੇ ਇਸ਼ਾਰਾ ਕਰਨੇ ਚਾਹੀਦੇ ਹਨ; veles ਵੱਲੋਂ ਕੋਈ CDN ਪ੍ਰੌਕਸੀ ਜਾਂ DNS ਬਦਲਾਅ ਨਹੀਂ ਕੀਤਾ ਜਾਂਦਾ।}
 ::msgcat::mcset pa {The fleet is NOT consistent: %s node(s) differ.} {ਫਲੀਟ ਇਕਸਾਰ ਨਹੀਂ: %s ਨੋਡ ਵੱਖਰੇ ਹਨ।}
-::msgcat::mcset pa {The fleet is consistent: %s node(s) run the same release and commit.} {ਫਲੀਟ ਇਕਸਾਰ ਹੈ: %s ਨੋਡ ਇੱਕੋ ਰੀਲੀਜ਼ ਅਤੇ ਇੱਕੋ commit ਚਲਾਉਂਦੇ ਹਨ।}
+::msgcat::mcset pa {The fleet is consistent: %s node(s) run the same release version.} {ਫਲੀਟ ਇਕਸਾਰ ਹੈ: %s ਨੋਡ ਇੱਕੋ ਰੀਲੀਜ਼ ਵਰਜ਼ਨ ਚਲਾਉਂਦੇ ਹਨ।}
 ::msgcat::mcset pa {The form changed since the extension was generated. Generate again, or preview the plain scaffold.} {ਐਕਸਟੈਂਸ਼ਨ ਤਿਆਰ ਹੋਣ ਤੋਂ ਬਾਅਦ ਫ਼ਾਰਮ ਬਦਲ ਗਿਆ ਹੈ। ਦੁਬਾਰਾ ਤਿਆਰ ਕਰੋ, ਜਾਂ ਸਾਧਾਰਨ ਸਕੈਫੋਲਡ ਦਾ ਪੂਰਵਦਰਸ਼ਨ ਕਰੋ।}
 ::msgcat::mcset pa {The gateway did not receive the purpose as written. Nothing was created.} {ਗੇਟਵੇ ਨੂੰ ਉਦੇਸ਼ ਲਿਖੇ ਅਨੁਸਾਰ ਨਹੀਂ ਮਿਲਿਆ। ਕੁਝ ਨਹੀਂ ਬਣਾਇਆ ਗਿਆ।}
 ::msgcat::mcset pa {The gateway does not serve the extension guides (it is older than 0.2.2), and this desktop has no copy of them.} {ਗੇਟਵੇ ਐਕਸਟੈਂਸ਼ਨ ਗਾਈਡਾਂ ਨਹੀਂ ਦਿੰਦਾ (ਇਹ 0.2.2 ਤੋਂ ਪੁਰਾਣਾ ਹੈ), ਅਤੇ ਇਸ ਡੈਸਕਟਾਪ ਕੋਲ ਉਹਨਾਂ ਦੀ ਕੋਈ ਕਾਪੀ ਨਹੀਂ।}
@@ -1062,6 +1067,9 @@ package require msgcat
 ::msgcat::mcset pa {Topic for %s} {%s ਲਈ ਵਿਸ਼ਾ}
 ::msgcat::mcset pa {Touch and hold a session, or anything else that has a menu, to open the menu. A tap outside it, or Back, closes it.} {ਮੀਨੂ ਖੋਲ੍ਹਣ ਲਈ ਕਿਸੇ ਸੈਸ਼ਨ, ਜਾਂ ਮੀਨੂ ਵਾਲੀ ਕਿਸੇ ਹੋਰ ਚੀਜ਼ ਨੂੰ ਛੋਹ ਕੇ ਦਬਾਈ ਰੱਖੋ। ਉਸਦੇ ਬਾਹਰ ਟੈਪ, ਜਾਂ ਪਿੱਛੇ, ਉਸਨੂੰ ਬੰਦ ਕਰਦਾ ਹੈ।}
 ::msgcat::mcset pa {Touch and hold a word to select it. When you lift your finger, its menu opens, with Copy at the top.} {ਕੋਈ ਸ਼ਬਦ ਚੁਣਨ ਲਈ ਉਸਨੂੰ ਛੋਹ ਕੇ ਦਬਾਈ ਰੱਖੋ। ਉਂਗਲ ਚੁੱਕਣ 'ਤੇ ਉਸਦਾ ਮੀਨੂ ਖੁੱਲ੍ਹਦਾ ਹੈ, ਸਭ ਤੋਂ ਉੱਪਰ ਕਾਪੀ ਕਰੋ ਨਾਲ।}
+::msgcat::mcset pa {Town paused} {Town ਰੁਕਿਆ}
+::msgcat::mcset pa {Town resumed} {Town ਮੁੜ ਚਾਲੂ ਹੋਇਆ}
+::msgcat::mcset pa {Town writes} {Town ਦੀਆਂ ਲਿਖਤਾਂ}
 ::msgcat::mcset pa Translate {ਅਨੁਵਾਦ ਕਰੋ}
 ::msgcat::mcset pa {Translate selection} {ਚੋਣ ਦਾ ਅਨੁਵਾਦ ਕਰੋ}
 ::msgcat::mcset pa Translating… {ਅਨੁਵਾਦ ਹੋ ਰਿਹਾ ਹੈ…}
@@ -1149,11 +1157,13 @@ package require msgcat
 ::msgcat::mcset pa {a keyboard} ਕੀਬੋਰਡ
 ::msgcat::mcset pa {a plugin} {ਇੱਕ ਪਲੱਗਇਨ}
 ::msgcat::mcset pa {a server} {ਇੱਕ ਸਰਵਰ}
+::msgcat::mcset pa {a surface's default route (owner)} {ਪਲੇਟਫਾਰਮ ਦਾ ਮੂਲ ਰੂਟ (ਮਾਲਕ)}
 ::msgcat::mcset pa {a trigger needs a name} {ਟਰਿੱਗਰ ਲਈ ਨਾਮ ਚਾਹੀਦਾ ਹੈ}
 ::msgcat::mcset pa {a turn finished in another session} {ਦੂਜੇ ਸੈਸ਼ਨ ਵਿੱਚ ਇੱਕ ਟਰਨ ਮੁਕੰਮਲ ਹੋਇਆ}
 ::msgcat::mcset pa {a turn is running — /cancel first} {ਇੱਕ ਟਰਨ ਚੱਲ ਰਿਹਾ ਹੈ — ਪਹਿਲਾਂ /cancel}
 ::msgcat::mcset pa {a turn is running — /queue parks text, /steer redirects it} {ਇੱਕ ਟਰਨ ਚੱਲ ਰਿਹਾ ਹੈ — /queue ਟੈਕਸਟ ਪਾਰਕ ਕਰਦਾ ਹੈ, /steer ਰੀਡਾਇਰੈਕਟ ਕਰਦਾ ਹੈ}
 ::msgcat::mcset pa {abort / cancel (emacs law)} {ਰੱਦ ਕਰੋ / ਕੈਂਸਲ (emacs ਨਿਯਮ)}
+::msgcat::mcset pa absent ਗੈਰਹਾਜ਼ਰ
 ::msgcat::mcset pa {acl not configured (legacy mode)} {acl ਕੌਂਫਿਗ ਨਹੀਂ ਹੋਇਆ (ਲੇਗਸੀ ਮੋਡ)}
 ::msgcat::mcset pa {acl: %s → %s%s} {acl: %s → %s%s}
 ::msgcat::mcset pa {acl: grant failed: %s} {acl: ਗ੍ਰਾਂਟ ਅਸਫਲ: %s}
@@ -1220,6 +1230,7 @@ package require msgcat
 ::msgcat::mcset pa {attached to %s} {%s ਨਾਲ ਅਟੈਚ ਹੋਇਆ}
 ::msgcat::mcset pa {attached to child session %1$s} {ਚਾਈਲਡ ਸੈਸ਼ਨ %1$s ਨਾਲ ਅਟੈਚ ਹੋਇਆ}
 ::msgcat::mcset pa automatic ਆਪਣੇ-ਆਪ
+::msgcat::mcset pa autonomy ਸਵੈ-ਚਾਲਕਤਾ
 ::msgcat::mcset pa {aux model} {ਸਹਾਇਕ ਮਾਡਲ}
 ::msgcat::mcset pa {aux provider} {ਸਹਾਇਕ ਪ੍ਰੋਵਾਈਡਰ}
 ::msgcat::mcset pa available ਉਪਲਬਧ
@@ -1454,6 +1465,7 @@ package require msgcat
 ::msgcat::mcset pa failover_next_route {  ਅਗਲਾ ਰੂਟ ਹੋਵੇਗਾ: %{provider} (%{model})}
 ::msgcat::mcset pa failover_no_more_routes {  ਹੋਰ ਕੋਈ ਰੂਟ ਸੰਰਚਿਤ ਨਹੀਂ}
 ::msgcat::mcset pa failover_what_next {ਮੈਂ ਕੀ ਕਰਾਂ?}
+::msgcat::mcset pa fallback ਬਦਲ
 ::msgcat::mcset pa {fetch from %s} {%s ਤੋਂ ਲਿਆਉਣਾ}
 ::msgcat::mcset pa {field: %s} {ਖੇਤਰ: %s}
 ::msgcat::mcset pa file ਫ਼ਾਈਲ
@@ -1561,6 +1573,7 @@ package require msgcat
 ::msgcat::mcset pa {join rollback on %s failed: %s} {%s ’ਤੇ ਜੁੜਨ ਵਾਪਸ ਮੋੜਨਾ ਅਸਫਲ: %s}
 ::msgcat::mcset pa {join someone's session: what you write goes there and runs with your rights} {ਕਿਸੇ ਹੋਰ ਦੇ ਸੈਸ਼ਨ ਵਿੱਚ ਸ਼ਾਮਲ ਹੋਵੋ: ਤੁਸੀਂ ਜੋ ਲਿਖਦੇ ਹੋ ਉਹ ਉੱਥੇ ਜਾਂਦਾ ਹੈ ਅਤੇ ਤੁਹਾਡੇ ਅਧਿਕਾਰਾਂ ਨਾਲ ਚੱਲਦਾ ਹੈ}
 ::msgcat::mcset pa {join: attach to %s failed; previous view kept} {join: %s ਨਾਲ ਜੁੜਨਾ ਅਸਫਲ; ਪਿਛਲਾ ਦ੍ਰਿਸ਼ ਰੱਖਿਆ ਗਿਆ}
+::msgcat::mcset pa joined ਜੁੜਿਆ
 ::msgcat::mcset pa {joined %s on %s with owner rights; /leave returns to %s/%s} {%s ਨੂੰ %s ’ਤੇ ਮਾਲਕ ਅਧਿਕਾਰਾਂ ਨਾਲ ਜੁੜਿਆ; /leave %s/%s ’ਤੇ ਵਾਪਸ ਲੈ ਕੇ ਜਾਂਦਾ ਹੈ}
 ::msgcat::mcset pa {jump to the latest output and keep following} {ਨਵੀਨਤਮ ਆਉਟਪੁੱਟ ਤੇ ਜਾਓ ਤੇ ਫਾਲੋ ਕਰਦੇ ਰਹੋ}
 ::msgcat::mcset pa {jump to transcript} {ਟ੍ਰਾਂਸਕ੍ਰਿਪਟ ’ਤੇ ਜਾਓ}
@@ -1606,6 +1619,7 @@ package require msgcat
 ::msgcat::mcset pa {list skills} {ਸਕਿੱਲਾਂ ਦੀ ਸੂਚੀ}
 ::msgcat::mcset pa {list tools} {ਟੂਲਾਂ ਦੀ ਸੂਚੀ}
 ::msgcat::mcset pa {listed here only; [notify] fleet_alerts is off} {ਸਿਰਫ਼ ਇੱਥੇ ਦਿਖਾਇਆ; [notify] fleet_alerts ਬੰਦ ਹੈ}
+::msgcat::mcset pa live ਲਾਈਵ
 ::msgcat::mcset pa {live patching ARMED} {ਲਾਈਵ ਪੈਚਿੰਗ ARMED}
 ::msgcat::mcset pa {live patching ARMED — an agent can now redefine procs in this window} {ਲਾਈਵ ਪੈਚਿੰਗ ARMED — ਏਜੰਟ ਹੁਣ ਇਸ ਵਿੰਡੋ ਵਿੱਚ ਪ੍ਰੌਕਸ ਮੁੜ ਪਰਿਭਾਸ਼ਿਤ ਕਰ ਸਕਦਾ ਹੈ}
 ::msgcat::mcset pa {live patching disarmed} {ਲਾਈਵ ਪੈਚਿੰਗ ਬੰਦ}
@@ -1634,6 +1648,7 @@ package require msgcat
 ::msgcat::mcset pa {mechanism %1$s failed: %2$s} {ਵਿਧੀ %1$s ਅਸਫਲ: %2$s}
 ::msgcat::mcset pa {mechanisms failed: %s} {mechanisms ਫੇਲ੍ਹ ਹੋਏ: %s}
 ::msgcat::mcset pa {mechanisms unreachable: %s} {ਵਿਧੀਆਂ ਪਹੁੰਚ ਤੋਂ ਬਾਹਰ: %s}
+::msgcat::mcset pa membership ਮੈਂਬਰੀ
 ::msgcat::mcset pa {memory entries} {ਮੈਮੋਰੀ ਐਂਟਰੀਆਂ}
 ::msgcat::mcset pa {memory files} {ਯਾਦਦਾਸ਼ਤ ਫ਼ਾਈਲਾਂ}
 ::msgcat::mcset pa {memory stats} {ਮੈਮਰੀ ਅੰਕੜੇ}
@@ -1679,6 +1694,7 @@ package require msgcat
 ::msgcat::mcset pa {next buffer} {ਅਗਲਾ ਬਫ਼ਰ}
 ::msgcat::mcset pa {next match} {ਅਗਲਾ ਮੇਲ}
 ::msgcat::mcset pa {next session} {ਅਗਲਾ ਸੈਸ਼ਨ}
+::msgcat::mcset pa {next wake} {ਅਗਲੀ ਜਾਗ}
 ::msgcat::mcset pa {no IRC buffer selected} {ਕੋਈ IRC ਬਫਰ ਚੁਣਿਆ ਨਹੀਂ}
 ::msgcat::mcset pa {no MCP servers configured — Add server… writes one into config.toml} {ਕੋਈ MCP ਸਰਵਰ ਕੌਨਫਿਗ ਨਹੀਂ — Add server… config.toml ਵਿੱਚ ਇੱਕ ਲਿਖਦਾ ਹੈ}
 ::msgcat::mcset pa {no URLs in this buffer} {ਇਸ ਬਫਰ ਵਿੱਚ ਕੋਈ URL ਨਹੀਂ}
@@ -1720,7 +1736,9 @@ package require msgcat
 ::msgcat::mcset pa {no plugins yet — New… scaffolds one} {ਅਜੇ ਕੋਈ ਪਲੱਗਇਨ ਨਹੀਂ — New… ਇੱਕ ਬਣਾਉਂਦਾ ਹੈ}
 ::msgcat::mcset pa {no program to open URLs} {URLs ਖੋਲ੍ਹਣ ਲਈ ਕੋਈ ਪ੍ਰੋਗਰਾਮ ਨਹੀਂ}
 ::msgcat::mcset pa {no provider is configured — add a [[custom_providers]] entry and set the [model] pair before running a turn} {ਕੋਈ ਪ੍ਰੋਵਾਈਡਰ ਸੰਰਚਿਤ ਨਹੀਂ ਹੈ — ਟਰਨ ਚਲਾਉਣ ਤੋਂ ਪਹਿਲਾਂ [[custom_providers]] ਐਂਟਰੀ ਜੋੜੋ ਅਤੇ [model] ਜੋੜੀ ਸੈੱਟ ਕਰੋ}
+::msgcat::mcset pa {no reading} {ਕੋਈ ਪੜ੍ਹਤ ਨਹੀਂ}
 ::msgcat::mcset pa {no reading yet — press Refresh} {ਅਜੇ ਕੋਈ ਰੀਡਿੰਗ ਨਹੀਂ — Refresh ਦਬਾਓ}
+::msgcat::mcset pa {no reading — staying on the base route} {ਕੋਈ ਪੜ੍ਹਤ ਨਹੀਂ — ਮੂਲ ਰੂਟ 'ਤੇ ਹੀ ਰਹਿ ਰਹੇ ਹਾਂ}
 ::msgcat::mcset pa {no sample available} {ਕੋਈ ਨਮੂਨਾ ਉਪਲਬਧ ਨਹੀਂ}
 ::msgcat::mcset pa {no search bar on this surface} {ਇਸ ਸਤ੍ਹਾ ਤੇ ਕੋਈ ਖੋਜ ਬਾਰ ਨਹੀਂ}
 ::msgcat::mcset pa {no session matching %s} {%s ਨਾਲ ਮੇਲ ਖਾਂਦਾ ਕੋਈ ਸੈਸ਼ਨ ਨਹੀਂ}
@@ -1762,9 +1780,12 @@ package require msgcat
 ::msgcat::mcset pa {not allowlisted} {ਅਨੁਮਤੀ ਸੂਚੀ ਵਿੱਚ ਨਹੀਂ}
 ::msgcat::mcset pa {not attached} {ਅਟੈਚ ਨਹੀਂ}
 ::msgcat::mcset pa {not attached to a gateway} {ਕਿਸੇ ਗੇਟਵੇ ਨਾਲ ਅਟੈਚ ਨਹੀਂ}
+::msgcat::mcset pa {not available} {ਉਪਲਬਧ ਨਹੀਂ}
+::msgcat::mcset pa {not available — %s} {ਉਪਲਬਧ ਨਹੀਂ — %s}
 ::msgcat::mcset pa {not configured} {ਕੌਨਫਿਗ ਨਹੀਂ}
 ::msgcat::mcset pa {not ignoring %s} {%s ਨੂੰ ਅਣਡਿੱਠਾ ਨਹੀਂ ਕਰ ਰਹੇ}
 ::msgcat::mcset pa {not installed} {ਇੰਸਟਾਲ ਨਹੀਂ}
+::msgcat::mcset pa {not joined} {ਸ਼ਾਮਲ ਨਹੀਂ}
 ::msgcat::mcset pa {not reported} {ਰਿਪੋਰਟ ਨਹੀਂ ਕੀਤਾ}
 ::msgcat::mcset pa {not running} {ਚੱਲ ਨਹੀਂ ਰਿਹਾ}
 ::msgcat::mcset pa {not saved: drafting the change as an extension} {ਸੰਭਾਲਿਆ ਨਹੀਂ: ਬਦਲਾਅ ਐਕਸਟੈਂਸ਼ਨ ਵਜੋਂ ਤਿਆਰ ਹੋ ਰਿਹਾ ਹੈ}
@@ -1833,6 +1854,7 @@ package require msgcat
 ::msgcat::mcset pa {patches reloaded} {ਪੈਚ ਮੁੜ ਲੋਡ ਕੀਤੇ}
 ::msgcat::mcset pa patches.tcl patches.tcl
 ::msgcat::mcset pa {path, e.g. reference/topic.md} {ਪਾਥ, ਜਿਵੇਂ reference/topic.md}
+::msgcat::mcset pa paused ਰੁਕਿਆ
 ::msgcat::mcset pa {peek the definition} {ਪਰਿਭਾਸ਼ਾ ਝਾਤੀ ਪਾਓ}
 ::msgcat::mcset pa {pick a binding scheme (↑↓ Enter · Esc)} {ਬਾਈਡਿੰਗ ਸਕੀਮ ਚੁਣੋ (↑↓ Enter · Esc)}
 ::msgcat::mcset pa {pick a language (↑↓ Enter · Esc) · ◆ active · ★ default · ⇄ swap target} {ਭਾਸ਼ਾ ਚੁਣੋ (↑↓ Enter · Esc) · ◆ ਸਰਗਰਮ · ★ ਮੂਲ · ⇄ ਅਦਲਾ-ਬਦਲੀ ਦੀ ਭਾਸ਼ਾ}
@@ -1867,6 +1889,7 @@ package require msgcat
 ::msgcat::mcset pa {previous command was not a yank} {ਪਿਛਲੀ ਕਮਾਂਡ yank ਨਹੀਂ ਸੀ}
 ::msgcat::mcset pa {previous match} {ਪਿਛਲਾ ਮੇਲ}
 ::msgcat::mcset pa {previous session} {ਪਿਛਲਾ ਸੈਸ਼ਨ}
+::msgcat::mcset pa {principal pair} {ਪ੍ਰਿੰਸੀਪਲ ਜੋੜੀ}
 ::msgcat::mcset pa {probing %s…} {%s ਦੀ ਜਾਂਚ ਹੋ ਰਹੀ…}
 ::msgcat::mcset pa {proc body} {proc ਸਰੀਰ}
 ::msgcat::mcset pa {profile unavailable: %s} {profile ਉਪਲਬਧ ਨਹੀਂ: %s}
@@ -1884,6 +1907,8 @@ package require msgcat
 ::msgcat::mcset pa {queue failed: %{e}} {ਕਤਾਰ ਵਿਫਲ: %{e}}
 ::msgcat::mcset pa {queued #%{seq} — runs when this turn ends (/queue to see or cancel)} {ਕਤਾਰ ਵਿੱਚ #%{seq} — ਇਹ ਟਰਨ ਖਤਮ ਹੋਣ 'ਤੇ ਚੱਲੇਗਾ (/queue ਦੇਖਣ ਜਾਂ ਰੱਦ ਕਰਨ ਲਈ)}
 ::msgcat::mcset pa quit ਛੱਡੋ
+::msgcat::mcset pa quota ਕੋਟਾ
+::msgcat::mcset pa {re-read the platform rows} {ਪਲੇਟਫਾਰਮ ਕਤਾਰਾਂ ਮੁੜ ਪੜ੍ਹੋ}
 ::msgcat::mcset pa {re-source every plugin} {ਹਰ ਪਲੱਗਇਨ ਮੁੜ-ਸਰੋਤ ਕਰੋ}
 ::msgcat::mcset pa {re-sync the slopdrop state mirror} {slopdrop ਸਟੇਟ ਮਿਰਰ ਨੂੰ ਮੁੜ ਸਿੰਕ ਕਰੋ}
 ::msgcat::mcset pa {read and set the clipboard} {ਕਲਿੱਪਬੋਰਡ ਪੜ੍ਹਨਾ ਅਤੇ ਸੈੱਟ ਕਰਨਾ}
@@ -1929,6 +1954,8 @@ package require msgcat
 ::msgcat::mcset pa {repaired desktop state — %s} {ਡੈਸਕਟਾਪ ਸਥਿਤੀ ਦੀ ਮੁਰੰਮਤ ਕੀਤੀ — %s}
 ::msgcat::mcset pa {research freely, change nothing · /plan show|tasks|status [session]} {ਖੁੱਲ੍ਹ ਕੇ ਖੋਜੋ, ਕੁਝ ਨਾ ਬਦਲੋ · /plan show|tasks|status [session]}
 ::msgcat::mcset pa {resend the last prompt} {ਆਖਰੀ ਪ੍ਰੌਂਪਟ ਮੁੜ ਭੇਜੋ}
+::msgcat::mcset pa resets {ਮੁੜ ਸੈੱਟ ਹੁੰਦਾ ਹੈ}
+::msgcat::mcset pa {restart the Town's turns and writes (owner)} {Town ਦੇ ਟਰਨ ਅਤੇ ਲਿਖਤਾਂ ਮੁੜ ਚਾਲੂ ਕਰੋ (ਮਾਲਕ)}
 ::msgcat::mcset pa {restore a checkpoint} {ਕੋਈ ਚੈੱਕਪੁਆਇੰਟ ਬਹਾਲ ਕਰੋ}
 ::msgcat::mcset pa {restore failed: %s} {ਰੀਸਟੋਰ ਵਿਫਲ: %s}
 ::msgcat::mcset pa {restored %s window(s)} {%s ਵਿੰਡੋ(ਆਂ) ਰੀਸਟੋਰ ਕੀਤੀਆਂ}
@@ -1947,6 +1974,7 @@ package require msgcat
 ::msgcat::mcset pa {roles and capabilities explained} {ਭੂਮਿਕਾਵਾਂ ਅਤੇ ਸਮਰੱਥਾਵਾਂ ਸਮਝਾਈਆਂ ਗਈਆਂ}
 ::msgcat::mcset pa {roll back one revision} {ਇੱਕ ਰੀਵਿਜ਼ਨ ਵਾਪਸ ਲਓ}
 ::msgcat::mcset pa {rolled back to %s} {%s 'ਤੇ ਵਾਪਸ ਲਿਆਂਦਾ ਗਿਆ}
+::msgcat::mcset pa route ਰੂਟ
 ::msgcat::mcset pa {route removed — Save globally to keep it} {ਰੂਟ ਹਟਾਇਆ ਗਿਆ — ਬਣਾਈ ਰੱਖਣ ਲਈ Save globally ਦਬਾਓ}
 ::msgcat::mcset pa {routes NEW sessions start on; /model is this session only} {ਨਵੇਂ ਸੈਸ਼ਨ ਜਿਨ੍ਹਾਂ ਰੂਟਾਂ ’ਤੇ ਸ਼ੁਰੂ ਹੁੰਦੇ ਹਨ; /model ਸਿਰਫ਼ ਇਸ ਸੈਸ਼ਨ ਲਈ ਹੈ}
 ::msgcat::mcset pa {run a command as a background shell} {ਕਮਾਂਡ ਨੂੰ ਬੈਕਗ੍ਰਾਊਂਡ ਸ਼ੈੱਲ ਵਜੋਂ ਚਲਾਓ}
@@ -2069,6 +2097,7 @@ package require msgcat
 ::msgcat::mcset pa {steer queued: %s} {steer ਕਤਾਰਬੱਧ: %s}
 ::msgcat::mcset pa {steer queued: '%{msg}' — will inject after the next tool call} {steer ਕਤਾਰਬੱਧ: '%{msg}' — ਅਗਲੀ ਟੂਲ ਕਾਲ ਤੋਂ ਬਾਅਦ ਪਾਇਆ ਜਾਵੇਗਾ}
 ::msgcat::mcset pa {stop requested…} {ਰੋਕਣ ਦੀ ਬੇਨਤੀ ਕੀਤੀ…}
+::msgcat::mcset pa {stop the Town's turns and writes (owner)} {Town ਦੇ ਟਰਨ ਅਤੇ ਲਿਖਤਾਂ ਰੋਕੋ (ਮਾਲਕ)}
 ::msgcat::mcset pa {stop the running turn} {ਚੱਲ ਰਿਹਾ ਟਰਨ ਰੋਕੋ}
 ::msgcat::mcset pa {stop the turn} {ਟਰਨ ਰੋਕੋ}
 ::msgcat::mcset pa {stop writing into the session you joined} {ਜਿਸ ਸੈਸ਼ਨ ਵਿੱਚ ਸ਼ਾਮਲ ਹੋਏ ਹੋ ਉਸ ਵਿੱਚ ਲਿਖਣਾ ਬੰਦ ਕਰੋ}
@@ -2115,6 +2144,7 @@ package require msgcat
 ::msgcat::mcset pa {the TODO list (same as /tasks)} {TODO ਸੂਚੀ (/tasks ਵਾਂਗ)}
 ::msgcat::mcset pa {the TODO list (same as /todos)} {TODO ਸੂਚੀ (/todos ਵਾਂਗ)}
 ::msgcat::mcset pa {the TUI has no '%{other}' pane — /help lists what it does have} {TUI ਕੋਲ '%{other}' ਪੈਨ ਨਹੀਂ ਹੈ — /help ਦੱਸਦਾ ਹੈ ਕਿ ਕੀ ਹੈ}
+::msgcat::mcset pa {the Town's surface route (owner)} {Town ਦਾ ਸਰਫ਼ੇਸ ਰੂਟ (ਮਾਲਕ)}
 ::msgcat::mcset pa {the agent's task list and plan} {ਏਜੰਟ ਦੀ ਕਾਰਜ ਸੂਚੀ ਅਤੇ ਯੋਜਨਾ}
 ::msgcat::mcset pa {the agent's todo list and its plan} {ਏਜੰਟ ਦੀ ਟੂ-ਡੂ ਸੂਚੀ ਅਤੇ ਇਸਦੀ ਯੋਜਨਾ}
 ::msgcat::mcset pa {the answers changed, so that is a fresh preview — press “Write it” again to write it} {ਜਵਾਬ ਬਦਲ ਗਏ ਹਨ, ਇਸ ਲਈ ਇਹ ਤਾਜ਼ਾ ਪ੍ਰੀਵਿਊ ਹੈ — ਲਿਖਣ ਲਈ “Write it” ਦੁਬਾਰਾ ਦਬਾਓ}
@@ -2208,6 +2238,7 @@ package require msgcat
 ::msgcat::mcset pa {unknown theme '%{name}'} {ਅਣਜਾਣ ਥੀਮ '%{name}'}
 ::msgcat::mcset pa {unknown theme '%{rest}' · /themes to list} {ਅਣਜਾਣ ਥੀਮ '%{rest}' · ਸੂਚੀ ਲਈ /themes}
 ::msgcat::mcset pa {unloaded %1$s (%2$s kept)} {%1$s ਅਨਲੋਡ ਕੀਤਾ (%2$s ਰੱਖੇ ਗਏ)}
+::msgcat::mcset pa {unreachable — is the gateway up?} {ਪਹੁੰਚ ਤੋਂ ਬਾਹਰ — ਕੀ ਗੇਟਵੇ ਚਾਲੂ ਹੈ?}
 ::msgcat::mcset pa {unreachable: %s} {ਅਪਹੁੰਚਯੋਗ: %s}
 ::msgcat::mcset pa {upstream plan credits and windows — /usage is the local ledger} {ਅੱਪਸਟ੍ਰੀਮ ਪਲਾਨ ਦੇ ਕ੍ਰੈਡਿਟ ਅਤੇ ਸਮਾਂ-ਖਿੜਕੀਆਂ — /usage ਸਥਾਨਕ ਵਹੀ ਹੈ}
 ::msgcat::mcset pa {upstream plan quota} {ਅੱਪਸਟ੍ਰੀਮ ਯੋਜਨਾ ਕੋਟਾ}
@@ -2249,6 +2280,7 @@ package require msgcat
 ::msgcat::mcset pa {wait (seconds)} {ਉਡੀਕ (ਸਕਿੰਟ)}
 ::msgcat::mcset pa {waiting for first poll…} {ਪਹਿਲੇ poll ਦੀ ਉਡੀਕ…}
 ::msgcat::mcset pa {wake session} {ਸੈਸ਼ਨ ਜਗਾਓ}
+::msgcat::mcset pa {wakes today} {ਅੱਜ ਦੀਆਂ ਜਾਗਾਂ}
 ::msgcat::mcset pa {warn after N identical calls} {N ਇੱਕੋ ਜਿਹੀਆਂ ਕਾਲਾਂ ਤੋਂ ਬਾਅਦ ਚਿਤਾਵਨੀ}
 ::msgcat::mcset pa what ਕੀ
 ::msgcat::mcset pa {what promote would do, in the engine's words} {promote ਕੀ ਕਰੇਗਾ, ਇੰਜਣ ਦੇ ਸ਼ਬਦਾਂ ਵਿੱਚ}

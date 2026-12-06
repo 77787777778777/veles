@@ -88,6 +88,7 @@ proc ::vbindings::_managers {} {
         {F8           all {::vfg::open}                   "Failover blueprint (edit the route chain)" manage}
         {F9           all {::vpalette::open_themes}       "Themes"                                   general}
         {F10          all {::voverlay::open apps}         "Apps"                                     manage}
+        {F12          all {::voverlay::open platforms}    "Platforms"                                manage}
         {C-S-G        all {::vchat::slash_command "/agents"}   "Subagents"                            manage}
         {C-S-F        all {::vchat::slash_command "/failover"} "Failover mode for this session"       manage}
         {C-S-R        all {::vdev::reattach}               "Dev: re-attach a popped buffer"           dev}

@@ -94,7 +94,7 @@ pub enum Gate {
 /// *handle* that happens to look like ours, an unrelated post — is
 /// Ignored. A facet that fails to parse is Ignored, never a crash and
 /// never a turn.
-pub fn gate_post(bot_did: &str, record: &serde_json::Value) -> Gate {
+pub fn gate_post(net: crate::network::Network, bot_did: &str, record: &serde_json::Value) -> Gate {
     if bot_did.is_empty() {
         return Gate::Ignored;
     }
@@ -112,6 +112,7 @@ pub fn gate_post(bot_did: &str, record: &serde_json::Value) -> Gate {
         }
     }
     // (1) a mention facet naming the bot DID.
+    let mention_type = net.mention_feature();
     if let Some(facets) = record.get("facets").and_then(|f| f.as_array()) {
         for facet in facets {
             let Some(features) = facet.get("features").and_then(|f| f.as_array()) else {
@@ -121,7 +122,7 @@ pub fn gate_post(bot_did: &str, record: &serde_json::Value) -> Gate {
                 let is_mention = feat
                     .get("$type")
                     .and_then(|t| t.as_str())
-                    .is_some_and(|t| t == "app.bsky.richtext.facet#mention");
+                    .is_some_and(|t| t == mention_type);
                 if !is_mention {
                     continue;
                 }
@@ -149,7 +150,12 @@ pub fn gate_post(bot_did: &str, record: &serde_json::Value) -> Gate {
 ///   whose PARENT is the bot's post (someone answered it). A reply that
 ///   merely sits under a thread the bot ROOTED is two other people
 ///   talking (USER 2026-10-04: "responds when explicitly addressed").
-pub fn gate_bot_post(bot_did: &str, author_did: &str, record: &serde_json::Value) -> Gate {
+pub fn gate_bot_post(
+    net: crate::network::Network,
+    bot_did: &str,
+    author_did: &str,
+    record: &serde_json::Value,
+) -> Gate {
     if bot_did.is_empty() || author_did == bot_did {
         return Gate::Ignored;
     }
@@ -159,7 +165,7 @@ pub fn gate_bot_post(bot_did: &str, author_did: &str, record: &serde_json::Value
         .and_then(|p| p.get("uri"))
         .and_then(|u| u.as_str())
         .is_some_and(|uri| uri_prefix_is_bot(uri, bot_did));
-    if parent_is_bot || mentions(bot_did, record) {
+    if parent_is_bot || mentions(net, bot_did, record) {
         Gate::Addressed
     } else {
         Gate::Ignored
@@ -167,16 +173,17 @@ pub fn gate_bot_post(bot_did: &str, author_did: &str, record: &serde_json::Value
 }
 
 /// Does the record carry a mention facet naming `did`?
-fn mentions(did: &str, record: &serde_json::Value) -> bool {
+fn mentions(net: crate::network::Network, did: &str, record: &serde_json::Value) -> bool {
     let Some(facets) = record.get("facets").and_then(|f| f.as_array()) else {
         return false;
     };
+    let mention_type = net.mention_feature();
     facets
         .iter()
         .filter_map(|f| f.get("features").and_then(|f| f.as_array()))
         .flatten()
         .any(|feat| {
-            feat.get("$type").and_then(|t| t.as_str()) == Some("app.bsky.richtext.facet#mention")
+            feat.get("$type").and_then(|t| t.as_str()) == Some(mention_type.as_str())
                 && feat.get("did").and_then(|d| d.as_str()) == Some(did)
         })
 }
@@ -224,9 +231,11 @@ pub fn thread_key(ev: &CommitEvent) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::network::Network;
     use serde_json::json;
 
     const BOT: &str = "did:plc:bot123";
+    const B: Network = Network::BLUESKY;
 
     fn mention_facet(did: &str) -> serde_json::Value {
         json!([{ "index": {"byteStart":0,"byteEnd":5},
@@ -236,20 +245,20 @@ mod tests {
     #[test]
     fn a_mention_facet_naming_the_bot_is_addressed() {
         let rec = json!({"text":"hi @bot","facets":mention_facet(BOT)});
-        assert_eq!(gate_post(BOT, &rec), Gate::Addressed);
+        assert_eq!(gate_post(B, BOT, &rec), Gate::Addressed);
     }
 
     #[test]
     fn a_mention_of_someone_else_is_ignored() {
         let rec = json!({"text":"hi @other","facets":mention_facet("did:plc:other")});
-        assert_eq!(gate_post(BOT, &rec), Gate::Ignored);
+        assert_eq!(gate_post(B, BOT, &rec), Gate::Ignored);
     }
 
     #[test]
     fn bare_text_with_no_facet_is_ignored() {
         // Even if the text literally contains the handle: no facet, no turn.
         let rec = json!({"text":"hi veles.jackma.7778777.online"});
-        assert_eq!(gate_post(BOT, &rec), Gate::Ignored);
+        assert_eq!(gate_post(B, BOT, &rec), Gate::Ignored);
     }
 
     #[test]
@@ -257,7 +266,7 @@ mod tests {
         let rec = json!({"text":"reply","reply":{
             "root":{"uri":format!("at://{BOT}/app.bsky.feed.post/1"),"cid":"c"},
             "parent":{"uri":format!("at://{BOT}/app.bsky.feed.post/1"),"cid":"c"}}});
-        assert_eq!(gate_post(BOT, &rec), Gate::Addressed);
+        assert_eq!(gate_post(B, BOT, &rec), Gate::Addressed);
     }
 
     #[test]
@@ -266,7 +275,7 @@ mod tests {
         let rec = json!({"text":"reply","reply":{
             "root":{"uri":format!("at://{BOT}/app.bsky.feed.post/1"),"cid":"c"},
             "parent":{"uri":"at://did:plc:other/app.bsky.feed.post/2","cid":"c"}}});
-        assert_eq!(gate_post(BOT, &rec), Gate::Addressed);
+        assert_eq!(gate_post(B, BOT, &rec), Gate::Addressed);
     }
 
     #[test]
@@ -274,7 +283,7 @@ mod tests {
         let rec = json!({"text":"reply","reply":{
             "root":{"uri":"at://did:plc:a/app.bsky.feed.post/1","cid":"c"},
             "parent":{"uri":"at://did:plc:b/app.bsky.feed.post/2","cid":"c"}}});
-        assert_eq!(gate_post(BOT, &rec), Gate::Ignored);
+        assert_eq!(gate_post(B, BOT, &rec), Gate::Ignored);
     }
 
     #[test]
@@ -285,16 +294,16 @@ mod tests {
         let continuation = json!({"text":"…part 2","reply":{
             "root":{"uri":"at://did:plc:op/app.bsky.feed.post/1","cid":"c"},
             "parent":{"uri":format!("at://{BOT}/app.bsky.feed.post/2"),"cid":"c"}}});
-        assert_eq!(gate_bot_post(BOT, BOT, &continuation), Gate::Ignored);
+        assert_eq!(gate_bot_post(B, BOT, BOT, &continuation), Gate::Ignored);
         let self_mention = json!({"text":"hi @bot","facets":mention_facet(BOT)});
-        assert_eq!(gate_bot_post(BOT, BOT, &self_mention), Gate::Ignored);
+        assert_eq!(gate_bot_post(B, BOT, BOT, &self_mention), Gate::Ignored);
         // The same records from someone else ARE addressed.
         assert_eq!(
-            gate_bot_post(BOT, "did:plc:op", &continuation),
+            gate_bot_post(B, BOT, "did:plc:op", &continuation),
             Gate::Addressed
         );
         assert_eq!(
-            gate_bot_post(BOT, "did:plc:op", &self_mention),
+            gate_bot_post(B, BOT, "did:plc:op", &self_mention),
             Gate::Addressed
         );
     }
@@ -306,21 +315,21 @@ mod tests {
         let rec = json!({"text":"reply","reply":{
             "root":{"uri":format!("at://{BOT}/app.bsky.feed.post/1"),"cid":"c"},
             "parent":{"uri":"at://did:plc:other/app.bsky.feed.post/2","cid":"c"}}});
-        assert_eq!(gate_bot_post(BOT, "did:plc:a", &rec), Gate::Ignored);
-        assert_eq!(gate_post(BOT, &rec), Gate::Addressed);
+        assert_eq!(gate_bot_post(B, BOT, "did:plc:a", &rec), Gate::Ignored);
+        assert_eq!(gate_post(B, BOT, &rec), Gate::Addressed);
     }
 
     #[test]
     fn an_empty_bot_did_never_addresses() {
         // Fail-closed: an unconfigured identity answers nothing.
         let rec = json!({"text":"hi","facets":mention_facet(BOT)});
-        assert_eq!(gate_post("", &rec), Gate::Ignored);
+        assert_eq!(gate_post(B, "", &rec), Gate::Ignored);
     }
 
     #[test]
     fn a_malformed_facet_is_ignored_not_a_crash() {
         let rec = json!({"text":"hi","facets":[{"features":[{"$type":"app.bsky.richtext.facet#mention"}]}]});
-        assert_eq!(gate_post(BOT, &rec), Gate::Ignored);
+        assert_eq!(gate_post(B, BOT, &rec), Gate::Ignored);
     }
 
     #[test]
@@ -361,5 +370,37 @@ mod tests {
             ..reply_ev.clone()
         };
         assert_eq!(thread_key(&top_ev), "at://did:plc:a/app.bsky.feed.post/rk");
+    }
+
+    /// T3's 60 s batch, plugin side: two Town mentions in ONE thread carry
+    /// the SAME thread root (the chat_id the gateway keys the session on),
+    /// so `session_key_for` + the turn lock queue the second behind the
+    /// first and one turn sees both — while their event_keys stay distinct
+    /// (each mention is its own dedup unit). The gateway's per-thread
+    /// batching is B's; this pins the plugin half it relies on.
+    #[test]
+    fn two_town_mentions_in_one_thread_share_the_chat_id() {
+        let root = "at://did:plc:z/town.delve.feed.post/root";
+        let mention = |rkey: &str, cid: &str| CommitEvent {
+            did: "did:plc:a".into(),
+            collection: "town.delve.feed.post".into(),
+            rkey: rkey.into(),
+            operation: "create".into(),
+            record: Some(json!({
+                "text":"@bot hi",
+                "reply":{
+                    "root":{"uri":root,"cid":"croot"},
+                    "parent":{"uri":root,"cid":"croot"}}})),
+            cid: Some(cid.into()),
+            seq: None,
+        };
+        let first = mention("m1", "bafy1");
+        let second = mention("m2", "bafy2");
+        // Same thread root → same chat_id (one session, batched).
+        assert_eq!(thread_key(&first), root);
+        assert_eq!(thread_key(&second), root);
+        assert_eq!(thread_key(&first), thread_key(&second));
+        // Distinct event_keys (each mention dedups on its own).
+        assert_ne!(event_key(&first), event_key(&second));
     }
 }

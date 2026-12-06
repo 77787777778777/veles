@@ -3013,6 +3013,10 @@ mod quota_tests {
     /// blank every surface for a whole TTL.
     #[test]
     fn a_snapshot_with_nothing_in_it_is_not_cached() {
+        // The tokenplan cache is process-global: the agent fallback tests
+        // serialise on owner_alert::test_lock BEFORE the env lock, so a
+        // cache test takes both in that order or it races their seeding.
+        let _oa = crate::owner_alert::test_lock();
         let _g = crate::testenv::lock();
         invalidate();
         let empty = QuotaSnapshot {
@@ -3506,6 +3510,10 @@ mod quota_tests {
     /// and there is no third answer that throws one away.
     #[test]
     fn a_paint_path_is_shown_the_reading_it_has_not_a_cold_answer() {
+        // The tokenplan cache is process-global: the agent fallback tests
+        // serialise on owner_alert::test_lock BEFORE the env lock, so a
+        // cache test takes both in that order or it races their seeding.
+        let _oa = crate::owner_alert::test_lock();
         let _g = crate::testenv::lock();
         let mut cfg = crate::config::VelesConfig::default();
         cfg.tokenplan.cache_ttl_secs = 300;
@@ -3546,6 +3554,10 @@ mod quota_tests {
     /// cache is cold.
     #[test]
     fn a_reading_past_the_ttl_is_old_not_absent() {
+        // The tokenplan cache is process-global: the agent fallback tests
+        // serialise on owner_alert::test_lock BEFORE the env lock, so a
+        // cache test takes both in that order or it races their seeding.
+        let _oa = crate::owner_alert::test_lock();
         let _g = crate::testenv::lock();
         let mut cfg = crate::config::VelesConfig::default();
         cfg.tokenplan.cache_ttl_secs = 300;

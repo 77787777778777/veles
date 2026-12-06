@@ -49,6 +49,13 @@ Environment=VELES_SUPERVISOR=container
 # both live on veles-net. Created once by:
 #   podman network create veles-net   (as the veles user)
 Network=veles-net
+# The VPS firewall (nft table veles) keeps this uid off the host's own public
+# address, and inside the rootless netns that address is local anyway, so
+# veles.7778777.online (vlpds, behind the host nginx) is unreachable by name.
+# pasta maps 169.254.1.2 to the host's own address, where /etc/veles/veles.nft
+# lets 443 through (nginx only). jackma OAuth, the principal-half read and
+# vlpds fetching the OAuth client metadata all need this.
+AddHost=veles.7778777.online:169.254.1.2
 # A2A on WireGuard only; the desktop API on loopback (an SSH tunnel).
 # Until wg0 is up the first bind fails and Restart= retries it.
 PublishPort=10.0.30.1:9900:9900

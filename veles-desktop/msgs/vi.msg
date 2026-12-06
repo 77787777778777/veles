@@ -58,6 +58,7 @@ package require msgcat
 ::msgcat::mcset vi {%1$s is set to something this box cannot edit (%2$s)} {%1$s được đặt thành thứ máy này không sửa được (%2$s)}
 ::msgcat::mcset vi {%1$s is unreachable: %2$s} {Không truy cập được %1$s: %2$s}
 ::msgcat::mcset vi {%1$s is up, but its node binding is wrong: %2$s} {%1$s đang chạy, nhưng liên kết node của nó sai: %2$s}
+::msgcat::mcset vi {%1$s left this hour · %2$s left today · reactions: %3$s left this hour} {%1$s còn lại trong giờ này · %2$s còn lại hôm nay · lượt thích: %3$s còn lại trong giờ này}
 ::msgcat::mcset vi {%1$s not compared: %2$s} {%1$s chưa được so sánh: %2$s}
 ::msgcat::mcset vi {%1$s of %2$s characters} {%1$s trên %2$s ký tự}
 ::msgcat::mcset vi {%1$s of %2$s sessions} {%1$s trên %2$s phiên}
@@ -365,6 +366,7 @@ package require msgcat
 ::msgcat::mcset vi {Delete trigger %s?} {Xóa bộ kích hoạt %s?}
 ::msgcat::mcset vi {Delete user} {Xóa người dùng}
 ::msgcat::mcset vi {Delete workspace?} {Xóa không gian làm việc?}
+::msgcat::mcset vi Delvetown Delvetown
 ::msgcat::mcset vi Deop {Gỡ op}
 ::msgcat::mcset vi {Deployment consistency unknown: %s node(s) could not be compared.} {Chưa rõ tính nhất quán triển khai: không thể so sánh %s node.}
 ::msgcat::mcset vi {Deployment consistency: not checked yet (Drift… compares every node).} {Tính nhất quán triển khai: chưa kiểm tra (Sai lệch… so sánh mọi node).}
@@ -703,6 +705,7 @@ package require msgcat
 ::msgcat::mcset vi Paste Dán
 ::msgcat::mcset vi {Paste the API key below: it goes into the encrypted vault on the gateway's machine, never into config.toml, and the agent can use it without ever seeing it.} {Dán khóa API vào bên dưới: khóa sẽ vào kho bí mật được mã hóa trên máy của gateway, không bao giờ vào config.toml, và agent có thể dùng nó mà không bao giờ nhìn thấy nó.}
 ::msgcat::mcset vi {Paste the code instead} {Dán mã thay vào đó}
+::msgcat::mcset vi {Pause Town} {Tạm dừng Town}
 ::msgcat::mcset vi {Pause scheduler} {Tạm dừng bộ lập lịch}
 ::msgcat::mcset vi {Peek (C-c C-p)} {Xem thử (C-c C-p)}
 ::msgcat::mcset vi {Peek definition} {Xem nhanh định nghĩa}
@@ -713,6 +716,7 @@ package require msgcat
 ::msgcat::mcset vi {Phones made by %s also stop apps on their own. In veles' app settings, let it start by itself and run in the background.} {Điện thoại của %s cũng tự dừng ứng dụng. Trong cài đặt ứng dụng của veles, hãy cho phép nó tự khởi động và chạy trong nền.}
 ::msgcat::mcset vi {Pin / unpin} {Ghim / bỏ ghim}
 ::msgcat::mcset vi {Pin to home screen} {Ghim vào màn hình chính}
+::msgcat::mcset vi Platforms {Nền tảng}
 ::msgcat::mcset vi {Plugin author guide} {Hướng dẫn viết plugin}
 ::msgcat::mcset vi {Plugin history} {Lịch sử plugin}
 ::msgcat::mcset vi Plugins Plugin
@@ -811,6 +815,7 @@ package require msgcat
 ::msgcat::mcset vi {Restore selected} {Khôi phục mục đã chọn}
 ::msgcat::mcset vi {Restore this commit} {Khôi phục commit này}
 ::msgcat::mcset vi {Restore this revision} {Khôi phục bản sửa đổi này}
+::msgcat::mcset vi {Resume Town} {Tiếp tục Town}
 ::msgcat::mcset vi {Resume scheduler} {Tiếp tục bộ lập lịch}
 ::msgcat::mcset vi {Resume unfinished operation} {Tiếp tục thao tác còn dở}
 ::msgcat::mcset vi Revert {Hoàn nguyên}
@@ -1002,7 +1007,7 @@ package require msgcat
 ::msgcat::mcset vi {The editor opens gateway files, including remote instances, and runs the language server for the file's language on the gateway: typescript-language-server (TypeScript and JavaScript), rust-analyzer (a Rust plugin crate or module), clangd (C), racket-langserver, a Common Lisp server, and tcl-lsp for Tcl where the gateway has it (the Linux packages of veles ship it). Hover, go to definition, completion and live diagnostics work for every language the gateway has a server for; when it has none, the editor says which program to install there and keeps syntax highlighting. Check runs the matching checker on the gateway: tsc --noEmit, node --check, cargo check, clang -fsyntax-only, the Racket and Lisp readers, and for Tcl the engine's own tclsh (a completeness check, or tcl-lsp's lint where installed). Save, reload in Manage extensions, and test the extension without publishing local state.} {Trình soạn thảo mở các tệp của gateway, kể cả các instance từ xa, và chạy máy chủ ngôn ngữ cho ngôn ngữ của tệp ngay trên gateway: typescript-language-server (TypeScript và JavaScript), rust-analyzer (crate hoặc module plugin Rust), clangd (C), racket-langserver, một máy chủ Common Lisp, và tcl-lsp cho Tcl khi gateway có nó (các gói Linux của veles có kèm nó). Di chuột, chuyển tới định nghĩa, tự động hoàn thành và chẩn đoán trực tiếp đều hoạt động với mọi ngôn ngữ mà gateway có máy chủ; khi không có, trình soạn thảo nói rõ cần cài chương trình nào ở đó và vẫn giữ tô sáng cú pháp. Kiểm tra chạy bộ kiểm tương ứng trên gateway: tsc --noEmit, node --check, cargo check, clang -fsyntax-only, bộ đọc Racket và Lisp, và với Tcl là tclsh của chính engine (kiểm tra tính đầy đủ, hoặc lint của tcl-lsp nếu đã cài). Lưu, nạp lại trong Quản lý tiện ích, và thử tiện ích mà không công bố trạng thái cục bộ.}
 ::msgcat::mcset vi {The first handoff prepares secrets, the pinned image and runtime files but does not start the PDS. Back up the KEK and PLC rotation key offline, then make a newly reviewed request with backup acknowledgement to set up HTTP-01 TLS and activation. DNS records must point directly to this host; no CDN proxy or DNS changes are made by veles.} {Handoff đầu tiên chuẩn bị bí mật, image đã ghim và các tệp runtime nhưng không khởi động PDS. Sao lưu KEK và khóa xoay PLC ngoại tuyến, sau đó thực hiện một yêu cầu mới được xem xét kèm xác nhận tôi đã sao lưu để thiết lập HTTP-01 TLS và kích hoạt. Bản ghi DNS phải trỏ trực tiếp đến máy chủ này; veles không thực hiện proxy CDN hay thay đổi DNS.}
 ::msgcat::mcset vi {The fleet is NOT consistent: %s node(s) differ.} {Fleet KHÔNG nhất quán: %s node khác nhau.}
-::msgcat::mcset vi {The fleet is consistent: %s node(s) run the same release and commit.} {Đội máy nhất quán: %s node chạy cùng một bản phát hành và cùng commit.}
+::msgcat::mcset vi {The fleet is consistent: %s node(s) run the same release version.} {Cả cụm nhất quán: %s node chạy cùng một phiên bản phát hành.}
 ::msgcat::mcset vi {The form changed since the extension was generated. Generate again, or preview the plain scaffold.} {Biểu mẫu đã thay đổi kể từ khi tiện ích được sinh. Hãy sinh lại, hoặc xem trước khung mẫu cơ bản.}
 ::msgcat::mcset vi {The gateway did not receive the purpose as written. Nothing was created.} {Gateway không nhận được mục đích như đã viết. Không có gì được tạo.}
 ::msgcat::mcset vi {The gateway does not serve the extension guides (it is older than 0.2.2), and this desktop has no copy of them.} {Gateway không cung cấp các hướng dẫn tiện ích (nó cũ hơn 0.2.2), và desktop này không có bản sao của chúng.}
@@ -1062,6 +1067,9 @@ package require msgcat
 ::msgcat::mcset vi {Topic for %s} {Chủ đề cho %s}
 ::msgcat::mcset vi {Touch and hold a session, or anything else that has a menu, to open the menu. A tap outside it, or Back, closes it.} {Chạm và giữ một phiên, hoặc bất cứ thứ gì có menu, để mở menu. Chạm ra ngoài menu, hoặc Quay lại, sẽ đóng nó.}
 ::msgcat::mcset vi {Touch and hold a word to select it. When you lift your finger, its menu opens, with Copy at the top.} {Chạm và giữ một từ để chọn từ đó. Khi bạn nhấc ngón tay, menu của nó mở ra, với Sao chép ở trên cùng.}
+::msgcat::mcset vi {Town paused} {Town đã tạm dừng}
+::msgcat::mcset vi {Town resumed} {Town đã tiếp tục}
+::msgcat::mcset vi {Town writes} {Town ghi}
 ::msgcat::mcset vi Translate Dịch
 ::msgcat::mcset vi {Translate selection} {Dịch vùng chọn}
 ::msgcat::mcset vi Translating… {Đang dịch…}
@@ -1149,11 +1157,13 @@ package require msgcat
 ::msgcat::mcset vi {a keyboard} {bàn phím}
 ::msgcat::mcset vi {a plugin} {một plugin}
 ::msgcat::mcset vi {a server} {một máy chủ}
+::msgcat::mcset vi {a surface's default route (owner)} {route mặc định của một giao diện (chủ sở hữu)}
 ::msgcat::mcset vi {a trigger needs a name} {trình kích hoạt cần một tên}
 ::msgcat::mcset vi {a turn finished in another session} {một lượt đã kết thúc ở phiên khác}
 ::msgcat::mcset vi {a turn is running — /cancel first} {đang có lượt chạy — hãy /cancel trước}
 ::msgcat::mcset vi {a turn is running — /queue parks text, /steer redirects it} {đang có lượt chạy — /queue giữ văn bản, /steer chuyển hướng nó}
 ::msgcat::mcset vi {abort / cancel (emacs law)} {hủy bỏ / hủy (luật emacs)}
+::msgcat::mcset vi absent {không có}
 ::msgcat::mcset vi {acl not configured (legacy mode)} {acl chưa được cấu hình (chế độ legacy)}
 ::msgcat::mcset vi {acl: %s → %s%s} {acl: %s → %s%s}
 ::msgcat::mcset vi {acl: grant failed: %s} {acl: cấp quyền thất bại: %s}
@@ -1220,6 +1230,7 @@ package require msgcat
 ::msgcat::mcset vi {attached to %s} {đã đính kèm vào %s}
 ::msgcat::mcset vi {attached to child session %1$s} {đã đính kèm vào phiên con %1$s}
 ::msgcat::mcset vi automatic {tự động}
+::msgcat::mcset vi autonomy {tự chủ}
 ::msgcat::mcset vi {aux model} {model phụ}
 ::msgcat::mcset vi {aux provider} {nhà cung cấp phụ}
 ::msgcat::mcset vi available {khả dụng}
@@ -1454,6 +1465,7 @@ package require msgcat
 ::msgcat::mcset vi failover_next_route {  tuyến kế tiếp sẽ là: %{provider} (%{model})}
 ::msgcat::mcset vi failover_no_more_routes {  không cấu hình thêm tuyến nào}
 ::msgcat::mcset vi failover_what_next {tôi nên làm gì?}
+::msgcat::mcset vi fallback {dự phòng}
 ::msgcat::mcset vi {fetch from %s} {tải từ %s}
 ::msgcat::mcset vi {field: %s} {trường: %s}
 ::msgcat::mcset vi file tệp
@@ -1561,6 +1573,7 @@ package require msgcat
 ::msgcat::mcset vi {join rollback on %s failed: %s} {hoàn tác tham gia trên %s thất bại: %s}
 ::msgcat::mcset vi {join someone's session: what you write goes there and runs with your rights} {tham gia phiên của người khác: những gì bạn viết sẽ đến đó và chạy với quyền của bạn}
 ::msgcat::mcset vi {join: attach to %s failed; previous view kept} {tham gia: kết nối tới %s thất bại; giữ nguyên khung trước}
+::msgcat::mcset vi joined {đã tham gia}
 ::msgcat::mcset vi {joined %s on %s with owner rights; /leave returns to %s/%s} {đã tham gia %s trên %s với quyền chủ sở hữu; /leave để trở về %s/%s}
 ::msgcat::mcset vi {jump to the latest output and keep following} {nhảy đến đầu ra mới nhất và tiếp tục bám theo}
 ::msgcat::mcset vi {jump to transcript} {nhảy đến bản ghi hội thoại}
@@ -1606,6 +1619,7 @@ package require msgcat
 ::msgcat::mcset vi {list skills} {liệt kê kỹ năng}
 ::msgcat::mcset vi {list tools} {liệt kê công cụ}
 ::msgcat::mcset vi {listed here only; [notify] fleet_alerts is off} {chỉ liệt kê ở đây; [notify] fleet_alerts đang tắt}
+::msgcat::mcset vi live {đang dùng}
 ::msgcat::mcset vi {live patching ARMED} {bật live patching}
 ::msgcat::mcset vi {live patching ARMED — an agent can now redefine procs in this window} {bật live patching — agent giờ có thể định nghĩa lại proc trong cửa sổ này}
 ::msgcat::mcset vi {live patching disarmed} {tắt live patching}
@@ -1634,6 +1648,7 @@ package require msgcat
 ::msgcat::mcset vi {mechanism %1$s failed: %2$s} {cơ chế %1$s thất bại: %2$s}
 ::msgcat::mcset vi {mechanisms failed: %s} {cơ chế thất bại: %s}
 ::msgcat::mcset vi {mechanisms unreachable: %s} {không tới được cơ chế: %s}
+::msgcat::mcset vi membership {tư cách thành viên}
 ::msgcat::mcset vi {memory entries} {mục memory}
 ::msgcat::mcset vi {memory files} {tệp bộ nhớ}
 ::msgcat::mcset vi {memory stats} {thống kê bộ nhớ}
@@ -1679,6 +1694,7 @@ package require msgcat
 ::msgcat::mcset vi {next buffer} {buffer kế tiếp}
 ::msgcat::mcset vi {next match} {kết quả tiếp theo}
 ::msgcat::mcset vi {next session} {phiên tiếp theo}
+::msgcat::mcset vi {next wake} {lần tự thức tiếp theo}
 ::msgcat::mcset vi {no IRC buffer selected} {chưa chọn buffer IRC}
 ::msgcat::mcset vi {no MCP servers configured — Add server… writes one into config.toml} {chưa cấu hình MCP server — Add server… sẽ ghi một mục vào config.toml}
 ::msgcat::mcset vi {no URLs in this buffer} {buffer này không có URL}
@@ -1720,7 +1736,9 @@ package require msgcat
 ::msgcat::mcset vi {no plugins yet — New… scaffolds one} {chưa có plugin — New… tạo khung một plugin}
 ::msgcat::mcset vi {no program to open URLs} {không có chương trình mở URL}
 ::msgcat::mcset vi {no provider is configured — add a [[custom_providers]] entry and set the [model] pair before running a turn} {chưa cấu hình nhà cung cấp nào — hãy thêm một mục [[custom_providers]] và đặt cặp [model] trước khi chạy một lượt}
+::msgcat::mcset vi {no reading} {chưa có số liệu}
 ::msgcat::mcset vi {no reading yet — press Refresh} {chưa đọc được gì — bấm Refresh}
+::msgcat::mcset vi {no reading — staying on the base route} {chưa có số liệu — vẫn ở route cơ sở}
 ::msgcat::mcset vi {no sample available} {không có mẫu}
 ::msgcat::mcset vi {no search bar on this surface} {bề mặt này không có thanh tìm kiếm}
 ::msgcat::mcset vi {no session matching %s} {không có phiên nào khớp với %s}
@@ -1762,9 +1780,12 @@ package require msgcat
 ::msgcat::mcset vi {not allowlisted} {không nằm trong danh sách cho phép}
 ::msgcat::mcset vi {not attached} {chưa gắn}
 ::msgcat::mcset vi {not attached to a gateway} {chưa gắn vào gateway}
+::msgcat::mcset vi {not available} {không có sẵn}
+::msgcat::mcset vi {not available — %s} {không có sẵn — %s}
 ::msgcat::mcset vi {not configured} {chưa cấu hình}
 ::msgcat::mcset vi {not ignoring %s} {không bỏ qua %s}
 ::msgcat::mcset vi {not installed} {chưa cài đặt}
+::msgcat::mcset vi {not joined} {chưa tham gia}
 ::msgcat::mcset vi {not reported} {không báo cáo}
 ::msgcat::mcset vi {not running} {không chạy}
 ::msgcat::mcset vi {not saved: drafting the change as an extension} {chưa lưu: đang tạo bản nháp thay đổi thành tiện ích}
@@ -1833,6 +1854,7 @@ package require msgcat
 ::msgcat::mcset vi {patches reloaded} {đã tải lại patches}
 ::msgcat::mcset vi patches.tcl patches.tcl
 ::msgcat::mcset vi {path, e.g. reference/topic.md} {đường dẫn, ví dụ reference/topic.md}
+::msgcat::mcset vi paused {tạm dừng}
 ::msgcat::mcset vi {peek the definition} {xem nhanh định nghĩa}
 ::msgcat::mcset vi {pick a binding scheme (↑↓ Enter · Esc)} {chọn kiểu phím (↑↓ Enter · Esc)}
 ::msgcat::mcset vi {pick a language (↑↓ Enter · Esc) · ◆ active · ★ default · ⇄ swap target} {chọn ngôn ngữ (↑↓ Enter · Esc) · ◆ đang dùng · ★ mặc định · ⇄ ngôn ngữ đổi}
@@ -1867,6 +1889,7 @@ package require msgcat
 ::msgcat::mcset vi {previous command was not a yank} {lệnh trước không phải yank}
 ::msgcat::mcset vi {previous match} {kết quả khớp trước}
 ::msgcat::mcset vi {previous session} {phiên trước}
+::msgcat::mcset vi {principal pair} {cặp principal}
 ::msgcat::mcset vi {probing %s…} {đang dò %s…}
 ::msgcat::mcset vi {proc body} {thân proc}
 ::msgcat::mcset vi {profile unavailable: %s} {hồ sơ không khả dụng: %s}
@@ -1884,6 +1907,8 @@ package require msgcat
 ::msgcat::mcset vi {queue failed: %{e}} {xếp hàng thất bại: %{e}}
 ::msgcat::mcset vi {queued #%{seq} — runs when this turn ends (/queue to see or cancel)} {đã xếp #%{seq} — chạy khi lượt này kết thúc (/queue để xem hoặc hủy)}
 ::msgcat::mcset vi quit thoát
+::msgcat::mcset vi quota {hạn mức}
+::msgcat::mcset vi {re-read the platform rows} {đọc lại các dòng nền tảng}
 ::msgcat::mcset vi {re-source every plugin} {nạp lại toàn bộ tiện ích}
 ::msgcat::mcset vi {re-sync the slopdrop state mirror} {đồng bộ lại bản sao trạng thái slopdrop}
 ::msgcat::mcset vi {read and set the clipboard} {đọc và đặt bộ nhớ tạm}
@@ -1929,6 +1954,8 @@ package require msgcat
 ::msgcat::mcset vi {repaired desktop state — %s} {đã sửa trạng thái desktop — %s}
 ::msgcat::mcset vi {research freely, change nothing · /plan show|tasks|status [session]} {tự do nghiên cứu, không thay đổi gì · /plan show|tasks|status [session]}
 ::msgcat::mcset vi {resend the last prompt} {gửi lại lời nhắc cuối}
+::msgcat::mcset vi resets {đặt lại}
+::msgcat::mcset vi {restart the Town's turns and writes (owner)} {chạy lại lượt và bài đăng của Town (chủ sở hữu)}
 ::msgcat::mcset vi {restore a checkpoint} {khôi phục một điểm kiểm tra}
 ::msgcat::mcset vi {restore failed: %s} {khôi phục thất bại: %s}
 ::msgcat::mcset vi {restored %s window(s)} {đã khôi phục %s cửa sổ}
@@ -1947,6 +1974,7 @@ package require msgcat
 ::msgcat::mcset vi {roles and capabilities explained} {giải thích về vai trò và khả năng}
 ::msgcat::mcset vi {roll back one revision} {lùi một bản sửa đổi}
 ::msgcat::mcset vi {rolled back to %s} {đã lùi về %s}
+::msgcat::mcset vi route route
 ::msgcat::mcset vi {route removed — Save globally to keep it} {tuyến đã xóa — Lưu toàn cục để giữ lại}
 ::msgcat::mcset vi {routes NEW sessions start on; /model is this session only} {tuyến mà các phiên MỚI bắt đầu; /model chỉ áp dụng cho phiên này}
 ::msgcat::mcset vi {run a command as a background shell} {chạy một lệnh dưới dạng shell nền}
@@ -2069,6 +2097,7 @@ package require msgcat
 ::msgcat::mcset vi {steer queued: %s} {steer đã xếp hàng: %s}
 ::msgcat::mcset vi {steer queued: '%{msg}' — will inject after the next tool call} {steer đã xếp hàng: '%{msg}' — sẽ chèn sau lần gọi công cụ tới}
 ::msgcat::mcset vi {stop requested…} {đã yêu cầu dừng…}
+::msgcat::mcset vi {stop the Town's turns and writes (owner)} {dừng lượt và bài đăng của Town (chủ sở hữu)}
 ::msgcat::mcset vi {stop the running turn} {dừng lượt đang chạy}
 ::msgcat::mcset vi {stop the turn} {dừng lượt này}
 ::msgcat::mcset vi {stop writing into the session you joined} {ngừng viết vào phiên bạn đã tham gia}
@@ -2115,6 +2144,7 @@ package require msgcat
 ::msgcat::mcset vi {the TODO list (same as /tasks)} {danh sách TODO (giống /tasks)}
 ::msgcat::mcset vi {the TODO list (same as /todos)} {danh sách TODO (giống /todos)}
 ::msgcat::mcset vi {the TUI has no '%{other}' pane — /help lists what it does have} {TUI không có ô '%{other}' — /help liệt kê những gì nó có}
+::msgcat::mcset vi {the Town's surface route (owner)} {route bề mặt của Town (chủ sở hữu)}
 ::msgcat::mcset vi {the agent's task list and plan} {danh sách tác vụ và kế hoạch của agent}
 ::msgcat::mcset vi {the agent's todo list and its plan} {danh sách việc cần làm của agent và kế hoạch của nó}
 ::msgcat::mcset vi {the answers changed, so that is a fresh preview — press “Write it” again to write it} {các câu trả lời đã thay đổi nên đây là bản xem trước mới — nhấn “Ghi ra” lần nữa để ghi}
@@ -2208,6 +2238,7 @@ package require msgcat
 ::msgcat::mcset vi {unknown theme '%{name}'} {chủ đề không xác định '%{name}'}
 ::msgcat::mcset vi {unknown theme '%{rest}' · /themes to list} {chủ đề không xác định '%{rest}' · gõ /themes để xem danh sách}
 ::msgcat::mcset vi {unloaded %1$s (%2$s kept)} {đã gỡ %1$s (giữ %2$s)}
+::msgcat::mcset vi {unreachable — is the gateway up?} {không truy cập được — gateway có đang chạy không?}
 ::msgcat::mcset vi {unreachable: %s} {không tới được: %s}
 ::msgcat::mcset vi {upstream plan credits and windows — /usage is the local ledger} {tín dụng và khung thời gian của gói phía trên — /usage là sổ cái cục bộ}
 ::msgcat::mcset vi {upstream plan quota} {hạn mức kế hoạch upstream}
@@ -2249,6 +2280,7 @@ package require msgcat
 ::msgcat::mcset vi {wait (seconds)} {chờ (giây)}
 ::msgcat::mcset vi {waiting for first poll…} {đang chờ lần kiểm tra đầu…}
 ::msgcat::mcset vi {wake session} {đánh thức phiên}
+::msgcat::mcset vi {wakes today} {số lần thức hôm nay}
 ::msgcat::mcset vi {warn after N identical calls} {cảnh báo sau N lệnh gọi giống nhau}
 ::msgcat::mcset vi what {cái gì}
 ::msgcat::mcset vi {what promote would do, in the engine's words} {điều promote sẽ làm, theo mô tả của engine}

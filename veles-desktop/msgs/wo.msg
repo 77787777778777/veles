@@ -58,6 +58,7 @@ package require msgcat
 ::msgcat::mcset wo {%1$s is set to something this box cannot edit (%2$s)} {%1$s set na ci li jémm bii mënul soppi (%2$s)}
 ::msgcat::mcset wo {%1$s is unreachable: %2$s} {%1$s mënuñu ko jot: %2$s}
 ::msgcat::mcset wo {%1$s is up, but its node binding is wrong: %2$s} {%1$s dox na, waaye jokkoo bi ak node bi baaxul: %2$s}
+::msgcat::mcset wo {%1$s left this hour · %2$s left today · reactions: %3$s left this hour} {%1$s des na ci waxtu wii · %2$s des ci tey · réaksiyon yi: %3$s des ci waxtu wii}
 ::msgcat::mcset wo {%1$s not compared: %2$s} {%1$s toppantalewuñu ko: %2$s}
 ::msgcat::mcset wo {%1$s of %2$s characters} {%1$s ci %2$s wadde}
 ::msgcat::mcset wo {%1$s of %2$s sessions} {%1$s ci %2$s session}
@@ -365,6 +366,7 @@ package require msgcat
 ::msgcat::mcset wo {Delete trigger %s?} {Far tàmbale %s?}
 ::msgcat::mcset wo {Delete user} {Far jëfandikukat bi}
 ::msgcat::mcset wo {Delete workspace?} {Far workspace bi?}
+::msgcat::mcset wo Delvetown Delvetown
 ::msgcat::mcset wo Deop {Dindi op}
 ::msgcat::mcset wo {Deployment consistency unknown: %s node(s) could not be compared.} {Dëppoo bu déploiement bi xamul: node %s lañu mënuñu toppantale.}
 ::msgcat::mcset wo {Deployment consistency: not checked yet (Drift… compares every node).} {Dëppoo bu déploiement bi: xooluñu ko ba léegi (Drift… dafay toppantale node bu nekk).}
@@ -703,6 +705,7 @@ package require msgcat
 ::msgcat::mcset wo Paste Taf
 ::msgcat::mcset wo {Paste the API key below: it goes into the encrypted vault on the gateway's machine, never into config.toml, and the agent can use it without ever seeing it.} {Taf API key bi ci suuf: dina dugg ci kees bu ñu kripte ci masin bu gateway bi, du dugg mukk ci config.toml, te ndawu bi mën na ko jëfandikoo te gisu ko mukk.}
 ::msgcat::mcset wo {Paste the code instead} {Taccal code bi ci kanam}
+::msgcat::mcset wo {Pause Town} {Tëj Town}
 ::msgcat::mcset wo {Pause scheduler} {Dëddu scheduler bi}
 ::msgcat::mcset wo {Peek (C-c C-p)} {Xool (C-c C-p)}
 ::msgcat::mcset wo {Peek definition} {Xool definition bi}
@@ -713,6 +716,7 @@ package require msgcat
 ::msgcat::mcset wo {Phones made by %s also stop apps on their own. In veles' app settings, let it start by itself and run in the background.} {Telefon yi %s defar dañuy taxawal ay app seen bopp itam. Ci réglages app veles, may ko mu tàmbali boppam te liggéey ci ginnaaw.}
 ::msgcat::mcset wo {Pin / unpin} {Takk / tekki}
 ::msgcat::mcset wo {Pin to home screen} {Takk ko ci écran bu njëkk bi}
+::msgcat::mcset wo Platforms {Platform yi}
 ::msgcat::mcset wo {Plugin author guide} {Guide bu mbindéef plugin}
 ::msgcat::mcset wo {Plugin history} {Taariixu plugin}
 ::msgcat::mcset wo Plugins Plugins
@@ -811,6 +815,7 @@ package require msgcat
 ::msgcat::mcset wo {Restore selected} {Dellusi bi ñu jël}
 ::msgcat::mcset wo {Restore this commit} {Dellusi commit bii}
 ::msgcat::mcset wo {Restore this revision} {Delloo revision bii}
+::msgcat::mcset wo {Resume Town} {Ubboo Town}
 ::msgcat::mcset wo {Resume scheduler} {Delloo scheduler bi}
 ::msgcat::mcset wo {Resume unfinished operation} {Wéy jëf bi matul}
 ::msgcat::mcset wo Revert Dëggu
@@ -1002,7 +1007,7 @@ package require msgcat
 ::msgcat::mcset wo {The editor opens gateway files, including remote instances, and runs the language server for the file's language on the gateway: typescript-language-server (TypeScript and JavaScript), rust-analyzer (a Rust plugin crate or module), clangd (C), racket-langserver, a Common Lisp server, and tcl-lsp for Tcl where the gateway has it (the Linux packages of veles ship it). Hover, go to definition, completion and live diagnostics work for every language the gateway has a server for; when it has none, the editor says which program to install there and keeps syntax highlighting. Check runs the matching checker on the gateway: tsc --noEmit, node --check, cargo check, clang -fsyntax-only, the Racket and Lisp readers, and for Tcl the engine's own tclsh (a completeness check, or tcl-lsp's lint where installed). Save, reload in Manage extensions, and test the extension without publishing local state.} {Editeur bi dafay ubbi fichier yu gateway bi, yaram ci instance yu remote, te dafay doxal server bu làkk bu fichier bi ci gateway bi: typescript-language-server (TypeScript ak JavaScript), rust-analyzer (crate walla module bu plugin bu Rust), clangd (C), racket-langserver, server bu Common Lisp, ak tcl-lsp ngir Tcl su gateway bi ame ko (package yu Linux yu veles dañuy ko boole). Hover, dem ci definisyon, completion ak diagnostics yu law dañuy dox ci làkk bu nekk bu gateway bi am server ngir moom; su amul, editeur bi dafay wax ban program lañu war a yeb fa, te dafay denc syntax highlighting. Check dafay doxal checker bi ñu mel ci gateway bi: tsc --noEmit, node --check, cargo check, clang -fsyntax-only, jàngkat yu Racket ak Lisp, te ngir Tcl, tclsh bu engine bi moom (xool bu mat, walla lint bu tcl-lsp fu ñu ko yeb). Saf, yebaat ci Manage extensions, te seet extension bi te publiyeul état bu local bi.}
 ::msgcat::mcset wo {The first handoff prepares secrets, the pinned image and runtime files but does not start the PDS. Back up the KEK and PLC rotation key offline, then make a newly reviewed request with backup acknowledgement to set up HTTP-01 TLS and activation. DNS records must point directly to this host; no CDN proxy or DNS changes are made by veles.} {Yóbbu bi jëkk dafay waajal kumpa yi, image bi ñu tëraale ak fichier yu runtime, waaye tàmbaleesul PDS bi. Denkal KEK bi ak key bu rotation bu PLC bi ci biti resóo, ba noppi def laaj bu bees bu ñu xool ak xaatim bu man denkal naa ko ngir tëral TLS bu HTTP-01 ak activation. Mbind yu DNS yi wara jëm ci host bii boppam; veles doxalul dara ci proxy CDN walla ci DNS.}
 ::msgcat::mcset wo {The fleet is NOT consistent: %s node(s) differ.} {Fleet bi dëppóowul: node %s dañuy wuute.}
-::msgcat::mcset wo {The fleet is consistent: %s node(s) run the same release and commit.} {Fleet bi dëppóo na: node %s dañuy dox benn release ak benn commit.}
+::msgcat::mcset wo {The fleet is consistent: %s node(s) run the same release version.} {Flotte bi dëpp na: %s node dañuy dox ci benn wersion bu génn.}
 ::msgcat::mcset wo {The form changed since the extension was generated. Generate again, or preview the plain scaffold.} {Fòm bi soppiku na dale ci ñu jur extension bi. Juraat, walla xool scaffold bu xóot bi.}
 ::msgcat::mcset wo {The gateway did not receive the purpose as written. Nothing was created.} {Gateway bi jotuwul mbëggeel bi ni ñu ko binde. Dara sosuñu ko.}
 ::msgcat::mcset wo {The gateway does not serve the extension guides (it is older than 0.2.2), and this desktop has no copy of them.} {Gateway bi joxul guide yu extension yi (magg na ci 0.2.2), te desktop bii amul kopi bu ñoom.}
@@ -1062,6 +1067,9 @@ package require msgcat
 ::msgcat::mcset wo {Topic for %s} {Jëmmu %s}
 ::msgcat::mcset wo {Touch and hold a session, or anything else that has a menu, to open the menu. A tap outside it, or Back, closes it.} {Laalal te téye benn session, walla lu nekk lu am menu, ngir ubbi menu bi. Benn laal ci biti, walla Dellu, dafay ko tëj.}
 ::msgcat::mcset wo {Touch and hold a word to select it. When you lift your finger, its menu opens, with Copy at the top.} {Laalal te téye benn baat ngir tànn ko. Boo yékkatee sa baaraam, menu bi dafay ubbiku, Kopi ci kaw.}
+::msgcat::mcset wo {Town paused} {Town tëj na}
+::msgcat::mcset wo {Town resumed} {Town ubbiku na}
+::msgcat::mcset wo {Town writes} {Town dafay bind}
 ::msgcat::mcset wo Translate Tradikteel
 ::msgcat::mcset wo {Translate selection} {Tradikteel li ñu tànn}
 ::msgcat::mcset wo Translating… {Dafay tradikte…}
@@ -1149,11 +1157,13 @@ package require msgcat
 ::msgcat::mcset wo {a keyboard} klawiye
 ::msgcat::mcset wo {a plugin} {Benn plugin}
 ::msgcat::mcset wo {a server} {Benn server}
+::msgcat::mcset wo {a surface's default route (owner)} {route bu defò bu benn surface (boroom)}
 ::msgcat::mcset wo {a trigger needs a name} {Tiriga bi soxla tur}
 ::msgcat::mcset wo {a turn finished in another session} {Turn bu benn jeex na ci session bu yeneen}
 ::msgcat::mcset wo {a turn is running — /cancel first} {Turn bi a ngi dox — /cancel jëkk}
 ::msgcat::mcset wo {a turn is running — /queue parks text, /steer redirects it} {Turn bi a ngi dox — /queue di jàpp mbind bi, /steer di ko defar}
 ::msgcat::mcset wo {abort / cancel (emacs law)} {abort / cancel (sànte emacs bi)}
+::msgcat::mcset wo absent amul
 ::msgcat::mcset wo {acl not configured (legacy mode)} {acl bi defarul (legacy mode)}
 ::msgcat::mcset wo {acl: %s → %s%s} {acl: %s → %s%s}
 ::msgcat::mcset wo {acl: grant failed: %s} {acl: grant bi defeku: %s}
@@ -1220,6 +1230,7 @@ package require msgcat
 ::msgcat::mcset wo {attached to %s} {Jokkal na ci %s}
 ::msgcat::mcset wo {attached to child session %1$s} {Jokkal na ci session bu doom %1$s}
 ::msgcat::mcset wo automatic boppam
+::msgcat::mcset wo autonomy autonomi
 ::msgcat::mcset wo {aux model} {model aux}
 ::msgcat::mcset wo {aux provider} {provider aux}
 ::msgcat::mcset wo available {am na}
@@ -1454,6 +1465,7 @@ package require msgcat
 ::msgcat::mcset wo failover_next_route {  yoon wi ci topp dina doon: %{provider} (%{model})}
 ::msgcat::mcset wo failover_no_more_routes {  amul yeneen yoon yu ñu defar}
 ::msgcat::mcset wo failover_what_next {lan laa war a def?}
+::msgcat::mcset wo fallback dàq
 ::msgcat::mcset wo {fetch from %s} {jële ci %s}
 ::msgcat::mcset wo {field: %s} {Fenn bi: %s}
 ::msgcat::mcset wo file fichier
@@ -1561,6 +1573,7 @@ package require msgcat
 ::msgcat::mcset wo {join rollback on %s failed: %s} {dellu ci ginnaaw bu bokk bi ci %s fàccu na: %s}
 ::msgcat::mcset wo {join someone's session: what you write goes there and runs with your rights} {bokk ci session u keneen: li nga bind dafay dem fa te dox ak sa sañ-sañ}
 ::msgcat::mcset wo {join: attach to %s failed; previous view kept} {bokk: jokkal ci %s fàccu na; xool bi jiitu denc nañu ko}
+::msgcat::mcset wo joined {bokk na}
 ::msgcat::mcset wo {joined %s on %s with owner rights; /leave returns to %s/%s} {bokk nañu ci %s ci %s ak sañ-sañ bu boroom; /leave dafay dellu ci %s/%s}
 ::msgcat::mcset wo {jump to the latest output and keep following} {Jàll ci output bi mujj, te toppal ko}
 ::msgcat::mcset wo {jump to transcript} {jéggal ci transcript bi}
@@ -1606,6 +1619,7 @@ package require msgcat
 ::msgcat::mcset wo {list skills} {lim xam-xam yi}
 ::msgcat::mcset wo {list tools} {lim jumtukaay yi}
 ::msgcat::mcset wo {listed here only; [notify] fleet_alerts is off} {fii rekk lañu ko lim; [notify] fleet_alerts dafa tëj}
+::msgcat::mcset wo live {bi dox}
 ::msgcat::mcset wo {live patching ARMED} {Live patching bi uñi}
 ::msgcat::mcset wo {live patching ARMED — an agent can now redefine procs in this window} {Live patching bi uñi — benn agent man na leegi a soppi procs yi ci bii fenetir}
 ::msgcat::mcset wo {live patching disarmed} {Live patching bi daañ}
@@ -1634,6 +1648,7 @@ package require msgcat
 ::msgcat::mcset wo {mechanism %1$s failed: %2$s} {Mechanism %1$s défa: %2$s}
 ::msgcat::mcset wo {mechanisms failed: %s} {mechanisms demisi: %s}
 ::msgcat::mcset wo {mechanisms unreachable: %s} {Mechanisms yi du jot: %s}
+::msgcat::mcset wo membership bokk
 ::msgcat::mcset wo {memory entries} {Dugg yi ci memory}
 ::msgcat::mcset wo {memory files} {fichieri jot}
 ::msgcat::mcset wo {memory stats} {limu xel mi}
@@ -1679,6 +1694,7 @@ package require msgcat
 ::msgcat::mcset wo {next buffer} {buffer bi ci topp}
 ::msgcat::mcset wo {next match} {Wattu bi ci topp}
 ::msgcat::mcset wo {next session} {session bi ci topp}
+::msgcat::mcset wo {next wake} {jog bi topp}
 ::msgcat::mcset wo {no IRC buffer selected} {Amul buffer IRC bu ñu tànn}
 ::msgcat::mcset wo {no MCP servers configured — Add server… writes one into config.toml} {Amul server MCP bu ñu defar — Add server… dafay bind benn ci config.toml}
 ::msgcat::mcset wo {no URLs in this buffer} {Amul URL ci bii buffer}
@@ -1720,7 +1736,9 @@ package require msgcat
 ::msgcat::mcset wo {no plugins yet — New… scaffolds one} {Amul plugin ba leegi — New… moo taxaal benn}
 ::msgcat::mcset wo {no program to open URLs} {Amul program bu uñi URL}
 ::msgcat::mcset wo {no provider is configured — add a [[custom_providers]] entry and set the [model] pair before running a turn} {amul benn joxekat bu ñu defar — yokkal benn bind ci [[custom_providers]] te taxawal ñaar ñi ci [model] balaa ngay doxal benn tour}
+::msgcat::mcset wo {no reading} {amul jàng}
 ::msgcat::mcset wo {no reading yet — press Refresh} {Amul lu ñu jàng ba leegi — dal Refresh}
+::msgcat::mcset wo {no reading — staying on the base route} {amul jàng — dañuy des ci route bu base}
 ::msgcat::mcset wo {no sample available} {Amul exemple bu nekk}
 ::msgcat::mcset wo {no search bar on this surface} {Amul bar u search ci bii surface}
 ::msgcat::mcset wo {no session matching %s} {amul session bu méngoo ak %s}
@@ -1762,9 +1780,12 @@ package require msgcat
 ::msgcat::mcset wo {not allowlisted} {Du ci allowlist bi}
 ::msgcat::mcset wo {not attached} {Du yokk}
 ::msgcat::mcset wo {not attached to a gateway} {Du yokk ci benn gateway}
+::msgcat::mcset wo {not available} {mënul a am}
+::msgcat::mcset wo {not available — %s} {mënul a am — %s}
 ::msgcat::mcset wo {not configured} {Du defar}
 ::msgcat::mcset wo {not ignoring %s} {Duñu ko wóori %s}
 ::msgcat::mcset wo {not installed} yebul
+::msgcat::mcset wo {not joined} {du bokk}
 ::msgcat::mcset wo {not reported} {Du wàññi}
 ::msgcat::mcset wo {not running} {Du dox}
 ::msgcat::mcset wo {not saved: drafting the change as an extension} {binduwul: waajal nañu coppite bi ni extension}
@@ -1833,6 +1854,7 @@ package require msgcat
 ::msgcat::mcset wo {patches reloaded} {Yeb nañu patches yi ci kaw}
 ::msgcat::mcset wo patches.tcl patches.tcl
 ::msgcat::mcset wo {path, e.g. reference/topic.md} {yoon, misaal reference/topic.md}
+::msgcat::mcset wo paused tëj
 ::msgcat::mcset wo {peek the definition} {xool definition bi}
 ::msgcat::mcset wo {pick a binding scheme (↑↓ Enter · Esc)} {Tànn benn scheme u binding (↑↓ Enter · Esc)}
 ::msgcat::mcset wo {pick a language (↑↓ Enter · Esc) · ◆ active · ★ default · ⇄ swap target} {tànnal làkk (↑↓ Enter · Esc) · ◆ buy dox · ★ defò · ⇄ làkk bu ñuy soppi}
@@ -1867,6 +1889,7 @@ package require msgcat
 ::msgcat::mcset wo {previous command was not a yank} {komand bu njëkk du woon yank}
 ::msgcat::mcset wo {previous match} {match bu njëkk}
 ::msgcat::mcset wo {previous session} {session bi jiitu}
+::msgcat::mcset wo {principal pair} {ñaar yu principal}
 ::msgcat::mcset wo {probing %s…} {dafay probe %s…}
 ::msgcat::mcset wo {proc body} {proc body}
 ::msgcat::mcset wo {profile unavailable: %s} {profile julo: %s}
@@ -1884,6 +1907,8 @@ package require msgcat
 ::msgcat::mcset wo {queue failed: %{e}} {queue bi dajaloo: %{e}}
 ::msgcat::mcset wo {queued #%{seq} — runs when this turn ends (/queue to see or cancel)} {ci queue #%{seq} — dañu koy def bu yoon wi mujj (/queue ngir gis walla bañ)}
 ::msgcat::mcset wo quit dóore
+::msgcat::mcset wo quota kuota
+::msgcat::mcset wo {re-read the platform rows} {jàngaat rëdd yi ci platform yi}
 ::msgcat::mcset wo {re-source every plugin} {dellusi ci plugin yépp}
 ::msgcat::mcset wo {re-sync the slopdrop state mirror} {Dellu sync ci miiroor bi ci state bi ci slopdrop}
 ::msgcat::mcset wo {read and set the clipboard} {jàng te teg clipboard bi}
@@ -1929,6 +1954,8 @@ package require msgcat
 ::msgcat::mcset wo {repaired desktop state — %s} {defar nañu tàngg gi desktop — %s}
 ::msgcat::mcset wo {research freely, change nothing · /plan show|tasks|status [session]} {gëstu ci sa bopp, bul soppi dara · /plan show|tasks|status [session]}
 ::msgcat::mcset wo {resend the last prompt} {yónneeat laaj bu mujj bi}
+::msgcat::mcset wo resets {dafay yeesal}
+::msgcat::mcset wo {restart the Town's turns and writes (owner)} {tàmbalaatewaat turn yi ak mbind yi ci Town (boroom bi)}
 ::msgcat::mcset wo {restore a checkpoint} {delloo checkpoint}
 ::msgcat::mcset wo {restore failed: %s} {dellusi bi dajaloo: %s}
 ::msgcat::mcset wo {restored %s window(s)} {dellusi nañu %s fenet}
@@ -1947,6 +1974,7 @@ package require msgcat
 ::msgcat::mcset wo {roles and capabilities explained} {role yi ak mën yi ñu tegale}
 ::msgcat::mcset wo {roll back one revision} {dellu ci ginnaaw benn revision}
 ::msgcat::mcset wo {rolled back to %s} {ñu dellu ci ginnaaw ba %s}
+::msgcat::mcset wo route route
 ::msgcat::mcset wo {route removed — Save globally to keep it} {yëddi nañu yoon wi — aar ko global ngir mu nekk}
 ::msgcat::mcset wo {routes NEW sessions start on; /model is this session only} {yoon yi session yu BEES yiy tàmbali; /model session bii rekk la}
 ::msgcat::mcset wo {run a command as a background shell} {doxal ndigal ni shell bu ginnaaw}
@@ -2069,6 +2097,7 @@ package require msgcat
 ::msgcat::mcset wo {steer queued: %s} {steer ci queue nañu ko: %s}
 ::msgcat::mcset wo {steer queued: '%{msg}' — will inject after the next tool call} {steer ci queue: '%{msg}' — dina ko dugal ci ginnaaw tool call bi}
 ::msgcat::mcset wo {stop requested…} {ñu laaj yéeg…}
+::msgcat::mcset wo {stop the Town's turns and writes (owner)} {tëj turn yi ak mbind yi ci Town (boroom bi)}
 ::msgcat::mcset wo {stop the running turn} {taxawal turn bi di dox}
 ::msgcat::mcset wo {stop the turn} {taxawal turn bi}
 ::msgcat::mcset wo {stop writing into the session you joined} {bayyi bind ci session bi nga bokk}
@@ -2115,6 +2144,7 @@ package require msgcat
 ::msgcat::mcset wo {the TODO list (same as /tasks)} {limu TODO (niki /tasks)}
 ::msgcat::mcset wo {the TODO list (same as /todos)} {limu TODO (niki /todos)}
 ::msgcat::mcset wo {the TUI has no '%{other}' pane — /help lists what it does have} {TUI bi amul pane '%{other}' — /help wone na lu ko am}
+::msgcat::mcset wo {the Town's surface route (owner)} {route bu surface bu Town (boroom)}
 ::msgcat::mcset wo {the agent's task list and plan} {limu liggéey ak mbind bu agent bi}
 ::msgcat::mcset wo {the agent's todo list and its plan} {todo list bu agent bi ak planam}
 ::msgcat::mcset wo {the answers changed, so that is a fresh preview — press “Write it” again to write it} {tont yi soppiñu nañu, moo tax preview bees bi — bés “Write it” tëna ngir bind ko.}
@@ -2208,6 +2238,7 @@ package require msgcat
 ::msgcat::mcset wo {unknown theme '%{name}'} {theme bu xamul '%{name}'}
 ::msgcat::mcset wo {unknown theme '%{rest}' · /themes to list} {theme bu xamul '%{rest}' · /themes ngir lim}
 ::msgcat::mcset wo {unloaded %1$s (%2$s kept)} {wàcci nañu %1$s (yor nañu %2$s)}
+::msgcat::mcset wo {unreachable — is the gateway up?} {mënuñu ko jot — ndax gateway bi dox na?}
 ::msgcat::mcset wo {unreachable: %s} {mënul a yëgg: %s}
 ::msgcat::mcset wo {upstream plan credits and windows — /usage is the local ledger} {kredi ak palanteeri waxtu yu plan bu kow — /usage mooy téereb kontaab bu fi nekk}
 ::msgcat::mcset wo {upstream plan quota} {quota yu upstream ci mbind bi}
@@ -2249,6 +2280,7 @@ package require msgcat
 ::msgcat::mcset wo {wait (seconds)} {wait (sekkond)}
 ::msgcat::mcset wo {waiting for first poll…} {ñu ngi wattu poll bu njëkk…}
 ::msgcat::mcset wo {wake session} {warugar séans}
+::msgcat::mcset wo {wakes today} {jog yu tey}
 ::msgcat::mcset wo {warn after N identical calls} {artu bés bu N_woot ak yeneen ñaari yoon}
 ::msgcat::mcset wo what lu
 ::msgcat::mcset wo {what promote would do, in the engine's words} {lu promote mën a def, ci baat yu engine bi}

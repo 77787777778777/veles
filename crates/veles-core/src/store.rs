@@ -284,11 +284,19 @@ pub enum NodeMatch {
 /// A session's stored override (R4.5) — the one durable home for the
 /// model/provider/reasoning a session was switched to, whatever
 /// surface did the switching.
+///
+/// `origin` records WHO chose it (T6, PLAN-delve-town.md §4.6): `"hand"`
+/// for an owner act (`/model`, `/reasoning`, the desktop picker),
+/// `"surface"` for a `[surfaces.<platform>]` route the engine applied.
+/// A surface route re-applies only over its own kind, never over a hand
+/// choice. `None` is a legacy row written before the column existed —
+/// treated as a hand choice, because every pre-T6 writer was one.
 #[derive(Debug, Default, Clone, PartialEq)]
 pub struct SessionOverride {
     pub provider: Option<String>,
     pub model: Option<String>,
     pub reasoning: Option<String>,
+    pub origin: Option<String>,
 }
 
 /// A claim to continue one interrupted run. `started_at` is the
@@ -1403,6 +1411,7 @@ impl Store {
                     provider TEXT,
                     model TEXT,
                     reasoning TEXT,
+                    origin TEXT,
                     updated_at TEXT DEFAULT (datetime('now'))
                 );
                 -- PER-SESSION UI LANGUAGE (2026-09-25). `/locale <id>` on
@@ -1771,6 +1780,15 @@ impl Store {
                 "session_runs",
                 "turn_id",
                 "ALTER TABLE session_runs ADD COLUMN turn_id TEXT;",
+            )?;
+            // T6 (PLAN-delve-town.md §4.6): an override records where it
+            // came from (hand vs surface). NULL on a legacy row = hand,
+            // because every pre-T6 writer was an owner act.
+            add_column_if_missing(
+                &conn,
+                "session_overrides",
+                "origin",
+                "ALTER TABLE session_overrides ADD COLUMN origin TEXT;",
             )?;
             add_column_if_missing(
                 &conn,
@@ -4212,6 +4230,27 @@ impl Store {
         })
     }
 
+    /// T5: how many times a session called a tool named `tool_name` in
+    /// the last `window_secs`. The daily owner note counts `delve_post`
+    /// (posts written) and `delve_react` (replies/reactions) this way —
+    /// from the messages ledger, the same ground truth the transcript
+    /// shows, not a separate counter that could drift.
+    pub fn tool_calls_since(
+        &self,
+        session_id: &str,
+        tool_name: &str,
+        window_secs: u64,
+    ) -> Result<u64> {
+        let n: i64 = self.conn.query_row(
+            "SELECT COUNT(*) FROM messages
+              WHERE session_id = ?1 AND tool_name = ?2
+                AND created_at > datetime('now', ?3)",
+            params![session_id, tool_name, format!("-{window_secs} seconds")],
+            |r| r.get(0),
+        )?;
+        Ok(n.max(0) as u64)
+    }
+
     /// How many claims a subject has inside `window_secs` in the ledger
     /// named by `prefix`, WITHOUT consuming one — the read side of
     /// `claim_rate`, for the `/usage` surfaces. `turns_claimed` is this
@@ -6241,6 +6280,11 @@ impl Store {
     /// from this row at birth), so a NULL column means cleared, and a
     /// `/reasoning` set after a `/model` set cannot resurrect a model
     /// the writer never had.
+    ///
+    /// Records a HAND choice: every caller of this 4-arg form is an
+    /// owner act (`/model`, `/reasoning`, the desktop picker). A full
+    /// clear (all fields None) leaves no origin. The surface-route writer
+    /// uses [`override_replace_with_origin`].
     pub fn override_replace(
         &self,
         session_id: &str,
@@ -6248,15 +6292,32 @@ impl Store {
         model: Option<&str>,
         reasoning: Option<&str>,
     ) -> Result<()> {
+        let origin =
+            (provider.is_some() || model.is_some() || reasoning.is_some()).then_some("hand");
+        self.override_replace_with_origin(session_id, provider, model, reasoning, origin)
+    }
+
+    /// [`override_replace`] with an explicit origin (T6): `"hand"` for an
+    /// owner act, `"surface"` for a `[surfaces.<platform>]` route, `None`
+    /// to clear it. Same full-replace contract.
+    pub fn override_replace_with_origin(
+        &self,
+        session_id: &str,
+        provider: Option<&str>,
+        model: Option<&str>,
+        reasoning: Option<&str>,
+        origin: Option<&str>,
+    ) -> Result<()> {
         self.conn.execute(
-            "INSERT INTO session_overrides (session_id, provider, model, reasoning, updated_at)
-             VALUES (?1, ?2, ?3, ?4, datetime('now'))
+            "INSERT INTO session_overrides (session_id, provider, model, reasoning, origin, updated_at)
+             VALUES (?1, ?2, ?3, ?4, ?5, datetime('now'))
              ON CONFLICT(session_id) DO UPDATE SET
                 provider = excluded.provider,
                 model = excluded.model,
                 reasoning = excluded.reasoning,
+                origin = excluded.origin,
                 updated_at = datetime('now')",
-            params![session_id, provider, model, reasoning],
+            params![session_id, provider, model, reasoning, origin],
         )?;
         Ok(())
     }
@@ -6298,7 +6359,7 @@ impl Store {
     /// open this session should be born with.
     pub fn override_get(&self, session_id: &str) -> Result<Option<SessionOverride>> {
         let mut stmt = self.conn.prepare(
-            "SELECT provider, model, reasoning FROM session_overrides
+            "SELECT provider, model, reasoning, origin FROM session_overrides
              WHERE session_id = ?1",
         )?;
         let mut rows = stmt.query_map(params![session_id], |r| {
@@ -6306,9 +6367,23 @@ impl Store {
                 provider: r.get(0)?,
                 model: r.get(1)?,
                 reasoning: r.get(2)?,
+                origin: r.get(3)?,
             })
         })?;
         Ok(rows.next().transpose()?)
+    }
+
+    /// The row's `updated_at` stamp, if a row exists. For tests that pin
+    /// "an unchanged route is not rewritten" (T6): two applies, one stamp.
+    pub fn override_updated_at(&self, session_id: &str) -> Result<Option<String>> {
+        Ok(self
+            .conn
+            .query_row(
+                "SELECT updated_at FROM session_overrides WHERE session_id = ?1",
+                params![session_id],
+                |r| r.get::<_, String>(0),
+            )
+            .optional()?)
     }
 
     // ── the message queue (R4.6) ─────────────────────────────────────
@@ -9549,7 +9624,8 @@ mod tests {
             SessionOverride {
                 provider: Some("p".into()),
                 model: Some("m".into()),
-                reasoning: Some("high".into())
+                reasoning: Some("high".into()),
+                origin: Some("hand".into()),
             }
         );
 
@@ -9559,6 +9635,51 @@ mod tests {
             row,
             SessionOverride::default(),
             "NULL must clear, not keep the old value"
+        );
+    }
+
+    /// T6 (PLAN-delve-town.md §4.6): an override records WHERE it came
+    /// from, so a surface route can tell "the owner chose this by hand"
+    /// (keep it) from "the surface applied this" (re-apply on resume).
+    /// The origin rides the same full-replace row; a clear clears it too.
+    #[test]
+    fn override_row_carries_its_origin_and_clears_it() {
+        let dir = tempfile::tempdir().unwrap();
+        let store = Store::open(&dir.path().join("o.db")).unwrap();
+
+        store
+            .override_replace_with_origin("s1", Some("p"), Some("m"), Some("high"), Some("surface"))
+            .unwrap();
+        let row = store.override_get("s1").unwrap().unwrap();
+        assert_eq!(row.origin.as_deref(), Some("surface"));
+        assert_eq!(row.model.as_deref(), Some("m"));
+
+        // A hand write replaces the surface origin — the owner's choice
+        // is now the fact, and the surface must not overwrite it later.
+        store
+            .override_replace_with_origin("s1", Some("p"), Some("hand-m"), None, Some("hand"))
+            .unwrap();
+        let row = store.override_get("s1").unwrap().unwrap();
+        assert_eq!(row.origin.as_deref(), Some("hand"));
+        assert_eq!(row.model.as_deref(), Some("hand-m"));
+
+        // The legacy 4-arg writer records a HAND choice (every existing
+        // caller is a /model or the desktop picker).
+        store
+            .override_replace("s2", Some("p"), Some("m"), None)
+            .unwrap();
+        assert_eq!(
+            store.override_get("s2").unwrap().unwrap().origin.as_deref(),
+            Some("hand")
+        );
+
+        // A full clear clears the origin too.
+        store
+            .override_replace_with_origin("s1", None, None, None, None)
+            .unwrap();
+        assert_eq!(
+            store.override_get("s1").unwrap().unwrap(),
+            SessionOverride::default()
         );
     }
 

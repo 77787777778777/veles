@@ -243,7 +243,9 @@ impl AltText {
         let Some(since) = self.since(&ev.author_did) else {
             return false;
         };
-        if ev.record.get("$type").and_then(Value::as_str) != Some("app.bsky.feed.post") {
+        if ev.record.get("$type").and_then(Value::as_str)
+            != Some(crate::network::Network::BLUESKY.post().as_str())
+        {
             return false;
         }
         // Only posts made after the opt-in (the event time; the record's
@@ -288,7 +290,7 @@ pub fn missing_alt(record: &Value) -> Vec<(usize, String)> {
     let Some(embed) = record.get("embed") else {
         return Vec::new();
     };
-    crate::rich::embed_images(embed)
+    crate::rich::embed_images(crate::network::Network::BLUESKY, embed)
         .iter()
         .enumerate()
         .filter(|(_, im)| {
@@ -303,14 +305,14 @@ pub fn missing_alt(record: &Value) -> Vec<(usize, String)> {
         .collect()
 }
 
-/// Whether a post's images come from an `app.bsky.embed.gallery`, alone
+/// Whether a post's images come from the network's `embed.gallery`, alone
 /// or as a quote post's media.
 fn carries_gallery(record: &Value) -> bool {
     let Some(embed) = record.get("embed") else {
         return false;
     };
-    let gallery =
-        |v: &Value| v.get("$type").and_then(Value::as_str) == Some("app.bsky.embed.gallery");
+    let gallery_type = format!("{}.embed.gallery", crate::network::Network::BLUESKY.ns);
+    let gallery = |v: &Value| v.get("$type").and_then(Value::as_str) == Some(gallery_type.as_str());
     gallery(embed) || embed.get("media").is_some_and(gallery)
 }
 
@@ -318,7 +320,7 @@ fn carries_gallery(record: &Value) -> bool {
 pub fn image_count(record: &Value) -> usize {
     record
         .get("embed")
-        .map(|e| crate::rich::embed_images(e).len())
+        .map(|e| crate::rich::embed_images(crate::network::Network::BLUESKY, e).len())
         .unwrap_or(0)
 }
 
@@ -431,7 +433,11 @@ pub async fn handle(
         return;
     };
     // Read it again: deleted, or alt added in the meantime, is the end.
-    let now = match client.get_record_appview(&repo, &collection, &rkey).await {
+    // Alt text is a Bluesky-lane feature, so it reads on Bluesky's AppView.
+    let now = match client
+        .get_record_appview(crate::network::Network::BLUESKY, &repo, &collection, &rkey)
+        .await
+    {
         Ok(v) => v,
         Err(e) => {
             tracing::info!("atproto: alt text for {uri}: the post is gone or unreadable ({e:#})");
@@ -517,16 +523,18 @@ pub async fn handle(
         })
         .unwrap_or_else(|| parent.clone());
     let mut cur = parent;
+    let net = crate::network::Network::BLUESKY;
     for (n, chunk) in crate::post::split_thread(&text).iter().enumerate() {
         let reply = crate::post::build_reply(root.clone(), cur.clone());
         let rec = crate::post::assemble_post(
+            net,
             chunk,
             std::slice::from_ref(&lang),
             serde_json::Value::Null,
             Some(reply),
             None,
         );
-        match client.create_post(rec).await {
+        match client.create_post(net, rec).await {
             Ok((u, c)) => {
                 tracing::info!("atproto: alt text for {uri} posted ({u}, part {})", n + 1);
                 cur = (u, c);
@@ -579,6 +587,7 @@ mod tests {
     fn ev(did: &str, record: Value, at_secs: u64) -> MatchedEvent {
         MatchedEvent {
             lane: crate::event::Lane::Jetstream,
+            net: crate::network::Network::BLUESKY,
             key: "at://x#c".into(),
             thread: "at://x".into(),
             author_did: did.into(),

@@ -58,6 +58,7 @@ package require msgcat
 ::msgcat::mcset ha {%1$s is set to something this box cannot edit (%2$s)} {%1$s an saita shi ga abin da wannan kwamfutar ba za ta iya gyara ba (%2$s)}
 ::msgcat::mcset ha {%1$s is unreachable: %2$s} {Ba a iya isa %1$s: %2$s}
 ::msgcat::mcset ha {%1$s is up, but its node binding is wrong: %2$s} {%1$s yana aiki, amma haɗin node ɗinsa ba daidai ba: %2$s}
+::msgcat::mcset ha {%1$s left this hour · %2$s left today · reactions: %3$s left this hour} {%1$s sun saura a wannan awa · %2$s sun saura a yau · martani: %3$s sun saura a wannan awa}
 ::msgcat::mcset ha {%1$s not compared: %2$s} {Ba a kwatanta %1$s ba: %2$s}
 ::msgcat::mcset ha {%1$s of %2$s characters} {%1$s daga cikin %2$s haruffa}
 ::msgcat::mcset ha {%1$s of %2$s sessions} {%1$s cikin zamuna %2$s}
@@ -365,6 +366,7 @@ package require msgcat
 ::msgcat::mcset ha {Delete trigger %s?} {Goge faɗakarwar %s?}
 ::msgcat::mcset ha {Delete user} {Goge mai amfani}
 ::msgcat::mcset ha {Delete workspace?} {Goge wurin aiki?}
+::msgcat::mcset ha Delvetown Delvetown
 ::msgcat::mcset ha Deop {Cire op}
 ::msgcat::mcset ha {Deployment consistency unknown: %s node(s) could not be compared.} {Ba a san daidaiton turawa ba: ba a iya kwatanta node %s ba.}
 ::msgcat::mcset ha {Deployment consistency: not checked yet (Drift… compares every node).} {Daidaiton turawa: ba a duba shi ba tukuna (Drift… yana kwatanta kowane node).}
@@ -703,6 +705,7 @@ package require msgcat
 ::msgcat::mcset ha Paste Liƙa
 ::msgcat::mcset ha {Paste the API key below: it goes into the encrypted vault on the gateway's machine, never into config.toml, and the agent can use it without ever seeing it.} {Manna API key a ƙasa: yana shiga ma'ajiyar da aka ɓoye a na'urar gateway, ba zai taɓa shiga config.toml ba, kuma wakili zai iya amfani da shi ba tare da ya taɓa ganinsa ba.}
 ::msgcat::mcset ha {Paste the code instead} {Liƙa lambar maimakon haka}
+::msgcat::mcset ha {Pause Town} {Dakatar da Town}
 ::msgcat::mcset ha {Pause scheduler} {Tsayar da mai tsarawa}
 ::msgcat::mcset ha {Peek (C-c C-p)} {Leke (C-c C-p)}
 ::msgcat::mcset ha {Peek definition} {Duba definition}
@@ -713,6 +716,7 @@ package require msgcat
 ::msgcat::mcset ha {Phones made by %s also stop apps on their own. In veles' app settings, let it start by itself and run in the background.} {Wayoyin da %s ya ƙera ma suna dakatar da manhajoji da kansu. A saitunan manhajar veles, ka bar ta ta fara da kanta kuma ta yi aiki a bango.}
 ::msgcat::mcset ha {Pin / unpin} {Maƙala / cire maƙala}
 ::msgcat::mcset ha {Pin to home screen} {Maƙala a allon gida}
+::msgcat::mcset ha Platforms Dandamali
 ::msgcat::mcset ha {Plugin author guide} {Jagorar marubucin plugin}
 ::msgcat::mcset ha {Plugin history} {Tarihin plugin}
 ::msgcat::mcset ha Plugins Plugins
@@ -811,6 +815,7 @@ package require msgcat
 ::msgcat::mcset ha {Restore selected} {Maidowa abin da aka zaɓa}
 ::msgcat::mcset ha {Restore this commit} {Maidowa wannan commit}
 ::msgcat::mcset ha {Restore this revision} {Dawo da wannan bita}
+::msgcat::mcset ha {Resume Town} {Ci gaba da Town}
 ::msgcat::mcset ha {Resume scheduler} {Kunna sake mai tsarawa}
 ::msgcat::mcset ha {Resume unfinished operation} {Ci gaba da aikin da ba a gama ba}
 ::msgcat::mcset ha Revert {Juya baya}
@@ -1002,7 +1007,7 @@ package require msgcat
 ::msgcat::mcset ha {The editor opens gateway files, including remote instances, and runs the language server for the file's language on the gateway: typescript-language-server (TypeScript and JavaScript), rust-analyzer (a Rust plugin crate or module), clangd (C), racket-langserver, a Common Lisp server, and tcl-lsp for Tcl where the gateway has it (the Linux packages of veles ship it). Hover, go to definition, completion and live diagnostics work for every language the gateway has a server for; when it has none, the editor says which program to install there and keeps syntax highlighting. Check runs the matching checker on the gateway: tsc --noEmit, node --check, cargo check, clang -fsyntax-only, the Racket and Lisp readers, and for Tcl the engine's own tclsh (a completeness check, or tcl-lsp's lint where installed). Save, reload in Manage extensions, and test the extension without publishing local state.} {Editan yana buɗe fayilolin gateway, har da instances na nesa, kuma yana gudanar da sabar harshe na harshen fayil ɗin a kan gateway: typescript-language-server (TypeScript da JavaScript), rust-analyzer (crate ko module na plugin na Rust), clangd (C), racket-langserver, sabar Common Lisp, da tcl-lsp don Tcl inda gateway ke da shi (fakitin Linux na veles suna aikawa da shi). Hover, je ga definition, cikawa da bincike na raye suna aiki ga kowane harshen da gateway ke da sabar gare shi; idan ba shi da ɗaya, editan yana faɗin wane shiri a ɗora a can kuma yana riƙe da hasken rubutu. Check yana gudanar da mai duba da ya dace a kan gateway: tsc --noEmit, node --check, cargo check, clang -fsyntax-only, masu karanta Racket da Lisp, kuma ga Tcl tclsh na injin ɗin kansa (duban cikawa, ko lint na tcl-lsp inda aka ɗora). Ajiye, sake ɗora a Manage extensions, ka gwada extension ɗin ba tare da wallafa halin gida ba.}
 ::msgcat::mcset ha {The first handoff prepares secrets, the pinned image and runtime files but does not start the PDS. Back up the KEK and PLC rotation key offline, then make a newly reviewed request with backup acknowledgement to set up HTTP-01 TLS and activation. DNS records must point directly to this host; no CDN proxy or DNS changes are made by veles.} {Handoff na farko yana shirya secrets, image da aka gafarta da fayilolin runtime, amma bai fara PDS ba. Adana KEK da maɓallin juyawa na PLC a offline, sannan yi sabon bukatar da aka sake duba tare da amincewa cewa na adana don saita HTTP-01 TLS da kunna shi. Rikodin DNS dole su nuna kai tsaye wannan host; babu proxy na CDN ko canje-canjen DNS da veles ke yi.}
 ::msgcat::mcset ha {The fleet is NOT consistent: %s node(s) differ.} {Fleet ɗin BA su daidaita ba: node %s sun bambanta.}
-::msgcat::mcset ha {The fleet is consistent: %s node(s) run the same release and commit.} {Fleet ɗin sun daidaita: node %s suna gudanar da fitowa da commit ɗaya.}
+::msgcat::mcset ha {The fleet is consistent: %s node(s) run the same release version.} {Rundunar ta daidaita: node %s suna gudana da sigar fitarwa ɗaya.}
 ::msgcat::mcset ha {The form changed since the extension was generated. Generate again, or preview the plain scaffold.} {Fom ɗin ya canza tun da aka ƙirƙira extension ɗin. Sake ƙirƙira, ko duba tsarin farko.}
 ::msgcat::mcset ha {The gateway did not receive the purpose as written. Nothing was created.} {Gateway ɗin bai karɓi manufar yadda aka rubuta ta ba. Ba a ƙirƙira komai ba.}
 ::msgcat::mcset ha {The gateway does not serve the extension guides (it is older than 0.2.2), and this desktop has no copy of them.} {Gateway ɗin ba ya ba da jagororin extension (ya girmi 0.2.2), kuma wannan desktop ba shi da kwafi ɗinsu.}
@@ -1062,6 +1067,9 @@ package require msgcat
 ::msgcat::mcset ha {Topic for %s} {Taken %s}
 ::msgcat::mcset ha {Touch and hold a session, or anything else that has a menu, to open the menu. A tap outside it, or Back, closes it.} {Taɓa ka riƙe zama, ko duk wani abu da ke da menu, don buɗe menu. Taɓawa a waje da shi, ko Baya, yana rufe shi.}
 ::msgcat::mcset ha {Touch and hold a word to select it. When you lift your finger, its menu opens, with Copy at the top.} {Taɓa ka riƙe kalma don zaɓar ta. Idan ka ɗaga yatsanka, menu ɗinta yana buɗewa, tare da Kwafi a sama.}
+::msgcat::mcset ha {Town paused} {An dakatar da Town}
+::msgcat::mcset ha {Town resumed} {An ci gaba da Town}
+::msgcat::mcset ha {Town writes} {Rubuce-rubucen Town}
 ::msgcat::mcset ha Translate Fassara
 ::msgcat::mcset ha {Translate selection} {Fassara zaɓin}
 ::msgcat::mcset ha Translating… {Ana fassara…}
@@ -1149,11 +1157,13 @@ package require msgcat
 ::msgcat::mcset ha {a keyboard} madannai
 ::msgcat::mcset ha {a plugin} {wani plugin}
 ::msgcat::mcset ha {a server} {wata sabar}
+::msgcat::mcset ha {a surface's default route (owner)} {hanyar asali ta fuska (mai shi)}
 ::msgcat::mcset ha {a trigger needs a name} {kunnawa tana buƙatar suna}
 ::msgcat::mcset ha {a turn finished in another session} {wani juyo ya ƙare a wata zama}
 ::msgcat::mcset ha {a turn is running — /cancel first} {wani juyo yana gudana — /cancel farko}
 ::msgcat::mcset ha {a turn is running — /queue parks text, /steer redirects it} {wani juyo yana gudana — /queue yana ajiye rubutu, /steer yana juyar da shi}
 ::msgcat::mcset ha {abort / cancel (emacs law)} {soke / dakatar (dokar emacs)}
+::msgcat::mcset ha absent {babu shi}
 ::msgcat::mcset ha {acl not configured (legacy mode)} {ba a saita acl ba (yanayin legacy)}
 ::msgcat::mcset ha {acl: %s → %s%s} {acl: %s → %s%s}
 ::msgcat::mcset ha {acl: grant failed: %s} {acl: ba da izini ya kasa: %s}
@@ -1220,6 +1230,7 @@ package require msgcat
 ::msgcat::mcset ha {attached to %s} {an haɗa zuwa %s}
 ::msgcat::mcset ha {attached to child session %1$s} {an haɗa zuwa zaman yaro %1$s}
 ::msgcat::mcset ha automatic {kai tsaye}
+::msgcat::mcset ha autonomy {yancin kai}
 ::msgcat::mcset ha {aux model} {ajanda model (aux model)}
 ::msgcat::mcset ha {aux provider} {ajanda provider (aux provider)}
 ::msgcat::mcset ha available akwai
@@ -1454,6 +1465,7 @@ package require msgcat
 ::msgcat::mcset ha failover_next_route {  hanya ta gaba za ta kasance: %{provider} (%{model})}
 ::msgcat::mcset ha failover_no_more_routes {  babu wasu hanyoyin da aka saita}
 ::msgcat::mcset ha failover_what_next {me zan yi?}
+::msgcat::mcset ha fallback madadi
 ::msgcat::mcset ha {fetch from %s} {ɗauko daga %s}
 ::msgcat::mcset ha {field: %s} {fanni: %s}
 ::msgcat::mcset ha file fayil
@@ -1561,6 +1573,7 @@ package require msgcat
 ::msgcat::mcset ha {join rollback on %s failed: %s} {soke shiga a kan %s ya gaza: %s}
 ::msgcat::mcset ha {join someone's session: what you write goes there and runs with your rights} {shiga zaman wani: abin da ka rubuta yana zuwa can kuma yana gudana da haƙƙoƙinka}
 ::msgcat::mcset ha {join: attach to %s failed; previous view kept} {shiga: haɗawa da %s ta gaza; tsohon dubara ya ci gaba}
+::msgcat::mcset ha joined {an shiga}
 ::msgcat::mcset ha {joined %s on %s with owner rights; /leave returns to %s/%s} {an shiga %s a kan %s tare da damar mai shi; /leave yana komawa zuwa %s/%s}
 ::msgcat::mcset ha {jump to the latest output and keep following} {tsalle zuwa sabuwar fitarwa kuma ci gaba da bi}
 ::msgcat::mcset ha {jump to transcript} {jump zuwa rubutun (transcript)}
@@ -1606,6 +1619,7 @@ package require msgcat
 ::msgcat::mcset ha {list skills} {jera ƙwarewa}
 ::msgcat::mcset ha {list tools} {jera kayan aiki}
 ::msgcat::mcset ha {listed here only; [notify] fleet_alerts is off} {an lissafa a nan kaɗai; [notify] fleet_alerts a kashe}
+::msgcat::mcset ha live raye
 ::msgcat::mcset ha {live patching ARMED} {live patching A SHIRYE}
 ::msgcat::mcset ha {live patching ARMED — an agent can now redefine procs in this window} {live patching A SHIRYE — agent yanzu zai iya sake ayyana procs a wannan taga}
 ::msgcat::mcset ha {live patching disarmed} {live patching BA A SHIRYE}
@@ -1634,6 +1648,7 @@ package require msgcat
 ::msgcat::mcset ha {mechanism %1$s failed: %2$s} {tsari %1$s ya gaza: %2$s}
 ::msgcat::mcset ha {mechanisms failed: %s} {mechanisms ya gaza: %s}
 ::msgcat::mcset ha {mechanisms unreachable: %s} {ba a isa ga tsare-tsare: %s}
+::msgcat::mcset ha membership membanci
 ::msgcat::mcset ha {memory entries} {abubuwan memory}
 ::msgcat::mcset ha {memory files} {fayilolin ƙwaƙwalwa}
 ::msgcat::mcset ha {memory stats} {ƙididdigar ƙwaƙwalwa}
@@ -1679,6 +1694,7 @@ package require msgcat
 ::msgcat::mcset ha {next buffer} {buffer na gaba}
 ::msgcat::mcset ha {next match} {abin dacewa na gaba}
 ::msgcat::mcset ha {next session} {zama (session) ta gaba}
+::msgcat::mcset ha {next wake} {farkawa ta gaba}
 ::msgcat::mcset ha {no IRC buffer selected} {babu buffer na IRC da aka zaɓa}
 ::msgcat::mcset ha {no MCP servers configured — Add server… writes one into config.toml} {babu servers na MCP da aka saita — Add server… yana rubuta ɗaya cikin config.toml}
 ::msgcat::mcset ha {no URLs in this buffer} {babu URLs a wannan buffer}
@@ -1720,7 +1736,9 @@ package require msgcat
 ::msgcat::mcset ha {no plugins yet — New… scaffolds one} {babu plugins tukuna — New… zai kafa ɗaya}
 ::msgcat::mcset ha {no program to open URLs} {babu shirin da zai buɗe URLs}
 ::msgcat::mcset ha {no provider is configured — add a [[custom_providers]] entry and set the [model] pair before running a turn} {ba a saita wani mai bayarwa ba — ƙara shigarwar [[custom_providers]] ka saita haɗin [model] kafin gudanar da juyi}
+::msgcat::mcset ha {no reading} {babu karatu}
 ::msgcat::mcset ha {no reading yet — press Refresh} {babu karantawa tukuna — danna Refresh}
+::msgcat::mcset ha {no reading — staying on the base route} {Babu karatu — ana zama a kan hanyar asali}
 ::msgcat::mcset ha {no sample available} {babu samfurin da ake da shi}
 ::msgcat::mcset ha {no search bar on this surface} {babu sandar bincike a wannan surface}
 ::msgcat::mcset ha {no session matching %s} {babu zaman da ya dace da %s}
@@ -1762,9 +1780,12 @@ package require msgcat
 ::msgcat::mcset ha {not allowlisted} {ba a jerin izini ba}
 ::msgcat::mcset ha {not attached} {ba a haɗa ba}
 ::msgcat::mcset ha {not attached to a gateway} {ba a haɗa shi da gateway ba}
+::msgcat::mcset ha {not available} {ba a samu ba}
+::msgcat::mcset ha {not available — %s} {ba a samu ba — %s}
 ::msgcat::mcset ha {not configured} {ba a saita shi ba}
 ::msgcat::mcset ha {not ignoring %s} {ba a yin watsi da %s}
 ::msgcat::mcset ha {not installed} {ba a shigar ba}
+::msgcat::mcset ha {not joined} {ba a shiga ba}
 ::msgcat::mcset ha {not reported} {ba a ruwaito ba}
 ::msgcat::mcset ha {not running} {ba ya gudana}
 ::msgcat::mcset ha {not saved: drafting the change as an extension} {ba a ajiye ba: ana rubuta canjin a matsayin extension}
@@ -1833,6 +1854,7 @@ package require msgcat
 ::msgcat::mcset ha {patches reloaded} {an sake loda patches}
 ::msgcat::mcset ha patches.tcl patches.tcl
 ::msgcat::mcset ha {path, e.g. reference/topic.md} {hanya, misali reference/topic.md}
+::msgcat::mcset ha paused {a tsaye}
 ::msgcat::mcset ha {peek the definition} {kalla ma'anar (definition)}
 ::msgcat::mcset ha {pick a binding scheme (↑↓ Enter · Esc)} {zaɓi tsarin binding (↑↓ Enter · Esc)}
 ::msgcat::mcset ha {pick a language (↑↓ Enter · Esc) · ◆ active · ★ default · ⇄ swap target} {zaɓi harshe (↑↓ Enter · Esc) · ◆ mai aiki · ★ na asali · ⇄ harshen musanya}
@@ -1867,6 +1889,7 @@ package require msgcat
 ::msgcat::mcset ha {previous command was not a yank} {umarnin da ya gabata ba yank ba ne}
 ::msgcat::mcset ha {previous match} {madaidaicin da ya gabata}
 ::msgcat::mcset ha {previous session} {zama (session) da ta gabata}
+::msgcat::mcset ha {principal pair} {biyun principal}
 ::msgcat::mcset ha {probing %s…} {ana gwada %s…}
 ::msgcat::mcset ha {proc body} {jikin proc}
 ::msgcat::mcset ha {profile unavailable: %s} {profile ba a samu ba: %s}
@@ -1884,6 +1907,8 @@ package require msgcat
 ::msgcat::mcset ha {queue failed: %{e}} {saka a jerin ya gaza: %{e}}
 ::msgcat::mcset ha {queued #%{seq} — runs when this turn ends (/queue to see or cancel)} {an saka #%{seq} a jerin — zai gudana idan wannan juyin ya ƙare (/queue don gani ko soke)}
 ::msgcat::mcset ha quit fita
+::msgcat::mcset ha quota kaso
+::msgcat::mcset ha {re-read the platform rows} {sake karanta layukan dandamali}
 ::msgcat::mcset ha {re-source every plugin} {sake loda kowane plugin}
 ::msgcat::mcset ha {re-sync the slopdrop state mirror} {sake daidaita madubin yanayin slopdrop}
 ::msgcat::mcset ha {read and set the clipboard} {karanta da saita allon kwafi}
@@ -1929,6 +1954,8 @@ package require msgcat
 ::msgcat::mcset ha {repaired desktop state — %s} {an gyara yanayin desktop — %s}
 ::msgcat::mcset ha {research freely, change nothing · /plan show|tasks|status [session]} {bincika cikin 'yanci, kada a canza komai · /plan show|tasks|status [session]}
 ::msgcat::mcset ha {resend the last prompt} {sake aika umarnin ƙarshe}
+::msgcat::mcset ha resets {yana sake farawa}
+::msgcat::mcset ha {restart the Town's turns and writes (owner)} {sake fara zama da rubuce-rubucen Town (mai shi)}
 ::msgcat::mcset ha {restore a checkpoint} {maido da wurin bincike}
 ::msgcat::mcset ha {restore failed: %s} {mayarwa ta gaza: %s}
 ::msgcat::mcset ha {restored %s window(s)} {an mayar da tagogi %s}
@@ -1947,6 +1974,7 @@ package require msgcat
 ::msgcat::mcset ha {roles and capabilities explained} {an bayyana rawodi da iyawa}
 ::msgcat::mcset ha {roll back one revision} {koma baya bita ɗaya}
 ::msgcat::mcset ha {rolled back to %s} {an koma baya zuwa %s}
+::msgcat::mcset ha route hanya
 ::msgcat::mcset ha {route removed — Save globally to keep it} {an cire hanya — Ajiye gabaɗaya don kiyaye ta}
 ::msgcat::mcset ha {routes NEW sessions start on; /model is this session only} {hanyoyin da SABBIN zamanni ke farawa da su; /model na wannan zama ne kawai}
 ::msgcat::mcset ha {run a command as a background shell} {gudanar da umarni a matsayin shell na bango}
@@ -2069,6 +2097,7 @@ package require msgcat
 ::msgcat::mcset ha {steer queued: %s} {steer a jerin: %s}
 ::msgcat::mcset ha {steer queued: '%{msg}' — will inject after the next tool call} {steer a jerin: '%{msg}' — za a shigar da shi bayan kiran kayan aiki na gaba}
 ::msgcat::mcset ha {stop requested…} {an nemi dakatarwa…}
+::msgcat::mcset ha {stop the Town's turns and writes (owner)} {tsayar da zama da rubuce-rubucen Town (mai shi)}
 ::msgcat::mcset ha {stop the running turn} {dakatar da juyin da ke gudana}
 ::msgcat::mcset ha {stop the turn} {tsayar da zagayen}
 ::msgcat::mcset ha {stop writing into the session you joined} {daina rubutu a zaman da ka shiga}
@@ -2115,6 +2144,7 @@ package require msgcat
 ::msgcat::mcset ha {the TODO list (same as /tasks)} {jerin TODO (iri ɗaya da /tasks)}
 ::msgcat::mcset ha {the TODO list (same as /todos)} {jerin TODO (iri ɗaya da /todos)}
 ::msgcat::mcset ha {the TUI has no '%{other}' pane — /help lists what it does have} {TUI ba shi da fanni na '%{other}' — /help ya jera abin da yake da shi}
+::msgcat::mcset ha {the Town's surface route (owner)} {hanyar fuskar Town (mai shi)}
 ::msgcat::mcset ha {the agent's task list and plan} {jerin ayyukan agent da shirinsa}
 ::msgcat::mcset ha {the agent's todo list and its plan} {jerin ayyukan wakili da shirinsa}
 ::msgcat::mcset ha {the answers changed, so that is a fresh preview — press “Write it” again to write it} {amsoshin sun canza, don haka wannan sabon dubawa ne — danna “Rubuta shi” kuma don rubuta shi}
@@ -2208,6 +2238,7 @@ package require msgcat
 ::msgcat::mcset ha {unknown theme '%{name}'} {ba a san jigon '%{name}' ba}
 ::msgcat::mcset ha {unknown theme '%{rest}' · /themes to list} {ba a san jigon '%{rest}' ba · /themes don jera}
 ::msgcat::mcset ha {unloaded %1$s (%2$s kept)} {an sauke %1$s (an kiyaye %2$s)}
+::msgcat::mcset ha {unreachable — is the gateway up?} {ba a isa ba — shin gateway yana aiki?}
 ::msgcat::mcset ha {unreachable: %s} {ba a iya kaiwa: %s}
 ::msgcat::mcset ha {upstream plan credits and windows — /usage is the local ledger} {kiredit da tagogin lokaci na shirin sama — /usage shi ne littafin lissafi na gida}
 ::msgcat::mcset ha {upstream plan quota} {kason shirin na sama}
@@ -2249,6 +2280,7 @@ package require msgcat
 ::msgcat::mcset ha {wait (seconds)} {jira (daƙiƙa)}
 ::msgcat::mcset ha {waiting for first poll…} {ana jiran duba na farko…}
 ::msgcat::mcset ha {wake session} {zaman aiki mai taushe}
+::msgcat::mcset ha {wakes today} {farkawa yau}
 ::msgcat::mcset ha {warn after N identical calls} {gargadi bayan kira iri ɗaya N}
 ::msgcat::mcset ha what menene
 ::msgcat::mcset ha {what promote would do, in the engine's words} {abin da promote zai yi, a cikin kalmomin injin}

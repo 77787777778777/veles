@@ -3639,6 +3639,35 @@ pub mod tests {
     pub async fn sse_server_seq_capture(
         bodies: Vec<String>,
     ) -> (String, Arc<std::sync::Mutex<Vec<String>>>) {
+        sse_server_seq_inner(bodies, std::time::Duration::ZERO).await
+    }
+
+    /// A delay-taking twin of [`sse_server_seq`]: each canned body is
+    /// written `delay` AFTER the whole request has been read, then the
+    /// socket is half-closed and drained. `pub(crate)` so the delve
+    /// wall-cap test (delve_self.rs) drives a real agent turn whose first
+    /// provider response lands past the cap, on the SAME read-whole /
+    /// half-close / drain discipline as the shared fixture — a naive
+    /// single-read server drops the socket with ~36 KB of agent request
+    /// still unread, the kernel sends RST instead of FIN, and Windows
+    /// discards the reply (the T9 Windows blocker). One implementation,
+    /// not a copy.
+    pub(crate) async fn sse_server_seq_delayed(
+        bodies: Vec<String>,
+        delay: std::time::Duration,
+    ) -> String {
+        sse_server_seq_inner(bodies, delay).await.0
+    }
+
+    /// The one server both [`sse_server_seq_capture`] and
+    /// [`sse_server_seq_delayed`] call: read the WHOLE request
+    /// (Content-Length), wait `delay`, write the body, flush, half-close
+    /// and drain before dropping. `delay` is ZERO for the ordinary
+    /// sequence fixture.
+    async fn sse_server_seq_inner(
+        bodies: Vec<String>,
+        delay: std::time::Duration,
+    ) -> (String, Arc<std::sync::Mutex<Vec<String>>>) {
         use tokio::io::{AsyncReadExt, AsyncWriteExt};
         let captured: Arc<std::sync::Mutex<Vec<String>>> =
             Arc::new(std::sync::Mutex::new(Vec::new()));
@@ -3681,6 +3710,11 @@ pub mod tests {
                 }
                 if let Ok(mut cap) = cap.lock() {
                     cap.push(String::from_utf8_lossy(&raw).to_string());
+                }
+                // The reply goes out after the WHOLE request is read, then
+                // the delay (the wall-cap test's first round lands past it).
+                if !delay.is_zero() {
+                    tokio::time::sleep(delay).await;
                 }
                 let head = format!(
                     "HTTP/1.1 200 OK\r\n\
@@ -4762,6 +4796,8 @@ mod driver_tests {
             models: Default::default(),
             context_length: None,
             reasoning_effort: None,
+            reasoning_levels: vec![],
+            reasoning_map: Default::default(),
             discover: None,
             extra_body: None,
             cache_mode: None,

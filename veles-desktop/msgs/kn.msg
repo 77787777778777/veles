@@ -58,6 +58,7 @@ package require msgcat
 ::msgcat::mcset kn {%1$s is set to something this box cannot edit (%2$s)} {%1$s ಈ ಯಂತ್ರ ಇಡಿಟ್ ಮಾಡಲಾಗದ ಮೌಲ್ಯಕ್ಕೆ ಹೊಂದಿಸಲಾಗಿದೆ (%2$s)}
 ::msgcat::mcset kn {%1$s is unreachable: %2$s} {%1$s ತಲುಪಲಾಗದು: %2$s}
 ::msgcat::mcset kn {%1$s is up, but its node binding is wrong: %2$s} {%1$s ಆನ್ ಆಗಿದೆ, ಆದರೆ ಅದರ ನೋಡ್ ಬೈಂಡಿಂಗ್ ತಪ್ಪಾಗಿದೆ: %2$s}
+::msgcat::mcset kn {%1$s left this hour · %2$s left today · reactions: %3$s left this hour} {ಈ ಗಂಟೆಯಲ್ಲಿ %1$s ಉಳಿದಿದೆ · ಇಂದು %2$s ಉಳಿದಿದೆ · ಪ್ರತಿಕ್ರಿಯೆಗಳು: ಈ ಗಂಟೆಯಲ್ಲಿ %3$s ಉಳಿದಿದೆ}
 ::msgcat::mcset kn {%1$s not compared: %2$s} {%1$s ಹೋಲಿಸಲಾಗಿಲ್ಲ: %2$s}
 ::msgcat::mcset kn {%1$s of %2$s characters} {%1$s / %2$s ಅಕ್ಷರಗಳು}
 ::msgcat::mcset kn {%1$s of %2$s sessions} {%2$s ರಲ್ಲಿ %1$s ಸೆಷನ್‌ಗಳು}
@@ -365,6 +366,7 @@ package require msgcat
 ::msgcat::mcset kn {Delete trigger %s?} {%s ಟ್ರಿಗ್ಗರ್ ಅನ್ನು ಅಳಿಸುವುದೇ?}
 ::msgcat::mcset kn {Delete user} {ಬಳಕೆದಾರರನ್ನು ಅಳಿಸಿ}
 ::msgcat::mcset kn {Delete workspace?} {ವರ್ಕ್ಸ್ಪೇಸ್ ಅಳಿಸುವುದೇ?}
+::msgcat::mcset kn Delvetown Delvetown
 ::msgcat::mcset kn Deop {ಆಪ್ ತೆಗೆಯಿರಿ}
 ::msgcat::mcset kn {Deployment consistency unknown: %s node(s) could not be compared.} {ಡಿಪ್ಲಾಯ್ ಸ್ಥಿರತೆ ತಿಳಿದಿಲ್ಲ: %s ನೋಡ್(ಗಳನ್ನು) ಹೋಲಿಸಲಾಗಲಿಲ್ಲ.}
 ::msgcat::mcset kn {Deployment consistency: not checked yet (Drift… compares every node).} {ಡಿಪ್ಲಾಯ್ ಸ್ಥಿರತೆ: ಇನ್ನೂ ಪರಿಶೀಲಿಸಿಲ್ಲ (Drift… ಎಲ್ಲಾ ನೋಡ್‌ಗಳನ್ನು ಹೋಲಿಸುತ್ತದೆ).}
@@ -703,6 +705,7 @@ package require msgcat
 ::msgcat::mcset kn Paste ಅಂಟಿಸಿ
 ::msgcat::mcset kn {Paste the API key below: it goes into the encrypted vault on the gateway's machine, never into config.toml, and the agent can use it without ever seeing it.} {API key ಅನ್ನು ಕೆಳಗೆ ಅಂಟಿಸಿ: ಅದು ಗೇಟ್‌ವೇಯ ಯಂತ್ರದ ಎನ್‌ಕ್ರಿಪ್ಟ್ ಮಾಡಿದ ಲಾಕರ್‌ಗೆ ಹೋಗುತ್ತದೆ, ಎಂದಿಗೂ config.toml ಗೆ ಅಲ್ಲ, ಮತ್ತು ಏಜೆಂಟ್ ಅದನ್ನು ಎಂದಿಗೂ ನೋಡದೆ ಬಳಸಬಹುದು.}
 ::msgcat::mcset kn {Paste the code instead} {ಬದಲಿಗೆ ಕೋಡ್ ಅಂಟಿಸಿ}
+::msgcat::mcset kn {Pause Town} {Town ವಿರಾಮಗೊಳಿಸಿ}
 ::msgcat::mcset kn {Pause scheduler} {ಶೆಡ್ಯೂಲರ್ ವಿರಾಮ}
 ::msgcat::mcset kn {Peek (C-c C-p)} {ಪೀಕ್ (C-c C-p)}
 ::msgcat::mcset kn {Peek definition} {ವ್ಯಾಖ್ಯಾನವನ್ನು ನೋಡಿ}
@@ -713,6 +716,7 @@ package require msgcat
 ::msgcat::mcset kn {Phones made by %s also stop apps on their own. In veles' app settings, let it start by itself and run in the background.} {%s ತಯಾರಿಸಿದ ಫೋನ್‌ಗಳು ತಾವಾಗಿಯೇ ಆ್ಯಪ್‌ಗಳನ್ನು ನಿಲ್ಲಿಸುತ್ತವೆ. veles ನ ಆ್ಯಪ್ ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ ಅದು ತಾನಾಗಿ ಪ್ರಾರಂಭವಾಗಲು ಮತ್ತು ಹಿನ್ನೆಲೆಯಲ್ಲಿ ಚಾಲನೆಯಾಗಲು ಅನುಮತಿಸಿ.}
 ::msgcat::mcset kn {Pin / unpin} {ಪಿನ್ / ಅನ್‌ಪಿನ್}
 ::msgcat::mcset kn {Pin to home screen} {ಮುಖಪುಟ ಪರದೆಗೆ ಪಿನ್ ಮಾಡಿ}
+::msgcat::mcset kn Platforms ವೇದಿಕೆಗಳು
 ::msgcat::mcset kn {Plugin author guide} {ಪ್ಲಗಿನ್ ಲೇಖಕರ ಮಾರ್ಗದರ್ಶಿ}
 ::msgcat::mcset kn {Plugin history} {ಪ್ಲಗಿನ್ ಇತಿಹಾಸ}
 ::msgcat::mcset kn Plugins ಪ್ಲಗಿನ್ಗಳು
@@ -811,6 +815,7 @@ package require msgcat
 ::msgcat::mcset kn {Restore selected} {ಆಯ್ಕೆಮಾಡಿದ್ದನ್ನು ಮರುಸ್ಥಾಪಿಸಿ}
 ::msgcat::mcset kn {Restore this commit} {ಈ ಕಮಿಟ್ ಮರುಸ್ಥಾಪಿಸಿ}
 ::msgcat::mcset kn {Restore this revision} {ಈ ಪರಿಷ್ಕರಣೆಯನ್ನು ಮರುಸ್ಥಾಪಿಸಿ}
+::msgcat::mcset kn {Resume Town} {Town ಮುಂದುವರಿಸಿ}
 ::msgcat::mcset kn {Resume scheduler} {ಶೆಡ್ಯೂಲರ್ ಮುಂದುವರಿಸಿ}
 ::msgcat::mcset kn {Resume unfinished operation} {ಅಪೂರ್ಣ ಕಾರ್ಯಾಚರಣೆಯನ್ನು ಮುಂದುವರಿಸಿ}
 ::msgcat::mcset kn Revert ಹಿಂದಿರುಗಿಸಿ
@@ -1002,7 +1007,7 @@ package require msgcat
 ::msgcat::mcset kn {The editor opens gateway files, including remote instances, and runs the language server for the file's language on the gateway: typescript-language-server (TypeScript and JavaScript), rust-analyzer (a Rust plugin crate or module), clangd (C), racket-langserver, a Common Lisp server, and tcl-lsp for Tcl where the gateway has it (the Linux packages of veles ship it). Hover, go to definition, completion and live diagnostics work for every language the gateway has a server for; when it has none, the editor says which program to install there and keeps syntax highlighting. Check runs the matching checker on the gateway: tsc --noEmit, node --check, cargo check, clang -fsyntax-only, the Racket and Lisp readers, and for Tcl the engine's own tclsh (a completeness check, or tcl-lsp's lint where installed). Save, reload in Manage extensions, and test the extension without publishing local state.} {ಎಡಿಟರ್ ಗೇಟ್‌ವೇ ಫೈಲ್‌ಗಳನ್ನು ತೆರೆಯುತ್ತದೆ, ರಿಮೋಟ್ ಇನ್‌ಸ್ಟೆನ್ಸ್‌ಗಳನ್ನೂ ಸೇರಿಸಿ, ಮತ್ತು ಫೈಲ್‌ನ ಭಾಷೆಗಾಗಿ ಗೇಟ್‌ವೇಯಲ್ಲಿ ಭಾಷಾ ಸರ್ವರ್ ಓಡಿಸುತ್ತದೆ: typescript-language-server (TypeScript ಮತ್ತು JavaScript), rust-analyzer (Rust ಪ್ಲಗಿನ್ ಕ್ರೇಟ್ ಅಥವಾ ಮಾಡ್ಯೂಲ್), clangd (C), racket-langserver, ಒಂದು Common Lisp ಸರ್ವರ್, ಮತ್ತು Tcl ಗೆ ಗೇಟ್‌ವೇಯಲ್ಲಿ ಅದು ಇದ್ದಲ್ಲಿ tcl-lsp (veles ನ Linux ಪ್ಯಾಕೇಜ್‌ಗಳು ಅದನ್ನು ಒಳಗೊಂಡಿವೆ). ಗೇಟ್‌ವೇ ಯಾವ ಭಾಷೆಗೆ ಸರ್ವರ್ ಹೊಂದಿದೆಯೋ ಆ ಪ್ರತಿ ಭಾಷೆಗೂ ಹೋವರ್, ವ್ಯಾಖ್ಯಾನಕ್ಕೆ ಹೋಗುವಿಕೆ, ಪೂರ್ಣಗೊಳಿಸುವಿಕೆ ಮತ್ತು ಲೈವ್ ಡಯಾಗ್ನಾಸ್ಟಿಕ್ಸ್ ಕೆಲಸ ಮಾಡುತ್ತವೆ; ಸರ್ವರ್ ಇಲ್ಲದಿದ್ದರೆ, ಅಲ್ಲಿ ಯಾವ ಪ್ರೋಗ್ರಾಂ ಸ್ಥಾಪಿಸಬೇಕೆಂದು ಎಡಿಟರ್ ಹೇಳುತ್ತದೆ ಮತ್ತು ವಾಕ್ಯರಚನೆ ಹೈಲೈಟಿಂಗ್ ಉಳಿಸಿಕೊಳ್ಳುತ್ತದೆ. Check ಗೇಟ್‌ವೇಯಲ್ಲಿ ಹೊಂದುವ ಚೆಕರ್ ಓಡಿಸುತ್ತದೆ: tsc --noEmit, node --check, cargo check, clang -fsyntax-only, Racket ಮತ್ತು Lisp ಓದುಗರು, ಮತ್ತು Tcl ಗೆ ಎಂಜಿನ್‌ನದೇ tclsh (ಪೂರ್ಣತೆ ಪರಿಶೀಲನೆ, ಅಥವಾ ಸ್ಥಾಪಿತವಾಗಿದ್ದಲ್ಲಿ tcl-lsp ನ lint). ಉಳಿಸಿ, Manage extensions ನಲ್ಲಿ ಮರುಲೋಡ್ ಮಾಡಿ, ಮತ್ತು ಸ್ಥಳೀಯ ಸ್ಥಿತಿಯನ್ನು ಪ್ರಕಟಿಸದೆ ಎಕ್ಸ್ಟೆನ್ಷನ್ ಪರೀಕ್ಷಿಸಿ.}
 ::msgcat::mcset kn {The first handoff prepares secrets, the pinned image and runtime files but does not start the PDS. Back up the KEK and PLC rotation key offline, then make a newly reviewed request with backup acknowledgement to set up HTTP-01 TLS and activation. DNS records must point directly to this host; no CDN proxy or DNS changes are made by veles.} {ಮೊದಲ ಹ್ಯಾಂಡ್‌ಆಫ್ ರಹಸ್ಯಗಳನ್ನು, ಪಿನ್ ಮಾಡಿದ ಇಮೇಜ್ ಮತ್ತು ರನ್‌ಟೈಮ್ ಫೈಲ್‌ಗಳನ್ನು ಸಿದ್ಧಪಡಿಸುತ್ತದೆ, ಆದರೆ PDS ಅನ್ನು ಪ್ರಾರಂಭಿಸುವುದಿಲ್ಲ. KEK ಮತ್ತು PLC ರೊಟೇಶನ್ ಕೀಯನ್ನು ಆಫ್‌ಲೈನ್‌ನಲ್ಲಿ ಬ್ಯಾಕಪ್ ಮಾಡಿ, ನಂತರ ಬ್ಯಾಕಪ್ ದೃಢೀಕರಣದೊಂದಿಗೆ ಹೊಸದಾಗಿ ಪರಿಶೀಲಿಸಿದ ವಿನಂತಿ ಮಾಡಿ, HTTP-01 TLS ಮತ್ತು ಸಕ್ರಿಯಗೊಳಿಸುವಿಕೆ ಹೊಂದಿಸಲು. DNS ದಾಖಲೆಗಳು ನೇರವಾಗಿ ಈ ಹೋಸ್ಟ್‌ಗೆ ಸೂಚಿಸಬೇಕು; veles ಯಾವುದೇ CDN ಪ್ರಾಕ್ಸಿ ಅಥವಾ DNS ಬದಲಾವಣೆಗಳನ್ನು ಮಾಡುವುದಿಲ್ಲ.}
 ::msgcat::mcset kn {The fleet is NOT consistent: %s node(s) differ.} {ಫ್ಲೀಟ್ ಸ್ಥಿರವಾಗಿಲ್ಲ: %s ನೋಡ್(ಗಳು) ಭಿನ್ನವಾಗಿವೆ.}
-::msgcat::mcset kn {The fleet is consistent: %s node(s) run the same release and commit.} {ಫ್ಲೀಟ್ ಏಕರೂಪವಾಗಿದೆ: %s ನೋಡ್(ಗಳು) ಒಂದೇ ಬಿಡುಗಡೆ ಮತ್ತು ಕಮಿಟ್ ಚಲಾಯಿಸುತ್ತವೆ.}
+::msgcat::mcset kn {The fleet is consistent: %s node(s) run the same release version.} {ಫ್ಲೀಟ್ ಸುಸಂಗತವಾಗಿದೆ: %s ನೋಡ್(ಗಳು) ಒಂದೇ ಬಿಡುಗಡೆ ಆವೃತ್ತಿಯನ್ನು ನಡೆಸುತ್ತವೆ.}
 ::msgcat::mcset kn {The form changed since the extension was generated. Generate again, or preview the plain scaffold.} {ಎಕ್ಸ್ಟೆನ್ಷನ್ ರಚಿಸಿದ ನಂತರ ಫಾರ್ಮ್ ಬದಲಾಗಿದೆ. ಮತ್ತೆ ರಚಿಸಿ, ಅಥವಾ ಸಾಮಾನ್ಯ ಸ್ಕ್ಯಾಫೋಲ್ಡ್ ಪೂರ್ವವೀಕ್ಷಿಸಿ.}
 ::msgcat::mcset kn {The gateway did not receive the purpose as written. Nothing was created.} {ಬರೆದಂತೆಯೇ ಇರುವ ಉದ್ದೇಶವನ್ನು ಗೇಟ್‌ವೇ ಸ್ವೀಕರಿಸಲಿಲ್ಲ. ಏನನ್ನೂ ರಚಿಸಲಿಲ್ಲ.}
 ::msgcat::mcset kn {The gateway does not serve the extension guides (it is older than 0.2.2), and this desktop has no copy of them.} {ಗೇಟ್‌ವೇ ಎಕ್ಸ್ಟೆನ್ಷನ್ ಮಾರ್ಗದರ್ಶಿಗಳನ್ನು ಒದಗಿಸುವುದಿಲ್ಲ (ಅದು 0.2.2 ಕ್ಕಿಂತ ಹಳೆಯದು), ಮತ್ತು ಈ ಡೆಸ್ಕ್ಟಾಪ್‌ನಲ್ಲಿ ಅವುಗಳ ಪ್ರತಿ ಇಲ್ಲ.}
@@ -1062,6 +1067,9 @@ package require msgcat
 ::msgcat::mcset kn {Topic for %s} {%s ಗಾಗಿ ವಿಷಯ}
 ::msgcat::mcset kn {Touch and hold a session, or anything else that has a menu, to open the menu. A tap outside it, or Back, closes it.} {ಮೆನು ತೆರೆಯಲು ಸೆಷನ್ ಅನ್ನು, ಅಥವಾ ಮೆನು ಇರುವ ಬೇರೆ ಯಾವುದನ್ನಾದರೂ ಸ್ಪರ್ಶಿಸಿ ಹಿಡಿದುಕೊಳ್ಳಿ. ಅದರ ಹೊರಗೆ ಟ್ಯಾಪ್, ಅಥವಾ ಹಿಂದೆ, ಅದನ್ನು ಮುಚ್ಚುತ್ತದೆ.}
 ::msgcat::mcset kn {Touch and hold a word to select it. When you lift your finger, its menu opens, with Copy at the top.} {ಪದವನ್ನು ಆರಿಸಲು ಅದನ್ನು ಸ್ಪರ್ಶಿಸಿ ಹಿಡಿದುಕೊಳ್ಳಿ. ಬೆರಳು ಎತ್ತಿದಾಗ ಅದರ ಮೆನು ತೆರೆಯುತ್ತದೆ, ಮೇಲೆ ನಕಲಿಸಿ ಇರುತ್ತದೆ.}
+::msgcat::mcset kn {Town paused} {Town ವಿರಾಮಗೊಳಿಸಲಾಗಿದೆ}
+::msgcat::mcset kn {Town resumed} {Town ಮುಂದುವರಿಸಲಾಗಿದೆ}
+::msgcat::mcset kn {Town writes} {Town ಬರವಣಿಗೆಗಳು}
 ::msgcat::mcset kn Translate ಅನುವಾದಿಸಿ
 ::msgcat::mcset kn {Translate selection} {ಆಯ್ಕೆಯನ್ನು ಅನುವಾದಿಸಿ}
 ::msgcat::mcset kn Translating… ಅನುವಾದಿಸಲಾಗುತ್ತಿದೆ…
@@ -1149,11 +1157,13 @@ package require msgcat
 ::msgcat::mcset kn {a keyboard} ಕೀಬೋರ್ಡ್
 ::msgcat::mcset kn {a plugin} {ಒಂದು ಪ್ಲಗಿನ್}
 ::msgcat::mcset kn {a server} {ಒಂದು ಸರ್ವರ್}
+::msgcat::mcset kn {a surface's default route (owner)} {ಮೇಲ್ಮೈಯ ಡೀಫಾಲ್ಟ್ ರೂಟ್ (ಮಾಲೀಕ)}
 ::msgcat::mcset kn {a trigger needs a name} {ಟ್ರಿಗ್ಗರ್ಗೆ ಹೆಸರು ಬೇಕು}
 ::msgcat::mcset kn {a turn finished in another session} {ಮತ್ತೊಂದು ಸೆಷನ್ನಲ್ಲಿ ಟರ್ನ್ ಮುಗಿದಿದೆ}
 ::msgcat::mcset kn {a turn is running — /cancel first} {ಟರ್ನ್ ನಡೆಯುತ್ತಿದೆ — ಮೊದಲು /cancel}
 ::msgcat::mcset kn {a turn is running — /queue parks text, /steer redirects it} {ಟರ್ನ್ ನಡೆಯುತ್ತಿದೆ — /queue ಪಠ್ಯವನ್ನು ಪಾರ್ಕ್ ಮಾಡುತ್ತದೆ, /steer ಅದನ್ನು ತಿರುಗಿಸುತ್ತದೆ}
 ::msgcat::mcset kn {abort / cancel (emacs law)} {ನಿಲ್ಲಿಸು / ರದ್ದುಮಾಡು (emacs ನಿಯಮ)}
+::msgcat::mcset kn absent ಇಲ್ಲ
 ::msgcat::mcset kn {acl not configured (legacy mode)} {acl ಕಾನ್ಫಿಗ್ ಆಗಿಲ್ಲ (ಲೆಗಸಿ ಮೋಡ್)}
 ::msgcat::mcset kn {acl: %s → %s%s} {acl: %s → %s%s}
 ::msgcat::mcset kn {acl: grant failed: %s} {acl: ಗ್ರಾಂಟ್ ವಿಫಲ: %s}
@@ -1220,6 +1230,7 @@ package require msgcat
 ::msgcat::mcset kn {attached to %s} {%s ಗೆ ಜೋಡಿಸಲಾಗಿದೆ}
 ::msgcat::mcset kn {attached to child session %1$s} {ಚೈಲ್ಡ್ ಸೆಷನ್ %1$s ಗೆ ಜೋಡಿಸಲಾಗಿದೆ}
 ::msgcat::mcset kn automatic ತಾನಾಗಿ
+::msgcat::mcset kn autonomy ಸ್ವಾಯತ್ತತೆ
 ::msgcat::mcset kn {aux model} {ಆಕ್ಸ್ ಮಾದರಿ}
 ::msgcat::mcset kn {aux provider} {ಆಕ್ಸ್ ಪ್ರೊವೈಡರ್}
 ::msgcat::mcset kn available ಲಭ್ಯವಿದೆ
@@ -1454,6 +1465,7 @@ package require msgcat
 ::msgcat::mcset kn failover_next_route {  ಮುಂದಿನ ಮಾರ್ಗ: %{provider} (%{model})}
 ::msgcat::mcset kn failover_no_more_routes {  ಬೇರೆ ಮಾರ್ಗಗಳನ್ನು ಕಾನ್ಫಿಗರ್ ಮಾಡಿಲ್ಲ}
 ::msgcat::mcset kn failover_what_next {ನಾನು ಏನು ಮಾಡಲಿ?}
+::msgcat::mcset kn fallback ಫಾಲ್ಬ್ಯಾಕ್
 ::msgcat::mcset kn {fetch from %s} {%s ನಿಂದ ತರುವುದು}
 ::msgcat::mcset kn {field: %s} {ಕ್ಷೇತ್ರ: %s}
 ::msgcat::mcset kn file ಫೈಲ್
@@ -1561,6 +1573,7 @@ package require msgcat
 ::msgcat::mcset kn {join rollback on %s failed: %s} {%s ನಲ್ಲಿ ಸೇರುವಿಕೆಯ ರೋಲ್ಬ್ಯಾಕ್ ವಿಫಲವಾಯಿತು: %s}
 ::msgcat::mcset kn {join someone's session: what you write goes there and runs with your rights} {ಬೇರೆಯವರ ಸೆಷನ್‌ಗೆ ಸೇರಿ: ನೀವು ಬರೆಯುವುದು ಅಲ್ಲಿಗೆ ಹೋಗುತ್ತದೆ ಮತ್ತು ನಿಮ್ಮ ಹಕ್ಕುಗಳೊಂದಿಗೆ ಚಲಿಸುತ್ತದೆ}
 ::msgcat::mcset kn {join: attach to %s failed; previous view kept} {ಸೇರುವಿಕೆ: %s ಗೆ ಅಟ್ಯಾಚ್ ವಿಫಲವಾಯಿತು; ಹಿಂದಿನ ವೀಕ್ಷಣೆ ಉಳಿಸಲಾಗಿದೆ}
+::msgcat::mcset kn joined ಸೇರಿದೆ
 ::msgcat::mcset kn {joined %s on %s with owner rights; /leave returns to %s/%s} {%s ಅನ್ನು %s ನಲ್ಲಿ ಮಾಲೀಕರ ಹಕ್ಕುಗಳೊಂದಿಗೆ ಸೇರಲಾಗಿದೆ; /leave %s/%s ಗೆ ಹಿಂತಿರುಗಿಸುತ್ತದೆ}
 ::msgcat::mcset kn {jump to the latest output and keep following} {ಇತ್ತೀಚಿನ ಔಟ್ಪುಟ್ಗೆ ಹೋಗಿ ಅನುಸರಿಸುತ್ತಿರಿ}
 ::msgcat::mcset kn {jump to transcript} {ಟ್ರಾನ್ಸ್‌ಕ್ರಿಪ್ಟ್‌ಗೆ ಹೋಗಿ}
@@ -1606,6 +1619,7 @@ package require msgcat
 ::msgcat::mcset kn {list skills} {ಸ್ಕಿಲ್‌ಗಳ ಪಟ್ಟಿ}
 ::msgcat::mcset kn {list tools} {ಟೂಲ್‌ಗಳ ಪಟ್ಟಿ}
 ::msgcat::mcset kn {listed here only; [notify] fleet_alerts is off} {ಇಲ್ಲಿ ಮಾತ್ರ ಪಟ್ಟಿಯಾಗಿದೆ; [notify] fleet_alerts ಆಫ್ ಆಗಿದೆ}
+::msgcat::mcset kn live ಸಕ್ರಿಯ
 ::msgcat::mcset kn {live patching ARMED} {ಲೈವ್ ಪ್ಯಾಚಿಂಗ್ ಸಜ್ಜಾಗಿದೆ}
 ::msgcat::mcset kn {live patching ARMED — an agent can now redefine procs in this window} {ಲೈವ್ ಪ್ಯಾಚಿಂಗ್ ಸಜ್ಜಾಗಿದೆ — ಏಜೆಂಟ್ ಈ ವಿಂಡೋದಲ್ಲಿ procs ಮರುವ್ಯಾಖ್ಯಾನಿಸಬಹುದು}
 ::msgcat::mcset kn {live patching disarmed} {ಲೈವ್ ಪ್ಯಾಚಿಂಗ್ ನಿಷ್ಕ್ರಿಯಗೊಳಿಸಲಾಗಿದೆ}
@@ -1634,6 +1648,7 @@ package require msgcat
 ::msgcat::mcset kn {mechanism %1$s failed: %2$s} {ಯಾಂತ್ರಿಕ %1$s ವಿಫಲ: %2$s}
 ::msgcat::mcset kn {mechanisms failed: %s} {ಯಂತ್ರಾಂಗಗಳು ವಿಫಲವಾಗಿವೆ: %s}
 ::msgcat::mcset kn {mechanisms unreachable: %s} {ಯಾಂತ್ರಿಕಗಳು ತಲುಪಲು ಸಾಧ್ಯವಿಲ್ಲ: %s}
+::msgcat::mcset kn membership ಸದಸ್ಯತ್ವ
 ::msgcat::mcset kn {memory entries} {ಮೆಮೊರಿ ನಮೂದುಗಳು}
 ::msgcat::mcset kn {memory files} {ಮೆಮೊರಿ ಫೈಲ್‌ಗಳು}
 ::msgcat::mcset kn {memory stats} {ಮೆಮೊರಿ ಅಂಕಿಅಂಶಗಳು}
@@ -1679,6 +1694,7 @@ package require msgcat
 ::msgcat::mcset kn {next buffer} {ಮುಂದಿನ ಬಫರ್}
 ::msgcat::mcset kn {next match} {ಮುಂದಿನ ಹೊಂದಾಣಿಕೆ}
 ::msgcat::mcset kn {next session} {ಮುಂದಿನ ಸೆಷನ್}
+::msgcat::mcset kn {next wake} {ಮುಂದಿನ ಎಚ್ಚರ}
 ::msgcat::mcset kn {no IRC buffer selected} {ಯಾವುದೇ IRC ಬಫರ್ ಆಯ್ಕೆಯಾಗಿಲ್ಲ}
 ::msgcat::mcset kn {no MCP servers configured — Add server… writes one into config.toml} {MCP ಸರ್ವರ್ಗಳು ಕಾನ್ಫಿಗರ್ ಆಗಿಲ್ಲ — Add server… ಒಂದನ್ನು config.toml ಗೆ ಬರೆಯುತ್ತದೆ}
 ::msgcat::mcset kn {no URLs in this buffer} {ಈ ಬಫರ್ನಲ್ಲಿ ಯಾವುದೇ URL ಗಳಿಲ್ಲ}
@@ -1720,7 +1736,9 @@ package require msgcat
 ::msgcat::mcset kn {no plugins yet — New… scaffolds one} {ಇನ್ನೂ ಪ್ಲಗಿನ್ಗಳಿಲ್ಲ — New… ಒಂದನ್ನು ರಚಿಸುತ್ತದೆ}
 ::msgcat::mcset kn {no program to open URLs} {URL ಗಳನ್ನು ತೆರೆಯಲು ಪ್ರೋಗ್ರಾಂ ಇಲ್ಲ}
 ::msgcat::mcset kn {no provider is configured — add a [[custom_providers]] entry and set the [model] pair before running a turn} {ಯಾವುದೇ ಪ್ರೊವೈಡರ್ ಸಂರಚಿಸಿಲ್ಲ — ಒಂದು ಟರ್ನ್ ಚಲಾಯಿಸುವ ಮೊದಲು [[custom_providers]] ನಮೂದು ಸೇರಿಸಿ ಮತ್ತು [model] ಜೋಡಿಯನ್ನು ಹೊಂದಿಸಿ}
+::msgcat::mcset kn {no reading} {ಓದು ಇಲ್ಲ}
 ::msgcat::mcset kn {no reading yet — press Refresh} {ಇನ್ನೂ ಓದಿಲ್ಲ — Refresh ಒತ್ತಿ}
+::msgcat::mcset kn {no reading — staying on the base route} {ಓದು ಇಲ್ಲ — ಮೂಲ ರೂಟ್ನಲ್ಲೇ ಇದೆ}
 ::msgcat::mcset kn {no sample available} {ಮಾದರಿ ಲಭ್ಯವಿಲ್ಲ}
 ::msgcat::mcset kn {no search bar on this surface} {ಈ ಸರ್ಫೇಸ್ನಲ್ಲಿ ಸರ್ಚ್ ಬಾರ್ ಇಲ್ಲ}
 ::msgcat::mcset kn {no session matching %s} {%s ಗೆ ಹೊಂದುವ ಯಾವುದೇ ಸೆಷನ್ ಇಲ್ಲ}
@@ -1762,9 +1780,12 @@ package require msgcat
 ::msgcat::mcset kn {not allowlisted} {ಅನುಮತಿ ಪಟ್ಟಿಯಲ್ಲಿಲ್ಲ}
 ::msgcat::mcset kn {not attached} ಜೋಡಿಸಲಾಗಿಲ್ಲ
 ::msgcat::mcset kn {not attached to a gateway} {ಗೇಟ್ವೇಗೆ ಜೋಡಿಸಲಾಗಿಲ್ಲ}
+::msgcat::mcset kn {not available} ಲಭ್ಯವಿಲ್ಲ
+::msgcat::mcset kn {not available — %s} {ಲಭ್ಯವಿಲ್ಲ — %s}
 ::msgcat::mcset kn {not configured} {ಕಾನ್ಫಿಗರ್ ಆಗಿಲ್ಲ}
 ::msgcat::mcset kn {not ignoring %s} {%s ನಿರ್ಲಕ್ಷಿಸುತ್ತಿಲ್ಲ}
 ::msgcat::mcset kn {not installed} ಸ್ಥಾಪಿಸಲಾಗಿಲ್ಲ
+::msgcat::mcset kn {not joined} ಸೇರಿಲ್ಲ
 ::msgcat::mcset kn {not reported} ವರದಿಯಾಗಿಲ್ಲ
 ::msgcat::mcset kn {not running} ಚಾಲನೆಯಲ್ಲಿಲ್ಲ
 ::msgcat::mcset kn {not saved: drafting the change as an extension} {ಉಳಿಸಲಾಗಿಲ್ಲ: ಬದಲಾವಣೆಯನ್ನು ಎಕ್ಸ್ಟೆನ್ಷನ್ ಆಗಿ ಕರಡು ಮಾಡಲಾಗುತ್ತಿದೆ}
@@ -1833,6 +1854,7 @@ package require msgcat
 ::msgcat::mcset kn {patches reloaded} {ಪ್ಯಾಚ್ಗಳು ಮತ್ತೆ ಲೋಡ್ ಆಗಿವೆ}
 ::msgcat::mcset kn patches.tcl patches.tcl
 ::msgcat::mcset kn {path, e.g. reference/topic.md} {ಪಥ, ಉದಾ. reference/topic.md}
+::msgcat::mcset kn paused ವಿರಾಮಗೊಳಿಸಲಾಗಿದೆ
 ::msgcat::mcset kn {peek the definition} {ವ್ಯಾಖ್ಯಾನವನ್ನು ನೋಡಿ}
 ::msgcat::mcset kn {pick a binding scheme (↑↓ Enter · Esc)} {ಬೈಂಡಿಂಗ್ ಸ್ಕೀಮ್ ಆಯ್ಕೆಮಾಡಿ (↑↓ Enter · Esc)}
 ::msgcat::mcset kn {pick a language (↑↓ Enter · Esc) · ◆ active · ★ default · ⇄ swap target} {ಭಾಷೆ ಆರಿಸಿ (↑↓ Enter · Esc) · ◆ ಸಕ್ರಿಯ · ★ ಡೀಫಾಲ್ಟ್ · ⇄ ಬದಲಿ ಭಾಷೆ}
@@ -1867,6 +1889,7 @@ package require msgcat
 ::msgcat::mcset kn {previous command was not a yank} {ಹಿಂದಿನ ಆಜ್ಞೆ yank ಆಗಿರಲಿಲ್ಲ}
 ::msgcat::mcset kn {previous match} {ಹಿಂದಿನ ಹೊಂದಾಣಿಕೆ}
 ::msgcat::mcset kn {previous session} {ಹಿಂದಿನ ಸೆಷನ್}
+::msgcat::mcset kn {principal pair} {ಪ್ರಿನ್ಸಿಪಲ್ ಜೋಡಿ}
 ::msgcat::mcset kn {probing %s…} {%s ಪ್ರೋಬ್ ಆಗುತ್ತಿದೆ…}
 ::msgcat::mcset kn {proc body} {proc ಭಾಗ}
 ::msgcat::mcset kn {profile unavailable: %s} {ಪ್ರೊಫೈಲ್ ಲಭ್ಯವಿಲ್ಲ: %s}
@@ -1884,6 +1907,8 @@ package require msgcat
 ::msgcat::mcset kn {queue failed: %{e}} {ಕ್ಯೂ ವಿಫಲ: %{e}}
 ::msgcat::mcset kn {queued #%{seq} — runs when this turn ends (/queue to see or cancel)} {ಕ್ಯೂ ಆಗಿದೆ #%{seq} — ಟರ್ನ್ ಮುಗಿದಾಗ ಚಲಿಸುತ್ತದೆ (/queue ನೋಡಲು ಅಥವಾ ರದ್ದುಮಾಡಲು)}
 ::msgcat::mcset kn quit ನಿರ್ಗಮಿಸು
+::msgcat::mcset kn quota ಕೋಟಾ
+::msgcat::mcset kn {re-read the platform rows} {ವೇದಿಕೆ ಸಾಲುಗಳನ್ನು ಮತ್ತೆ ಓದಿ}
 ::msgcat::mcset kn {re-source every plugin} {ಎಲ್ಲಾ ಪ್ಲಗಿನ್ಗಳನ್ನು ಮತ್ತೆ source ಮಾಡಿ}
 ::msgcat::mcset kn {re-sync the slopdrop state mirror} {ಸ್ಲೋಪ್ಡ್ರಾಪ್ ಸ್ಥಿತಿ ಮಿರರ್ ಅನ್ನು ಮರು-ಸಿಂಕ್ ಮಾಡಿ}
 ::msgcat::mcset kn {read and set the clipboard} {ಕ್ಲಿಪ್‌ಬೋರ್ಡ್ ಓದುವುದು ಮತ್ತು ಹೊಂದಿಸುವುದು}
@@ -1929,6 +1954,8 @@ package require msgcat
 ::msgcat::mcset kn {repaired desktop state — %s} {ಡೆಸ್ಕ್ಟಾಪ್ ಸ್ಥಿತಿ ಸರಿಪಡಿಸಲಾಗಿದೆ — %s}
 ::msgcat::mcset kn {research freely, change nothing · /plan show|tasks|status [session]} {ಮುಕ್ತವಾಗಿ ಶೋಧಿಸು, ಏನನ್ನೂ ಬದಲಿಸಬೇಡ · /plan show|tasks|status [session]}
 ::msgcat::mcset kn {resend the last prompt} {ಕೊನೆಯ ಪ್ರಾಂಪ್ಟ್ ಮರುಕಳುಹಿಸು}
+::msgcat::mcset kn resets {ರೀಸೆಟ್ ಆಗುತ್ತದೆ}
+::msgcat::mcset kn {restart the Town's turns and writes (owner)} {ಟೌನ್‌ನ ಟರ್ನ್‌ಗಳು ಮತ್ತು ಬರಹಗಳನ್ನು ಮರುಪ್ರಾರಂಭಿಸಿ (ಮಾಲೀಕ)}
 ::msgcat::mcset kn {restore a checkpoint} {ಚೆಕ್‌ಪಾಯಿಂಟ್ ಮರುಸ್ಥಾಪಿಸು}
 ::msgcat::mcset kn {restore failed: %s} {ಮರುಸ್ಥಾಪನೆ ವಿಫಲ: %s}
 ::msgcat::mcset kn {restored %s window(s)} {%s ವಿಂಡೋ(ಗಳು) ಮರುಸ್ಥಾಪಿಸಲಾಗಿದೆ}
@@ -1947,6 +1974,7 @@ package require msgcat
 ::msgcat::mcset kn {roles and capabilities explained} {ಪಾತ್ರಗಳು ಮತ್ತು ಸಾಮರ್ಥ್ಯಗಳ ವಿವರಣೆ}
 ::msgcat::mcset kn {roll back one revision} {ಒಂದು ಪರಿಷ್ಕರಣೆ ಹಿಂದಕ್ಕೆ ಸರಿಸಿ}
 ::msgcat::mcset kn {rolled back to %s} {%s ಗೆ ಹಿಂದಕ್ಕೆ ಸರಿಸಲಾಗಿದೆ}
+::msgcat::mcset kn route ರೂಟ್
 ::msgcat::mcset kn {route removed — Save globally to keep it} {ಮಾರ್ಗ ತೆಗೆದುಹಾಕಲಾಗಿದೆ — ಉಳಿಸಿಕೊಳ್ಳಲು ಜಾಗತಿಕವಾಗಿ Save ಒತ್ತಿ}
 ::msgcat::mcset kn {routes NEW sessions start on; /model is this session only} {ಹೊಸ ಸೆಷನ್‌ಗಳು ಪ್ರಾರಂಭವಾಗುವ ಮಾರ್ಗಗಳು; /model ಈ ಸೆಷನ್‌ಗೆ ಮಾತ್ರ}
 ::msgcat::mcset kn {run a command as a background shell} {ಕಮಾಂಡ್ ಅನ್ನು ಹಿನ್ನೆಲೆ ಶೆಲ್ ಆಗಿ ಚಲಾಯಿಸು}
@@ -2069,6 +2097,7 @@ package require msgcat
 ::msgcat::mcset kn {steer queued: %s} {steer ಕ್ಯೂ ಆಗಿದೆ: %s}
 ::msgcat::mcset kn {steer queued: '%{msg}' — will inject after the next tool call} {steer ಕ್ಯೂ ಆಗಿದೆ: '%{msg}' — ಮುಂದಿನ ಟೂಲ್ ಕಾಲ್ ಬಳಿಕ ಇಂಜೆಕ್ಟ್ ಆಗುತ್ತದೆ}
 ::msgcat::mcset kn {stop requested…} {ನಿಲ್ಲಿಸಲು ಕೇಳಲಾಗಿದೆ…}
+::msgcat::mcset kn {stop the Town's turns and writes (owner)} {ಟೌನ್‌ನ ಟರ್ನ್‌ಗಳು ಮತ್ತು ಬರಹಗಳನ್ನು ನಿಲ್ಲಿಸಿ (ಮಾಲೀಕ)}
 ::msgcat::mcset kn {stop the running turn} {ಚಾಲನೆಯಲ್ಲಿರುವ ಟರ್ನ್ ನಿಲ್ಲಿಸು}
 ::msgcat::mcset kn {stop the turn} {ಟರ್ನ್ ಅನ್ನು ನಿಲ್ಲಿಸಿ}
 ::msgcat::mcset kn {stop writing into the session you joined} {ನೀವು ಸೇರಿದ ಸೆಷನ್‌ಗೆ ಬರೆಯುವುದನ್ನು ನಿಲ್ಲಿಸಿ}
@@ -2115,6 +2144,7 @@ package require msgcat
 ::msgcat::mcset kn {the TODO list (same as /tasks)} {TODO ಪಟ್ಟಿ (/tasks ನಂತೆಯೇ)}
 ::msgcat::mcset kn {the TODO list (same as /todos)} {TODO ಪಟ್ಟಿ (/todos ನಂತೆಯೇ)}
 ::msgcat::mcset kn {the TUI has no '%{other}' pane — /help lists what it does have} {TUI ಯಲ್ಲಿ '%{other}' ಪೇನ್ ಇಲ್ಲ — /help ಇರುವವುಗಳನ್ನು ಪಟ್ಟಿ ಮಾಡುತ್ತದೆ}
+::msgcat::mcset kn {the Town's surface route (owner)} {Town ನ ಮೇಲ್ಮೈ ರೂಟ್ (ಮಾಲೀಕ)}
 ::msgcat::mcset kn {the agent's task list and plan} {ಏಜೆಂಟ್ನ ಕಾರ್ಯ ಪಟ್ಟಿ ಮತ್ತು ಯೋಜನೆ}
 ::msgcat::mcset kn {the agent's todo list and its plan} {ಏಜೆಂಟ್‌ನ ಟುಡೂ ಪಟ್ಟಿ ಮತ್ತು ಅದರ ಯೋಜನೆ}
 ::msgcat::mcset kn {the answers changed, so that is a fresh preview — press “Write it” again to write it} {ಉತ್ತರಗಳು ಬದಲಾಗಿವೆ, ಆದ್ದರಿಂದ ಇದು ಹೊಸ ಪ್ರಿವ್ಯೂ — ಬರೆಯಲು ಮತ್ತೆ “Write it” ಒತ್ತಿ}
@@ -2208,6 +2238,7 @@ package require msgcat
 ::msgcat::mcset kn {unknown theme '%{name}'} {ಅಪರಿಚಿತ ಥೀಮ್ '%{name}'}
 ::msgcat::mcset kn {unknown theme '%{rest}' · /themes to list} {ಅಜ್ಞಾತ ಥೀಮ್ '%{rest}' · ಪಟ್ಟಿಗೆ /themes}
 ::msgcat::mcset kn {unloaded %1$s (%2$s kept)} {%1$s ಅನ್ಲೋಡ್ ಮಾಡಲಾಗಿದೆ (%2$s ಉಳಿಯಿತು)}
+::msgcat::mcset kn {unreachable — is the gateway up?} {ತಲುಪಲಾಗದು — ಗೇಟ್ವೇ ಆನ್ ಆಗಿದೆಯೇ?}
 ::msgcat::mcset kn {unreachable: %s} {ತಲುಪಲಾಗುವುದಿಲ್ಲ: %s}
 ::msgcat::mcset kn {upstream plan credits and windows — /usage is the local ledger} {ಅಪ್‌ಸ್ಟ್ರೀಮ್ ಯೋಜನೆಯ ಕ್ರೆಡಿಟ್‌ಗಳು ಮತ್ತು ಅವಧಿಗಳು — /usage ಸ್ಥಳೀಯ ಲೆಕ್ಕಪುಸ್ತಕ}
 ::msgcat::mcset kn {upstream plan quota} {ಅಪ್ಸ್ಟ್ರೀಮ್ ಯೋಜನಾ ಕೋಟಾ}
@@ -2249,6 +2280,7 @@ package require msgcat
 ::msgcat::mcset kn {wait (seconds)} {ಕಾಯಿರಿ (ಸೆಕೆಂಡುಗಳು)}
 ::msgcat::mcset kn {waiting for first poll…} {ಮೊದಲ ಪೋಲ್ಗಾಗಿ ಕಾಯುತ್ತಿದೆ…}
 ::msgcat::mcset kn {wake session} {ಸೆಷನ್ ಎಚ್ಚರಿಸಿ}
+::msgcat::mcset kn {wakes today} {ಇಂದಿನ ಎಚ್ಚರಗಳು}
 ::msgcat::mcset kn {warn after N identical calls} {N ಒಂದೇ ರೀತಿಯ ಕರೆಗಳ ನಂತರ ಎಚ್ಚರಿಸಿ}
 ::msgcat::mcset kn what ಏನು
 ::msgcat::mcset kn {what promote would do, in the engine's words} {promote ಏನು ಮಾಡುತ್ತದೆ, ಎಂಜಿನ್ನ ಮಾತುಗಳಲ್ಲಿ}

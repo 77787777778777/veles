@@ -58,6 +58,7 @@ package require msgcat
 ::msgcat::mcset rw {%1$s is set to something this box cannot edit (%2$s)} {%1$s yashyizwe ku kintu iyi mashini idashobora guhindura (%2$s)}
 ::msgcat::mcset rw {%1$s is unreachable: %2$s} {%1$s ntabwo iboneka: %2$s}
 ::msgcat::mcset rw {%1$s is up, but its node binding is wrong: %2$s} {%1$s irakora, ariko ihuriro ryayo na node ntiryo: %2$s}
+::msgcat::mcset rw {%1$s left this hour · %2$s left today · reactions: %3$s left this hour} {%1$s hasigaye iyi saha · %2$s hasigaye uyu munsi · ibyashimwe: %3$s hasigaye iyi saha}
 ::msgcat::mcset rw {%1$s not compared: %2$s} {%1$s ntiyagereranyijwe: %2$s}
 ::msgcat::mcset rw {%1$s of %2$s characters} {%1$s ku %2$s inyuguti}
 ::msgcat::mcset rw {%1$s of %2$s sessions} {%1$s kuri %2$s by'ibiganiro}
@@ -365,6 +366,7 @@ package require msgcat
 ::msgcat::mcset rw {Delete trigger %s?} {Siba trigger %s?}
 ::msgcat::mcset rw {Delete user} {Siba ukoresha}
 ::msgcat::mcset rw {Delete workspace?} {Siba workspace?}
+::msgcat::mcset rw Delvetown Delvetown
 ::msgcat::mcset rw Deop {Kuraho op}
 ::msgcat::mcset rw {Deployment consistency unknown: %s node(s) could not be compared.} {Ubuhuza bw'ishyirwaho ntibuzwi: node %s ntizashoboye kugereranywa.}
 ::msgcat::mcset rw {Deployment consistency: not checked yet (Drift… compares every node).} {Ubuhuza bw'ishyirwaho: ntibwigenzuye (Drift… igereranya buri node).}
@@ -703,6 +705,7 @@ package require msgcat
 ::msgcat::mcset rw Paste Shyiramo
 ::msgcat::mcset rw {Paste the API key below: it goes into the encrypted vault on the gateway's machine, never into config.toml, and the agent can use it without ever seeing it.} {Shyira urufunguzo rwa API hepfo: rujya mu bubiko burinzwe n'ibanga kuri mashini ya gateway, ntirujya na rimwe muri config.toml, kandi umukozi ashobora kurukoresha atarubonye na rimwe.}
 ::msgcat::mcset rw {Paste the code instead} {Ahubwo omeka kode}
+::msgcat::mcset rw {Pause Town} {Hagarika Town}
 ::msgcat::mcset rw {Pause scheduler} {Hagarika umugenzi}
 ::msgcat::mcset rw {Peek (C-c C-p)} {Peek (C-c C-p)}
 ::msgcat::mcset rw {Peek definition} {Reba isobanuro}
@@ -713,6 +716,7 @@ package require msgcat
 ::msgcat::mcset rw {Phones made by %s also stop apps on their own. In veles' app settings, let it start by itself and run in the background.} {Telefoni zakozwe na %s nazo zihagarika porogaramu ubwazo. Mu igenamiterere rya porogaramu ya veles, yemerere kwitangiza ubwayo no gukora inyuma.}
 ::msgcat::mcset rw {Pin / unpin} {Fata / rekura}
 ::msgcat::mcset rw {Pin to home screen} {Shyira kuri ecran y'ibanze}
+::msgcat::mcset rw Platforms Ibibuga
 ::msgcat::mcset rw {Plugin author guide} {Ubuyobozi bw'umwanditsi wa plugin}
 ::msgcat::mcset rw {Plugin history} {Amateka ya plugin}
 ::msgcat::mcset rw Plugins Plugins
@@ -811,6 +815,7 @@ package require msgcat
 ::msgcat::mcset rw {Restore selected} {Garura ibyatoranyijwe}
 ::msgcat::mcset rw {Restore this commit} {Garura iyi commit}
 ::msgcat::mcset rw {Restore this revision} {Garura iyi revision}
+::msgcat::mcset rw {Resume Town} {Komeza Town}
 ::msgcat::mcset rw {Resume scheduler} {Ongera umugenzi}
 ::msgcat::mcset rw {Resume unfinished operation} {Komeza igikorwa kitarentse}
 ::msgcat::mcset rw Revert {Suba inyuma}
@@ -1002,7 +1007,7 @@ package require msgcat
 ::msgcat::mcset rw {The editor opens gateway files, including remote instances, and runs the language server for the file's language on the gateway: typescript-language-server (TypeScript and JavaScript), rust-analyzer (a Rust plugin crate or module), clangd (C), racket-langserver, a Common Lisp server, and tcl-lsp for Tcl where the gateway has it (the Linux packages of veles ship it). Hover, go to definition, completion and live diagnostics work for every language the gateway has a server for; when it has none, the editor says which program to install there and keeps syntax highlighting. Check runs the matching checker on the gateway: tsc --noEmit, node --check, cargo check, clang -fsyntax-only, the Racket and Lisp readers, and for Tcl the engine's own tclsh (a completeness check, or tcl-lsp's lint where installed). Save, reload in Manage extensions, and test the extension without publishing local state.} {Umuhinduzi ufungura dosiye za gateway, harimo na instance za kure, kandi ukoresha seriveri y'ururimi y'ururimi rwa dosiye kuri gateway: typescript-language-server (TypeScript na JavaScript), rust-analyzer (crate cyangwa module ya plugin ya Rust), clangd (C), racket-langserver, seriveri ya Common Lisp, na tcl-lsp ya Tcl aho gateway iyifite (pakeji za Linux za veles zirakwiza). Hover, kujya ku busobanuro, kuzuza no kugenzura bihoraho bikora ku rurimi rwose gateway ifite seriveri yarwo; iyo idafite, umuhinduzi uvuga porogaramu yo kwishyiraho aho kandi ugumana kwerekana syntax. Genzura ikora igenzura rihuye kuri gateway: tsc --noEmit, node --check, cargo check, clang -fsyntax-only, abasoma ba Racket na Lisp, na Tcl ikoresha tclsh y'ubwenge bwite (igenzura ry'ubwuzuzanye, cyangwa lint ya tcl-lsp aho ihari). Bika, ongera upakire muri Manage extensions, kandi ugerageze iyi extension utatangaje imiterere yaho.}
 ::msgcat::mcset rw {The first handoff prepares secrets, the pinned image and runtime files but does not start the PDS. Back up the KEK and PLC rotation key offline, then make a newly reviewed request with backup acknowledgement to set up HTTP-01 TLS and activation. DNS records must point directly to this host; no CDN proxy or DNS changes are made by veles.} {Ihererekanya rya mbere ritegura amabanga, ishusho yafatiranywe n'amadosiye y'imikorere, ariko ntirigutangiza PDS. Kora ububiko bwa KEK n'urufunguzo rwo guhinduranya rwa PLC hanze y'umurongo, hanyuma ukore ubusabe bushya bwasuzumwe maze wemeze ububiko kugira ngo HTTP-01 TLS n'itangizwa bishyirweho. Amarekodi ya DNS agomba kwerekeza kuri iyi mashini mu nzira igororotse; nta mpinduka za proxy ya CDN cyangwa za DNS zikorwa na veles.}
 ::msgcat::mcset rw {The fleet is NOT consistent: %s node(s) differ.} {Itsinda NTIRIHUJE: node %s ziratandukanye.}
-::msgcat::mcset rw {The fleet is consistent: %s node(s) run the same release and commit.} {Itsinda rirahuje: node %s zikoresha verisiyo imwe yasohotse na commit imwe.}
+::msgcat::mcset rw {The fleet is consistent: %s node(s) run the same release version.} {Itsinda ry'ama node ryose rihuye: node %s zikoresha verisiyo imwe yasohotse.}
 ::msgcat::mcset rw {The form changed since the extension was generated. Generate again, or preview the plain scaffold.} {Ifishi yahindutse kuva iyi extension ikorwa. Ongera ukore, cyangwa werekane scaffold isanzwe mbere.}
 ::msgcat::mcset rw {The gateway did not receive the purpose as written. Nothing was created.} {Gateway ntiyakiriye intego nk'uko yanditswe. Nta cyaremwe.}
 ::msgcat::mcset rw {The gateway does not serve the extension guides (it is older than 0.2.2), and this desktop has no copy of them.} {Iyi gateway ntiyerekana ubuyobozi bwa extension (irashaje kurusha 0.2.2), kandi iyi desktop nta kopi yabwo ifite.}
@@ -1062,6 +1067,9 @@ package require msgcat
 ::msgcat::mcset rw {Topic for %s} {Insanganyamatsiko ya %s}
 ::msgcat::mcset rw {Touch and hold a session, or anything else that has a menu, to open the menu. A tap outside it, or Back, closes it.} {Kora kandi ufate session, cyangwa ikindi kintu cyose gifite menu, kugira ngo ufungure menu. Gukanda hanze yayo, cyangwa Inyuma, birayifunga.}
 ::msgcat::mcset rw {Touch and hold a word to select it. When you lift your finger, its menu opens, with Copy at the top.} {Kora ku ijambo kandi urifate kugira ngo urihitemo. Iyo uzamuye urutoki, menu yaryo irafunguka, Kopi iri hejuru.}
+::msgcat::mcset rw {Town paused} {Town yahagaritswe}
+::msgcat::mcset rw {Town resumed} {Town yakomeje}
+::msgcat::mcset rw {Town writes} {Town yandika}
 ::msgcat::mcset rw Translate Hindura
 ::msgcat::mcset rw {Translate selection} {Hindura igihitanywe}
 ::msgcat::mcset rw Translating… {Biri guhindurwa…}
@@ -1149,11 +1157,13 @@ package require msgcat
 ::msgcat::mcset rw {a keyboard} clavier
 ::msgcat::mcset rw {a plugin} plugin
 ::msgcat::mcset rw {a server} seriveri
+::msgcat::mcset rw {a surface's default route (owner)} {route isanzwe y'ubuso (nyirayo)}
 ::msgcat::mcset rw {a trigger needs a name} {trigger ikeneye izina}
 ::msgcat::mcset rw {a turn finished in another session} {intambwe irangiye mu yindi session}
 ::msgcat::mcset rw {a turn is running — /cancel first} {intambwe irakorwa — banza /cancel}
 ::msgcat::mcset rw {a turn is running — /queue parks text, /steer redirects it} {intambwe irakorwa — /queue ibika text, /steer irayobora}
 ::msgcat::mcset rw {abort / cancel (emacs law)} {reka / kureka (itegeko rya emacs)}
+::msgcat::mcset rw absent ntahari
 ::msgcat::mcset rw {acl not configured (legacy mode)} {acl ntiyashyizweho (mode ya legacy)}
 ::msgcat::mcset rw {acl: %s → %s%s} {acl: %s → %s%s}
 ::msgcat::mcset rw {acl: grant failed: %s} {acl: uburenganzira ntibwatanzwe: %s}
@@ -1220,6 +1230,7 @@ package require msgcat
 ::msgcat::mcset rw {attached to %s} {byahujwe na %s}
 ::msgcat::mcset rw {attached to child session %1$s} {yahujwe na session y'umwana %1$s}
 ::msgcat::mcset rw automatic bwikora
+::msgcat::mcset rw autonomy ubwigenge
 ::msgcat::mcset rw {aux model} {urumodeli rwa aux}
 ::msgcat::mcset rw {aux provider} {umutanga wa aux}
 ::msgcat::mcset rw available biraboneka
@@ -1454,6 +1465,7 @@ package require msgcat
 ::msgcat::mcset rw failover_next_route {  inzira ikurikira yaba: %{provider} (%{model})}
 ::msgcat::mcset rw failover_no_more_routes {  nta zindi nzira zashyizweho}
 ::msgcat::mcset rw failover_what_next {nkore iki?}
+::msgcat::mcset rw fallback ingoboka
 ::msgcat::mcset rw {fetch from %s} {kuzana ibintu biva kuri %s}
 ::msgcat::mcset rw {field: %s} {umurima: %s}
 ::msgcat::mcset rw file dosiye
@@ -1561,6 +1573,7 @@ package require msgcat
 ::msgcat::mcset rw {join rollback on %s failed: %s} {gusubiza inyuma kwinjira kuri %s byanze: %s}
 ::msgcat::mcset rw {join someone's session: what you write goes there and runs with your rights} {injira mu session y'undi: ibyo wanditse bijyayo kandi bikora n'uburenganzira bwawe}
 ::msgcat::mcset rw {join: attach to %s failed; previous view kept} {kwinjira: guhuza na %s byanze; igaragaza rya mbere ryagumaho}
+::msgcat::mcset rw joined yinjiye
 ::msgcat::mcset rw {joined %s on %s with owner rights; /leave returns to %s/%s} {winjiye muri %s kuri %s afite uburenganzira bw'umwene; /leave isubiza kuri %s/%s}
 ::msgcat::mcset rw {jump to the latest output and keep following} {Jya ku byasohotse biheruka ukomeze gukurikira}
 ::msgcat::mcset rw {jump to transcript} {jump kuri transcript}
@@ -1606,6 +1619,7 @@ package require msgcat
 ::msgcat::mcset rw {list skills} {garagaza ubumenyi}
 ::msgcat::mcset rw {list tools} {garagaza ibikoresho}
 ::msgcat::mcset rw {listed here only; [notify] fleet_alerts is off} {bigaragara hano gusa; [notify] fleet_alerts irazimye}
+::msgcat::mcset rw live {ikoreshwa ubu}
 ::msgcat::mcset rw {live patching ARMED} {live patching byateguwe}
 ::msgcat::mcset rw {live patching ARMED — an agent can now redefine procs in this window} {live patching byateguwe — agent ashobora ubu kuvugurura procs muri iki idirishya}
 ::msgcat::mcset rw {live patching disarmed} {live patching byarazimye}
@@ -1634,6 +1648,7 @@ package require msgcat
 ::msgcat::mcset rw {mechanism %1$s failed: %2$s} {mechanism %1$s byanze: %2$s}
 ::msgcat::mcset rw {mechanisms failed: %s} {mechanisms byananiranye: %s}
 ::msgcat::mcset rw {mechanisms unreachable: %s} {mechanisms ntigerwaho: %s}
+::msgcat::mcset rw membership ubunyamuryango
 ::msgcat::mcset rw {memory entries} {ingingo za memory}
 ::msgcat::mcset rw {memory files} {dosiye za memory}
 ::msgcat::mcset rw {memory stats} {imibare y'ububiko}
@@ -1679,6 +1694,7 @@ package require msgcat
 ::msgcat::mcset rw {next buffer} {buffer ikurikira}
 ::msgcat::mcset rw {next match} igikurikira
 ::msgcat::mcset rw {next session} {umukoro uwo ari we}
+::msgcat::mcset rw {next wake} {kwikangura gukurikira}
 ::msgcat::mcset rw {no IRC buffer selected} {nta IRC buffer yatoranyijwe}
 ::msgcat::mcset rw {no MCP servers configured — Add server… writes one into config.toml} {nta MCP servers byateguwe — Add server… yandika imwe muri config.toml}
 ::msgcat::mcset rw {no URLs in this buffer} {nta URL muri iyi buffer}
@@ -1720,7 +1736,9 @@ package require msgcat
 ::msgcat::mcset rw {no plugins yet — New… scaffolds one} {nta plugins na ho — New… yarema imwe}
 ::msgcat::mcset rw {no program to open URLs} {nta program yo gufungura URLs}
 ::msgcat::mcset rw {no provider is configured — add a [[custom_providers]] entry and set the [model] pair before running a turn} {nta utanga serivisi washyizweho — ongeraho icyinjijwe cya [[custom_providers]] ushyireho umubano wa [model] mbere yo gukora icyiciro}
+::msgcat::mcset rw {no reading} {nta gipimo}
 ::msgcat::mcset rw {no reading yet — press Refresh} {nta byasomwe na ho — kanda Refresh}
+::msgcat::mcset rw {no reading — staying on the base route} {nta gipimo — tuguma kuri route shingiro}
 ::msgcat::mcset rw {no sample available} {nta sample iboneka}
 ::msgcat::mcset rw {no search bar on this surface} {nta search bar kuri iyi surface}
 ::msgcat::mcset rw {no session matching %s} {nta kiganiro gihuye na %s}
@@ -1762,9 +1780,12 @@ package require msgcat
 ::msgcat::mcset rw {not allowlisted} {ntabwo iri kuri allowlist}
 ::msgcat::mcset rw {not attached} {ntabwo yahujwe}
 ::msgcat::mcset rw {not attached to a gateway} {ntabwo yahujwe na gateway}
+::msgcat::mcset rw {not available} ntiboneka
+::msgcat::mcset rw {not available — %s} {ntiboneka — %s}
 ::msgcat::mcset rw {not configured} {ntabwo byateguwe}
 ::msgcat::mcset rw {not ignoring %s} {ntabwo turengagiza %s}
 ::msgcat::mcset rw {not installed} ntiyashyizweho
+::msgcat::mcset rw {not joined} {ntabwo yinjiye}
 ::msgcat::mcset rw {not reported} {ntabwo byavuzwe}
 ::msgcat::mcset rw {not running} {ntabwo ikora}
 ::msgcat::mcset rw {not saved: drafting the change as an extension} {ntibyabitswe: kwandika impinduka nka extension}
@@ -1833,6 +1854,7 @@ package require msgcat
 ::msgcat::mcset rw {patches reloaded} {patches byongeye gupakirwa}
 ::msgcat::mcset rw patches.tcl patches.tcl
 ::msgcat::mcset rw {path, e.g. reference/topic.md} {inzira, urugero reference/topic.md}
+::msgcat::mcset rw paused yahagaritswe
 ::msgcat::mcset rw {peek the definition} {peek definition}
 ::msgcat::mcset rw {pick a binding scheme (↑↓ Enter · Esc)} {Hitamo binding scheme (↑↓ Enter · Esc)}
 ::msgcat::mcset rw {pick a language (↑↓ Enter · Esc) · ◆ active · ★ default · ⇄ swap target} {hitamo ururimi (↑↓ Enter · Esc) · ◆ rukora · ★ ibisanzwe · ⇄ ururimi rwo guhinduranya}
@@ -1867,6 +1889,7 @@ package require msgcat
 ::msgcat::mcset rw {previous command was not a yank} {itegeko ryabanje ntabwo ryari yank}
 ::msgcat::mcset rw {previous match} {match yabanje}
 ::msgcat::mcset rw {previous session} {umukoro uwo ari we}
+::msgcat::mcset rw {principal pair} {pair y'ubuhagarariye}
 ::msgcat::mcset rw {probing %s…} {kugerageza %s…}
 ::msgcat::mcset rw {proc body} {proc body}
 ::msgcat::mcset rw {profile unavailable: %s} {profile itariho: %s}
@@ -1884,6 +1907,8 @@ package require msgcat
 ::msgcat::mcset rw {queue failed: %{e}} {queue yananiranye: %{e}}
 ::msgcat::mcset rw {queued #%{seq} — runs when this turn ends (/queue to see or cancel)} {yashyizwe mu murongo #%{seq} — izakora iyi turn irangiye (/queue kureba cyangwa gukuraho)}
 ::msgcat::mcset rw quit sohoka
+::msgcat::mcset rw quota kwota
+::msgcat::mcset rw {re-read the platform rows} {ongera usome imirongo y'ibibuga}
 ::msgcat::mcset rw {re-source every plugin} {subiramo source ya buri plugin}
 ::msgcat::mcset rw {re-sync the slopdrop state mirror} {Ongera uhuze indorerwamo ya slopdrop}
 ::msgcat::mcset rw {read and set the clipboard} {gusoma no gushyiraho clipboard}
@@ -1929,6 +1954,8 @@ package require msgcat
 ::msgcat::mcset rw {repaired desktop state — %s} {state ya desktop yakosowe — %s}
 ::msgcat::mcset rw {research freely, change nothing · /plan show|tasks|status [session]} {shakisha wisanzuye, ntugire icyo uhindura · /plan show|tasks|status [session]}
 ::msgcat::mcset rw {resend the last prompt} {ongera wohereze prompt ya nyuma}
+::msgcat::mcset rw resets {isubira gutangira}
+::msgcat::mcset rw {restart the Town's turns and writes (owner)} {ongera utangize imyanzure n'ibyanditswe bya Town (nyirayo)}
 ::msgcat::mcset rw {restore a checkpoint} {garura checkpoint}
 ::msgcat::mcset rw {restore failed: %s} {gusubiza byananiranye: %s}
 ::msgcat::mcset rw {restored %s window(s)} {yasubijwe amadirishya %s}
@@ -1947,6 +1974,7 @@ package require msgcat
 ::msgcat::mcset rw {roles and capabilities explained} {inshingano n'ubushobozi bisobanuwe}
 ::msgcat::mcset rw {roll back one revision} {subira inyuma revision imwe}
 ::msgcat::mcset rw {rolled back to %s} {byasubijwe kuri %s}
+::msgcat::mcset rw route route
 ::msgcat::mcset rw {route removed — Save globally to keep it} {route yakurwaho — Save ku rwego rusange kugira ngo igumane}
 ::msgcat::mcset rw {routes NEW sessions start on; /model is this session only} {inzira sessions NSHYA zitangiriraho; /model ni iy'iyi session gusa}
 ::msgcat::mcset rw {run a command as a background shell} {koresha itegeko nka shell yo inyuma}
@@ -2069,6 +2097,7 @@ package require msgcat
 ::msgcat::mcset rw {steer queued: %s} {steer yashyizwe mu murongo: %s}
 ::msgcat::mcset rw {steer queued: '%{msg}' — will inject after the next tool call} {steer yashyizwe mu murongo: '%{msg}' — izinjizwa nyuma yo guhama tool gukurikira}
 ::msgcat::mcset rw {stop requested…} {guhagarika byasabwe…}
+::msgcat::mcset rw {stop the Town's turns and writes (owner)} {hagarika imyanzure n'ibyanditswe bya Town (nyirayo)}
 ::msgcat::mcset rw {stop the running turn} {hagarika turn iri gukora}
 ::msgcat::mcset rw {stop the turn} {hagarika turn}
 ::msgcat::mcset rw {stop writing into the session you joined} {reka kwandika muri session winjiyemo}
@@ -2115,6 +2144,7 @@ package require msgcat
 ::msgcat::mcset rw {the TODO list (same as /tasks)} {urutonde rwa TODO (kimwe na /tasks)}
 ::msgcat::mcset rw {the TODO list (same as /todos)} {urutonde rwa TODO (kimwe na /todos)}
 ::msgcat::mcset rw {the TUI has no '%{other}' pane — /help lists what it does have} {TUI nta pane '%{other}' ifite — /help urutonde rw'ibyo ifite}
+::msgcat::mcset rw {the Town's surface route (owner)} {route y'ubuso ya Town (nyirayo)}
 ::msgcat::mcset rw {the agent's task list and plan} {urutonde rw'imirimo y'agent n'umugambi wayo}
 ::msgcat::mcset rw {the agent's todo list and its plan} {urutonde rw'ibya agent n'ipanje yaryo}
 ::msgcat::mcset rw {the answers changed, so that is a fresh preview — press “Write it” again to write it} {ibisubizo byahindutse, bityo ni preview nshya — kanda “Write it” nanone kugira ngo uyandike}
@@ -2208,6 +2238,7 @@ package require msgcat
 ::msgcat::mcset rw {unknown theme '%{name}'} {theme itazwi '%{name}'}
 ::msgcat::mcset rw {unknown theme '%{rest}' · /themes to list} {theme itazwi '%{rest}' · /themes urebe urutonde}
 ::msgcat::mcset rw {unloaded %1$s (%2$s kept)} {byapakurweho %1$s (%2$s byagumye)}
+::msgcat::mcset rw {unreachable — is the gateway up?} {ntiboneka — gateway irakora?}
 ::msgcat::mcset rw {unreachable: %s} {ntigerwa: %s}
 ::msgcat::mcset rw {upstream plan credits and windows — /usage is the local ledger} {inguzanyo n'amadirishya y'igihe bya gahunda yo hejuru — /usage ni igitabo cy'ibaruramari cyo hafi}
 ::msgcat::mcset rw {upstream plan quota} {igero ry'umugambi wa upstream}
@@ -2249,6 +2280,7 @@ package require msgcat
 ::msgcat::mcset rw {wait (seconds)} {tegereza (amasegonda)}
 ::msgcat::mcset rw {waiting for first poll…} {gutegereza poll ya mbere…}
 ::msgcat::mcset rw {wake session} {kazinduki umukoro}
+::msgcat::mcset rw {wakes today} {kwikangura uyu munsi}
 ::msgcat::mcset rw {warn after N identical calls} {cyaha inyuma ya N hamwe hameza iterwa}
 ::msgcat::mcset rw what iki
 ::msgcat::mcset rw {what promote would do, in the engine's words} {icyo promote yakora, mu mvugo y'engine}

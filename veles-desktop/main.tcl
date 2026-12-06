@@ -141,6 +141,9 @@ source [file join $_script_dir lib sandbox.tcl]
 source [file join $_script_dir lib phone.tcl]
 source [file join $_script_dir lib settingsform.tcl]
 source [file join $_script_dir lib apps.tcl]
+# platforms.tcl: the Platforms view (PLAN-delve-town.md T8) — the
+# Delvetown row. After manage/overlays (its chrome) and jsonfield/api.
+source [file join $_script_dir lib platforms.tcl]
 source [file join $_script_dir lib ask.tcl]
 source [file join $_script_dir lib failgraph.tcl]
 source [file join $_script_dir lib palette.tcl]

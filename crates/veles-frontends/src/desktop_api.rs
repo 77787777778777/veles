@@ -9440,9 +9440,20 @@ struct FleetAuditQuery {
 /// reaches the window, not only the home chat.
 async fn fleet_alerts(State(srv): State<Arc<DesktopServer>>) -> Json<Value> {
     let cfg = srv.cfg();
+    // T6/T5: the Town's own alerts (pause/resume, fallback switch,
+    // unreadable quota) ride the same recent list the desktop already
+    // polls and toasts — merged newest-first by `at`, no Tcl change.
+    let mut recent = crate::fleet_watch::recent();
+    recent.extend(veles_core::owner_alert::recent());
+    recent.sort_by(|a, b| {
+        b["at"]
+            .as_str()
+            .unwrap_or("")
+            .cmp(a["at"].as_str().unwrap_or(""))
+    });
     Json(json!({
         "enabled": cfg.notify.fleet_alerts,
-        "recent": crate::fleet_watch::recent(),
+        "recent": recent,
         "delivery": crate::fleet_watch::delivery(&cfg, srv.bus.as_ref()),
     }))
 }
@@ -10315,6 +10326,17 @@ async fn set_override(
                 applied.push(format!("reasoning {r}"));
             }
         }
+        // T6: the desktop picker is an owner act. Whatever fields remain
+        // after this edit are a HAND choice, so a surface route never
+        // overwrites them; a full clear leaves no route and no origin.
+        {
+            let mut ov = agent.overrides.write_ok();
+            if ov.model.is_some() || ov.provider.is_some() || ov.reasoning.is_some() {
+                ov.origin = Some("hand".into());
+            } else {
+                ov.origin = None;
+            }
+        }
         // The raw field assignments above bypassed set_model, so
         // persist the merged state once more — the row must match what
         // the live agent now says, or the next surface to open the
@@ -10328,7 +10350,273 @@ async fn set_override(
     (StatusCode::OK, Json(json!({ "applied": "deferred" })))
 }
 
-/// The agent for a session, built if this process has not touched it
+/// GET /api/surfaces/:platform/route — the route in force for a surface
+/// and where it came from (the owner's runtime row or the config table).
+pub(crate) async fn surface_route_get(
+    State(srv): State<Arc<DesktopServer>>,
+    Path(platform): Path<String>,
+) -> Json<serde_json::Value> {
+    let cfg = srv.cfg();
+    let store = srv.store.lock_ok();
+    let (route, source) = veles_core::surface_route::resolved(&cfg, Some(&store), &platform);
+    Json(json!({
+        "platform": platform,
+        "source": source,
+        "route": route,
+    }))
+}
+
+/// POST /api/surfaces/:platform/route — the owner's route edit. The same
+/// validation as `/delve model` and `/surface route` (one implementation
+/// in `surface_route::set_route`); all fields empty clears the row.
+pub(crate) async fn surface_route_set(
+    State(srv): State<Arc<DesktopServer>>,
+    Path(platform): Path<String>,
+    Json(req): Json<serde_json::Value>,
+) -> (StatusCode, Json<serde_json::Value>) {
+    let field = |k: &str| req.get(k).and_then(|v| v.as_str());
+    let cfg = srv.cfg();
+    let store = srv.store.lock_ok();
+    match veles_core::surface_route::set_route(
+        &cfg,
+        &store,
+        &platform,
+        field("provider"),
+        field("model"),
+        field("reasoning"),
+    ) {
+        Ok(route) => (
+            StatusCode::OK,
+            Json(json!({ "platform": platform, "route": route })),
+        ),
+        Err(e) => (StatusCode::BAD_REQUEST, Json(json!({ "error": e }))),
+    }
+}
+
+/// GET /api/surfaces/delve/autonomy — the Town's autonomy state: enabled,
+/// paused (+reason), next wake, the day's wakes, the route. A read, open
+/// to any bearer caller (the desktop shows it without an owner action).
+pub(crate) async fn delve_autonomy_get(
+    State(srv): State<Arc<DesktopServer>>,
+) -> Json<serde_json::Value> {
+    let cfg = srv.cfg();
+    let store = srv.store.lock_ok();
+    let state = veles_core::delve_wake::load(&store, "delve");
+    let a = cfg.surfaces.get("delve").and_then(|r| r.autonomy.clone());
+    let now = chrono::Utc::now();
+    let next = a
+        .as_ref()
+        .and_then(|a| veles_core::delve_wake::next_wake_time(&state, a, now))
+        .map(|t| t.to_rfc3339());
+    let (route, source) = veles_core::surface_route::resolved(&cfg, Some(&store), "delve");
+    Json(json!({
+        "enabled": a.as_ref().is_some_and(|a| a.enabled),
+        "paused": state.paused,
+        "pause_reason": state.pause_reason,
+        "next_wake": next,
+        "wakes_today": veles_core::delve_wake::wakes_in_day(&state, now),
+        "wakes_per_day": a.as_ref().map(|a| a.wakes_per_day),
+        "last_wake": state.last_wake,
+        "reason": state.reason,
+        "failed_wakes": state.failed_wakes,
+        "route": route,
+        "route_source": source,
+    }))
+}
+
+/// POST /api/surfaces/delve/autonomy — the owner's pause/resume toggle.
+/// `{action: "pause"|"resume", reason?}`. The desktop API is the owner
+/// surface (the bearer token says the caller is the operator, the same
+/// posture as the route edit); every change tells the owner.
+pub(crate) async fn delve_autonomy_set(
+    State(srv): State<Arc<DesktopServer>>,
+    Json(req): Json<serde_json::Value>,
+) -> (StatusCode, Json<serde_json::Value>) {
+    let action = req.get("action").and_then(|v| v.as_str()).unwrap_or("");
+    // Load under the lock, then DROP it: the shared commit takes the
+    // mutex itself and holds it ONLY around save (F1) — no guard of this
+    // handler's is alive across the commit's push.
+    let mut state = {
+        let store = srv.store.lock_ok();
+        veles_core::delve_wake::load(&store, "delve")
+    };
+    match action {
+        "pause" => {
+            let reason = req
+                .get("reason")
+                .and_then(|v| v.as_str())
+                .map(str::trim)
+                .filter(|s| !s.is_empty())
+                .unwrap_or("owner pause");
+            let changed = veles_core::delve_wake::pause(&mut state, reason);
+            // X2: the ONE shared commit — persist, alert, and push the pause
+            // to the plugin's write gate. The desktop row's pause button
+            // POSTs here, so this door reaches the gate like every other.
+            if let Err(e) = veles_core::delve_wake::commit_pause_change(
+                &srv.store,
+                &state,
+                changed,
+                "delve.pause",
+                &format!("Town paused ({reason}). The Town's turns and writes stop; the owner's reads and doors keep working. /delve resume to restart."),
+            ) {
+                return (
+                    StatusCode::INTERNAL_SERVER_ERROR,
+                    Json(json!({ "error": e })),
+                );
+            }
+        }
+        "resume" => {
+            let changed = veles_core::delve_wake::resume(&mut state);
+            if let Err(e) = veles_core::delve_wake::commit_pause_change(
+                &srv.store,
+                &state,
+                changed,
+                "delve.resume",
+                "Town resumed — own wakes restart on the next due time.",
+            ) {
+                return (
+                    StatusCode::INTERNAL_SERVER_ERROR,
+                    Json(json!({ "error": e })),
+                );
+            }
+        }
+        _ => {
+            return (
+                StatusCode::BAD_REQUEST,
+                Json(json!({ "error": "action must be 'pause' or 'resume'" })),
+            )
+        }
+    }
+    (StatusCode::OK, Json(json!({ "paused": state.paused })))
+}
+
+/// GET /api/platforms/delve — the Delvetown row, ONE aggregating answer
+/// (PLAN-delve-town.md T8). The desktop's Platforms view renders what it
+/// is told; every judgment here is the ENGINE's, never re-derived by the
+/// surface (the lesson `/api/quota?provider=` teaches):
+///
+/// - `standing` — membership, the handle (DID), and each half of the
+///   ident.link principal pair, from the plugin's `delve.status`. When no
+///   plugin answers, a NAMED absence (`available:false` + reason), never
+///   a fake "joined". The raw service value is carried under `value`.
+/// - `autonomy` — on/off, paused (+why), next wake, the day's wakes.
+/// - `route` — base, fallbacks, and WHICH IS LIVE: `fallback_decision`
+///   against the current reading decides base vs fallback; `live_kind`
+///   says which, `quota_unreadable` says when the reading is missing.
+/// - `quota` — the plan the base provider draws from and its tightest
+///   used fraction (null when no plan / no reading — a named absence).
+/// - `write_quota` — what is LEFT of the Town's write budget, from the
+///   `quota` block of the plugin's `delve.status` answer
+///   (`writes_left_hour`, `writes_left_day`, `reactions_left_hour`,
+///   `resets_at`). Null until the plugin reports one (the block is
+///   absent while its limits store is not up yet). Populated in
+///   Integration 3 step 4; the desktop renders it only when non-null.
+pub(crate) async fn platforms_delve(State(srv): State<Arc<DesktopServer>>) -> Json<Value> {
+    let cfg = srv.cfg();
+    // Read the store-backed facts, then DROP the lock before the await
+    // below (a std guard held across an await is the await_holding_lock
+    // hazard the integration gate flags).
+    let (state, route, source) = {
+        let store = srv.store.lock_ok();
+        let state = veles_core::delve_wake::load(&store, "delve");
+        let (route, source) = veles_core::surface_route::resolved(&cfg, Some(&store), "delve");
+        (state, route, source)
+    };
+    let a = cfg.surfaces.get("delve").and_then(|r| r.autonomy.clone());
+    let now = chrono::Utc::now();
+    let next = a
+        .as_ref()
+        .and_then(|a| veles_core::delve_wake::next_wake_time(&state, a, now))
+        .map(|t| t.to_rfc3339());
+
+    // Which route is live: the engine's quota-read decision. A hand
+    // override on the Town session would win at turn time, but the row
+    // reports the SURFACE's resolved route (the session override is a
+    // per-session fact, shown by the session's own model field).
+    let reading = veles_core::surface_route::current_reading(&cfg);
+    let base = route.clone().unwrap_or_default();
+    let (live, live_kind, quota_unreadable) = match veles_core::surface_route::fallback_decision(
+        &base,
+        reading.as_ref(),
+    ) {
+        veles_core::surface_route::FallbackDecision::Switch {
+            provider,
+            model,
+            reasoning,
+        } => (
+            json!({ "provider": provider, "model": model, "reasoning": reasoning }),
+            "fallback",
+            false,
+        ),
+        veles_core::surface_route::FallbackDecision::StayAlert => (
+            json!({ "provider": base.provider, "model": base.model, "reasoning": base.reasoning }),
+            "base",
+            true,
+        ),
+        veles_core::surface_route::FallbackDecision::Stay => (
+            json!({ "provider": base.provider, "model": base.model, "reasoning": base.reasoning }),
+            "base",
+            false,
+        ),
+    };
+
+    // The plan quota for the base provider (the pool the surface spends).
+    let quota = match base.provider.as_deref() {
+        Some(p) => match veles_core::tokenplan::plan_for_provider(p) {
+            Some(plan) => {
+                let frac = reading
+                    .as_ref()
+                    .and_then(|s| plan.tightest_used_fraction(s));
+                json!({ "plan": plan.label(), "used_fraction": frac })
+            }
+            None => json!({ "plan": Value::Null, "used_fraction": Value::Null }),
+        },
+        None => json!({ "plan": Value::Null, "used_fraction": Value::Null }),
+    };
+
+    // Standing: ask the plugin. No provider here is a NAMED absence.
+    // The T4 write-quota block rides the same answer: what is LEFT of the
+    // Town's write budget, the plugin's OWN shape, passed through (never
+    // a used/limit ledger). Absent while the plugin's limits store is not
+    // up yet, or when no plugin answers — the slot stays null then.
+    let (standing, write_quota) = match veles_core::services::call("delve.status", json!({})).await
+    {
+        Ok(value) => {
+            let wq = value.get("quota").cloned().unwrap_or(Value::Null);
+            (json!({ "available": true, "value": value }), wq)
+        }
+        Err(e) => (json!({ "available": false, "reason": e }), Value::Null),
+    };
+
+    Json(json!({
+        "platform": "delve",
+        "standing": standing,
+        "autonomy": {
+            "enabled": a.as_ref().is_some_and(|a| a.enabled),
+            "paused": state.paused,
+            "pause_reason": state.pause_reason,
+            "next_wake": next,
+            "wakes_today": veles_core::delve_wake::wakes_in_day(&state, now),
+            "wakes_per_day": a.as_ref().map(|a| a.wakes_per_day),
+            "last_wake": state.last_wake,
+            "failed_wakes": state.failed_wakes,
+        },
+        "route": {
+            "source": source,
+            "base": { "provider": base.provider, "model": base.model, "reasoning": base.reasoning },
+            "fallbacks": base.fallbacks,
+            "live": live,
+            "live_kind": live_kind,
+            "quota_unreadable": quota_unreadable,
+        },
+        "quota": quota,
+        // T4 slot: what is LEFT of the write budget — the plugin's quota
+        // block from delve.status, passed through (Integration 3 step 4).
+        // Null until the plugin reports one; the desktop shows it only
+        // when non-null.
+        "write_quota": write_quota,
+    }))
+}
 /// yet — or a 404 that actually means "no such session".
 ///
 /// THE BUG THIS RETIRES. Five handlers did
@@ -11781,6 +12069,15 @@ pub fn router(srv: Arc<DesktopServer>, auth: Arc<veles_core::authn::AuthConfig>)
             "/api/sessions/:id/override",
             post(set_override).get(get_override),
         )
+        .route(
+            "/api/surfaces/:platform/route",
+            post(surface_route_set).get(surface_route_get),
+        )
+        .route(
+            "/api/surfaces/delve/autonomy",
+            post(delve_autonomy_set).get(delve_autonomy_get),
+        )
+        .route("/api/platforms/delve", get(platforms_delve))
         .route("/api/sessions/:id/steer", post(session_steer))
         .route("/api/sessions/:id/cancel", post(session_cancel))
         .route("/api/sessions/:id/detach", post(session_detach))
@@ -13800,13 +14097,14 @@ mod tests {
         })))
         .await;
         assert_eq!(code, StatusCode::OK, "{body}");
-        assert_eq!(body["api"], "0.11");
+        let api = veles_core::plugins::extension_api_version();
+        assert_eq!(body["api"], api);
         assert_eq!(body["files"][0]["name"], "plugin.toml");
         assert_eq!(body["files"][1]["name"], "plugin.ts");
         assert!(body["files"][0]["text"]
             .as_str()
             .unwrap()
-            .contains("api = \"0.11\""));
+            .contains(&format!("api = \"{api}\"")));
         assert!(!veles_core::plugins::plugins_dir()
             .join("preview-only")
             .exists());
@@ -16322,7 +16620,13 @@ mod tests {
         let revision = h["revision"].as_str().unwrap_or_default();
         assert!(
             revision.len() == 40 && revision.bytes().all(|b| b.is_ascii_hexdigit())
-                || revision == "unreported-dirty-build",
+                || revision == "unreported-development-build"
+                || revision == "unreported-dirty-build"
+                || revision.len() == 27
+                    && revision.get(8..15) == Some("-dirty-")
+                    && revision.bytes().enumerate().all(|(i, b)| {
+                        (8..15).contains(&i) || b.is_ascii_hexdigit()
+                    }),
             "health reports the exact compile-time source revision, or honestly marks a dirty build: {revision}"
         );
 
@@ -23069,5 +23373,403 @@ data: [DONE]
         // …and every plan's own fraction is still served, so a widget
         // that lists all four does not have to ask four times.
         assert_eq!(v["plan_fractions"]["personal"].as_f64(), Some(0.42));
+    }
+
+    // ── T6 (PLAN-delve-town.md §4.6): GET|POST /api/surfaces/:platform/route ──
+    // RED first: the handlers do not exist yet.
+
+    /// POST writes the runtime row; GET reports it (and where it came
+    /// from); a clear removes it and GET falls back to config.
+    #[tokio::test]
+    async fn surface_route_post_get_and_clear() {
+        let (_dir, srv, _home, _env) = scratch_server();
+        let (code, Json(body)) = surface_route_set(
+            State(srv.clone()),
+            Path("delve".to_string()),
+            Json(json!({
+                "provider": "alt-provider",
+                "model": "alt-model",
+                "reasoning": "high",
+            })),
+        )
+        .await;
+        assert_eq!(code, StatusCode::OK, "{body}");
+        let Json(got) = surface_route_get(State(srv.clone()), Path("delve".to_string())).await;
+        assert_eq!(got["route"]["provider"], "alt-provider", "{got}");
+        assert_eq!(got["route"]["model"], "alt-model");
+        assert_eq!(got["route"]["reasoning"], "high");
+        assert_eq!(got["source"], "runtime");
+        // The row is durable in the store the gateway reads.
+        {
+            let st = srv.store.lock_ok();
+            let r = veles_core::surface_route::effective(&srv.cfg(), Some(&st), "delve")
+                .expect("route");
+            assert_eq!(r.model.as_deref(), Some("alt-model"));
+        }
+        // Clear: all fields empty.
+        let (code, _) = surface_route_set(
+            State(srv.clone()),
+            Path("delve".to_string()),
+            Json(json!({ "provider": "", "model": "", "reasoning": "" })),
+        )
+        .await;
+        assert_eq!(code, StatusCode::OK);
+        let Json(got) = surface_route_get(State(srv.clone()), Path("delve".to_string())).await;
+        assert_eq!(got["source"], "config", "{got}");
+        assert!(got["route"].is_null(), "no config table either: {got}");
+    }
+
+    /// An unknown provider is refused by name — a route that cannot
+    /// resolve is a config error, not a setting.
+    #[tokio::test]
+    async fn surface_route_refuses_an_unknown_provider() {
+        let (_dir, srv, _home, _env) = scratch_server();
+        let (code, Json(body)) = surface_route_set(
+            State(srv.clone()),
+            Path("delve".to_string()),
+            Json(json!({ "provider": "no-such-provider", "model": "m" })),
+        )
+        .await;
+        assert_eq!(code, StatusCode::BAD_REQUEST, "{body}");
+        assert!(
+            body["error"]
+                .as_str()
+                .unwrap_or("")
+                .contains("no-such-provider"),
+            "{body}"
+        );
+    }
+
+    // ── T5 (PLAN-delve-town.md §4.5): GET|POST /api/surfaces/delve/autonomy ──
+
+    /// POST pause/resume flips the persisted state and tells the owner;
+    /// GET reports it. A bad action is a 400.
+    #[tokio::test]
+    async fn delve_autonomy_pause_resume_and_status() {
+        let (_dir, srv, _home, _env) = scratch_server();
+        let _lock = veles_core::owner_alert::test_lock_async().await;
+        let before = veles_core::owner_alert::recent().len();
+        // Pause.
+        let (code, Json(body)) = delve_autonomy_set(
+            State(srv.clone()),
+            Json(json!({"action": "pause", "reason": "maintenance"})),
+        )
+        .await;
+        assert_eq!(code, StatusCode::OK, "{body}");
+        assert_eq!(body["paused"], json!(true));
+        let Json(got) = delve_autonomy_get(State(srv.clone())).await;
+        assert_eq!(got["paused"], json!(true), "{got}");
+        assert_eq!(got["pause_reason"], "maintenance");
+        assert_eq!(veles_core::owner_alert::recent().len(), before + 1);
+        // A second pause is idempotent — no new alert.
+        let (code, _) = delve_autonomy_set(
+            State(srv.clone()),
+            Json(json!({"action": "pause", "reason": "maintenance"})),
+        )
+        .await;
+        assert_eq!(code, StatusCode::OK);
+        assert_eq!(veles_core::owner_alert::recent().len(), before + 1);
+        // Resume.
+        let (code, Json(body)) =
+            delve_autonomy_set(State(srv.clone()), Json(json!({"action": "resume"}))).await;
+        assert_eq!(code, StatusCode::OK, "{body}");
+        assert_eq!(body["paused"], json!(false));
+        let Json(got) = delve_autonomy_get(State(srv.clone())).await;
+        assert_eq!(got["paused"], json!(false));
+        // Bad action.
+        let (code, _) =
+            delve_autonomy_set(State(srv.clone()), Json(json!({"action": "bogus"}))).await;
+        assert_eq!(code, StatusCode::BAD_REQUEST);
+    }
+
+    /// X2 (Integration 3): the DESKTOP path reaches the plugin's write gate.
+    /// The Platforms row's pause button POSTs /api/surfaces/delve/autonomy —
+    /// this handler — so a pause here must push `delve.write_gate` exactly
+    /// like /delve pause and the budget auto-pause do (the one shared
+    /// commit). A stub gate records what it was told; resume frees it.
+    #[tokio::test]
+    async fn the_autonomy_post_reaches_the_plugin_write_gate() {
+        let (_dir, srv, _home, _env) = scratch_server();
+        let _lock = veles_core::owner_alert::test_lock_async().await;
+        // The stub gate: records every {paused, reason} push.
+        let seen = Arc::new(Mutex::new(Vec::<(bool, String)>::new()));
+        let s = seen.clone();
+        veles_core::services::register(
+            veles_core::services::ServiceDecl {
+                name: "delve.write_gate".into(),
+                description: "stub: the plugin's Town write pause".into(),
+                cap: Some(veles_core::services::SERVICE_CAP_ANY.into()),
+            },
+            veles_core::services::handler(move |p, _cx| {
+                let s = s.clone();
+                async move {
+                    let paused = p.get("paused").and_then(|v| v.as_bool()).unwrap_or(false);
+                    let reason = p
+                        .get("reason")
+                        .and_then(|v| v.as_str())
+                        .unwrap_or("")
+                        .to_string();
+                    s.lock().unwrap().push((paused, reason));
+                    Ok(serde_json::Value::Null)
+                }
+            }),
+        )
+        .expect("write_gate stub");
+
+        // Pause through the POST door (the row's pause button).
+        let (code, Json(body)) = delve_autonomy_set(
+            State(srv.clone()),
+            Json(json!({"action": "pause", "reason": "desktop maintenance"})),
+        )
+        .await;
+        assert_eq!(code, StatusCode::OK, "{body}");
+        assert_eq!(body["paused"], json!(true));
+        assert_eq!(
+            seen.lock().unwrap().as_slice(),
+            &[(true, "desktop maintenance".to_string())],
+            "the POST pause reached the plugin's write gate"
+        );
+
+        // Resume through the same door frees the gate.
+        let (code, _) =
+            delve_autonomy_set(State(srv.clone()), Json(json!({"action": "resume"}))).await;
+        assert_eq!(code, StatusCode::OK);
+        assert_eq!(
+            seen.lock().unwrap().last(),
+            Some(&(false, String::new())),
+            "the POST resume reached the plugin's write gate"
+        );
+        veles_core::services::withdraw("delve.write_gate");
+    }
+
+    /// F1 (B's core review), the DESKTOP POST door: the shared store mutex
+    /// is FREE while the write-gate push runs. The POST handler used to
+    /// pass `&srv.store.lock_ok()` — a temporary guard that lives to the
+    /// end of the statement, held across the push's block_on (a std guard
+    /// across an await on the gateway runtime: the await_holding_lock
+    /// hazard itself). The probe try_locks the SAME store the POST uses.
+    /// RED on the current code: the probe records false.
+    #[tokio::test]
+    async fn the_autonomy_post_leaves_the_store_lock_free_during_the_push() {
+        let (_dir, srv, _home, _env) = scratch_server();
+        let _lock = veles_core::owner_alert::test_lock_async().await;
+        let free = Arc::new(Mutex::new(Vec::<bool>::new()));
+        let (s, f) = (srv.store.clone(), free.clone());
+        veles_core::services::register(
+            veles_core::services::ServiceDecl {
+                name: "delve.write_gate".into(),
+                description: "probe: try_lock the shared store during the push".into(),
+                cap: Some(veles_core::services::SERVICE_CAP_ANY.into()),
+            },
+            veles_core::services::handler(move |_p, _cx| {
+                let (s, f) = (s.clone(), f.clone());
+                async move {
+                    let was_free = s.try_lock_ok().is_some();
+                    f.lock().unwrap().push(was_free);
+                    Ok(serde_json::Value::Null)
+                }
+            }),
+        )
+        .expect("probe gate");
+        let (code, _) = delve_autonomy_set(
+            State(srv.clone()),
+            Json(json!({"action": "pause", "reason": "f1 probe"})),
+        )
+        .await;
+        assert_eq!(code, StatusCode::OK);
+        assert_eq!(
+            free.lock().unwrap().as_slice(),
+            &[true],
+            "the POST pause must leave the shared store lock free during the push"
+        );
+        veles_core::services::withdraw("delve.write_gate");
+    }
+
+    // ── T8: GET /api/platforms/delve — the Delvetown row, ONE answer ──
+    // RED first: `platforms_delve` does not exist yet.
+
+    /// The row aggregates membership/pair (delve.status when a plugin
+    /// answers, a NAMED absence when none does), the autonomy state +
+    /// next wake, the route with base/fallbacks and WHICH IS LIVE (the
+    /// engine's fallback_decision, never re-derived by the surface),
+    /// and the plan quota. The T4 write-quota slot is null until the
+    /// plugin reports one.
+    #[tokio::test]
+    async fn platforms_delve_aggregates_the_row() {
+        let (_dir, srv, _home, _env) = scratch_server();
+        // A delve surface with a base route, one fallback, autonomy on.
+        {
+            let cfg = srv.cfg();
+            let mut c = (*cfg).clone();
+            c.surfaces.insert(
+                "delve".into(),
+                veles_core::config::SurfaceRoute {
+                    provider: Some("test-provider".into()),
+                    model: Some("test-model".into()),
+                    reasoning: Some("high".into()),
+                    autonomy: Some(veles_core::config::SurfaceAutonomy {
+                        enabled: true,
+                        ..Default::default()
+                    }),
+                    fallbacks: vec![veles_core::config::SurfaceFallback {
+                        provider: "alt-provider".into(),
+                        model: "alt-model".into(),
+                        reasoning: None,
+                        when: "month >= 0.95".into(),
+                    }],
+                },
+            );
+            *srv.cfg.write_ok() = Arc::new(c);
+        }
+        let Json(row) = platforms_delve(State(srv.clone())).await;
+        assert_eq!(row["platform"], "delve");
+        // No plugin answers delve.status here: a NAMED absence, not a
+        // fake "joined", and the row still renders.
+        assert_eq!(row["standing"]["available"], json!(false), "{row}");
+        assert!(
+            row["standing"]["reason"]
+                .as_str()
+                .is_some_and(|r| !r.is_empty()),
+            "the absence is explained: {row}"
+        );
+        // Autonomy: on, not paused, a next wake exists (default interval).
+        assert_eq!(row["autonomy"]["enabled"], json!(true));
+        assert_eq!(row["autonomy"]["paused"], json!(false));
+        assert!(row["autonomy"]["next_wake"].as_str().is_some(), "{row}");
+        // Route: base + fallbacks + which is live. No quota reading is
+        // seeded, so the decision is StayAlert (unreadable) — the BASE
+        // stays live, and the row says the reading is missing.
+        assert_eq!(row["route"]["base"]["provider"], "test-provider");
+        assert_eq!(row["route"]["fallbacks"].as_array().unwrap().len(), 1);
+        assert_eq!(row["route"]["live"]["provider"], "test-provider", "{row}");
+        assert_eq!(row["route"]["live_kind"], "base");
+        // The T4 write-quota slot exists and is null until reported.
+        assert!(row.get("write_quota").is_some(), "the T4 slot: {row}");
+        assert!(row["write_quota"].is_null());
+    }
+
+    /// Integration 3 step 4 (supervisor mb974024cb251474e + m95ae9439f9ef4732):
+    /// the row's `write_quota` is FILLED from the plugin's `delve.status`
+    /// quota block — the plugin's OWN shape (writes_left_hour,
+    /// writes_left_day, reactions_left_hour, resets_at), passed through,
+    /// never a used/limit ledger. Null when the plugin reports no block
+    /// (limits store not up) or no plugin answers. RED on the current
+    /// code: the slot is hardcoded null even when a block is reported.
+    #[tokio::test]
+    async fn platforms_delve_fills_write_quota_from_the_plugin_status() {
+        let (_dir, srv, _home, _env) = scratch_server();
+        let _lock = veles_core::owner_alert::test_lock_async().await;
+        // A stub delve.status carrying the T4 quota block.
+        veles_core::services::register(
+            veles_core::services::ServiceDecl {
+                name: "delve.status".into(),
+                description: "stub: the Town standing with a quota block".into(),
+                cap: Some(veles_core::services::SERVICE_CAP_ANY.into()),
+            },
+            veles_core::services::handler(|_p, _cx| async move {
+                Ok(json!({
+                    "rendered": "membership: active",
+                    "membership": {"status": "active", "participation": "aiSystem", "did": "did:plc:bot"},
+                    "quota": {
+                        "writes_left_hour": 14,
+                        "writes_left_day": 97,
+                        "reactions_left_hour": 58,
+                        "resets_at": 1765000000u64
+                    }
+                }))
+            }),
+        )
+        .expect("status stub");
+        let Json(row) = platforms_delve(State(srv.clone())).await;
+        assert_eq!(row["standing"]["available"], json!(true), "{row}");
+        let wq = &row["write_quota"];
+        assert_eq!(wq["writes_left_hour"], json!(14), "{row}");
+        assert_eq!(wq["writes_left_day"], json!(97), "{row}");
+        assert_eq!(wq["reactions_left_hour"], json!(58), "{row}");
+        assert_eq!(wq["resets_at"], json!(1765000000u64), "{row}");
+        // No quota block in the answer → the slot stays null (the plugin
+        // is up, its limits store is not).
+        veles_core::services::withdraw("delve.status");
+        veles_core::services::register(
+            veles_core::services::ServiceDecl {
+                name: "delve.status".into(),
+                description: "stub: standing without a quota block".into(),
+                cap: Some(veles_core::services::SERVICE_CAP_ANY.into()),
+            },
+            veles_core::services::handler(|_p, _cx| async move {
+                Ok(json!({
+                    "rendered": "membership: active",
+                    "membership": {"status": "active", "participation": "aiSystem", "did": "did:plc:bot"}
+                }))
+            }),
+        )
+        .expect("status stub 2");
+        let Json(row) = platforms_delve(State(srv.clone())).await;
+        assert_eq!(row["standing"]["available"], json!(true));
+        assert!(row["write_quota"].is_null(), "no block → null: {row}");
+        veles_core::services::withdraw("delve.status");
+        // No plugin at all → named absence AND null (the first test's
+        // shape, re-pinned here beside the fill).
+        let Json(row) = platforms_delve(State(srv.clone())).await;
+        assert_eq!(row["standing"]["available"], json!(false));
+        assert!(row["write_quota"].is_null(), "no plugin → null: {row}");
+    }
+
+    /// A spent month switches the LIVE route to the fallback — the
+    /// engine's decision, served, not re-derived by the desktop.
+    #[tokio::test]
+    async fn platforms_delve_live_route_follows_the_quota_decision() {
+        let (_dir, srv, _home, _env) = scratch_server();
+        {
+            let cfg = srv.cfg();
+            let mut c = (*cfg).clone();
+            // A provider the plan reader knows, so the decision has a
+            // pool to judge.
+            c.custom_providers.push(veles_core::config::ProviderEntry {
+                name: "ali-token-plan-personal".into(),
+                base_url: "http://127.0.0.1:0/v1".into(),
+                api_mode: "chat_completions".into(),
+                ..Default::default()
+            });
+            c.surfaces.insert(
+                "delve".into(),
+                veles_core::config::SurfaceRoute {
+                    provider: Some("ali-token-plan-personal".into()),
+                    model: Some("qwen4-max".into()),
+                    reasoning: None,
+                    autonomy: None,
+                    fallbacks: vec![veles_core::config::SurfaceFallback {
+                        provider: "alt-provider".into(),
+                        model: "alt-model".into(),
+                        reasoning: None,
+                        when: "month >= 0.95".into(),
+                    }],
+                },
+            );
+            *srv.cfg.write_ok() = Arc::new(c);
+        }
+        // Seed a spent month on the personal plan.
+        veles_core::tokenplan::seed_cache_for_test(veles_core::tokenplan::QuotaSnapshot {
+            fetched_at: chrono::Utc::now(),
+            team: None,
+            team_error: None,
+            personal: Some(veles_core::tokenplan::PersonalQuota {
+                windows: vec![veles_core::tokenplan::Window {
+                    label: "month".into(),
+                    used_fraction: Some(0.97),
+                    resets_at: None,
+                }],
+                free_tier: vec![],
+            }),
+            personal_error: None,
+            zai: None,
+            zai_error: None,
+            kimi: None,
+            kimi_error: None,
+        });
+        let Json(row) = platforms_delve(State(srv.clone())).await;
+        assert_eq!(row["route"]["live_kind"], "fallback", "{row}");
+        assert_eq!(row["route"]["live"]["provider"], "alt-provider");
+        assert_eq!(row["route"]["live"]["model"], "alt-model");
     }
 }

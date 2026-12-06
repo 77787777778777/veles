@@ -389,15 +389,15 @@ fn build_commit(fingerprint: &Value) -> Option<&str> {
 
 /// What one node's row is compared by against this node's ([`compare`]):
 /// the commit its build stands for, or the revision text as reported
-/// when it does not know its source. The verdict is stricter with such
-/// a build ([`consistency`]).
+/// when it does not know its source. This is diagnostic information;
+/// the consistency verdict compares the actual release version.
 fn commit_or_revision(fingerprint: &Value) -> &str {
     build_commit(fingerprint).unwrap_or_else(|| fingerprint["revision"].as_str().unwrap_or("?"))
 }
 
 /// Deployment consistency across nodes (pure): do they run the same
-/// point release at the same commit. Compared are every node's version
-/// and commit ([`build_commit`]), the version of each module, plugin
+/// actual release version. Compared are every node's version, the
+/// version of each module, plugin
 /// and driver among the nodes that load it, and user plugins that
 /// shadow a bundled one with other content. A node that differs from
 /// the others is flagged with what differs; without a majority, every
@@ -440,28 +440,10 @@ pub fn consistency(nodes: &[Deployed]) -> Value {
             why.entry(n.id).or_default().push(format!("version {v}"));
         }
     }
-    // The commit. A build that does not know its source agrees with
-    // nothing, another such build included.
-    let commits: Vec<Option<&str>> = compared.iter().map(|(_, f)| build_commit(f)).collect();
-    let known: Vec<&str> = commits.iter().flatten().copied().collect();
-    let maj = majority(&known);
-    for ((n, f), commit) in compared.iter().zip(&commits) {
-        let revision = f["revision"].as_str().unwrap_or("?");
-        match commit {
-            None if compared.len() > 1 => why
-                .entry(n.id)
-                .or_default()
-                .push(format!("revision not reported ({revision})")),
-            Some(c) if maj != Some(*c) && known.iter().any(|o| o != c) => {
-                why.entry(n.id).or_default().push(if *c == revision {
-                    format!("revision {revision}")
-                } else {
-                    format!("revision {revision} (snapshot of {c})")
-                });
-            }
-            _ => {}
-        }
-    }
+    // The verdict is the actual release version, not a source revision.
+    // A dirty build's checksum and a published snapshot's commit are
+    // diagnostic facts, not different releases. Loaded components still
+    // compare their own versions below.
     // Each module, plugin and driver, among the nodes that load it.
     let mut keys = BTreeSet::new();
     for (_, f) in &compared {
@@ -541,7 +523,7 @@ pub fn consistency(nodes: &[Deployed]) -> Value {
         )
     } else {
         let mut statement = format!(
-            "The fleet is consistent: {} node(s) run the same release and commit.",
+            "The fleet is consistent: {} node(s) run the same release version.",
             compared.len()
         );
         if !missing.is_empty() {
@@ -1574,7 +1556,10 @@ mod tests {
         assert!(flagged("laptop")
             .iter()
             .any(|d| d.contains("shadows the bundled one (user bbbb, bundled aaaa)")));
-        assert_eq!(flagged("vps"), vec!["revision r0".to_string()]);
+        assert!(
+            flagged("vps").is_empty(),
+            "a revision difference does not change the actual release version"
+        );
         assert_eq!(flagged("phone"), vec!["version 0.2.1".to_string()]);
         assert!(
             flagged("winbox").is_empty(),
@@ -1654,19 +1639,15 @@ mod tests {
         assert_eq!(all["verdict"], "consistent", "{all}");
         assert!(all["missing"].as_array().unwrap().is_empty(), "{all}");
 
-        // One node on another revision: not consistent, that node named.
+        // Another source revision is diagnostic, not another release.
         let rev = consistency(&[
             node("laptop", deployed("0.2.2", "r1", full.clone(), json!([]))),
             node("vps", deployed("0.2.2", "r1", full.clone(), json!([]))),
             node("phone", deployed("0.2.2", "r0", full.clone(), json!([]))),
         ]);
-        assert_eq!(rev["consistent"], false, "{rev}");
-        assert_eq!(rev["verdict"], "not_consistent", "{rev}");
-        assert!(
-            text(&rev).contains("phone differs: revision r0"),
-            "{}",
-            text(&rev)
-        );
+        assert_eq!(rev["consistent"], true, "{rev}");
+        assert_eq!(rev["verdict"], "consistent", "{rev}");
+        assert!(rev["flagged"].as_array().unwrap().is_empty(), "{rev}");
 
         // One node lacking a module: the fleet is consistent, and the
         // module is named with the node that lacks it.
@@ -1733,8 +1714,8 @@ mod tests {
 
     /// The fleet as 0.2.2 was deployed on 2026-11-11, which the check
     /// called "NOT consistent: 4 node(s) differ" although every node ran
-    /// the release. What decides the verdict is the point release and
-    /// the commit, not what a platform loads:
+    /// the release. What decides the verdict is the release version,
+    /// not what a platform loads or a source revision:
     ///   - a module standing by for a singleton lease reports no
     ///     version, and "" against "0.2.2" was a difference;
     ///   - the laptop and the VPS run builds of the development tree,
@@ -1742,7 +1723,8 @@ mod tests {
     ///     tree is an export with commit ids of its own: a published
     ///     build names the development commit it was exported from
     ///     (`snapshot_of`), and that is the commit compared;
-    ///   - a build that does not know its source is never "the same".
+    ///   - a dirty or unreported revision remains visible but is not a
+    ///     release mismatch.
     #[test]
     fn consistency_compares_the_release_and_the_commit_not_what_a_platform_loads() {
         const DEV: &str = "7e566131aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
@@ -1801,7 +1783,7 @@ mod tests {
         assert_eq!(fleet["consistent"], true, "{fleet}");
         assert!(fleet["flagged"].as_array().unwrap().is_empty(), "{fleet}");
         assert!(
-            text.starts_with("The fleet is consistent: 4 node(s) run the same release and commit"),
+            text.starts_with("The fleet is consistent: 4 node(s) run the same release version"),
             "{text}"
         );
         // What differs by platform is still said, item by item.
@@ -1826,16 +1808,12 @@ mod tests {
             node("phone", blind.clone()),
         ]);
         let text = consistency_text(&c);
-        assert_eq!(c["verdict"], "not_consistent", "{text}");
-        assert_eq!(c["flagged"].as_array().unwrap().len(), 1, "{text}");
-        assert!(
-            text.contains("phone differs: revision not reported (unreported-dirty-build)"),
-            "{text}"
-        );
-        // Two such builds do not agree with each other either.
+        assert_eq!(c["verdict"], "consistent", "{text}");
+        assert!(c["flagged"].as_array().unwrap().is_empty(), "{text}");
+        // The same release also agrees across two dirty builds.
         let c = consistency(&[node("phone", blind.clone()), node("tablet", blind)]);
-        assert_eq!(c["verdict"], "not_consistent", "{c}");
-        assert_eq!(c["flagged"].as_array().unwrap().len(), 2, "{c}");
+        assert_eq!(c["verdict"], "consistent", "{c}");
+        assert!(c["flagged"].as_array().unwrap().is_empty(), "{c}");
 
         // A published build that does not name what it was exported from
         // (0.2.2 and older) cannot be matched to a development commit.
@@ -1847,11 +1825,8 @@ mod tests {
             node("winbox", unnamed),
         ]);
         let text = consistency_text(&c);
-        assert_eq!(c["verdict"], "not_consistent", "{text}");
-        assert!(
-            text.contains(&format!("winbox differs: revision {PUBLIC}\n")),
-            "{text}"
-        );
+        assert_eq!(c["verdict"], "consistent", "{text}");
+        assert!(c["flagged"].as_array().unwrap().is_empty(), "{text}");
 
         // A snapshot of another commit differs, and says of which.
         let mut other = published(&winbox);
@@ -1862,13 +1837,8 @@ mod tests {
             node("winbox", other),
         ]);
         let text = consistency_text(&c);
-        assert_eq!(c["verdict"], "not_consistent", "{text}");
-        assert!(
-            text.contains(&format!(
-                "winbox differs: revision {PUBLIC} (snapshot of 03f5b0e4cccccccccccccccccccccccccccccccc)"
-            )),
-            "{text}"
-        );
+        assert_eq!(c["verdict"], "consistent", "{text}");
+        assert!(c["flagged"].as_array().unwrap().is_empty(), "{text}");
 
         // A copy that IS loaded at another version is still a
         // difference: only a module that reports no version is left out.

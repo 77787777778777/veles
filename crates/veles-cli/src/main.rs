@@ -302,6 +302,12 @@ enum Command {
         #[command(subcommand)]
         action: Option<PluginsAction>,
     },
+    /// The bot's standing in Delvetown (status, join, profile), over the
+    /// running gateway's loopback API — the /delve owner command.
+    Delve {
+        #[command(subcommand)]
+        action: DelveAction,
+    },
     /// Running subagents, background shells and monitors (asks the
     /// running instance over loopback -- the registry is in-process)
     Tasks {
@@ -3976,6 +3982,29 @@ enum ConfigAction {
 }
 
 #[derive(Subcommand)]
+enum DelveAction {
+    /// Membership, the bot label, the Town profile, and the principal pair
+    Status,
+    /// Join the Town (owner); the invite is read from a file, never shown
+    Join {
+        /// File holding the invite code (read by the command, never logged)
+        #[arg(long = "invite-file")]
+        invite_file: String,
+    },
+    /// Write the Town profile from config and ensure the bot self-label
+    Profile,
+    /// The bot's one-time OAuth consent (status, metadata, begin, login, finish)
+    Oauth {
+        /// status | metadata | begin | login | finish
+        verb: String,
+        /// File holding the full redirect address (finish; read by the
+        /// command, never logged; single-use)
+        #[arg(long = "redirect-file")]
+        redirect_file: Option<String>,
+    },
+}
+
+#[derive(Subcommand)]
 enum PluginsAction {
     /// List discovered plugins and their enable state
     List,
@@ -4791,6 +4820,15 @@ fn main() -> anyhow::Result<()> {
             let _ = rx.recv();
             r
         }
+        Some(Command::Delve { action }) => match action {
+            DelveAction::Status => veles_cli::delve::status(),
+            DelveAction::Join { invite_file } => veles_cli::delve::join(&invite_file),
+            DelveAction::Profile => veles_cli::delve::profile(),
+            DelveAction::Oauth {
+                verb,
+                redirect_file,
+            } => veles_cli::delve::oauth(&verb, redirect_file.as_deref()),
+        },
         Some(Command::Plugins { action }) => {
             use veles_frontends::cli::PluginsCmd;
             // The process-plugin verbs act on the running gateway's host;

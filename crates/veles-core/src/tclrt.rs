@@ -329,9 +329,22 @@ pub fn spawn(home: PathBuf) -> Result<TclHandle> {
     let (tx, rx) = mpsc::channel::<TclRequest>();
     let watch_tx = tx.clone(); // for the plugin watcher (tx moves below)
 
+    // The spawner's directory override rides into the Tcl thread (the
+    // storesync pattern). The loader (`load_plugins`, `load_one`) and
+    // `config::load()` resolve through `config_dir()`/`plugins_dir()`,
+    // which read the thread-local override first and the PROCESS env
+    // otherwise. The Tcl thread is off the spawner's thread, so without
+    // this it cannot see a test's scratch override and reads the ambient
+    // VELES_HOME — a neighbour test's home while that neighbour holds the
+    // env lock — and sources the neighbour's plugins into the shared
+    // registries. Inheriting the SPAWNER's override (not forcing one) keeps
+    // production exactly as before: a real caller has no override (None),
+    // so env/XDG resolution is unchanged, and an embedder gets its own.
+    let dirs = crate::config::dirs();
     thread::Builder::new()
         .name("veles-tcl".into())
         .spawn(move || {
+            let _dirs = crate::config::set_dirs(dirs);
             let mut interp = match tcl::Interpreter::new() {
                 Ok(i) => i,
                 Err(e) => {
@@ -1950,6 +1963,110 @@ proc ownprobe::hook {} { return "" }
         );
         // Leave nothing behind for the other tests in this process.
         let _ = ask(|name, reply| TclRequest::Unload { name, reply });
+    }
+
+    /// A reload sources the SPAWNER's home even when the process env points
+    /// elsewhere. The Tcl thread inherits its spawner's directory override
+    /// (config::dirs() captured before the thread, set_dirs inside), so the
+    /// loader's config_dir()/plugins_dir() resolve to the spawner's home,
+    /// not the ambient VELES_HOME. Without that inheritance the Tcl thread
+    /// read the process env — a neighbour test's scratch home while the
+    /// neighbour holds the env lock, or an embedder's home — and sourced
+    /// that tree into the shared registries. Driven with an EXPLICIT Reload
+    /// (the watcher's own request) so the check is deterministic, not a race
+    /// against the fs debounce.
+    #[test]
+    fn a_reload_sources_the_spawned_home_not_the_ambient_env() {
+        let (home, _guard) = crate::testenv::scratch_home();
+        std::fs::write(home.path().join("config.toml"), "").expect("config");
+        std::env::remove_var("VELES_PLUGIN_DIRS");
+        let dir = home.path().join("plugins").join("reloadprobe");
+        std::fs::create_dir_all(&dir).expect("mkdir");
+        std::fs::write(dir.join("plugin.toml"), "name = \"reloadprobe\"\n").expect("toml");
+        std::fs::write(
+            dir.join("plugin.tcl"),
+            "proc ::reloadprobe_marker {} { return one }\n",
+        )
+        .expect("tcl");
+        let handle = spawn(home.path().to_path_buf()).expect("spawn");
+        handle.wait_ready().expect("ready");
+        let marker = || {
+            handle
+                .eval(
+                    "if {[llength [info commands ::reloadprobe_marker]]} { ::reloadprobe_marker }",
+                )
+                .unwrap_or_default()
+        };
+        assert_eq!(marker(), "one", "boot sources the spawned home");
+
+        // The process env now points at a DIFFERENT home (another test's
+        // scratch dir, a profile change). The spawned runtime must keep
+        // sourcing ITS home, not the ambient one.
+        let other = tempfile::tempdir().expect("other home");
+        std::env::set_var("VELES_HOME", other.path());
+        let _restore = EnvCleaner("VELES_HOME");
+
+        // Edit the SPAWNED home's plugin, then fire the watcher's own
+        // request. The reload must pick up the edit from the spawned home.
+        std::fs::write(
+            dir.join("plugin.tcl"),
+            "proc ::reloadprobe_marker {} { return two }\n",
+        )
+        .expect("edit");
+        let (tx, rx) = oneshot::channel();
+        handle.send(TclRequest::Reload { reply: tx }).expect("send");
+        rx.blocking_recv().expect("reply").expect("reload");
+        assert_eq!(
+            marker(),
+            "two",
+            "the reload sourced the ambient env home, not the spawned one"
+        );
+    }
+
+    /// The runtime must inherit the SPAWNER's directory override, not force
+    /// a single-dir layout. `DirOverride::forced(home)` collapses config,
+    /// data and cache onto one root — the VELES_HOME layout. A normal XDG
+    /// install (the desktop, Windows %APPDATA% vs %LOCALAPPDATA%, any
+    /// ~/.config + ~/.local/share user) keeps them APART, and
+    /// register_bridge_commands publishes ::veles_home / ::veles_data_dir /
+    /// ::veles_cache_dir from data_dir()/cache_dir() on the Tcl thread. A
+    /// forced override handed every plugin the CONFIG dir as its data dir.
+    /// scratch_home cannot catch this (it collapses the roots too);
+    /// scratch_xdg holds them apart, which is the whole point of it.
+    #[test]
+    fn the_runtime_inherits_the_spawners_split_roots_not_a_forced_collapse() {
+        let (_cfg, _data, _guard) = crate::testenv::scratch_xdg();
+        let config = crate::config::config_dir();
+        let data = crate::config::data_dir();
+        let cache = crate::config::cache_dir();
+        assert_ne!(config, data, "scratch_xdg keeps config and data apart");
+        std::fs::create_dir_all(&config).expect("config dir");
+        std::fs::write(config.join("config.toml"), "").expect("config");
+
+        let handle = spawn(config.clone()).expect("spawn");
+        handle.wait_ready().expect("ready");
+        // ::veles_home keeps its historical DATA-root meaning; ::veles_data_dir
+        // and ::veles_cache_dir must be the spawner's data/cache, not config.
+        assert_eq!(
+            handle.eval("set ::veles_data_dir").expect("data_dir"),
+            data.to_string_lossy(),
+            "the Tcl thread's data dir collapsed onto the config dir"
+        );
+        assert_eq!(
+            handle.eval("set ::veles_home").expect("veles_home"),
+            data.to_string_lossy(),
+            "::veles_home must keep its data-root meaning"
+        );
+        assert_eq!(
+            handle.eval("set ::veles_cache_dir").expect("cache_dir"),
+            cache.to_string_lossy(),
+            "the Tcl thread's cache dir collapsed onto the config dir"
+        );
+        assert_eq!(
+            handle.eval("set ::veles_config_dir").expect("config_dir"),
+            config.to_string_lossy(),
+            "the config dir is the home spawn was given"
+        );
     }
 
     /// A hook handler's `veles::tool_call` is judged as ITS OWN session,

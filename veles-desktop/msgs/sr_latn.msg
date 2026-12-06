@@ -58,6 +58,7 @@ package require msgcat
 ::msgcat::mcset sr_latn {%1$s is set to something this box cannot edit (%2$s)} {%1$s je postavljeno na nešto što ovaj računar ne može da menja (%2$s)}
 ::msgcat::mcset sr_latn {%1$s is unreachable: %2$s} {%1$s nije dostupan: %2$s}
 ::msgcat::mcset sr_latn {%1$s is up, but its node binding is wrong: %2$s} {%1$s radi, ali njegovo vezivanje za čvor je pogrešno: %2$s}
+::msgcat::mcset sr_latn {%1$s left this hour · %2$s left today · reactions: %3$s left this hour} {%1$s preostalo ovog sata · %2$s preostalo danas · reakcije: %3$s preostalo ovog sata}
 ::msgcat::mcset sr_latn {%1$s not compared: %2$s} {%1$s nije upoređeno: %2$s}
 ::msgcat::mcset sr_latn {%1$s of %2$s characters} {%1$s od %2$s znakova}
 ::msgcat::mcset sr_latn {%1$s of %2$s sessions} {%1$s od %2$s sesija}
@@ -365,6 +366,7 @@ package require msgcat
 ::msgcat::mcset sr_latn {Delete trigger %s?} {Obriši okidač %s?}
 ::msgcat::mcset sr_latn {Delete user} {Obriši korisnika}
 ::msgcat::mcset sr_latn {Delete workspace?} {Obriši radni prostor?}
+::msgcat::mcset sr_latn Delvetown Delvetown
 ::msgcat::mcset sr_latn Deop {Oduzmi op}
 ::msgcat::mcset sr_latn {Deployment consistency unknown: %s node(s) could not be compared.} {Usklađenost raspoređivanja nepoznata: %s čvorova nije moglo da se uporedi.}
 ::msgcat::mcset sr_latn {Deployment consistency: not checked yet (Drift… compares every node).} {Usklađenost raspoređivanja: još nije provereno (Odstupanje… poredi svaki čvor).}
@@ -703,6 +705,7 @@ package require msgcat
 ::msgcat::mcset sr_latn Paste Nalepi
 ::msgcat::mcset sr_latn {Paste the API key below: it goes into the encrypted vault on the gateway's machine, never into config.toml, and the agent can use it without ever seeing it.} {Nalepite API ključ ispod: ide u šifrovani trezor na računaru prolaza, nikad u config.toml, a agent može da ga koristi a da ga nikad ne vidi.}
 ::msgcat::mcset sr_latn {Paste the code instead} {Umesto toga nalepi kod}
+::msgcat::mcset sr_latn {Pause Town} {Pauziraj Town}
 ::msgcat::mcset sr_latn {Pause scheduler} {Pauziraj planer}
 ::msgcat::mcset sr_latn {Peek (C-c C-p)} {Pogledaj (C-c C-p)}
 ::msgcat::mcset sr_latn {Peek definition} {Pogledaj definiciju}
@@ -713,6 +716,7 @@ package require msgcat
 ::msgcat::mcset sr_latn {Phones made by %s also stop apps on their own. In veles' app settings, let it start by itself and run in the background.} {Telefoni proizvođača %s i sami zaustavljaju aplikacije. U podešavanjima aplikacije veles dozvolite joj da se sama pokreće i radi u pozadini.}
 ::msgcat::mcset sr_latn {Pin / unpin} {Zakači / otkači}
 ::msgcat::mcset sr_latn {Pin to home screen} {Zakači na početni ekran}
+::msgcat::mcset sr_latn Platforms Platforme
 ::msgcat::mcset sr_latn {Plugin author guide} {Vodič za pisce pluginova}
 ::msgcat::mcset sr_latn {Plugin history} {Istorija plugina}
 ::msgcat::mcset sr_latn Plugins Plugini
@@ -811,6 +815,7 @@ package require msgcat
 ::msgcat::mcset sr_latn {Restore selected} {Vrati izabrano}
 ::msgcat::mcset sr_latn {Restore this commit} {Vrati ovaj commit}
 ::msgcat::mcset sr_latn {Restore this revision} {Vrati ovu reviziju}
+::msgcat::mcset sr_latn {Resume Town} {Nastavi Town}
 ::msgcat::mcset sr_latn {Resume scheduler} {Nastavi planer}
 ::msgcat::mcset sr_latn {Resume unfinished operation} {Nastavi nezavršenu operaciju}
 ::msgcat::mcset sr_latn Revert Poništi
@@ -1002,7 +1007,7 @@ package require msgcat
 ::msgcat::mcset sr_latn {The editor opens gateway files, including remote instances, and runs the language server for the file's language on the gateway: typescript-language-server (TypeScript and JavaScript), rust-analyzer (a Rust plugin crate or module), clangd (C), racket-langserver, a Common Lisp server, and tcl-lsp for Tcl where the gateway has it (the Linux packages of veles ship it). Hover, go to definition, completion and live diagnostics work for every language the gateway has a server for; when it has none, the editor says which program to install there and keeps syntax highlighting. Check runs the matching checker on the gateway: tsc --noEmit, node --check, cargo check, clang -fsyntax-only, the Racket and Lisp readers, and for Tcl the engine's own tclsh (a completeness check, or tcl-lsp's lint where installed). Save, reload in Manage extensions, and test the extension without publishing local state.} {Uređivač otvara datoteke gateway-a, uključujući udaljene instance, i pokreće jezički server za jezik datoteke na gateway-u: typescript-language-server (TypeScript i JavaScript), rust-analyzer (crate ili modul Rust plugina), clangd (C), racket-langserver, server za Common Lisp i tcl-lsp za Tcl gde ga gateway ima (Linux paketi velesa ga isporučuju). Lebdenje, prelazak na definiciju, dovršavanje i živa dijagnostika rade za svaki jezik za koji gateway ima server; kada ga nema, uređivač kaže koji program tamo instalirati i zadržava isticanje sintakse. Proveri pokreće odgovarajući proverivač na gateway-u: tsc --noEmit, node --check, cargo check, clang -fsyntax-only, čitače za Racket i Lisp, a za Tcl sam tclsh motora (provera potpunosti, ili lint tcl-lsp-a gde je instaliran). Sačuvajte, ponovo učitajte u Upravljanju ekstenzijama i testirajte ekstenziju bez objavljivanja lokalnog stanja.}
 ::msgcat::mcset sr_latn {The first handoff prepares secrets, the pinned image and runtime files but does not start the PDS. Back up the KEK and PLC rotation key offline, then make a newly reviewed request with backup acknowledgement to set up HTTP-01 TLS and activation. DNS records must point directly to this host; no CDN proxy or DNS changes are made by veles.} {Prvi handoff priprema tajne, zaključanu sliku i runtime datoteke, ali ne pokreće PDS. Napravite rezervnu kopiju KEK i PLC rotacionog ključa van mreže, zatim pošaljite novi pregledan zahtev sa potvrdom rezervne kopije da biste postavili HTTP-01 TLS i aktivaciju. DNS zapisi moraju da pokazuju direktno na ovaj host; veles ne menja CDN proxy niti vrši DNS izmene.}
 ::msgcat::mcset sr_latn {The fleet is NOT consistent: %s node(s) differ.} {Flota NIJE usklađena: %s čvorova se razlikuje.}
-::msgcat::mcset sr_latn {The fleet is consistent: %s node(s) run the same release and commit.} {Flota je usklađena: %s čvor(ova) koristi isto izdanje i commit.}
+::msgcat::mcset sr_latn {The fleet is consistent: %s node(s) run the same release version.} {Flota je usklađena: %s čvor(a) koristi istu verziju izdanja.}
 ::msgcat::mcset sr_latn {The form changed since the extension was generated. Generate again, or preview the plain scaffold.} {Obrazac se promenio od kad je ekstenzija generisana. Generišite ponovo ili pregledajte čist skelet.}
 ::msgcat::mcset sr_latn {The gateway did not receive the purpose as written. Nothing was created.} {Gateway nije primio svrhu onako kako je napisana. Ništa nije napravljeno.}
 ::msgcat::mcset sr_latn {The gateway does not serve the extension guides (it is older than 0.2.2), and this desktop has no copy of them.} {Gateway ne servira vodiče za ekstenzije (stariji je od 0.2.2), a ovaj desktop nema njihovu kopiju.}
@@ -1062,6 +1067,9 @@ package require msgcat
 ::msgcat::mcset sr_latn {Topic for %s} {Tema za %s}
 ::msgcat::mcset sr_latn {Touch and hold a session, or anything else that has a menu, to open the menu. A tap outside it, or Back, closes it.} {Dodirnite i zadržite sesiju, ili bilo šta drugo što ima meni, da otvorite meni. Dodir izvan njega, ili Nazad, ga zatvara.}
 ::msgcat::mcset sr_latn {Touch and hold a word to select it. When you lift your finger, its menu opens, with Copy at the top.} {Dodirnite i zadržite reč da je izaberete. Kad podignete prst, otvara se njen meni, sa Kopiraj na vrhu.}
+::msgcat::mcset sr_latn {Town paused} {Town pauziran}
+::msgcat::mcset sr_latn {Town resumed} {Town nastavljen}
+::msgcat::mcset sr_latn {Town writes} {Upisi u Town}
 ::msgcat::mcset sr_latn Translate Prevedi
 ::msgcat::mcset sr_latn {Translate selection} {Prevedi izbor}
 ::msgcat::mcset sr_latn Translating… Prevođenje…
@@ -1149,11 +1157,13 @@ package require msgcat
 ::msgcat::mcset sr_latn {a keyboard} tastatura
 ::msgcat::mcset sr_latn {a plugin} dodatak
 ::msgcat::mcset sr_latn {a server} server
+::msgcat::mcset sr_latn {a surface's default route (owner)} {podrazumevana ruta površine (vlasnik)}
 ::msgcat::mcset sr_latn {a trigger needs a name} {okidaču je potrebno ime}
 ::msgcat::mcset sr_latn {a turn finished in another session} {odgovor je završen u drugoj sesiji}
 ::msgcat::mcset sr_latn {a turn is running — /cancel first} {odgovor je u toku — prvo /cancel}
 ::msgcat::mcset sr_latn {a turn is running — /queue parks text, /steer redirects it} {odgovor je u toku — /queue parkira tekst, /steer ga preusmerava}
 ::msgcat::mcset sr_latn {abort / cancel (emacs law)} {otkazivanje / prekid (emacs pravilo)}
+::msgcat::mcset sr_latn absent {nema podatka}
 ::msgcat::mcset sr_latn {acl not configured (legacy mode)} {acl nije konfigurisan (legacy režim)}
 ::msgcat::mcset sr_latn {acl: %s → %s%s} {acl: %s → %s%s}
 ::msgcat::mcset sr_latn {acl: grant failed: %s} {acl: dodela neuspešna: %s}
@@ -1220,6 +1230,7 @@ package require msgcat
 ::msgcat::mcset sr_latn {attached to %s} {prikačeno na %s}
 ::msgcat::mcset sr_latn {attached to child session %1$s} {prikačeno na podsesiju %1$s}
 ::msgcat::mcset sr_latn automatic automatski
+::msgcat::mcset sr_latn autonomy autonomija
 ::msgcat::mcset sr_latn {aux model} {aux model}
 ::msgcat::mcset sr_latn {aux provider} {aux provider}
 ::msgcat::mcset sr_latn available dostupno
@@ -1454,6 +1465,7 @@ package require msgcat
 ::msgcat::mcset sr_latn failover_next_route {  sledeća ruta bi bila: %{provider} (%{model})}
 ::msgcat::mcset sr_latn failover_no_more_routes {  nema drugih podešenih ruta}
 ::msgcat::mcset sr_latn failover_what_next {šta da uradim?}
+::msgcat::mcset sr_latn fallback rezervni
 ::msgcat::mcset sr_latn {fetch from %s} {da preuzima sa %s}
 ::msgcat::mcset sr_latn {field: %s} {polje: %s}
 ::msgcat::mcset sr_latn file datoteka
@@ -1561,6 +1573,7 @@ package require msgcat
 ::msgcat::mcset sr_latn {join rollback on %s failed: %s} {poništenje priključenja na %s nije uspelo: %s}
 ::msgcat::mcset sr_latn {join someone's session: what you write goes there and runs with your rights} {pridruživanje tuđoj sesiji: ono što napišete ide tamo i izvršava se sa vašim pravima}
 ::msgcat::mcset sr_latn {join: attach to %s failed; previous view kept} {priključenje: prikačivanje na %s nije uspelo; prethodni pogled zadržan}
+::msgcat::mcset sr_latn joined pridružen
 ::msgcat::mcset sr_latn {joined %s on %s with owner rights; /leave returns to %s/%s} {priključena na %s na %s sa vlasničkim pravima; /leave vraća na %s/%s}
 ::msgcat::mcset sr_latn {jump to the latest output and keep following} {skoči na najnoviji izlaz i nastavi praćenje}
 ::msgcat::mcset sr_latn {jump to transcript} {skoči na transkript}
@@ -1606,6 +1619,7 @@ package require msgcat
 ::msgcat::mcset sr_latn {list skills} {spisak veština}
 ::msgcat::mcset sr_latn {list tools} {spisak alata}
 ::msgcat::mcset sr_latn {listed here only; [notify] fleet_alerts is off} {prikazano samo ovde; [notify] fleet_alerts je isključen}
+::msgcat::mcset sr_latn live aktivan
 ::msgcat::mcset sr_latn {live patching ARMED} {live patching AKTIVIRAN}
 ::msgcat::mcset sr_latn {live patching ARMED — an agent can now redefine procs in this window} {live patching AKTIVIRAN — agent sada može da ponovo definiše procs-ove u ovom prozoru}
 ::msgcat::mcset sr_latn {live patching disarmed} {live patching deaktiviran}
@@ -1634,6 +1648,7 @@ package require msgcat
 ::msgcat::mcset sr_latn {mechanism %1$s failed: %2$s} {mehanizam %1$s neuspešan: %2$s}
 ::msgcat::mcset sr_latn {mechanisms failed: %s} {mehanizmi nisu uspeli: %s}
 ::msgcat::mcset sr_latn {mechanisms unreachable: %s} {mehanizmi nedostupni: %s}
+::msgcat::mcset sr_latn membership članstvo
 ::msgcat::mcset sr_latn {memory entries} {memorijski unosi}
 ::msgcat::mcset sr_latn {memory files} {datoteke memorije}
 ::msgcat::mcset sr_latn {memory stats} {statistika memorije}
@@ -1679,6 +1694,7 @@ package require msgcat
 ::msgcat::mcset sr_latn {next buffer} {sledeći bafer}
 ::msgcat::mcset sr_latn {next match} {sledeće poklapanje}
 ::msgcat::mcset sr_latn {next session} {sledeća sesija}
+::msgcat::mcset sr_latn {next wake} {sledeće buđenje}
 ::msgcat::mcset sr_latn {no IRC buffer selected} {nijedan IRC buffer nije izabran}
 ::msgcat::mcset sr_latn {no MCP servers configured — Add server… writes one into config.toml} {nijedan MCP server nije konfigurisan — Add server… upisuje jedan u config.toml}
 ::msgcat::mcset sr_latn {no URLs in this buffer} {nema URL-ova u ovom bufferu}
@@ -1720,7 +1736,9 @@ package require msgcat
 ::msgcat::mcset sr_latn {no plugins yet — New… scaffolds one} {još nema dodataka — New… generiše jedan}
 ::msgcat::mcset sr_latn {no program to open URLs} {nema programa za otvaranje URL-ova}
 ::msgcat::mcset sr_latn {no provider is configured — add a [[custom_providers]] entry and set the [model] pair before running a turn} {nijedan provajder nije podešen — dodajte zapis u [[custom_providers]] i postavite par [model] pre pokretanja poteza}
+::msgcat::mcset sr_latn {no reading} {nema očitavanja}
 ::msgcat::mcset sr_latn {no reading yet — press Refresh} {još nema očitavanja — pritisni Refresh}
+::msgcat::mcset sr_latn {no reading — staying on the base route} {nema očitavanja — ostaje se na osnovnoj ruti}
 ::msgcat::mcset sr_latn {no sample available} {nema dostupnog uzorka}
 ::msgcat::mcset sr_latn {no search bar on this surface} {nema trake za pretragu na ovom frontendu}
 ::msgcat::mcset sr_latn {no session matching %s} {nijedna sesija ne odgovara %s}
@@ -1762,9 +1780,12 @@ package require msgcat
 ::msgcat::mcset sr_latn {not allowlisted} {nije na listi dozvoljenih}
 ::msgcat::mcset sr_latn {not attached} {nije prikačeno}
 ::msgcat::mcset sr_latn {not attached to a gateway} {nije prikačeno na gateway}
+::msgcat::mcset sr_latn {not available} {nije dostupno}
+::msgcat::mcset sr_latn {not available — %s} {nije dostupno — %s}
 ::msgcat::mcset sr_latn {not configured} {nije konfigurisano}
 ::msgcat::mcset sr_latn {not ignoring %s} {ne zanemarujem %s}
 ::msgcat::mcset sr_latn {not installed} {nije instalirano}
+::msgcat::mcset sr_latn {not joined} {nije pridružen}
 ::msgcat::mcset sr_latn {not reported} {nije prijavljeno}
 ::msgcat::mcset sr_latn {not running} {nije pokrenuto}
 ::msgcat::mcset sr_latn {not saved: drafting the change as an extension} {nije sačuvano: izmena se pravi kao ekstenzija}
@@ -1833,6 +1854,7 @@ package require msgcat
 ::msgcat::mcset sr_latn {patches reloaded} {patches ponovo učitani}
 ::msgcat::mcset sr_latn patches.tcl patches.tcl
 ::msgcat::mcset sr_latn {path, e.g. reference/topic.md} {putanja, npr. reference/topic.md}
+::msgcat::mcset sr_latn paused pauzirano
 ::msgcat::mcset sr_latn {peek the definition} {pogledaj definiciju}
 ::msgcat::mcset sr_latn {pick a binding scheme (↑↓ Enter · Esc)} {izaberi šemu bindinga (↑↓ Enter · Esc)}
 ::msgcat::mcset sr_latn {pick a language (↑↓ Enter · Esc) · ◆ active · ★ default · ⇄ swap target} {izaberi jezik (↑↓ Enter · Esc) · ◆ aktivni · ★ podrazumevani · ⇄ cilj zamene}
@@ -1867,6 +1889,7 @@ package require msgcat
 ::msgcat::mcset sr_latn {previous command was not a yank} {prethodna komanda nije bila yank}
 ::msgcat::mcset sr_latn {previous match} {prethodno poklapanje}
 ::msgcat::mcset sr_latn {previous session} {prethodna sesija}
+::msgcat::mcset sr_latn {principal pair} {par principal}
 ::msgcat::mcset sr_latn {probing %s…} {proveravam %s…}
 ::msgcat::mcset sr_latn {proc body} {telo procedure}
 ::msgcat::mcset sr_latn {profile unavailable: %s} {profil nedostupan: %s}
@@ -1884,6 +1907,8 @@ package require msgcat
 ::msgcat::mcset sr_latn {queue failed: %{e}} {red nije uspeo: %{e}}
 ::msgcat::mcset sr_latn {queued #%{seq} — runs when this turn ends (/queue to see or cancel)} {u redu #%{seq} — kreće po završetku ovog poteza (/queue za pregled ili otkaz)}
 ::msgcat::mcset sr_latn quit izlaz
+::msgcat::mcset sr_latn quota kvota
+::msgcat::mcset sr_latn {re-read the platform rows} {ponovo pročitaj redove platformi}
 ::msgcat::mcset sr_latn {re-source every plugin} {ponovo učitaj svaki plugin}
 ::msgcat::mcset sr_latn {re-sync the slopdrop state mirror} {ponovo sinhronizuj slopdrop ogledalo stanja}
 ::msgcat::mcset sr_latn {read and set the clipboard} {da čita i postavlja privremenu memoriju}
@@ -1929,6 +1954,8 @@ package require msgcat
 ::msgcat::mcset sr_latn {repaired desktop state — %s} {popravljeno stanje desktopa — %s}
 ::msgcat::mcset sr_latn {research freely, change nothing · /plan show|tasks|status [session]} {istražuj slobodno, ništa ne menjaj · /plan show|tasks|status [session]}
 ::msgcat::mcset sr_latn {resend the last prompt} {ponovo pošalji poslednji prompt}
+::msgcat::mcset sr_latn resets {resetuje se}
+::msgcat::mcset sr_latn {restart the Town's turns and writes (owner)} {ponovo pokreni poteze i objave Town-a (vlasnik)}
 ::msgcat::mcset sr_latn {restore a checkpoint} {vrati kontrolnu tačku}
 ::msgcat::mcset sr_latn {restore failed: %s} {vraćanje nije uspelo: %s}
 ::msgcat::mcset sr_latn {restored %s window(s)} {vraćeno %s prozora}
@@ -1947,6 +1974,7 @@ package require msgcat
 ::msgcat::mcset sr_latn {roles and capabilities explained} {objašnjenje uloga i mogućnosti}
 ::msgcat::mcset sr_latn {roll back one revision} {vrati jednu reviziju}
 ::msgcat::mcset sr_latn {rolled back to %s} {vraćeno na %s}
+::msgcat::mcset sr_latn route ruta
 ::msgcat::mcset sr_latn {route removed — Save globally to keep it} {ruta uklonjena — Sačuvaj globalno da ostane}
 ::msgcat::mcset sr_latn {routes NEW sessions start on; /model is this session only} {rute na kojima počinju NOVE sesije; /model važi samo za ovu sesiju}
 ::msgcat::mcset sr_latn {run a command as a background shell} {pokreni komandu kao shell u pozadini}
@@ -2069,6 +2097,7 @@ package require msgcat
 ::msgcat::mcset sr_latn {steer queued: %s} {steer u redu: %s}
 ::msgcat::mcset sr_latn {steer queued: '%{msg}' — will inject after the next tool call} {steer u redu: '%{msg}' — ubaciće se posle sledećeg poziva alata}
 ::msgcat::mcset sr_latn {stop requested…} {zaustavljanje zatraženo…}
+::msgcat::mcset sr_latn {stop the Town's turns and writes (owner)} {zaustavi poteze i objave Town-a (vlasnik)}
 ::msgcat::mcset sr_latn {stop the running turn} {zaustavi potez u toku}
 ::msgcat::mcset sr_latn {stop the turn} {forza zaustavi potez}
 ::msgcat::mcset sr_latn {stop writing into the session you joined} {prestanak pisanja u sesiju kojoj ste se pridružili}
@@ -2115,6 +2144,7 @@ package require msgcat
 ::msgcat::mcset sr_latn {the TODO list (same as /tasks)} {TODO spisak (isto kao /tasks)}
 ::msgcat::mcset sr_latn {the TODO list (same as /todos)} {TODO spisak (isto kao /todos)}
 ::msgcat::mcset sr_latn {the TUI has no '%{other}' pane — /help lists what it does have} {TUI nema '%{other}' panel — /help navodi šta ima}
+::msgcat::mcset sr_latn {the Town's surface route (owner)} {ruta površine Town-a (vlasnik)}
 ::msgcat::mcset sr_latn {the agent's task list and plan} {lista zadataka agenta i plan}
 ::msgcat::mcset sr_latn {the agent's todo list and its plan} {spisak zadataka agenta i njegov plan}
 ::msgcat::mcset sr_latn {the answers changed, so that is a fresh preview — press “Write it” again to write it} {odgovori su se promenili, pa je ovo svež pregled — pritisni ponovo “Write it” da upišeš}
@@ -2208,6 +2238,7 @@ package require msgcat
 ::msgcat::mcset sr_latn {unknown theme '%{name}'} {nepoznata tema '%{name}'}
 ::msgcat::mcset sr_latn {unknown theme '%{rest}' · /themes to list} {nepoznata tema '%{rest}' · lista: /themes}
 ::msgcat::mcset sr_latn {unloaded %1$s (%2$s kept)} {isključeno %1$s (%2$s zadržano)}
+::msgcat::mcset sr_latn {unreachable — is the gateway up?} {nedostupan — da li gateway radi?}
 ::msgcat::mcset sr_latn {unreachable: %s} {nedostupno: %s}
 ::msgcat::mcset sr_latn {upstream plan credits and windows — /usage is the local ledger} {krediti i prozori plana kod provajdera — /usage je lokalna evidencija}
 ::msgcat::mcset sr_latn {upstream plan quota} {kvota upstream plana}
@@ -2249,6 +2280,7 @@ package require msgcat
 ::msgcat::mcset sr_latn {wait (seconds)} {čekaj (sekundi)}
 ::msgcat::mcset sr_latn {waiting for first poll…} {čekam prvo proveravanje…}
 ::msgcat::mcset sr_latn {wake session} {probudi sesiju}
+::msgcat::mcset sr_latn {wakes today} {buđenja danas}
 ::msgcat::mcset sr_latn {warn after N identical calls} {upozori posle N istih poziva}
 ::msgcat::mcset sr_latn what šta
 ::msgcat::mcset sr_latn {what promote would do, in the engine's words} {šta bi promote uradio, rečima engine-a}

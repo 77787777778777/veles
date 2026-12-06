@@ -58,6 +58,7 @@ package require msgcat
 ::msgcat::mcset yo {%1$s is set to something this box cannot edit (%2$s)} {%1$s ti ṣètò sí ohun tí ẹ̀rọ yìí kò lè ṣàtúnṣe (%2$s)}
 ::msgcat::mcset yo {%1$s is unreachable: %2$s} {A kò lè dé ọ̀dọ̀ %1$s: %2$s}
 ::msgcat::mcset yo {%1$s is up, but its node binding is wrong: %2$s} {%1$s ń ṣiṣẹ́, ṣùgbọ́n ìsopọ̀ node rẹ̀ kò tọ̀nà: %2$s}
+::msgcat::mcset yo {%1$s left this hour · %2$s left today · reactions: %3$s left this hour} {%1$s kù ní wákàtí yìí · %2$s kù lónìí · àwọn ìfẹ́ràn: %3$s kù ní wákàtí yìí}
 ::msgcat::mcset yo {%1$s not compared: %2$s} {A kò fi %1$s wé: %2$s}
 ::msgcat::mcset yo {%1$s of %2$s characters} {%1$s nínú %2$s lẹ́tà}
 ::msgcat::mcset yo {%1$s of %2$s sessions} {%1$s nínú ìpàdé %2$s}
@@ -365,6 +366,7 @@ package require msgcat
 ::msgcat::mcset yo {Delete trigger %s?} {Pa ìfọ̀kànṣẹ́ %s rẹ́ bí?}
 ::msgcat::mcset yo {Delete user} {Pa olùṣàmúlò rẹ́}
 ::msgcat::mcset yo {Delete workspace?} {Pa ààyè iṣẹ́ rẹ́ bí?}
+::msgcat::mcset yo Delvetown Delvetown
 ::msgcat::mcset yo Deop {Yọ op kúrò}
 ::msgcat::mcset yo {Deployment consistency unknown: %s node(s) could not be compared.} {A kò mọ̀ ìbámu ìgbékalẹ̀: a kò lè fi node %s wé.}
 ::msgcat::mcset yo {Deployment consistency: not checked yet (Drift… compares every node).} {Ìbámu ìgbékalẹ̀: a kò tíì ṣàyẹ̀wò (Drift… ń fi gbogbo node wé).}
@@ -703,6 +705,7 @@ package require msgcat
 ::msgcat::mcset yo Paste {Lẹ̀ mọ́}
 ::msgcat::mcset yo {Paste the API key below: it goes into the encrypted vault on the gateway's machine, never into config.toml, and the agent can use it without ever seeing it.} {Lẹ API key sí ìsàlẹ̀: ó ń lọ sínú àpótí ààbò tí a fi kóòdù pa lórí ẹ̀rọ gateway, kò jẹ́ lọ sínú config.toml láé, aṣojú sì lè lò ó láì rí i rí.}
 ::msgcat::mcset yo {Paste the code instead} {Lẹ kóòdù náà dípò}
+::msgcat::mcset yo {Pause Town} {Dá Town dúró}
 ::msgcat::mcset yo {Pause scheduler} {Dúró scheduler}
 ::msgcat::mcset yo {Peek (C-c C-p)} {Yọ́jú (C-c C-p)}
 ::msgcat::mcset yo {Peek definition} {Wo ìtumọ̀ kíákíá}
@@ -713,6 +716,7 @@ package require msgcat
 ::msgcat::mcset yo {Phones made by %s also stop apps on their own. In veles' app settings, let it start by itself and run in the background.} {Àwọn fóònù tí %s ṣe náà máa ń dá àwọn áàpù dúró fúnra wọn. Nínú ètò áàpù veles, gbà á láàyè láti bẹ̀rẹ̀ fúnra rẹ̀ àti láti ṣiṣẹ́ lẹ́yìn.}
 ::msgcat::mcset yo {Pin / unpin} {Pín mọ́ / tú kúrò}
 ::msgcat::mcset yo {Pin to home screen} {Lẹ̀ mọ́ ojú ilé}
+::msgcat::mcset yo Platforms {Àwọn pẹpẹ}
 ::msgcat::mcset yo {Plugin author guide} {Ìwé olùkọ́ plugin}
 ::msgcat::mcset yo {Plugin history} {Ìtàn plugin}
 ::msgcat::mcset yo Plugins {Àwọn plugin}
@@ -811,6 +815,7 @@ package require msgcat
 ::msgcat::mcset yo {Restore selected} {Mú èyí tí a yàn padà}
 ::msgcat::mcset yo {Restore this commit} {Mú commit yìí padà}
 ::msgcat::mcset yo {Restore this revision} {Dá àtúnyẹ̀wò yìí padà}
+::msgcat::mcset yo {Resume Town} {Tún Town bẹ̀rẹ̀}
 ::msgcat::mcset yo {Resume scheduler} {Tún scheduler bẹ̀rẹ̀}
 ::msgcat::mcset yo {Resume unfinished operation} {Tẹ̀síwájú ìṣe tí kò parí}
 ::msgcat::mcset yo Revert {Dá padà}
@@ -1002,7 +1007,7 @@ package require msgcat
 ::msgcat::mcset yo {The editor opens gateway files, including remote instances, and runs the language server for the file's language on the gateway: typescript-language-server (TypeScript and JavaScript), rust-analyzer (a Rust plugin crate or module), clangd (C), racket-langserver, a Common Lisp server, and tcl-lsp for Tcl where the gateway has it (the Linux packages of veles ship it). Hover, go to definition, completion and live diagnostics work for every language the gateway has a server for; when it has none, the editor says which program to install there and keeps syntax highlighting. Check runs the matching checker on the gateway: tsc --noEmit, node --check, cargo check, clang -fsyntax-only, the Racket and Lisp readers, and for Tcl the engine's own tclsh (a completeness check, or tcl-lsp's lint where installed). Save, reload in Manage extensions, and test the extension without publishing local state.} {Olùṣàtúnṣe ń ṣí àwọn fáìlì gateway, pẹ̀lú àwọn instance ọ̀nà jínjìn, ó sì ń ṣiṣẹ́ sérfà èdè fáìlì náà lórí gateway: typescript-language-server (TypeScript àti JavaScript), rust-analyzer (crate tàbí module Rust plugin), clangd (C), racket-langserver, sérfà Common Lisp kan, àti tcl-lsp fún Tcl níbi tí gateway bá ní í (àwọn àkójọpọ̀ Linux ti veles ń pèsè rẹ̀). Hover, lílọ sí ìtumọ̀, àmúparí àti àyẹ̀wò lẹ́sẹ̀kẹsẹ̀ ń ṣiṣẹ́ fún gbogbo èdè tí gateway ní sérfà fún; tí kò bá ní ọ̀kan, olùṣàtúnṣe sọ ètò tí o gbọ́dọ̀ fi síbẹ̀, ó sì ń pa ìfihàn àfọwọ́kọ mọ́. Check ń ṣiṣẹ́ olùṣàyẹ̀wò tí ó bá a mu lórí gateway: tsc --noEmit, node --check, cargo check, clang -fsyntax-only, àwọn olùkà Racket àti Lisp, àti fún Tcl tclsh ti engine náà fúnra rẹ̀ (àyẹ̀wò kíkún, tàbí lint tcl-lsp níbi tí a ti fi í sílẹ̀). Fipamọ́, tún un gbéwọlé nínú Manage extensions, kí o sì dán extension náà wò láìfi ipò ibílẹ̀ tẹ̀ jáde.}
 ::msgcat::mcset yo {The first handoff prepares secrets, the pinned image and runtime files but does not start the PDS. Back up the KEK and PLC rotation key offline, then make a newly reviewed request with backup acknowledgement to set up HTTP-01 TLS and activation. DNS records must point directly to this host; no CDN proxy or DNS changes are made by veles.} {Handoff àkọ́kọ́ ni ń múra àwọn àṣírí, àwòrán tí a so àti fáìlì runtime ṣùgbọ́n kò bẹ̀rẹ̀ PDS. Fi KEK àti kọ́kọ́rọ́ yíyí PLC pamọ́ lọ́nà òfìí, nígbàtí ìyẹn parí, ṣe ìbéèrè tuntun tí a ti ṣàtúnyẹ̀wò pẹ̀lú ìfọwọ́si àkójọpamọ́ láti ṣètò HTTP-01 TLS àti ìmúṣiṣẹ́. Àwọn àkọsílẹ̀ DNS gbọ́dọ̀ tọ́ka tààrà sí host yìí; veles kì í ṣe àyípadà proxy CDN tàbí DNS kankan.}
 ::msgcat::mcset yo {The fleet is NOT consistent: %s node(s) differ.} {Ẹgbẹ́ náà kò bá ara wọn mu: node %s yàtọ̀.}
-::msgcat::mcset yo {The fleet is consistent: %s node(s) run the same release and commit.} {Àkójọ ẹ̀rọ náà wà ní ìbámu: node %s ń ṣiṣẹ́ release àti commit kan náà.}
+::msgcat::mcset yo {The fleet is consistent: %s node(s) run the same release version.} {Gbogbo node wà ní ìbámu: node %s ń lo ẹ̀dà ìtújáde kan náà.}
 ::msgcat::mcset yo {The form changed since the extension was generated. Generate again, or preview the plain scaffold.} {Fọ́ọ̀mù náà ti yípadà láti ìgbà tí a ṣẹ̀dá extension náà. Tún ṣẹ̀dá, tàbí wo ìpìlẹ̀ pẹlẹbẹ náà ṣáájú.}
 ::msgcat::mcset yo {The gateway did not receive the purpose as written. Nothing was created.} {Gateway kò gba ète náà gẹ́gẹ́ bí a ti kọ ọ́. A kò dá nǹkan kan.}
 ::msgcat::mcset yo {The gateway does not serve the extension guides (it is older than 0.2.2), and this desktop has no copy of them.} {Gateway kò pèsè àwọn ìwé extension (ó dagba ju 0.2.2), desktop yìí sì kò ní ẹ̀dà wọn.}
@@ -1062,6 +1067,9 @@ package require msgcat
 ::msgcat::mcset yo {Topic for %s} {Kókó fún %s}
 ::msgcat::mcset yo {Touch and hold a session, or anything else that has a menu, to open the menu. A tap outside it, or Back, closes it.} {Fọwọ́ kan ìpàdé kan, tàbí ohunkóhun mìíràn tí ó ní àkójọ àṣàyàn, kí o sì dì í mú láti ṣí àkójọ àṣàyàn náà. Ìtẹ̀ lẹ́yìn òde rẹ̀, tàbí Padà, ń pa á dé.}
 ::msgcat::mcset yo {Touch and hold a word to select it. When you lift your finger, its menu opens, with Copy at the top.} {Fọwọ́ kan ọ̀rọ̀ kan kí o sì dì í mú láti yàn án. Nígbà tí o bá gbé ìka rẹ sókè, àkójọ àṣàyàn rẹ̀ ń ṣí, pẹ̀lú Dà á pọ̀ lókè pátápátá.}
+::msgcat::mcset yo {Town paused} {Town dádúró}
+::msgcat::mcset yo {Town resumed} {Town tún bẹ̀rẹ̀}
+::msgcat::mcset yo {Town writes} {Town ń kọ̀wé}
 ::msgcat::mcset yo Translate Túmọ̀
 ::msgcat::mcset yo {Translate selection} {Túmọ̀ àyànfẹ́}
 ::msgcat::mcset yo Translating… {Ò ń túmọ̀…}
@@ -1149,11 +1157,13 @@ package require msgcat
 ::msgcat::mcset yo {a keyboard} {pátákó ìtẹ̀wé}
 ::msgcat::mcset yo {a plugin} {plugin kan}
 ::msgcat::mcset yo {a server} {olùpèsè kan}
+::msgcat::mcset yo {a surface's default route (owner)} {ọ̀nà àkọ́kọ́ ti ojú kan (olówó)}
 ::msgcat::mcset yo {a trigger needs a name} {ìmúṣẹ nílò orúkọ kan}
 ::msgcat::mcset yo {a turn finished in another session} {ìpè kan parí nínú ìgbà mìíràn}
 ::msgcat::mcset yo {a turn is running — /cancel first} {ìpè ń lọ — /cancel kọ́kọ́}
 ::msgcat::mcset yo {a turn is running — /queue parks text, /steer redirects it} {ìpè ń lọ — /queue kó ọ̀rọ̀ sílẹ̀, /steer yí i padà}
 ::msgcat::mcset yo {abort / cancel (emacs law)} {ṣàdájọ / fagilé (òfin emacs)}
+::msgcat::mcset yo absent {kò sí níbẹ̀}
 ::msgcat::mcset yo {acl not configured (legacy mode)} {A kò ṣàtò acl (ìpò àtijọ́)}
 ::msgcat::mcset yo {acl: %s → %s%s} {acl: %s → %s%s}
 ::msgcat::mcset yo {acl: grant failed: %s} {acl: ìfúnniláṣẹ kùnà: %s}
@@ -1220,6 +1230,7 @@ package require msgcat
 ::msgcat::mcset yo {attached to %s} {a so mọ́ %s}
 ::msgcat::mcset yo {attached to child session %1$s} {a so mọ́ ìgbà ọmọ %1$s}
 ::msgcat::mcset yo automatic aládàáṣe
+::msgcat::mcset yo autonomy {ìṣàkóso ara}
 ::msgcat::mcset yo {aux model} {àfihàn módéùl}
 ::msgcat::mcset yo {aux provider} {asèfìnnì aux}
 ::msgcat::mcset yo available {ó wà}
@@ -1454,6 +1465,7 @@ package require msgcat
 ::msgcat::mcset yo failover_next_route {  ipa-ọ̀nà tó kàn yóò jẹ́: %{provider} (%{model})}
 ::msgcat::mcset yo failover_no_more_routes {  kò sí ipa-ọ̀nà mìíràn tí a ṣètò}
 ::msgcat::mcset yo failover_what_next {kí ni kí n ṣe?}
+::msgcat::mcset yo fallback ìpàdà
 ::msgcat::mcset yo {fetch from %s} {mú wá láti %s}
 ::msgcat::mcset yo {field: %s} {pápá: %s}
 ::msgcat::mcset yo file fáìlì
@@ -1561,6 +1573,7 @@ package require msgcat
 ::msgcat::mcset yo {join rollback on %s failed: %s} {join rollback lórí %s kùnà: %s}
 ::msgcat::mcset yo {join someone's session: what you write goes there and runs with your rights} {darapọ̀ mọ́ ìpàdé ẹlòmíràn: ohun tí o kọ ń lọ síbẹ̀, ó sì ń ṣiṣẹ́ pẹ̀lú ẹ̀tọ́ rẹ}
 ::msgcat::mcset yo {join: attach to %s failed; previous view kept} {join: ṣíṣopọ̀ sí %s kùnà; a pa ìwò àtijọ́ mọ́}
+::msgcat::mcset yo joined {ó dara pọ̀}
 ::msgcat::mcset yo {joined %s on %s with owner rights; /leave returns to %s/%s} {a dàpọ̀ sí %s lórí %s pẹ̀lú ẹ̀tọ́ olówó; /leave ń padà sí %s/%s}
 ::msgcat::mcset yo {jump to the latest output and keep following} {Fò sí àbájáde tó kẹ́yìn, kí o sì máa tẹ̀lé e}
 ::msgcat::mcset yo {jump to transcript} {fò lé transcript}
@@ -1606,6 +1619,7 @@ package require msgcat
 ::msgcat::mcset yo {list skills} {ṣe àkójọ àwọn ọgbọ́n}
 ::msgcat::mcset yo {list tools} {ṣe àkójọ àwọn irinṣẹ́}
 ::msgcat::mcset yo {listed here only; [notify] fleet_alerts is off} {a tò ó níbí nìkan; [notify] fleet_alerts ti pa}
+::msgcat::mcset yo live {tó ń lò}
 ::msgcat::mcset yo {live patching ARMED} {live patching ARMED}
 ::msgcat::mcset yo {live patching ARMED — an agent can now redefine procs in this window} {live patching ARMED — agent lè tún procs ṣètò nínú window yìí}
 ::msgcat::mcset yo {live patching disarmed} {a ti pa live patching}
@@ -1634,6 +1648,7 @@ package require msgcat
 ::msgcat::mcset yo {mechanism %1$s failed: %2$s} {mechanism %1$s kùnà: %2$s}
 ::msgcat::mcset yo {mechanisms failed: %s} {àwọn ọ̀nà kùnà: %s}
 ::msgcat::mcset yo {mechanisms unreachable: %s} {mechanisms kò ṣeé dé: %s}
+::msgcat::mcset yo membership {ìdara pọ̀}
 ::msgcat::mcset yo {memory entries} {àwọn ìkọ̀wé memory}
 ::msgcat::mcset yo {memory files} {àwọn fáìlì ìrántí}
 ::msgcat::mcset yo {memory stats} {ìṣirò ìrántí}
@@ -1679,6 +1694,7 @@ package require msgcat
 ::msgcat::mcset yo {next buffer} {buffer tí ó kàn}
 ::msgcat::mcset yo {next match} {ìbámu tó kàn}
 ::msgcat::mcset yo {next session} {ìgborahàn tó ń bọ̀}
+::msgcat::mcset yo {next wake} {ìjí tó ń bọ̀}
 ::msgcat::mcset yo {no IRC buffer selected} {kò sí IRC buffer tí a yàn}
 ::msgcat::mcset yo {no MCP servers configured — Add server… writes one into config.toml} {kò sí MCP servers tí a ṣètò — Add server… ń kọ ọ̀kan sí inú config.toml}
 ::msgcat::mcset yo {no URLs in this buffer} {kò sí URLs nínú buffer yìí}
@@ -1720,7 +1736,9 @@ package require msgcat
 ::msgcat::mcset yo {no plugins yet — New… scaffolds one} {kò sí plugins sìbẹ̀ — New… ń dá ọ̀kan}
 ::msgcat::mcset yo {no program to open URLs} {kò sí àmúlò láti ṣí URLs}
 ::msgcat::mcset yo {no provider is configured — add a [[custom_providers]] entry and set the [model] pair before running a turn} {a kò tí ì ṣètò olùpèsè kankan — ṣàfikún ìkọ̀wé [[custom_providers]] kí o sì ṣètò méjì [model] kí o tó ṣe ìyípo kan}
+::msgcat::mcset yo {no reading} {kò sí ìwọ̀n}
 ::msgcat::mcset yo {no reading yet — press Refresh} {kò sí ìkàwé sìbẹ̀ — tẹ Refresh}
+::msgcat::mcset yo {no reading — staying on the base route} {kò sí ìwọ̀n — a ń dúró lórí ọ̀nà ìpilẹ̀}
 ::msgcat::mcset yo {no sample available} {kò sí àpẹẹrẹ̀}
 ::msgcat::mcset yo {no search bar on this surface} {kò sí ọ̀pá ìṣàwárí lórí surface yìí}
 ::msgcat::mcset yo {no session matching %s} {kò sí ìpàdé tó bá %s mu}
@@ -1762,9 +1780,12 @@ package require msgcat
 ::msgcat::mcset yo {not allowlisted} {kò sí nínú allowlist}
 ::msgcat::mcset yo {not attached} {kò so mọ́}
 ::msgcat::mcset yo {not attached to a gateway} {kò so mọ́ gateway kankan}
+::msgcat::mcset yo {not available} {kò ṣeé rí}
+::msgcat::mcset yo {not available — %s} {kò ṣeé rí — %s}
 ::msgcat::mcset yo {not configured} {a kò tíì ṣètò}
 ::msgcat::mcset yo {not ignoring %s} {kò ṣàìkà sí %s}
 ::msgcat::mcset yo {not installed} {a kò tíì fi sínú}
+::msgcat::mcset yo {not joined} {kò tí ì darapọ̀}
 ::msgcat::mcset yo {not reported} {a ò ròyìn}
 ::msgcat::mcset yo {not running} {kò ṣiṣẹ́}
 ::msgcat::mcset yo {not saved: drafting the change as an extension} {a kò fi pamọ́: a ń ṣe àyípadà náà gẹ́gẹ́ bí extension}
@@ -1833,6 +1854,7 @@ package require msgcat
 ::msgcat::mcset yo {patches reloaded} {a ti tún patches gbé wọ}
 ::msgcat::mcset yo patches.tcl patches.tcl
 ::msgcat::mcset yo {path, e.g. reference/topic.md} {ọ̀nà, fún àpẹẹrẹ reference/topic.md}
+::msgcat::mcset yo paused dídúró
 ::msgcat::mcset yo {peek the definition} {tan ọmọ ìtumọ̀ àlàyé}
 ::msgcat::mcset yo {pick a binding scheme (↑↓ Enter · Esc)} {Yàn ètò bindings (↑↓ Enter · Esc)}
 ::msgcat::mcset yo {pick a language (↑↓ Enter · Esc) · ◆ active · ★ default · ⇄ swap target} {yan èdè (↑↓ Enter · Esc) · ◆ ń ṣiṣẹ́ · ★ àṣàyàn · ⇄ èdè ìyípadà}
@@ -1867,6 +1889,7 @@ package require msgcat
 ::msgcat::mcset yo {previous command was not a yank} {Àṣẹ tó ṣáájú kì í ṣe yank}
 ::msgcat::mcset yo {previous match} {Ìbámu tó ṣáájú}
 ::msgcat::mcset yo {previous session} {ìgborahàn tó ti kọjá}
+::msgcat::mcset yo {principal pair} {bára pàtàkì}
 ::msgcat::mcset yo {probing %s…} {ń ṣàyẹ̀wò %s…}
 ::msgcat::mcset yo {proc body} {ara proc}
 ::msgcat::mcset yo {profile unavailable: %s} {profil kò sí: %s}
@@ -1884,6 +1907,8 @@ package require msgcat
 ::msgcat::mcset yo {queue failed: %{e}} {Queue kùnà: %{e}}
 ::msgcat::mcset yo {queued #%{seq} — runs when this turn ends (/queue to see or cancel)} {A ti fi #%{seq} sínú queue — ó máa ṣiṣẹ́ nígbà tí àyípo yìí bá parí (/queue láti wò tàbí fagilé)}
 ::msgcat::mcset yo quit Jáde
+::msgcat::mcset yo quota ìpín
+::msgcat::mcset yo {re-read the platform rows} {tún àwọn ìlà pẹpẹ kà}
 ::msgcat::mcset yo {re-source every plugin} {Tún source gbogbo àfíkún}
 ::msgcat::mcset yo {re-sync the slopdrop state mirror} {tún mú ẹ̀dá ipò slopdrop padà sí ìbámu}
 ::msgcat::mcset yo {read and set the clipboard} {ka àti ṣètò pátákó ẹ̀dà}
@@ -1929,6 +1954,8 @@ package require msgcat
 ::msgcat::mcset yo {repaired desktop state — %s} {A ṣàtúnṣe ìpò desktop — %s}
 ::msgcat::mcset yo {research freely, change nothing · /plan show|tasks|status [session]} {ṣe ìwádìí lómìnira, má ṣe yí nǹkan kan padà · /plan show|tasks|status [session]}
 ::msgcat::mcset yo {resend the last prompt} {tún ìbéèrè tó kẹ́yìn fi ránṣẹ́}
+::msgcat::mcset yo resets {ó tún bẹ̀rẹ̀}
+::msgcat::mcset yo {restart the Town's turns and writes (owner)} {Tún turn àti ìkọsílẹ̀ Town bẹ̀rẹ̀ (olówó)}
 ::msgcat::mcset yo {restore a checkpoint} {mú ibi àyẹ̀wò padà}
 ::msgcat::mcset yo {restore failed: %s} {Ìmúpadà kùnà: %s}
 ::msgcat::mcset yo {restored %s window(s)} {A mú àwọn férémù %s padà}
@@ -1947,6 +1974,7 @@ package require msgcat
 ::msgcat::mcset yo {roles and capabilities explained} {Àlàyé ipò àti agbára}
 ::msgcat::mcset yo {roll back one revision} {Ṣéyípadà àtúnyẹ̀wò kan}
 ::msgcat::mcset yo {rolled back to %s} {A yípadà sí %s}
+::msgcat::mcset yo route ọ̀nà
 ::msgcat::mcset yo {route removed — Save globally to keep it} {A yọ ipa-ọ̀nà kúrò — tẹ Save ní àgbáyé láti pa á mọ́}
 ::msgcat::mcset yo {routes NEW sessions start on; /model is this session only} {àwọn ipa-ọ̀nà tí àwọn ìpàdé TUNTUN ń bẹ̀rẹ̀ lé; /model wà fún ìpàdé yìí nìkan}
 ::msgcat::mcset yo {run a command as a background shell} {ṣe àṣẹ gẹ́gẹ́ bí shell ẹ̀yìn}
@@ -2069,6 +2097,7 @@ package require msgcat
 ::msgcat::mcset yo {steer queued: %s} {ìtọ́násún wa ní ìsẹ̀: %s}
 ::msgcat::mcset yo {steer queued: '%{msg}' — will inject after the next tool call} {ìtọ́násún wa ní ìsẹ̀: '%{msg}' — yóò wọlé lẹ́yìn ìpè irinṣẹ́ tí ó kàn}
 ::msgcat::mcset yo {stop requested…} {wọ́n béèrè fún ìdúró…}
+::msgcat::mcset yo {stop the Town's turns and writes (owner)} {Dáwọ́ dùró turn àti ìkọsílẹ̀ Town (olówó)}
 ::msgcat::mcset yo {stop the running turn} {dá ìyípo tó ń lọ lọ́wọ́ dúró}
 ::msgcat::mcset yo {stop the turn} {dá ìyìpadà dúró}
 ::msgcat::mcset yo {stop writing into the session you joined} {dáwọ́ kíkọ sínú ìpàdé tí o darapọ̀ mọ́ dúró}
@@ -2115,6 +2144,7 @@ package require msgcat
 ::msgcat::mcset yo {the TODO list (same as /tasks)} {àkójọ TODO (bákan náà pẹ̀lú /tasks)}
 ::msgcat::mcset yo {the TODO list (same as /todos)} {àkójọ TODO (bákan náà pẹ̀lú /todos)}
 ::msgcat::mcset yo {the TUI has no '%{other}' pane — /help lists what it does have} {kò sí pẹ́ẹ̀nì '%{other}' nínú TUI — /help ní àkọ́jọ ohun tí ó ní}
+::msgcat::mcset yo {the Town's surface route (owner)} {ọ̀nà ojú Town (olówó)}
 ::msgcat::mcset yo {the agent's task list and plan} {àkójọ iṣẹ́-ẹ̀rọ àti ètò aláṣojú}
 ::msgcat::mcset yo {the agent's todo list and its plan} {àkójọ iṣẹ́ agent àti ètò rẹ̀}
 ::msgcat::mcset yo {the answers changed, so that is a fresh preview — press “Write it” again to write it} {àwọn èsì ti yí padà, nítorí náà ìṣàfihàn tuntun ni èyí — tẹ “Write it” lẹ́ẹ̀kan sí i kí o lè kọ ọ́}
@@ -2208,6 +2238,7 @@ package require msgcat
 ::msgcat::mcset yo {unknown theme '%{name}'} {àkọlé-ojú-ìwé àìmọ̀ '%{name}'}
 ::msgcat::mcset yo {unknown theme '%{rest}' · /themes to list} {ìrísí àìmọ̀ '%{rest}' · /themes láti ṣàkójọ}
 ::msgcat::mcset yo {unloaded %1$s (%2$s kept)} {a kó %1$s jáde (%2$s ni a pa mọ́)}
+::msgcat::mcset yo {unreachable — is the gateway up?} {kò lè dé ọ̀dọ̀ — ṣé gateway ń ṣiṣẹ́?}
 ::msgcat::mcset yo {unreachable: %s} {a kò lè dé ọ̀dọ̀: %s}
 ::msgcat::mcset yo {upstream plan credits and windows — /usage is the local ledger} {kírẹ́dítì àti fèrèsé àkókò ètò òkè — /usage ni ìwé àkọsílẹ̀ agbègbè}
 ::msgcat::mcset yo {upstream plan quota} {àádókun ètò alábẹ́-tòkè}
@@ -2249,6 +2280,7 @@ package require msgcat
 ::msgcat::mcset yo {wait (seconds)} {duro (àáyà)}
 ::msgcat::mcset yo {waiting for first poll…} {ń dúró fún ìbéèrè àkọ́kọ́…}
 ::msgcat::mcset yo {wake session} {jí àpèjọ}
+::msgcat::mcset yo {wakes today} {ìjí lónìí}
 ::msgcat::mcset yo {warn after N identical calls} {ìkìlọ̀ lẹ́yìn àwọn ìpe N tí ó jọra}
 ::msgcat::mcset yo what {kí ni}
 ::msgcat::mcset yo {what promote would do, in the engine's words} {ní ọ̀rọ̀ ẹ̀rọ, ohun tí igbega yóò ṣe}

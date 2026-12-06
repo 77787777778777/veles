@@ -166,7 +166,17 @@ systemctl reload-or-restart tor@velesweb.service
 
 # ── the firewall table ────────────────────────────────────────────────
 install -d -m 0755 /etc/veles
-install -m 0644 "$here/veles.nft" /etc/veles/veles.nft
+# The gateway reaches jackma's PDS (vlpds) by the host's OWN public origin,
+# so veles.nft lets TCP 443 through to the host's own public IPv4s: every
+# non-private global address, a second NIC's too. They are this host's, not
+# the repo's, so the template carries @HOST_PUBLIC_V4@ and the addresses
+# are read here (private, CGNAT and link-local ranges are left out).
+host_v4=$({ ip -4 -o addr show scope global | awk '{print $4}' | cut -d/ -f1 |
+    grep -vE '^(10\.|172\.(1[6-9]|2[0-9]|3[01])\.|192\.168\.|100\.(6[4-9]|[7-9][0-9]|1[01][0-9]|12[0-7])\.|169\.254\.)' ||
+    true; } | paste -sd, -)
+[ -n "$host_v4" ] || { echo "setup: no public IPv4 on this host; veles.nft needs one (@HOST_PUBLIC_V4@)" >&2; exit 1; }
+sed "s/@HOST_PUBLIC_V4@/$host_v4/" "$here/veles.nft" >/etc/veles/veles.nft
+chmod 0644 /etc/veles/veles.nft
 nft -c -f /etc/veles/veles.nft
 install -m 0644 "$here/veles-nft.service" /etc/systemd/system/veles-nft.service
 systemctl daemon-reload

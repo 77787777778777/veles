@@ -103,7 +103,7 @@ while {[gets $fh line] >= 0} {
         if {$bare in {
             veles Tcl Rust Tk Tkinter JavaScript TypeScript Node.js LSP MCP
             A2A API CLI TUI GUI JSON TOML YAML SQLite IRC Telegram Bluesky
-            GitHub NixOS XDG
+            GitHub NixOS XDG Delvetown Town
         }} {
             set run 0
             continue

@@ -39,6 +39,11 @@ rustls = { version = "0.23", default-features = false, features = ["ring", "std"
 # URL joining for the XRPC endpoints (relative onto the PDS public URL).
 url = "2"
 
+# OAuth DPoP (ES256 P-256 sign/verify) + SHA-256 (PKCE S256, DPoP ath, JWK
+# thumbprint) + the system RNG. Already in the lockfile via rustls; named
+# here for the T7 OAuth client (crates/veles-atproto/src/oauth.rs).
+ring = "0.17"
+
 # Jetstream v2 stamps each event with an RFC 3339 `time` (microseconds):
 # the latency log's reference point.
 chrono = "0.4"

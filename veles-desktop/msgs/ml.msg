@@ -58,6 +58,7 @@ package require msgcat
 ::msgcat::mcset ml {%1$s is set to something this box cannot edit (%2$s)} {%1$s എന്നത് ഈ കമ്പ്യൂട്ടറിന് എഡിറ്റ് ചെയ്യാൻ പറ്റാത്ത ഒന്നാണ് (%2$s)}
 ::msgcat::mcset ml {%1$s is unreachable: %2$s} {%1$s ലഭ്യമല്ല: %2$s}
 ::msgcat::mcset ml {%1$s is up, but its node binding is wrong: %2$s} {%1$s പ്രവർത്തിക്കുന്നു, പക്ഷേ അതിന്റെ നോഡ് ബൈൻഡിംഗ് തെറ്റാണ്: %2$s}
+::msgcat::mcset ml {%1$s left this hour · %2$s left today · reactions: %3$s left this hour} {%1$s ഈ മണിക്കൂറിൽ ബാക്കി · %2$s ഇന്ന് ബാക്കി · പ്രതികരണങ്ങൾ: %3$s ഈ മണിക്കൂറിൽ ബാക്കി}
 ::msgcat::mcset ml {%1$s not compared: %2$s} {%1$s താരതമ്യം ചെയ്തില്ല: %2$s}
 ::msgcat::mcset ml {%1$s of %2$s characters} {%1$s/%2$s അക്ഷരങ്ങൾ}
 ::msgcat::mcset ml {%1$s of %2$s sessions} {%2$s-ൽ %1$s സെഷനുകൾ}
@@ -365,6 +366,7 @@ package require msgcat
 ::msgcat::mcset ml {Delete trigger %s?} {%s ട്രിഗർ ഇല്ലാതാക്കണോ?}
 ::msgcat::mcset ml {Delete user} {ഉപയോക്താവിനെ ഇല്ലാതാക്കുക}
 ::msgcat::mcset ml {Delete workspace?} {വർക്ക്സ്പേസ് ഇല്ലാതാക്കണോ?}
+::msgcat::mcset ml Delvetown Delvetown
 ::msgcat::mcset ml Deop {ഓപ് നീക്കുക}
 ::msgcat::mcset ml {Deployment consistency unknown: %s node(s) could not be compared.} {ഡിപ്ലോയ്മെന്റ് സ്ഥിരത അജ്ഞാതം: %s നോഡുകൾ താരതമ്യം ചെയ്യാനായില്ല.}
 ::msgcat::mcset ml {Deployment consistency: not checked yet (Drift… compares every node).} {ഡിപ്ലോയ്മെന്റ് സ്ഥിരത: ഇതുവരെ പരിശോധിച്ചിട്ടില്ല (Drift… എല്ലാ നോഡുകളും താരതമ്യം ചെയ്യുന്നു).}
@@ -703,6 +705,7 @@ package require msgcat
 ::msgcat::mcset ml Paste ഒട്ടിക്കുക
 ::msgcat::mcset ml {Paste the API key below: it goes into the encrypted vault on the gateway's machine, never into config.toml, and the agent can use it without ever seeing it.} {API key താഴെ ഒട്ടിക്കുക: അത് ഗേറ്റ്‌വേയുടെ മെഷീനിലെ എൻക്രിപ്റ്റ് ചെയ്ത ലോക്കറിലേക്ക് പോകുന്നു, ഒരിക്കലും config.toml-ലേക്ക് അല്ല, ഏജന്റിന് അത് ഒരിക്കലും കാണാതെ ഉപയോഗിക്കാം.}
 ::msgcat::mcset ml {Paste the code instead} {പകരം കോഡ് ഒട്ടിക്കുക}
+::msgcat::mcset ml {Pause Town} {Town നിർത്തിവയ്ക്കുക}
 ::msgcat::mcset ml {Pause scheduler} {ഷെഡ്യൂളർ താൽക്കാലികമായി നിർത്തുക}
 ::msgcat::mcset ml {Peek (C-c C-p)} {പീക്ക് (C-c C-p)}
 ::msgcat::mcset ml {Peek definition} {നിർവചനം നോക്കുക}
@@ -713,6 +716,7 @@ package require msgcat
 ::msgcat::mcset ml {Phones made by %s also stop apps on their own. In veles' app settings, let it start by itself and run in the background.} {%s നിർമ്മിച്ച ഫോണുകൾ സ്വന്തമായും ആപ്പുകൾ നിർത്തുന്നു. veles-ന്റെ ആപ്പ് ക്രമീകരണങ്ങളിൽ അത് സ്വയം ആരംഭിക്കാനും പശ്ചാത്തലത്തിൽ പ്രവർത്തിക്കാനും അനുവദിക്കുക.}
 ::msgcat::mcset ml {Pin / unpin} {പിൻ / അൺപിൻ}
 ::msgcat::mcset ml {Pin to home screen} {ഹോം സ്ക്രീനിൽ പിൻ ചെയ്യുക}
+::msgcat::mcset ml Platforms പ്ലാറ്റ്ഫോമുകൾ
 ::msgcat::mcset ml {Plugin author guide} {പ്ലഗിൻ രചയിതാവ് ഗൈഡ്}
 ::msgcat::mcset ml {Plugin history} {പ്ലഗിൻ ചരിത്രം}
 ::msgcat::mcset ml Plugins പ്ലഗിനുകൾ
@@ -811,6 +815,7 @@ package require msgcat
 ::msgcat::mcset ml {Restore selected} {തിരഞ്ഞെടുത്തത് പുനഃസ്ഥാപിക്കുക}
 ::msgcat::mcset ml {Restore this commit} {ഈ കമ്മിറ്റ് പുനഃസ്ഥാപിക്കുക}
 ::msgcat::mcset ml {Restore this revision} {ഈ റിവിഷൻ പുനഃസ്ഥാപിക്കുക}
+::msgcat::mcset ml {Resume Town} {Town പുനരാരംഭിക്കുക}
 ::msgcat::mcset ml {Resume scheduler} {ഷെഡ്യൂളർ പുനരാരംഭിക്കുക}
 ::msgcat::mcset ml {Resume unfinished operation} {പൂർത്തിയാകാത്ത പ്രവർത്തനം തുടരുക}
 ::msgcat::mcset ml Revert {റിവേർട്ട് ചെയ്യുക}
@@ -1002,7 +1007,7 @@ package require msgcat
 ::msgcat::mcset ml {The editor opens gateway files, including remote instances, and runs the language server for the file's language on the gateway: typescript-language-server (TypeScript and JavaScript), rust-analyzer (a Rust plugin crate or module), clangd (C), racket-langserver, a Common Lisp server, and tcl-lsp for Tcl where the gateway has it (the Linux packages of veles ship it). Hover, go to definition, completion and live diagnostics work for every language the gateway has a server for; when it has none, the editor says which program to install there and keeps syntax highlighting. Check runs the matching checker on the gateway: tsc --noEmit, node --check, cargo check, clang -fsyntax-only, the Racket and Lisp readers, and for Tcl the engine's own tclsh (a completeness check, or tcl-lsp's lint where installed). Save, reload in Manage extensions, and test the extension without publishing local state.} {എഡിറ്റർ ഗേറ്റ്വേ ഫയലുകൾ തുറക്കുന്നു, റിമോട്ട് ഇൻസ്റ്റൻസുകൾ ഉൾപ്പെടെ, ഫയലിന്റെ ഭാഷയ്ക്കുള്ള ഭാഷാ സെർവർ ഗേറ്റ്വേയിൽ പ്രവർത്തിപ്പിക്കുന്നു: typescript-language-server (TypeScript, JavaScript), rust-analyzer (ഒരു Rust പ്ലഗിൻ ക്രേറ്റ് അല്ലെങ്കിൽ മൊഡ്യൂൾ), clangd (C), racket-langserver, ഒരു Common Lisp സെർവർ, ഗേറ്റ്വേയിൽ ഉള്ളപ്പോൾ Tcl-നുള്ള tcl-lsp (veles-ന്റെ Linux പാക്കേജുകളിൽ ഇത് ഉൾപ്പെടുന്നു). ഗേറ്റ്വേയിൽ സെർവറുള്ള എല്ലാ ഭാഷയ്ക്കും ഹോവർ, നിർവചനത്തിലേക്ക് പോകൽ, പൂർത്തീകരണം, തത്സമയ ഡയഗ്നോസ്റ്റിക്സ് എന്നിവ പ്രവർത്തിക്കുന്നു; ഇല്ലെങ്കിൽ, അവിടെ ഏത് പ്രോഗ്രാം ഇൻസ്റ്റാൾ ചെയ്യണം എന്ന് എഡിറ്റർ പറയുകയും സിന്റാക്സ് ഹൈലൈറ്റിംഗ് നിലനിർത്തുകയും ചെയ്യുന്നു. Check ഗേറ്റ്വേയിൽ ബന്ധപ്പെട്ട ചെക്കർ പ്രവർത്തിപ്പിക്കുന്നു: tsc --noEmit, node --check, cargo check, clang -fsyntax-only, Racket, Lisp റീഡറുകൾ, Tcl-ന് എഞ്ചിന്റെ സ്വന്തം tclsh (ഒരു പൂർണ്ണതാ പരിശോധന, അല്ലെങ്കിൽ ഇൻസ്റ്റാൾ ചെയ്തിട്ടുണ്ടെങ്കിൽ tcl-lsp-ന്റെ lint). സേവ് ചെയ്യുക, Manage extensions-ൽ വീണ്ടും ലോഡ് ചെയ്യുക, ലോക്കൽ സ്റ്റേറ്റ് പ്രസിദ്ധീകരിക്കാതെ എക്സ്റ്റൻഷൻ പരീക്ഷിക്കുക.}
 ::msgcat::mcset ml {The first handoff prepares secrets, the pinned image and runtime files but does not start the PDS. Back up the KEK and PLC rotation key offline, then make a newly reviewed request with backup acknowledgement to set up HTTP-01 TLS and activation. DNS records must point directly to this host; no CDN proxy or DNS changes are made by veles.} {ആദ്യത്തെ ഹാൻഡ്ഓഫ് രഹസ്യങ്ങളും പിൻ ചെയ്ത ഇമേജും റൺടൈം ഫയലുകളും തയ്യാറാക്കുന്നു, പക്ഷേ PDS ആരംഭിക്കുന്നില്ല. KEK, PLC റൊട്ടേഷൻ കീ എന്നിവ ഓഫ്‌ലൈനിൽ ബാക്കപ്പ് ചെയ്യുക, തുടർന്ന് HTTP-01 TLS, ആക്ടിവേഷൻ സജ്ജീകരിക്കാൻ ബാക്കപ്പ് അംഗീകാരത്തോടെ പുതുതായി അവലോകനം ചെയ്ത അഭ്യർത്ഥന നടത്തുക. DNS റെക്കോർഡുകൾ നേരിട്ട് ഈ ഹോസ്റ്റിലേക്ക് ചൂണ്ടണം; CDN പ്രോക്സിയോ DNS മാറ്റങ്ങളോ veles നടത്തുന്നില്ല.}
 ::msgcat::mcset ml {The fleet is NOT consistent: %s node(s) differ.} {ഫ്ലീറ്റ് സ്ഥിരമല്ല: %s നോഡുകൾ വ്യത്യാസപ്പെടുന്നു.}
-::msgcat::mcset ml {The fleet is consistent: %s node(s) run the same release and commit.} {ഫ്ലീറ്റ് ഒരേപോലെയാണ്: %s നോഡ്(കൾ) ഒരേ റിലീസും കമ്മിറ്റും പ്രവർത്തിപ്പിക്കുന്നു.}
+::msgcat::mcset ml {The fleet is consistent: %s node(s) run the same release version.} {ഫ്ലീറ്റ് സ്ഥിരതയുള്ളതാണ്: %s നോഡ്(കൾ) ഒരേ റിലീസ് പതിപ്പ് പ്രവർത്തിപ്പിക്കുന്നു.}
 ::msgcat::mcset ml {The form changed since the extension was generated. Generate again, or preview the plain scaffold.} {എക്സ്റ്റൻഷൻ ജനറേറ്റ് ചെയ്തതിന് ശേഷം ഫോം മാറിയിട്ടുണ്ട്. വീണ്ടും ജനറേറ്റ് ചെയ്യുക, അല്ലെങ്കിൽ സാധാരണ സ്കാഫോൾഡ് പ്രിവ്യൂ ചെയ്യുക.}
 ::msgcat::mcset ml {The gateway did not receive the purpose as written. Nothing was created.} {എഴുതിയതുപോലെ ഉദ്ദേശ്യം ഗേറ്റ്വേയ്ക്ക് ലഭിച്ചില്ല. ഒന്നും സൃഷ്ടിച്ചിട്ടില്ല.}
 ::msgcat::mcset ml {The gateway does not serve the extension guides (it is older than 0.2.2), and this desktop has no copy of them.} {ഗേറ്റ്വേ എക്സ്റ്റൻഷൻ ഗൈഡുകൾ നൽകുന്നില്ല (അത് 0.2.2-നേക്കാൾ പഴയതാണ്), ഈ ഡെസ്ക്ടോപ്പിൽ അവയുടെ പകർപ്പുമില്ല.}
@@ -1062,6 +1067,9 @@ package require msgcat
 ::msgcat::mcset ml {Topic for %s} {%s-ന്റെ വിഷയം}
 ::msgcat::mcset ml {Touch and hold a session, or anything else that has a menu, to open the menu. A tap outside it, or Back, closes it.} {മെനു തുറക്കാൻ ഒരു സെഷനിലോ മെനുവുള്ള മറ്റെന്തിലുമോ സ്പർശിച്ച് പിടിക്കുക. അതിന് പുറത്തുള്ള ഒരു ടാപ്പ്, അല്ലെങ്കിൽ തിരികെ, അത് അടയ്ക്കും.}
 ::msgcat::mcset ml {Touch and hold a word to select it. When you lift your finger, its menu opens, with Copy at the top.} {ഒരു വാക്ക് തിരഞ്ഞെടുക്കാൻ അതിൽ സ്പർശിച്ച് പിടിക്കുക. വിരൽ ഉയർത്തുമ്പോൾ അതിന്റെ മെനു തുറക്കും, ഏറ്റവും മുകളിൽ പകർത്തുക ഉണ്ടാകും.}
+::msgcat::mcset ml {Town paused} {Town നിർത്തിവച്ചു}
+::msgcat::mcset ml {Town resumed} {Town പുനരാരംഭിച്ചു}
+::msgcat::mcset ml {Town writes} {Town എഴുതുന്നു}
 ::msgcat::mcset ml Translate {വിവർത്തനം ചെയ്യുക}
 ::msgcat::mcset ml {Translate selection} {തിരഞ്ഞെടുത്തത് വിവർത്തനം ചെയ്യുക}
 ::msgcat::mcset ml Translating… {വിവർത്തനം ചെയ്യുന്നു…}
@@ -1149,11 +1157,13 @@ package require msgcat
 ::msgcat::mcset ml {a keyboard} {ഒരു കീബോർഡ്}
 ::msgcat::mcset ml {a plugin} {ഒരു പ്ലഗിൻ}
 ::msgcat::mcset ml {a server} {ഒരു സെർവർ}
+::msgcat::mcset ml {a surface's default route (owner)} {ഒരു സർഫേസിന്റെ ഡിഫോൾട്ട് റൂട്ട് (ഉടമ)}
 ::msgcat::mcset ml {a trigger needs a name} {ഒരു ട്രിഗറിന് പേര് ആവശ്യമാണ്}
 ::msgcat::mcset ml {a turn finished in another session} {മറ്റൊരു സെഷനിൽ ഒരു ടേൺ പൂർത്തിയായി}
 ::msgcat::mcset ml {a turn is running — /cancel first} {ഒരു ടേൺ നടക്കുന്നു — ആദ്യം /cancel}
 ::msgcat::mcset ml {a turn is running — /queue parks text, /steer redirects it} {ഒരു ടേൺ നടക്കുന്നു — /queue ടെക്സ്റ്റ് പാർക്ക് ചെയ്യും, /steer അത് റീഡയറക്ട് ചെയ്യും}
 ::msgcat::mcset ml {abort / cancel (emacs law)} {നിർത്തുക / റദ്ദാക്കുക (emacs നിയമം)}
+::msgcat::mcset ml absent ഇല്ല
 ::msgcat::mcset ml {acl not configured (legacy mode)} {acl കോൺഫിഗർ ചെയ്തിട്ടില്ല (ലെഗസി മോഡ്)}
 ::msgcat::mcset ml {acl: %s → %s%s} {acl: %s → %s%s}
 ::msgcat::mcset ml {acl: grant failed: %s} {acl: ഗ്രാന്റ് പരാജയപ്പെട്ടു: %s}
@@ -1220,6 +1230,7 @@ package require msgcat
 ::msgcat::mcset ml {attached to %s} {%s-ലേക്ക് അറ്റാച്ച് ചെയ്തു}
 ::msgcat::mcset ml {attached to child session %1$s} {ചൈൽഡ് സെഷൻ %1$s-ലേക്ക് അറ്റാച്ച് ചെയ്തു}
 ::msgcat::mcset ml automatic സ്വയമേയം
+::msgcat::mcset ml autonomy സ്വയംനിയന്ത്രണം
 ::msgcat::mcset ml {aux model} {ഓക്സ് മോഡൽ}
 ::msgcat::mcset ml {aux provider} {ഓക്സ് പ്രൊവൈഡർ}
 ::msgcat::mcset ml available ലഭ്യം
@@ -1454,6 +1465,7 @@ package require msgcat
 ::msgcat::mcset ml failover_next_route {  അടുത്ത റൂട്ട്: %{provider} (%{model})}
 ::msgcat::mcset ml failover_no_more_routes {  മറ്റ് റൂട്ടുകളൊന്നും ക്രമീകരിച്ചിട്ടില്ല}
 ::msgcat::mcset ml failover_what_next {ഞാൻ എന്തു ചെയ്യണം?}
+::msgcat::mcset ml fallback ഫാൾബാക്ക്
 ::msgcat::mcset ml {fetch from %s} {%s ൽ നിന്ന് കൊണ്ടുവരിക}
 ::msgcat::mcset ml {field: %s} {ഫീൽഡ്: %s}
 ::msgcat::mcset ml file ഫയൽ
@@ -1561,6 +1573,7 @@ package require msgcat
 ::msgcat::mcset ml {join rollback on %s failed: %s} {%s-ൽ ചേരൽ പിൻവലിക്കൽ പരാജയപ്പെട്ടു: %s}
 ::msgcat::mcset ml {join someone's session: what you write goes there and runs with your rights} {മറ്റൊരാളുടെ സെഷനിൽ ചേരുക: നിങ്ങൾ എഴുതുന്നത് അവിടേക്ക് പോകുകയും നിങ്ങളുടെ അവകാശങ്ങളോടെ പ്രവർത്തിക്കുകയും ചെയ്യുന്നു}
 ::msgcat::mcset ml {join: attach to %s failed; previous view kept} {join: %s-മായി അറ്റാച്ച് ചെയ്യൽ പരാജയപ്പെട്ടു; മുൻ കാഴ്ച നിലനിർത്തി}
+::msgcat::mcset ml joined ചേർന്നു
 ::msgcat::mcset ml {joined %s on %s with owner rights; /leave returns to %s/%s} {ഉടമ അവകാശങ്ങളോടെ %s-ൽ %s ചേർന്നു; /leave %s/%s-ലേക്ക് മടങ്ങുന്നു}
 ::msgcat::mcset ml {jump to the latest output and keep following} {ഏറ്റവും പുതിയ ഔട്ട്പുട്ടിലേക്ക് ചാടി പിന്തുടരുന്നത് തുടരുക}
 ::msgcat::mcset ml {jump to transcript} {ട്രാൻസ്ക്രിപ്റ്റിലേക്ക് പോകുക}
@@ -1606,6 +1619,7 @@ package require msgcat
 ::msgcat::mcset ml {list skills} {സ്കില്ലുകളുടെ പട്ടിക}
 ::msgcat::mcset ml {list tools} {ടൂളുകളുടെ പട്ടിക}
 ::msgcat::mcset ml {listed here only; [notify] fleet_alerts is off} {ഇവിടെ മാത്രം ലിസ്റ്റ് ചെയ്തിരിക്കുന്നു; [notify] fleet_alerts off ആണ്}
+::msgcat::mcset ml live ലൈവ്
 ::msgcat::mcset ml {live patching ARMED} {ലൈവ് പാച്ചിംഗ് സജ്ജമാണ്}
 ::msgcat::mcset ml {live patching ARMED — an agent can now redefine procs in this window} {ലൈവ് പാച്ചിംഗ് സജ്ജമാണ് — ഒരു ഏജന്റിന് ഇനി ഈ വിൻഡോയിൽ പ്രോക്യുകൾ വീണ്ടും നിർവചിക്കാം}
 ::msgcat::mcset ml {live patching disarmed} {ലൈവ് പാച്ചിംഗ് അപ്രാപ്തമാക്കി}
@@ -1634,6 +1648,7 @@ package require msgcat
 ::msgcat::mcset ml {mechanism %1$s failed: %2$s} {മെക്കാനിസം %1$s പരാജയപ്പെട്ടു: %2$s}
 ::msgcat::mcset ml {mechanisms failed: %s} {മെക്കാനിസങ്ങൾ പരാജയപ്പെട്ടു: %s}
 ::msgcat::mcset ml {mechanisms unreachable: %s} {മെക്കാനിസങ്ങൾ ലഭ്യമല്ല: %s}
+::msgcat::mcset ml membership അംഗത്വം
 ::msgcat::mcset ml {memory entries} {മെമ്മറി എൻട്രികൾ}
 ::msgcat::mcset ml {memory files} {മെമ്മറി ഫയലുകൾ}
 ::msgcat::mcset ml {memory stats} {മെമ്മറി സ്ഥിതിവിവരം}
@@ -1679,6 +1694,7 @@ package require msgcat
 ::msgcat::mcset ml {next buffer} {അടുത്ത ബഫർ}
 ::msgcat::mcset ml {next match} {അടുത്ത ഫലം}
 ::msgcat::mcset ml {next session} {അടുത്ത സെഷൻ}
+::msgcat::mcset ml {next wake} {അടുത്ത ഉണർവ്}
 ::msgcat::mcset ml {no IRC buffer selected} {IRC ബഫർ തിരഞ്ഞെടുത്തിട്ടില്ല}
 ::msgcat::mcset ml {no MCP servers configured — Add server… writes one into config.toml} {MCP സെർവറുകൾ ക്രമീകരിച്ചിട്ടില്ല — Add server… ഒന്ന് config.toml-ൽ എഴുതും}
 ::msgcat::mcset ml {no URLs in this buffer} {ഈ ബഫറിൽ URL-കളില്ല}
@@ -1720,7 +1736,9 @@ package require msgcat
 ::msgcat::mcset ml {no plugins yet — New… scaffolds one} {ഇതുവരെ പ്ലഗിനുകളില്ല — New… ഒന്ന് സൃഷ്ടിക്കും}
 ::msgcat::mcset ml {no program to open URLs} {URL-കൾ തുറക്കാൻ പ്രോഗ്രാം ഇല്ല}
 ::msgcat::mcset ml {no provider is configured — add a [[custom_providers]] entry and set the [model] pair before running a turn} {ഒരു പ്രൊവൈഡറും കോൺഫിഗർ ചെയ്തിട്ടില്ല — ഒരു ടേൺ പ്രവർത്തിപ്പിക്കുന്നതിന് മുമ്പ് [[custom_providers]] എൻട്രി ചേർത്ത് [model] ജോഡി സജ്ജമാക്കുക}
+::msgcat::mcset ml {no reading} വായനയില്ല
 ::msgcat::mcset ml {no reading yet — press Refresh} {ഇതുവരെ വായനയില്ല — Refresh അമർത്തുക}
+::msgcat::mcset ml {no reading — staying on the base route} {വായനയില്ല — അടിസ്ഥാന റൂട്ടിൽത്തന്നെ തുടരുന്നു}
 ::msgcat::mcset ml {no sample available} {സാമ്പിൾ ലഭ്യമല്ല}
 ::msgcat::mcset ml {no search bar on this surface} {ഈ സർഫേസിൽ സെർച്ച് ബാർ ഇല്ല}
 ::msgcat::mcset ml {no session matching %s} {%s-നോട് പൊരുത്തപ്പെടുന്ന സെഷനില്ല}
@@ -1762,9 +1780,12 @@ package require msgcat
 ::msgcat::mcset ml {not allowlisted} {അനുവദിച്ച പട്ടികയിലല്ല}
 ::msgcat::mcset ml {not attached} {അറ്റാച്ച് ചെയ്തിട്ടില്ല}
 ::msgcat::mcset ml {not attached to a gateway} {ഒരു ഗേറ്റ്വേയിലും അറ്റാച്ച് ചെയ്തിട്ടില്ല}
+::msgcat::mcset ml {not available} ലഭ്യമല്ല
+::msgcat::mcset ml {not available — %s} {ലഭ്യമല്ല — %s}
 ::msgcat::mcset ml {not configured} ക്രമീകരിച്ചിട്ടില്ല
 ::msgcat::mcset ml {not ignoring %s} {%s അവഗണിക്കുന്നില്ല}
 ::msgcat::mcset ml {not installed} {ഇൻസ്റ്റാൾ ചെയ്തിട്ടില്ല}
+::msgcat::mcset ml {not joined} ചേർന്നിട്ടില്ല
 ::msgcat::mcset ml {not reported} {റിപ്പോർട്ട് ചെയ്തിട്ടില്ല}
 ::msgcat::mcset ml {not running} പ്രവർത്തിക്കുന്നില്ല
 ::msgcat::mcset ml {not saved: drafting the change as an extension} {സേവ് ചെയ്തിട്ടില്ല: മാറ്റം ഒരു എക്സ്റ്റൻഷനായി കരടാക്കുന്നു}
@@ -1833,6 +1854,7 @@ package require msgcat
 ::msgcat::mcset ml {patches reloaded} {പാച്ചുകൾ വീണ്ടും ലോഡ് ചെയ്തു}
 ::msgcat::mcset ml patches.tcl patches.tcl
 ::msgcat::mcset ml {path, e.g. reference/topic.md} {പാത്ത്, ഉദാ. reference/topic.md}
+::msgcat::mcset ml paused നിർത്തിവച്ചു
 ::msgcat::mcset ml {peek the definition} {ഡെഫനിഷൻ നോക്കുക}
 ::msgcat::mcset ml {pick a binding scheme (↑↓ Enter · Esc)} {ഒരു ബൈൻഡിംഗ് സ്കീം തിരഞ്ഞെടുക്കുക (↑↓ Enter · Esc)}
 ::msgcat::mcset ml {pick a language (↑↓ Enter · Esc) · ◆ active · ★ default · ⇄ swap target} {ഭാഷ തിരഞ്ഞെടുക്കുക (↑↓ Enter · Esc) · ◆ സജീവം · ★ ഡിഫോൾട്ട് · ⇄ മാറ്റ ഭാഷ}
@@ -1867,6 +1889,7 @@ package require msgcat
 ::msgcat::mcset ml {previous command was not a yank} {മുൻപത്തെ കമാൻഡ് യാങ്ക് ആയിരുന്നില്ല}
 ::msgcat::mcset ml {previous match} {മുൻപത്തെ മാച്ച്}
 ::msgcat::mcset ml {previous session} {മുൻ സെഷൻ}
+::msgcat::mcset ml {principal pair} {പ്രിൻസിപ്പൽ ജോഡി}
 ::msgcat::mcset ml {probing %s…} {%s പരിശോധിക്കുന്നു…}
 ::msgcat::mcset ml {proc body} {പ്രോക് ബോഡി}
 ::msgcat::mcset ml {profile unavailable: %s} {പ്രൊഫൈൽ ലഭ്യമല്ല: %s}
@@ -1884,6 +1907,8 @@ package require msgcat
 ::msgcat::mcset ml {queue failed: %{e}} {ക്യൂ പരാജയപ്പെട്ടു: %{e}}
 ::msgcat::mcset ml {queued #%{seq} — runs when this turn ends (/queue to see or cancel)} {ക്യൂവിൽ #%{seq} — ഈ ടേൺ അവസാനിക്കുമ്പോൾ ഓടും (/queue കാണാനോ റദ്ദാക്കാനോ)}
 ::msgcat::mcset ml quit പുറത്തുകടക്കുക
+::msgcat::mcset ml quota ക്വോട്ട
+::msgcat::mcset ml {re-read the platform rows} {പ്ലാറ്റ്ഫോം വരികൾ വീണ്ടും വായിക്കുക}
 ::msgcat::mcset ml {re-source every plugin} {എല്ലാ പ്ലഗിനുകളും വീണ്ടും സോഴ്സ് ചെയ്യുക}
 ::msgcat::mcset ml {re-sync the slopdrop state mirror} {slopdrop സ്റ്റേറ്റ് മിറർ വീണ്ടും സമന്വയിപ്പിക്കുക}
 ::msgcat::mcset ml {read and set the clipboard} {ക്ലിപ്പ്ബോർഡ് വായിക്കുകയും സജ്ജമാക്കുകയും ചെയ്യുക}
@@ -1929,6 +1954,8 @@ package require msgcat
 ::msgcat::mcset ml {repaired desktop state — %s} {ഡെസ്ക്ടോപ്പ് സ്റ്റേറ്റ് നന്നാക്കി — %s}
 ::msgcat::mcset ml {research freely, change nothing · /plan show|tasks|status [session]} {സ്വതന്ത്രമായി അന്വേഷിക്കുക, ഒന്നും മാറ്റരുത് · /plan show|tasks|status [session]}
 ::msgcat::mcset ml {resend the last prompt} {അവസാന പ്രോംപ്റ്റ് വീണ്ടും അയയ്ക്കുക}
+::msgcat::mcset ml resets {റീസെറ്റ് ചെയ്യുന്നു}
+::msgcat::mcset ml {restart the Town's turns and writes (owner)} {Town-ന്റെ ടേണുകളും എഴുത്തുകളും പുനരാരംഭിക്കുക (ഉടമ)}
 ::msgcat::mcset ml {restore a checkpoint} {ഒരു ചെക്ക്പോയിന്റ് പുനഃസ്ഥാപിക്കുക}
 ::msgcat::mcset ml {restore failed: %s} {പുനഃസ്ഥാപനം പരാജയപ്പെട്ടു: %s}
 ::msgcat::mcset ml {restored %s window(s)} {%s വിൻഡോ(കൾ) പുനഃസ്ഥാപിച്ചു}
@@ -1947,6 +1974,7 @@ package require msgcat
 ::msgcat::mcset ml {roles and capabilities explained} {റോളുകളും കഴിവുകളും വിശദീകരിച്ചിരിക്കുന്നു}
 ::msgcat::mcset ml {roll back one revision} {ഒരു റിവിഷൻ പിന്നോട്ട് മാറ്റുക}
 ::msgcat::mcset ml {rolled back to %s} {%s-ലേക്ക് പിന്നോട്ട് മാറ്റി}
+::msgcat::mcset ml route റൂട്ട്
 ::msgcat::mcset ml {route removed — Save globally to keep it} {റൂട്ട് നീക്കം ചെയ്തു — നിലനിർത്താൻ എല്ലായിടത്തേക്കും Save ചെയ്യുക}
 ::msgcat::mcset ml {routes NEW sessions start on; /model is this session only} {പുതിയ സെഷനുകൾ തുടങ്ങുന്ന റൂട്ടുകൾ; /model ഈ സെഷനു മാത്രം}
 ::msgcat::mcset ml {run a command as a background shell} {ഒരു കമാൻഡ് പശ്ചാത്തല ഷെല്ലായി പ്രവർത്തിപ്പിക്കുക}
@@ -2069,6 +2097,7 @@ package require msgcat
 ::msgcat::mcset ml {steer queued: %s} {സ്റ്റിയർ ക്യൂവിൽ: %s}
 ::msgcat::mcset ml {steer queued: '%{msg}' — will inject after the next tool call} {സ്റ്റിയർ ക്യൂവിൽ: '%{msg}' — അടുത്ത ടൂൾ കോളിന് ശേഷം കടത്തിവിടും}
 ::msgcat::mcset ml {stop requested…} {നിർത്താൻ അഭ്യർത്ഥിച്ചു…}
+::msgcat::mcset ml {stop the Town's turns and writes (owner)} {Town-ന്റെ ടേണുകളും എഴുത്തുകളും നിർത്തുക (ഉടമ)}
 ::msgcat::mcset ml {stop the running turn} {പ്രവർത്തിക്കുന്ന ടേൺ നിർത്തുക}
 ::msgcat::mcset ml {stop the turn} {ടേൺ നിർത്തുക}
 ::msgcat::mcset ml {stop writing into the session you joined} {നിങ്ങൾ ചേർന്ന സെഷനിലേക്ക് എഴുതുന്നത് നിർത്തുക}
@@ -2115,6 +2144,7 @@ package require msgcat
 ::msgcat::mcset ml {the TODO list (same as /tasks)} {TODO പട്ടിക (/tasks പോലെ)}
 ::msgcat::mcset ml {the TODO list (same as /todos)} {TODO പട്ടിക (/todos പോലെ)}
 ::msgcat::mcset ml {the TUI has no '%{other}' pane — /help lists what it does have} {TUI-ക്ക് '%{other}' പേയ്ന് ഇല്ല — /help എന്തൊക്കെയുണ്ടെന്ന് കാണിക്കും}
+::msgcat::mcset ml {the Town's surface route (owner)} {Town-ന്റെ ഉപരിതല റൂട്ട് (ഉടമ)}
 ::msgcat::mcset ml {the agent's task list and plan} {ഏജന്റിന്റെ ടാസ്ക് പട്ടികയും പ്ലാനും}
 ::msgcat::mcset ml {the agent's todo list and its plan} {ഏജന്റിന്റെ ടുഡൂ ലിസ്റ്റും അതിന്റെ പ്ലാനും}
 ::msgcat::mcset ml {the answers changed, so that is a fresh preview — press “Write it” again to write it} {ഉത്തരങ്ങൾ മാറിയതിനാൽ അത് പുതിയൊരു പ്രിവ്യൂ ആണ് — എഴുതാൻ “Write it” വീണ്ടും അമർത്തുക}
@@ -2208,6 +2238,7 @@ package require msgcat
 ::msgcat::mcset ml {unknown theme '%{name}'} {അറിയാത്ത തീം '%{name}'}
 ::msgcat::mcset ml {unknown theme '%{rest}' · /themes to list} {അജ്ഞാത തീം '%{rest}' · ലിസ്റ്റ് കാണാൻ /themes}
 ::msgcat::mcset ml {unloaded %1$s (%2$s kept)} {%1$s അൺലോഡ് ചെയ്തു (%2$s നിലനിർത്തി)}
+::msgcat::mcset ml {unreachable — is the gateway up?} {എത്തിച്ചേരാനാവില്ല — ഗേറ്റ്വേ പ്രവർത്തിക്കുന്നുണ്ടോ?}
 ::msgcat::mcset ml {unreachable: %s} {എത്താനാവില്ല: %s}
 ::msgcat::mcset ml {upstream plan credits and windows — /usage is the local ledger} {അപ്സ്ട്രീം പ്ലാനിന്റെ ക്രെഡിറ്റുകളും സമയജാലകങ്ങളും — /usage പ്രാദേശിക ലെഡ്ജർ ആണ്}
 ::msgcat::mcset ml {upstream plan quota} {അപ്സ്ട്രീം പ്ലാൻ ക്വാട്ട}
@@ -2249,6 +2280,7 @@ package require msgcat
 ::msgcat::mcset ml {wait (seconds)} {കാത്തിരിക്കുക (സെക്കൻഡുകൾ)}
 ::msgcat::mcset ml {waiting for first poll…} {ആദ്യ പോളിനായി കാത്തിരിക്കുന്നു…}
 ::msgcat::mcset ml {wake session} {സെഷൻ ഉണർത്തുക}
+::msgcat::mcset ml {wakes today} {ഇന്നത്തെ ഉണർവുകൾ}
 ::msgcat::mcset ml {warn after N identical calls} {N തുല്യമായ കോളുകൾക്ക് ശേഷം മുന്നറിയിപ്പ് നൽകുക}
 ::msgcat::mcset ml what എന്ത്
 ::msgcat::mcset ml {what promote would do, in the engine's words} {പ്രൊമോട്ട് എന്തു ചെയ്യുമെന്ന്, എഞ്ചിന്റെ വാക്കുകളിൽ}

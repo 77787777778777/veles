@@ -221,6 +221,13 @@ proc ::vapp::rebuild_regions {} {
     if {[llength [info commands ::vstatus::poll_now]]} {
         catch { ::vstatus::poll_now }
     }
+    # Surface approvals from EVERY session while attached, even when this
+    # window opens no session (a gateway with none at startup, the first
+    # born by cron/API). The tick skips while unattached; detach_clear stops
+    # it. Starting here covers attach AND startup, not only session open.
+    if {[llength [info commands ::vchat::_asks_poll_start]]} {
+        catch { ::vchat::_asks_poll_start }
+    }
 }
 
 # ── boot ────────────────────────────────────────────────────────────
@@ -317,6 +324,12 @@ proc ::vapp::boot {} {
             url [::vapi::instance_url $n]]
         if {[llength [info commands ::vchat::paint_empty_state]]} {
             catch { ::vchat::paint_empty_state }
+        }
+        # An attached boot starts the every-session approvals poll even when
+        # no session is opened (a gateway with none at startup). The attach
+        # path starts it through rebuild_regions; boot does not call that.
+        if {[llength [info commands ::vchat::_asks_poll_start]]} {
+            catch { ::vchat::_asks_poll_start }
         }
     }
     return $n

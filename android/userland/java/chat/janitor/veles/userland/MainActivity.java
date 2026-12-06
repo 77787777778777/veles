@@ -13,8 +13,10 @@ import android.widget.TextView;
 
 /**
  * The userland's state, Start and Stop, and its log (the rootfs
- * extraction's time and size, the broker's connections). Opening it
- * starts the service; so does the gateway binding it (UserlandService).
+ * extraction's time and size, the broker's connections). Opening this
+ * screen does not start the service: the gateway's binding or the Start
+ * button does. An installer or an incidental open therefore cannot take
+ * the broker's lifetime away from the gateway's binding.
  */
 public final class MainActivity extends Activity {
     private static final int LOG_TAIL = 32 << 10;
@@ -70,7 +72,8 @@ public final class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
-        UserlandService.start(this);
+        // This is a status screen, not an implicit Start. In particular,
+        // android-install-userland opens it after every upgrade.
         ui.post(tick);
     }
 

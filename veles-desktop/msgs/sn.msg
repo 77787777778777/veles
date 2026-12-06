@@ -58,6 +58,7 @@ package require msgcat
 ::msgcat::mcset sn {%1$s is set to something this box cannot edit (%2$s)} {%1$s yakaiswa kune chimwe chinhu iyi box isingakwanisi kugadzirisa (%2$s)}
 ::msgcat::mcset sn {%1$s is unreachable: %2$s} {%1$s haisvikike: %2$s}
 ::msgcat::mcset sn {%1$s is up, but its node binding is wrong: %2$s} {%1$s iri kushanda, asi kubatana kwayo kwenode hakuna kururama: %2$s}
+::msgcat::mcset sn {%1$s left this hour · %2$s left today · reactions: %3$s left this hour} {%1$s kwasara muaawa rino · %2$s kwasara nhasi · kufarira: %3$s kwasara muaawa rino}
 ::msgcat::mcset sn {%1$s not compared: %2$s} {%1$s haina kuenzaniswa: %2$s}
 ::msgcat::mcset sn {%1$s of %2$s characters} {%1$s ye %2$s mavara}
 ::msgcat::mcset sn {%1$s of %2$s sessions} {%1$s pa%2$s masesheni}
@@ -365,6 +366,7 @@ package require msgcat
 ::msgcat::mcset sn {Delete trigger %s?} {Dzima trigger %s?}
 ::msgcat::mcset sn {Delete user} {Dzima mushandisi}
 ::msgcat::mcset sn {Delete workspace?} {Dzima workspace?}
+::msgcat::mcset sn Delvetown Delvetown
 ::msgcat::mcset sn Deop {Bvisa op}
 ::msgcat::mcset sn {Deployment consistency unknown: %s node(s) could not be compared.} {Kufanana kwekuparadzira hakuzivikanwe: node %s hadzina kuenzaniswa.}
 ::msgcat::mcset sn {Deployment consistency: not checked yet (Drift… compares every node).} {Kufanana kwekuparadzira: haisati yaongororwa (Drift… inoenzanisa node dzose).}
@@ -703,6 +705,7 @@ package require msgcat
 ::msgcat::mcset sn Paste Namira
 ::msgcat::mcset sn {Paste the API key below: it goes into the encrypted vault on the gateway's machine, never into config.toml, and the agent can use it without ever seeing it.} {Namira kiyi yeAPI pazasi: inopinda mudura rakavharidzirwa pamuchina wegateway, haimbopindi mu config.toml, uye mumiririri anogona kuishandisa asina kumboiona.}
 ::msgcat::mcset sn {Paste the code instead} {Isa kodhi pachinzvimbo}
+::msgcat::mcset sn {Pause Town} {Misa Town}
 ::msgcat::mcset sn {Pause scheduler} {Misa scheduler}
 ::msgcat::mcset sn {Peek (C-c C-p)} {Vhura-nyoro (C-c C-p)}
 ::msgcat::mcset sn {Peek definition} {Tarisa tsananguro}
@@ -713,6 +716,7 @@ package require msgcat
 ::msgcat::mcset sn {Phones made by %s also stop apps on their own. In veles' app settings, let it start by itself and run in the background.} {Marunhare akagadzirwa na%s anomisawo maapp ega. Mumarongero eapp yeveles, ibvumire kuti izvitange yega uye ishande kumashure.}
 ::msgcat::mcset sn {Pin / unpin} {Nama / bvisa pini}
 ::msgcat::mcset sn {Pin to home screen} {Pin pane home screen}
+::msgcat::mcset sn Platforms Mapuratifomu
 ::msgcat::mcset sn {Plugin author guide} {Gwaro remunyori we plugin}
 ::msgcat::mcset sn {Plugin history} {Plugin nhoroondo}
 ::msgcat::mcset sn Plugins Plugins
@@ -811,6 +815,7 @@ package require msgcat
 ::msgcat::mcset sn {Restore selected} {Dzosera zvakasarudzwa}
 ::msgcat::mcset sn {Restore this commit} {Dzosera iyi commit}
 ::msgcat::mcset sn {Restore this revision} {Dzorera revision iyi}
+::msgcat::mcset sn {Resume Town} {Tangazve Town}
 ::msgcat::mcset sn {Resume scheduler} {Tanga scheduler}
 ::msgcat::mcset sn {Resume unfinished operation} {Enderera nezve mashandiro asina kupera}
 ::msgcat::mcset sn Revert {Dzosera kare}
@@ -1002,7 +1007,7 @@ package require msgcat
 ::msgcat::mcset sn {The editor opens gateway files, including remote instances, and runs the language server for the file's language on the gateway: typescript-language-server (TypeScript and JavaScript), rust-analyzer (a Rust plugin crate or module), clangd (C), racket-langserver, a Common Lisp server, and tcl-lsp for Tcl where the gateway has it (the Linux packages of veles ship it). Hover, go to definition, completion and live diagnostics work for every language the gateway has a server for; when it has none, the editor says which program to install there and keeps syntax highlighting. Check runs the matching checker on the gateway: tsc --noEmit, node --check, cargo check, clang -fsyntax-only, the Racket and Lisp readers, and for Tcl the engine's own tclsh (a completeness check, or tcl-lsp's lint where installed). Save, reload in Manage extensions, and test the extension without publishing local state.} {Muedhita anovhura mafaira egateway, kusanganisira ma instance ari kure, uye anomhanyisa sevha yemutauro yemutauro wefaira pagateway: typescript-language-server (TypeScript ne JavaScript), rust-analyzer (crate kana module ye plugin ye Rust), clangd (C), racket-langserver, sevha ye Common Lisp, uye tcl-lsp ye Tcl apo gateway inayo (ma package e Linux e veles anoisanganisira). Hover, kuenda kutsanangudzo, kupedzisa uye ongororo inoenderera zvinoshanda pamutauro wese une sevha pagateway; kana usina, muedhita anotaura kuti ndeipi chirongwa chekumisa ipapo uye anochengeta kuratidza kwe syntax. Check inomhanyisa checker inoenderana pagateway: tsc --noEmit, node --check, cargo check, clang -fsyntax-only, vaverengi ve Racket ne Lisp, uye ye Tcl tclsh yomukati (cheki yekuzara, kana lint ye tcl-lsp pazvakaiswa). Chengeta, takurazve mu Manage extensions, uye edza extension usati waburitsa mamiriro emuno.}
 ::msgcat::mcset sn {The first handoff prepares secrets, the pinned image and runtime files but does not start the PDS. Back up the KEK and PLC rotation key offline, then make a newly reviewed request with backup acknowledgement to set up HTTP-01 TLS and activation. DNS records must point directly to this host; no CDN proxy or DNS changes are made by veles.} {Handoff yokutanga inogadzirira zvisi, chiratidzo chakabatidzwa nefaira ekuramba ichishanda asi haitangi PDS. Chengetera KEK nePLC rotation key kunze kwelayini, ita chikumbiro chitsva chakaongororwa nechibvumirano chebackup kuti ugadzirise HTTP-01 TLS uye kuashanidzwa. Zvinyorwa zveDNS zvinofanira kutsanangura zvakasimba kune host iyi; hapana proxy yeCDN kana shanduko dzeDNS dzinotariswa neveles.}
 ::msgcat::mcset sn {The fleet is NOT consistent: %s node(s) differ.} {Fleet HAISI kufanana: node %s dzinosiyana.}
-::msgcat::mcset sn {The fleet is consistent: %s node(s) run the same release and commit.} {Fleet yose inoenderana: node %s dzinoshandisa release necommit imwe chete.}
+::msgcat::mcset sn {The fleet is consistent: %s node(s) run the same release version.} {Boka rose rakafanana: node %s dzinoshandisa shanduro imwe chete yekuburitsa.}
 ::msgcat::mcset sn {The form changed since the extension was generated. Generate again, or preview the plain scaffold.} {Fomu yachinja kubva pakagadzirwa extension. Gadzira zvakare, kana ona scaffold isina chinhu.}
 ::msgcat::mcset sn {The gateway did not receive the purpose as written. Nothing was created.} {Gateway haina kugamuchira chinangwa sezvazvakanyorwa. Hapana chakagadzirwa.}
 ::msgcat::mcset sn {The gateway does not serve the extension guides (it is older than 0.2.2), and this desktop has no copy of them.} {Gateway haiunzi magwaro e extension (iri dangwe kupfuura 0.2.2), uye desktop iyi haina kopi yawo.}
@@ -1062,6 +1067,9 @@ package require msgcat
 ::msgcat::mcset sn {Topic for %s} {Musoro we%s}
 ::msgcat::mcset sn {Touch and hold a session, or anything else that has a menu, to open the menu. A tap outside it, or Back, closes it.} {Bata uye ubatirire session, kana chimwe chinhu chine menyu, kuti uvhure menyu. Kubaya kunze kwayo, kana Shure, kunoivhara.}
 ::msgcat::mcset sn {Touch and hold a word to select it. When you lift your finger, its menu opens, with Copy at the top.} {Bata uye ubatirire shoko kuti urisarudze. Paunosimudza munwe wako, menyu yaro inovhurika, Kopa iri pamusoro.}
+::msgcat::mcset sn {Town paused} {Town yakamisa}
+::msgcat::mcset sn {Town resumed} {Town yatangazve}
+::msgcat::mcset sn {Town writes} {Town inonyora}
 ::msgcat::mcset sn Translate Dudzura
 ::msgcat::mcset sn {Translate selection} {Dudzura chasarurwa}
 ::msgcat::mcset sn Translating… Kududzira…
@@ -1149,11 +1157,13 @@ package require msgcat
 ::msgcat::mcset sn {a keyboard} kiibhodhi
 ::msgcat::mcset sn {a plugin} plugin
 ::msgcat::mcset sn {a server} server
+::msgcat::mcset sn {a surface's default route (owner)} {route yakajairwa yesurface (muridzi)}
 ::msgcat::mcset sn {a trigger needs a name} {trigger inoda zita}
 ::msgcat::mcset sn {a turn finished in another session} {turn yapera mune imwe session}
 ::msgcat::mcset sn {a turn is running — /cancel first} {turn iri kumhanya — /cancel pakutanga}
 ::msgcat::mcset sn {a turn is running — /queue parks text, /steer redirects it} {turn iri kumhanya — /queue inoisa text pamutsara, /steer inoitenderedza}
 ::msgcat::mcset sn {abort / cancel (emacs law)} {siya / kanzura (murau we emacs)}
+::msgcat::mcset sn absent haapo
 ::msgcat::mcset sn {acl not configured (legacy mode)} {acl isina kugadzirwa (legacy mode)}
 ::msgcat::mcset sn {acl: %s → %s%s} {acl: %s → %s%s}
 ::msgcat::mcset sn {acl: grant failed: %s} {acl: grant yakatadza: %s}
@@ -1220,6 +1230,7 @@ package require msgcat
 ::msgcat::mcset sn {attached to %s} {batanidzwa ku%s}
 ::msgcat::mcset sn {attached to child session %1$s} {batanidzwa kuseshoni yemwana %1$s}
 ::msgcat::mcset sn automatic zvoga
+::msgcat::mcset sn autonomy kuzvitonga
 ::msgcat::mcset sn {aux model} {muenzaniso we aux}
 ::msgcat::mcset sn {aux provider} {mupi we aux}
 ::msgcat::mcset sn available ziripo
@@ -1454,6 +1465,7 @@ package require msgcat
 ::msgcat::mcset sn failover_next_route {  nzira inotevera ingava: %{provider} (%{model})}
 ::msgcat::mcset sn failover_no_more_routes {  hapana dzimwe nzira dzakagadzirirwa}
 ::msgcat::mcset sn failover_what_next ndoitei?
+::msgcat::mcset sn fallback tsiva
 ::msgcat::mcset sn {fetch from %s} {kutora kubva ku%s}
 ::msgcat::mcset sn {field: %s} {field: %s}
 ::msgcat::mcset sn file faira
@@ -1561,6 +1573,7 @@ package require msgcat
 ::msgcat::mcset sn {join rollback on %s failed: %s} {kudzosera shure kwekujoinha pa%s kwakundikana: %s}
 ::msgcat::mcset sn {join someone's session: what you write goes there and runs with your rights} {pinda musession yemumwe munhu: zvaunonyora zvinoenda ikoko uye zvinoshanda nekodzero dzako}
 ::msgcat::mcset sn {join: attach to %s failed; previous view kept} {joinha: kubatanidza kuna %s kwakundikana; maonero ekare akachengetwa}
+::msgcat::mcset sn joined yabatana
 ::msgcat::mcset sn {joined %s on %s with owner rights; /leave returns to %s/%s} {wapinda %s pa%s nekodzero dzemuridzi; /leave inodzokera kuna %s/%s}
 ::msgcat::mcset sn {jump to the latest output and keep following} {Svetukira kune zvitsva uye ramba uchitevera}
 ::msgcat::mcset sn {jump to transcript} {tambanuka kuenda kumataurirwo}
@@ -1606,6 +1619,7 @@ package require msgcat
 ::msgcat::mcset sn {list skills} {nyora hunyanzvi}
 ::msgcat::mcset sn {list tools} {nyora maturusi}
 ::msgcat::mcset sn {listed here only; [notify] fleet_alerts is off} {zvakanyorwa pano chete; [notify] fleet_alerts yakadzimwa}
+::msgcat::mcset sn live inoshanda
 ::msgcat::mcset sn {live patching ARMED} {live patching ARMED}
 ::msgcat::mcset sn {live patching ARMED — an agent can now redefine procs in this window} {live patching ARMED — agent anogona ikozvino kutsanangura zvakare procs muhwindo rino}
 ::msgcat::mcset sn {live patching disarmed} {live patching yakadzimwa}
@@ -1634,6 +1648,7 @@ package require msgcat
 ::msgcat::mcset sn {mechanism %1$s failed: %2$s} {mechanism %1$s yatadza: %2$s}
 ::msgcat::mcset sn {mechanisms failed: %s} {mechanisms dzatadza: %s}
 ::msgcat::mcset sn {mechanisms unreachable: %s} {mechanisms hazvisvikiki: %s}
+::msgcat::mcset sn membership hunhengo
 ::msgcat::mcset sn {memory entries} {zvinyorwa zvememory}
 ::msgcat::mcset sn {memory files} {mafaira e memory}
 ::msgcat::mcset sn {memory stats} {nhamba dzendangariro}
@@ -1679,6 +1694,7 @@ package require msgcat
 ::msgcat::mcset sn {next buffer} {buffer inotevera}
 ::msgcat::mcset sn {next match} {match inotevera}
 ::msgcat::mcset sn {next session} {chikamu chinotevera}
+::msgcat::mcset sn {next wake} {kumuka kunotevera}
 ::msgcat::mcset sn {no IRC buffer selected} {Hapana IRC buffer yakasarudzwa}
 ::msgcat::mcset sn {no MCP servers configured — Add server… writes one into config.toml} {Hapana MCP servers akarongwa — Wedzera server… inonyora imwe muconfig.toml}
 ::msgcat::mcset sn {no URLs in this buffer} {Hapana URLs mubuffer ino}
@@ -1720,7 +1736,9 @@ package require msgcat
 ::msgcat::mcset sn {no plugins yet — New… scaffolds one} {Hapana plugins — Itsva… inogadzira imwe}
 ::msgcat::mcset sn {no program to open URLs} {Hapana program yokuvhura URLs}
 ::msgcat::mcset sn {no provider is configured — add a [[custom_providers]] entry and set the [model] pair before running a turn} {hapana mupi wesevhisi akagadziriswa — wedzera chinyorwa che [[custom_providers]] uye isa vaviri ve [model] usati wamhanya turn}
+::msgcat::mcset sn {no reading} {hapana kuverenga}
 ::msgcat::mcset sn {no reading yet — press Refresh} {Hapana reading — dzvanya Vandudza}
+::msgcat::mcset sn {no reading — staying on the base route} {hapana kuverenga — tichigara pa route yekutanga}
 ::msgcat::mcset sn {no sample available} {Hapana sample iripo}
 ::msgcat::mcset sn {no search bar on this surface} {Hapana search bar pasurface iyi}
 ::msgcat::mcset sn {no session matching %s} {hapana sesheni inoenderana ne%s}
@@ -1762,9 +1780,12 @@ package require msgcat
 ::msgcat::mcset sn {not allowlisted} {Haina kubvumidzwa}
 ::msgcat::mcset sn {not attached} {Haisina kubatanidzwa}
 ::msgcat::mcset sn {not attached to a gateway} {Haisina kubatanidzwa kugateway}
+::msgcat::mcset sn {not available} haiwanikwe
+::msgcat::mcset sn {not available — %s} {haiwanikwe — %s}
 ::msgcat::mcset sn {not configured} {Haina kurongwa}
 ::msgcat::mcset sn {not ignoring %s} {Haichisiri kufuratira %s}
 ::msgcat::mcset sn {not installed} {hazvina kuiswa}
+::msgcat::mcset sn {not joined} {asina kupinda}
 ::msgcat::mcset sn {not reported} {Haina kutaurwa}
 ::msgcat::mcset sn {not running} {Haisi kumhanya}
 ::msgcat::mcset sn {not saved: drafting the change as an extension} {hazvina kuchengetwa: tichinyora shanduko se extension}
@@ -1833,6 +1854,7 @@ package require msgcat
 ::msgcat::mcset sn {patches reloaded} {Patches dzakarodhwa zvakare}
 ::msgcat::mcset sn patches.tcl patches.tcl
 ::msgcat::mcset sn {path, e.g. reference/topic.md} {nzira, semuenzaniso reference/topic.md}
+::msgcat::mcset sn paused yakamisa
 ::msgcat::mcset sn {peek the definition} {tarisa tsananguro}
 ::msgcat::mcset sn {pick a binding scheme (↑↓ Enter · Esc)} {Sarudza binding scheme (↑↓ Enter · Esc)}
 ::msgcat::mcset sn {pick a language (↑↓ Enter · Esc) · ◆ active · ★ default · ⇄ swap target} {sarudza mutauro (↑↓ Enter · Esc) · ◆ uri kushanda · ★ yakajairwa · ⇄ mutauro wekuchinjana}
@@ -1867,6 +1889,7 @@ package require msgcat
 ::msgcat::mcset sn {previous command was not a yank} {murairo wapfuura wakanga usiri yank}
 ::msgcat::mcset sn {previous match} {match yapfuura}
 ::msgcat::mcset sn {previous session} {chikamu chapfuura}
+::msgcat::mcset sn {principal pair} {pair yeprincipal}
 ::msgcat::mcset sn {probing %s…} {kuproba %s…}
 ::msgcat::mcset sn {proc body} {proc body}
 ::msgcat::mcset sn {profile unavailable: %s} {profile hairipo: %s}
@@ -1884,6 +1907,8 @@ package require msgcat
 ::msgcat::mcset sn {queue failed: %{e}} {kuisa paqueue kwatadza: %{e}}
 ::msgcat::mcset sn {queued #%{seq} — runs when this turn ends (/queue to see or cancel)} {yakaiswa paqueue #%{seq} — inotanga kana turn iyi yapera (/queue kuti uone kana kubvisa)}
 ::msgcat::mcset sn quit Buda
+::msgcat::mcset sn quota quota
+::msgcat::mcset sn {re-read the platform rows} {verenga zvakare mitsara yeplatform}
 ::msgcat::mcset sn {re-source every plugin} {tora plugin yega yega patsva}
 ::msgcat::mcset sn {re-sync the slopdrop state mirror} {yananisa zvakare slopdrop state mirror}
 ::msgcat::mcset sn {read and set the clipboard} {kuverenga nekugadza clipboard}
@@ -1929,6 +1954,8 @@ package require msgcat
 ::msgcat::mcset sn {repaired desktop state — %s} {desktop state yakagadziriswa — %s}
 ::msgcat::mcset sn {research freely, change nothing · /plan show|tasks|status [session]} {tsvaga wakasununguka, usachinja chinhu · /plan show|tasks|status [session]}
 ::msgcat::mcset sn {resend the last prompt} {tumira zvakare murayiro wekupedzisira}
+::msgcat::mcset sn resets inotangazve
+::msgcat::mcset sn {restart the Town's turns and writes (owner)} {tangidza patsva ma turn ne zvakanyorwa zve Town (muridzi)}
 ::msgcat::mcset sn {restore a checkpoint} {dzorera checkpoint}
 ::msgcat::mcset sn {restore failed: %s} {kudzorera kwatadza: %s}
 ::msgcat::mcset sn {restored %s window(s)} {mahwindo %s akadzorerwa}
@@ -1947,6 +1974,7 @@ package require msgcat
 ::msgcat::mcset sn {roles and capabilities explained} {tsananguro yezvinzvimbo nemasimba}
 ::msgcat::mcset sn {roll back one revision} {dzorera shure revision imwe}
 ::msgcat::mcset sn {rolled back to %s} {yadzokera shure ku %s}
+::msgcat::mcset sn route route
 ::msgcat::mcset sn {route removed — Save globally to keep it} {route yabviswa — Chengeta zvachose kuti irambe}
 ::msgcat::mcset sn {routes NEW sessions start on; /model is this session only} {nzira dzinotangira ma-session MATSVA; /model ndeye session iyi chete}
 ::msgcat::mcset sn {run a command as a background shell} {mhanyisa murayiro seshell yekumashure}
@@ -2069,6 +2097,7 @@ package require msgcat
 ::msgcat::mcset sn {steer queued: %s} {steer yakaiswa paqueue: %s}
 ::msgcat::mcset sn {steer queued: '%{msg}' — will inject after the next tool call} {steer yakaiswa paqueue: '%{msg}' — ichapinzwa mushure me tool call inotevera}
 ::msgcat::mcset sn {stop requested…} {kumisa kwakumbirwa…}
+::msgcat::mcset sn {stop the Town's turns and writes (owner)} {misa ma turn ne zvakanyorwa zve Town (muridzi)}
 ::msgcat::mcset sn {stop the running turn} {mira turn iri kumhanya}
 ::msgcat::mcset sn {stop the turn} {misa kutendeuka}
 ::msgcat::mcset sn {stop writing into the session you joined} {rega kunyora musession yawakapinda}
@@ -2115,6 +2144,7 @@ package require msgcat
 ::msgcat::mcset sn {the TODO list (same as /tasks)} {rondedzero ye TODO (yakafanana ne /tasks)}
 ::msgcat::mcset sn {the TODO list (same as /todos)} {rondedzero ye TODO (yakafanana ne /todos)}
 ::msgcat::mcset sn {the TUI has no '%{other}' pane — /help lists what it does have} {TUI haina '%{other}' pane — /help inotaridza zvainayo}
+::msgcat::mcset sn {the Town's surface route (owner)} {route yesurface yeTown (muridzi)}
 ::msgcat::mcset sn {the agent's task list and plan} {runyoro rwematask nehurongwa hweagent}
 ::msgcat::mcset sn {the agent's todo list and its plan} {runyorwa rwezvinofanirwa kuitwa nemaplan eagent}
 ::msgcat::mcset sn {the answers changed, so that is a fresh preview — press “Write it” again to write it} {mhindu dzashandura, saka iyi ndiyo tariso itsva — dzvanya “Write it” zvakare kunyora.}
@@ -2208,6 +2238,7 @@ package require msgcat
 ::msgcat::mcset sn {unknown theme '%{name}'} {theme isingazivikanwi '%{name}'}
 ::msgcat::mcset sn {unknown theme '%{rest}' · /themes to list} {theme risingazivikanwi '%{rest}' · /themes kuti uone rondedzero}
 ::msgcat::mcset sn {unloaded %1$s (%2$s kept)} {zvakabviswa %1$s (%2$s zvasara)}
+::msgcat::mcset sn {unreachable — is the gateway up?} {haisvikike — gateway iri kushanda here?}
 ::msgcat::mcset sn {unreachable: %s} {haisvikiki: %s}
 ::msgcat::mcset sn {upstream plan credits and windows — /usage is the local ledger} {makiredhiti nemafafitera ehurongwa hwekumusoro — /usage ibhuku remuno}
 ::msgcat::mcset sn {upstream plan quota} {mugove wehurongwa hwepamusoro}
@@ -2249,6 +2280,7 @@ package require msgcat
 ::msgcat::mcset sn {wait (seconds)} {mirira (masekendi)}
 ::msgcat::mcset sn {waiting for first poll…} {kumirira poll yekutanga…}
 ::msgcat::mcset sn {wake session} {musoro wenhau yepanoti}
+::msgcat::mcset sn {wakes today} {kumuka nhasi}
 ::msgcat::mcset sn {warn after N identical calls} {chir Cho chirongwa chinopfuudza zvakanaka: xhediff zvinotaura kuti mutsara wekutanga waunogona kushandisa ndiwe uri kuda kunzwisisa.}
 ::msgcat::mcset sn what chii
 ::msgcat::mcset sn {what promote would do, in the engine's words} {zvaichaitwa nepromote, mumashoko eengine}

@@ -58,6 +58,7 @@ package require msgcat
 ::msgcat::mcset sk {%1$s is set to something this box cannot edit (%2$s)} {%1$s je nastavené na hodnotu, ktorú tento počítač nevie upraviť (%2$s)}
 ::msgcat::mcset sk {%1$s is unreachable: %2$s} {%1$s je nedostupný: %2$s}
 ::msgcat::mcset sk {%1$s is up, but its node binding is wrong: %2$s} {%1$s beží, ale jeho väzba na uzol je nesprávna: %2$s}
+::msgcat::mcset sk {%1$s left this hour · %2$s left today · reactions: %3$s left this hour} {%1$s zostáva v tejto hodine · %2$s zostáva dnes · reakcie: %3$s zostáva v tejto hodine}
 ::msgcat::mcset sk {%1$s not compared: %2$s} {%1$s neporovnané: %2$s}
 ::msgcat::mcset sk {%1$s of %2$s characters} {%1$s z %2$s znakov}
 ::msgcat::mcset sk {%1$s of %2$s sessions} {%1$s z %2$s relácií}
@@ -365,6 +366,7 @@ package require msgcat
 ::msgcat::mcset sk {Delete trigger %s?} {Vymazať spúšťač %s?}
 ::msgcat::mcset sk {Delete user} {Vymazať používateľa}
 ::msgcat::mcset sk {Delete workspace?} {Vymazať pracovný priestor?}
+::msgcat::mcset sk Delvetown Delvetown
 ::msgcat::mcset sk Deop {Odobrať op}
 ::msgcat::mcset sk {Deployment consistency unknown: %s node(s) could not be compared.} {Konzistencia nasadenia neznáma: neporovnalo sa %s uzlov.}
 ::msgcat::mcset sk {Deployment consistency: not checked yet (Drift… compares every node).} {Konzistencia nasadenia: zatiaľ nekontrolovaná (Odchýlky… porovnajú každý uzol).}
@@ -703,6 +705,7 @@ package require msgcat
 ::msgcat::mcset sk Paste Vložiť
 ::msgcat::mcset sk {Paste the API key below: it goes into the encrypted vault on the gateway's machine, never into config.toml, and the agent can use it without ever seeing it.} {Vložte kľúč API nižšie: uloží sa do šifrovaného trezoru na počítači brány, nikdy do config.toml, a agent ho môže používať bez toho, aby ho niekedy videl.}
 ::msgcat::mcset sk {Paste the code instead} {Namiesto toho vložiť kód}
+::msgcat::mcset sk {Pause Town} {Pozastaviť Town}
 ::msgcat::mcset sk {Pause scheduler} {Pozastaviť plánovač}
 ::msgcat::mcset sk {Peek (C-c C-p)} {Nahliadnuť (C-c C-p)}
 ::msgcat::mcset sk {Peek definition} {Nahliadnuť do definície}
@@ -713,6 +716,7 @@ package require msgcat
 ::msgcat::mcset sk {Phones made by %s also stop apps on their own. In veles' app settings, let it start by itself and run in the background.} {Telefóny značky %s aj samy zastavujú aplikácie. V nastaveniach aplikácie veles jej povoľte, aby sa spúšťala sama a bežala na pozadí.}
 ::msgcat::mcset sk {Pin / unpin} {Pripnúť / odopnúť}
 ::msgcat::mcset sk {Pin to home screen} {Pripnúť na plochu}
+::msgcat::mcset sk Platforms Platformy
 ::msgcat::mcset sk {Plugin author guide} {Príručka autora pluginov}
 ::msgcat::mcset sk {Plugin history} {História pluginov}
 ::msgcat::mcset sk Plugins Pluginy
@@ -811,6 +815,7 @@ package require msgcat
 ::msgcat::mcset sk {Restore selected} {Obnoviť vybraté}
 ::msgcat::mcset sk {Restore this commit} {Obnoviť tento commit}
 ::msgcat::mcset sk {Restore this revision} {Obnoviť túto revíziu}
+::msgcat::mcset sk {Resume Town} {Obnoviť Town}
 ::msgcat::mcset sk {Resume scheduler} {Pokračovať v plánovači}
 ::msgcat::mcset sk {Resume unfinished operation} {Pokračovať v nedokončanej operácii}
 ::msgcat::mcset sk Revert {Vrátiť späť}
@@ -1002,7 +1007,7 @@ package require msgcat
 ::msgcat::mcset sk {The editor opens gateway files, including remote instances, and runs the language server for the file's language on the gateway: typescript-language-server (TypeScript and JavaScript), rust-analyzer (a Rust plugin crate or module), clangd (C), racket-langserver, a Common Lisp server, and tcl-lsp for Tcl where the gateway has it (the Linux packages of veles ship it). Hover, go to definition, completion and live diagnostics work for every language the gateway has a server for; when it has none, the editor says which program to install there and keeps syntax highlighting. Check runs the matching checker on the gateway: tsc --noEmit, node --check, cargo check, clang -fsyntax-only, the Racket and Lisp readers, and for Tcl the engine's own tclsh (a completeness check, or tcl-lsp's lint where installed). Save, reload in Manage extensions, and test the extension without publishing local state.} {Editor otvára súbory brány vrátane vzdialených inštancií a na bráne spúšťa jazykový server pre jazyk daného súboru: typescript-language-server (TypeScript a JavaScript), rust-analyzer (crate alebo modul Rust pluginu), clangd (C), racket-langserver, server pre Common Lisp a tcl-lsp pre Tcl, kde ho brána má (linuxové balíčky veles ho dodávajú). Pre každý jazyk, pre ktorý brána má server, funguje hover, prechod na definíciu, dokončovanie a živá diagnostika; keď žiadny nemá, editor povie, ktorý program tam nainštalovať, a zachová zvýrazňovanie syntaxe. Skontrolovať spustí na bráne príslušnú kontrolu: tsc --noEmit, node --check, cargo check, clang -fsyntax-only, čítačky pre Racket a Lisp a pri Tcl vlastný tclsh enginu (kontrola úplnosti, alebo lint z tcl-lsp, ak je nainštalovaný). Uložte, znovu načítajte v Správe rozšírení a rozšírenie otestujte bez publikovania lokálneho stavu.}
 ::msgcat::mcset sk {The first handoff prepares secrets, the pinned image and runtime files but does not start the PDS. Back up the KEK and PLC rotation key offline, then make a newly reviewed request with backup acknowledgement to set up HTTP-01 TLS and activation. DNS records must point directly to this host; no CDN proxy or DNS changes are made by veles.} {Prvý handoff pripraví tajomstvá, pripnutý obraz a runtime súbory, ale nespustí PDS. Zálohujte KEK a rotačný kľúč PLC offline, potom zašlite novo skontrolovanú požiadavku s potvrdením zálohy, aby sa nastavilo HTTP-01 TLS a aktivácia. DNS záznamy musia ukazovať priamo na tento hostiteľ; veles nepridáva žiadnu CDN proxy ani neupravuje DNS.}
 ::msgcat::mcset sk {The fleet is NOT consistent: %s node(s) differ.} {Flotila NIE je konzistentná: líši sa %s uzlov.}
-::msgcat::mcset sk {The fleet is consistent: %s node(s) run the same release and commit.} {Flotila je konzistentná: %s uzlov používa rovnaké vydanie a commit.}
+::msgcat::mcset sk {The fleet is consistent: %s node(s) run the same release version.} {Flotila je konzistentná: %s uzlov beží rovnakú verziu vydania.}
 ::msgcat::mcset sk {The form changed since the extension was generated. Generate again, or preview the plain scaffold.} {Formulár sa od vygenerovania rozšírenia zmenil. Vygenerujte znova alebo si prezrite holý základ.}
 ::msgcat::mcset sk {The gateway did not receive the purpose as written. Nothing was created.} {Brána nedostala účel tak, ako bol napísaný. Nič sa nevytvorilo.}
 ::msgcat::mcset sk {The gateway does not serve the extension guides (it is older than 0.2.2), and this desktop has no copy of them.} {Brána neposkytuje príručky rozšírení (je staršia ako 0.2.2) a tento desktop ich nemá uložené.}
@@ -1062,6 +1067,9 @@ package require msgcat
 ::msgcat::mcset sk {Topic for %s} {Téma pre %s}
 ::msgcat::mcset sk {Touch and hold a session, or anything else that has a menu, to open the menu. A tap outside it, or Back, closes it.} {Podržte prst na relácii alebo na čomkoľvek inom, čo má ponuku, a ponuka sa otvorí. Ťuknutie mimo nej alebo Späť ju zatvorí.}
 ::msgcat::mcset sk {Touch and hold a word to select it. When you lift your finger, its menu opens, with Copy at the top.} {Dotknite sa slova a podržte ho, tým ho vyberiete. Keď zdvihnete prst, otvorí sa jeho ponuka s položkou Kopírovať navrchu.}
+::msgcat::mcset sk {Town paused} {Town pozastavený}
+::msgcat::mcset sk {Town resumed} {Town obnovený}
+::msgcat::mcset sk {Town writes} {Town zapisuje}
 ::msgcat::mcset sk Translate Preložiť
 ::msgcat::mcset sk {Translate selection} {Preložiť výber}
 ::msgcat::mcset sk Translating… Prekladám…
@@ -1149,11 +1157,13 @@ package require msgcat
 ::msgcat::mcset sk {a keyboard} klávesnica
 ::msgcat::mcset sk {a plugin} plugin
 ::msgcat::mcset sk {a server} server
+::msgcat::mcset sk {a surface's default route (owner)} {predvolená cesta rozhrania (vlastník)}
 ::msgcat::mcset sk {a trigger needs a name} {trigger potrebuje meno}
 ::msgcat::mcset sk {a turn finished in another session} {ťah sa skončil v inej relácii}
 ::msgcat::mcset sk {a turn is running — /cancel first} {beží ťah — najprv /cancel}
 ::msgcat::mcset sk {a turn is running — /queue parks text, /steer redirects it} {beží ťah — /queue odloží text, /steer ho presmeruje}
 ::msgcat::mcset sk {abort / cancel (emacs law)} {prerušiť / zrušiť (emacs law)}
+::msgcat::mcset sk absent chýba
 ::msgcat::mcset sk {acl not configured (legacy mode)} {acl nie je nakonfigurovaný (režim legacy)}
 ::msgcat::mcset sk {acl: %s → %s%s} {acl: %s → %s%s}
 ::msgcat::mcset sk {acl: grant failed: %s} {acl: udelenie zlyhalo: %s}
@@ -1220,6 +1230,7 @@ package require msgcat
 ::msgcat::mcset sk {attached to %s} {pripojené k %s}
 ::msgcat::mcset sk {attached to child session %1$s} {pripojené k podradenej relácii %1$s}
 ::msgcat::mcset sk automatic automaticky
+::msgcat::mcset sk autonomy autonómia
 ::msgcat::mcset sk {aux model} {aux model}
 ::msgcat::mcset sk {aux provider} {aux provider}
 ::msgcat::mcset sk available dostupné
@@ -1454,6 +1465,7 @@ package require msgcat
 ::msgcat::mcset sk failover_next_route {  ďalšia trasa by bola: %{provider} (%{model})}
 ::msgcat::mcset sk failover_no_more_routes {  žiadne ďalšie trasy nie sú nastavené}
 ::msgcat::mcset sk failover_what_next {čo mám robiť?}
+::msgcat::mcset sk fallback {záložná cesta}
 ::msgcat::mcset sk {fetch from %s} {sťahovať z %s}
 ::msgcat::mcset sk {field: %s} {pole: %s}
 ::msgcat::mcset sk file súbor
@@ -1561,6 +1573,7 @@ package require msgcat
 ::msgcat::mcset sk {join rollback on %s failed: %s} {vrátenie pripojenia na %s zlyhalo: %s}
 ::msgcat::mcset sk {join someone's session: what you write goes there and runs with your rights} {pripojiť sa k relácii niekoho iného: čo napíšete, ide tam a beží s vašimi právami}
 ::msgcat::mcset sk {join: attach to %s failed; previous view kept} {pripojenie: pripojenie k %s zlyhalo; predchádzajúci pohľad zachovaný}
+::msgcat::mcset sk joined členom
 ::msgcat::mcset sk {joined %s on %s with owner rights; /leave returns to %s/%s} {pripojené k %s na %s s právami vlastníka; /leave vráti do %s/%s}
 ::msgcat::mcset sk {jump to the latest output and keep following} {skočiť na najnovší výstup a pokračovať v sledovaní}
 ::msgcat::mcset sk {jump to transcript} {skočiť na prepis}
@@ -1606,6 +1619,7 @@ package require msgcat
 ::msgcat::mcset sk {list skills} {vypísať zručnosti}
 ::msgcat::mcset sk {list tools} {vypísať nástroje}
 ::msgcat::mcset sk {listed here only; [notify] fleet_alerts is off} {uvedené len tu; [notify] fleet_alerts je vypnuté}
+::msgcat::mcset sk live aktívna
 ::msgcat::mcset sk {live patching ARMED} {live patching AKTÍVNY}
 ::msgcat::mcset sk {live patching ARMED — an agent can now redefine procs in this window} {live patching AKTÍVNY — agent teraz môže v tomto okne nanovo definovať procs}
 ::msgcat::mcset sk {live patching disarmed} {live patching vypnutý}
@@ -1634,6 +1648,7 @@ package require msgcat
 ::msgcat::mcset sk {mechanism %1$s failed: %2$s} {mechanizmus %1$s zlyhal: %2$s}
 ::msgcat::mcset sk {mechanisms failed: %s} {mechanizmy zlyhali: %s}
 ::msgcat::mcset sk {mechanisms unreachable: %s} {mechanizmy nedostupné: %s}
+::msgcat::mcset sk membership členstvo
 ::msgcat::mcset sk {memory entries} {záznamy pamäte}
 ::msgcat::mcset sk {memory files} {súbory pamäte}
 ::msgcat::mcset sk {memory stats} {štatistiky pamäte}
@@ -1679,6 +1694,7 @@ package require msgcat
 ::msgcat::mcset sk {next buffer} {ďalší buffer}
 ::msgcat::mcset sk {next match} {ďalšia zhoda}
 ::msgcat::mcset sk {next session} {ďalšia relácia}
+::msgcat::mcset sk {next wake} {ďalšie prebudenie}
 ::msgcat::mcset sk {no IRC buffer selected} {nie je vybraný žiadny IRC buffer}
 ::msgcat::mcset sk {no MCP servers configured — Add server… writes one into config.toml} {nie sú nakonfigurované žiadne MCP servery — Pridať server… zapíše jeden do config.toml}
 ::msgcat::mcset sk {no URLs in this buffer} {v tomto bufferi nie sú žiadne URL}
@@ -1720,7 +1736,9 @@ package require msgcat
 ::msgcat::mcset sk {no plugins yet — New… scaffolds one} {zatiaľ žiadne pluginy — Nový… vytvorí kostru}
 ::msgcat::mcset sk {no program to open URLs} {žiadny program na otváranie URL}
 ::msgcat::mcset sk {no provider is configured — add a [[custom_providers]] entry and set the [model] pair before running a turn} {nie je nastavený žiadny poskytovateľ — pridajte položku [[custom_providers]] a nastavte dvojicu [model] pred spustením ťahu}
+::msgcat::mcset sk {no reading} {žiadne meranie}
 ::msgcat::mcset sk {no reading yet — press Refresh} {zatiaľ nič načítané — stlač Obnoviť}
+::msgcat::mcset sk {no reading — staying on the base route} {žiadne meranie — zostávame na základnej ceste}
 ::msgcat::mcset sk {no sample available} {žiadna ukážka nie je k dispozícii}
 ::msgcat::mcset sk {no search bar on this surface} {na tomto rozhraní nie je panel vyhľadávania}
 ::msgcat::mcset sk {no session matching %s} {žiadna relácia nezodpovedá %s}
@@ -1762,9 +1780,12 @@ package require msgcat
 ::msgcat::mcset sk {not allowlisted} {nie je na zozname povolených}
 ::msgcat::mcset sk {not attached} nepripojené
 ::msgcat::mcset sk {not attached to a gateway} {nepripojené k gateway}
+::msgcat::mcset sk {not available} nedostupné
+::msgcat::mcset sk {not available — %s} {nedostupné — %s}
 ::msgcat::mcset sk {not configured} nenakonfigurované
 ::msgcat::mcset sk {not ignoring %s} {neignorujem %s}
 ::msgcat::mcset sk {not installed} nenainštalované
+::msgcat::mcset sk {not joined} {nie je členom}
 ::msgcat::mcset sk {not reported} nenahlásené
 ::msgcat::mcset sk {not running} nebeží
 ::msgcat::mcset sk {not saved: drafting the change as an extension} {neuložené: zmena sa navrhuje ako rozšírenie}
@@ -1833,6 +1854,7 @@ package require msgcat
 ::msgcat::mcset sk {patches reloaded} {patche znovu načítané}
 ::msgcat::mcset sk patches.tcl patches.tcl
 ::msgcat::mcset sk {path, e.g. reference/topic.md} {cesta, napr. reference/topic.md}
+::msgcat::mcset sk paused pozastavené
 ::msgcat::mcset sk {peek the definition} {nahliadnuť do definície}
 ::msgcat::mcset sk {pick a binding scheme (↑↓ Enter · Esc)} {vyber schému väzieb (↑↓ Enter · Esc)}
 ::msgcat::mcset sk {pick a language (↑↓ Enter · Esc) · ◆ active · ★ default · ⇄ swap target} {vyber jazyk (↑↓ Enter · Esc) · ◆ aktívny · ★ predvolený · ⇄ cieľ výmeny}
@@ -1867,6 +1889,7 @@ package require msgcat
 ::msgcat::mcset sk {previous command was not a yank} {predchádzajúci príkaz nebol yank}
 ::msgcat::mcset sk {previous match} {predchádzajúca zhoda}
 ::msgcat::mcset sk {previous session} {predchádzajúca relácia}
+::msgcat::mcset sk {principal pair} {dvojica principalov}
 ::msgcat::mcset sk {probing %s…} {sondáž %s…}
 ::msgcat::mcset sk {proc body} {telo proc}
 ::msgcat::mcset sk {profile unavailable: %s} {profil nedostupný: %s}
@@ -1884,6 +1907,8 @@ package require msgcat
 ::msgcat::mcset sk {queue failed: %{e}} {front zlyhal: %{e}}
 ::msgcat::mcset sk {queued #%{seq} — runs when this turn ends (/queue to see or cancel)} {v rade #%{seq} — spustí sa po skončení tohto kola (/queue na zobrazenie alebo zrušenie)}
 ::msgcat::mcset sk quit ukončiť
+::msgcat::mcset sk quota kvóta
+::msgcat::mcset sk {re-read the platform rows} {znova načítať riadky platforiem}
 ::msgcat::mcset sk {re-source every plugin} {znovu načítať všetky pluginy}
 ::msgcat::mcset sk {re-sync the slopdrop state mirror} {znova synchronizovať zrkadlo stavu slopdrop}
 ::msgcat::mcset sk {read and set the clipboard} {čítať a nastavovať schránku}
@@ -1929,6 +1954,8 @@ package require msgcat
 ::msgcat::mcset sk {repaired desktop state — %s} {opravený stav plochy — %s}
 ::msgcat::mcset sk {research freely, change nothing · /plan show|tasks|status [session]} {voľne skúmať, nič nemeniť · /plan show|tasks|status [session]}
 ::msgcat::mcset sk {resend the last prompt} {znova odoslať poslednú výzvu}
+::msgcat::mcset sk resets {obnoví sa}
+::msgcat::mcset sk {restart the Town's turns and writes (owner)} {obnoviť ťahy a zápisy Town (vlastník)}
 ::msgcat::mcset sk {restore a checkpoint} {obnoviť kontrolný bod}
 ::msgcat::mcset sk {restore failed: %s} {obnovenie zlyhalo: %s}
 ::msgcat::mcset sk {restored %s window(s)} {obnovených %s okien}
@@ -1947,6 +1974,7 @@ package require msgcat
 ::msgcat::mcset sk {roles and capabilities explained} {vysvetlenie rolí a schopností}
 ::msgcat::mcset sk {roll back one revision} {vrátiť o jednu revíziu}
 ::msgcat::mcset sk {rolled back to %s} {vrátené na %s}
+::msgcat::mcset sk route cesta
 ::msgcat::mcset sk {route removed — Save globally to keep it} {trasa odstránená — globálne uloženie ju zachová}
 ::msgcat::mcset sk {routes NEW sessions start on; /model is this session only} {trasy, na ktorých začínajú NOVÉ relácie; /model platí len pre túto reláciu}
 ::msgcat::mcset sk {run a command as a background shell} {spustiť príkaz ako shell na pozadí}
@@ -2069,6 +2097,7 @@ package require msgcat
 ::msgcat::mcset sk {steer queued: %s} {steer vo fronte: %s}
 ::msgcat::mcset sk {steer queued: '%{msg}' — will inject after the next tool call} {steer vo fronte: '%{msg}' — vstrekne sa po ďalšom volaní nástroja}
 ::msgcat::mcset sk {stop requested…} {zastavenie požadované…}
+::msgcat::mcset sk {stop the Town's turns and writes (owner)} {zastaviť ťahy a zápisy Town (vlastník)}
 ::msgcat::mcset sk {stop the running turn} {zastaviť prebiehajúci ťah}
 ::msgcat::mcset sk {stop the turn} {zastaviť ťah}
 ::msgcat::mcset sk {stop writing into the session you joined} {prestať písať do relácie, ku ktorej ste sa pripojili}
@@ -2115,6 +2144,7 @@ package require msgcat
 ::msgcat::mcset sk {the TODO list (same as /tasks)} {zoznam TODO (to isté ako /tasks)}
 ::msgcat::mcset sk {the TODO list (same as /todos)} {zoznam TODO (to isté ako /todos)}
 ::msgcat::mcset sk {the TUI has no '%{other}' pane — /help lists what it does have} {TUI nemá panel '%{other}' — /help vypíše, čo má}
+::msgcat::mcset sk {the Town's surface route (owner)} {povrchová cesta Town (vlastník)}
 ::msgcat::mcset sk {the agent's task list and plan} {zoznam úloh a plán agenta}
 ::msgcat::mcset sk {the agent's todo list and its plan} {zoznam úloh agenta a jeho plán}
 ::msgcat::mcset sk {the answers changed, so that is a fresh preview — press “Write it” again to write it} {odpovede sa zmenili, takže toto je čerstvý náhľad — pre zápis stlač „Write it" znova}
@@ -2208,6 +2238,7 @@ package require msgcat
 ::msgcat::mcset sk {unknown theme '%{name}'} {neznáma téma '%{name}'}
 ::msgcat::mcset sk {unknown theme '%{rest}' · /themes to list} {neznámy motív '%{rest}' · zoznam: /themes}
 ::msgcat::mcset sk {unloaded %1$s (%2$s kept)} {uvoľnené %1$s (%2$s ponechané)}
+::msgcat::mcset sk {unreachable — is the gateway up?} {nedostupné — beží brána?}
 ::msgcat::mcset sk {unreachable: %s} {nedostupné: %s}
 ::msgcat::mcset sk {upstream plan credits and windows — /usage is the local ledger} {kredity a okná plánu u poskytovateľa — /usage je miestna evidencia}
 ::msgcat::mcset sk {upstream plan quota} {kvóta upstream plánu}
@@ -2249,6 +2280,7 @@ package require msgcat
 ::msgcat::mcset sk {wait (seconds)} {čakať (sekundy)}
 ::msgcat::mcset sk {waiting for first poll…} {čakám na prvý poll…}
 ::msgcat::mcset sk {wake session} {prebudiť reláciu}
+::msgcat::mcset sk {wakes today} {prebudenia dnes}
 ::msgcat::mcset sk {warn after N identical calls} {varovať po N identických volaniach}
 ::msgcat::mcset sk what čo
 ::msgcat::mcset sk {what promote would do, in the engine's words} {čo by promote urobil, slovami enginu}

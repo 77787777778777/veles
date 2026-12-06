@@ -575,6 +575,93 @@ mod tests {
         assert!(m.is_empty());
     }
 
+    /// D6 (owner 2026-12-05): the Town's mutual grant is scoped to the
+    /// Town network. The same DID speaking on Bluesky does NOT match it —
+    /// the two graphs are separate, and a Town mutual must not walk
+    /// through Bluesky's door as a user. (The adapter sends the scope via
+    /// `grant_on_network`; this pins the matching half.)
+    #[test]
+    fn a_town_mutual_grant_does_not_match_on_bluesky() {
+        let store = scratch_store();
+        grant_scoped(
+            &store,
+            "atproto:did:plc:townmutual",
+            "user",
+            Some(3600),
+            Some("delve".into()),
+            None,
+        )
+        .unwrap();
+        let town_ctx = crate::acl::SenderContext {
+            platform: Some("delve".into()),
+            network: Some("delve".into()),
+            ..Default::default()
+        };
+        let bsky_ctx = crate::acl::SenderContext {
+            platform: Some("atproto".into()),
+            network: Some("atproto".into()),
+            ..Default::default()
+        };
+        // On the Town: the grant matches, the mutual is a user.
+        let m = grants_matching(&store, Some("atproto:did:plc:townmutual"), &town_ctx);
+        assert_eq!(m.len(), 1, "the Town mutual's grant matches on the Town");
+        assert_eq!(m[0].role, "user");
+        // On Bluesky: the SAME DID, no grant — the scope holds.
+        let m = grants_matching(&store, Some("atproto:did:plc:townmutual"), &bsky_ctx);
+        assert!(
+            m.is_empty(),
+            "a Town mutual's grant must not open Bluesky's door"
+        );
+    }
+
+    /// D6 grant-scope fix (the pairing-store half): a Bluesky mutual's
+    /// grant, scoped by the PLATFORM string the adapter computes
+    /// (`atproto` — `grant_scope`, pinned in the adapter suite to equal
+    /// `to_inbound`'s `sender_ctx.network`), matches the Bluesky inbound
+    /// ctx. The fb504733 bug scoped it by the config key `bluesky`, which
+    /// never equals the inbound network `atproto` — the mutual resolved at
+    /// the default role. This pins that the scope string the adapter sends
+    /// is the one the store matches.
+    #[test]
+    fn a_bluesky_mutual_grant_scoped_by_platform_matches_the_bluesky_inbound() {
+        let store = scratch_store();
+        // The scope the adapter computes for a Bluesky event (net.platform()).
+        grant_scoped(
+            &store,
+            "atproto:did:plc:bskymutual",
+            "user",
+            Some(3600),
+            Some("atproto".into()),
+            None,
+        )
+        .unwrap();
+        // The ctx to_inbound builds for that same Bluesky event.
+        let bsky_ctx = crate::acl::SenderContext {
+            platform: Some("atproto".into()),
+            network: Some("atproto".into()),
+            ..Default::default()
+        };
+        let m = grants_matching(&store, Some("atproto:did:plc:bskymutual"), &bsky_ctx);
+        assert_eq!(m.len(), 1, "the Bluesky mutual's grant matches on Bluesky");
+        assert_eq!(m[0].role, "user");
+        // The config-key scope (`bluesky`) does NOT match — the bug shape.
+        let key_store = scratch_store();
+        grant_scoped(
+            &key_store,
+            "atproto:did:plc:bskymutual",
+            "user",
+            Some(3600),
+            Some("bluesky".into()),
+            None,
+        )
+        .unwrap();
+        let m = grants_matching(&key_store, Some("atproto:did:plc:bskymutual"), &bsky_ctx);
+        assert!(
+            m.is_empty(),
+            "a grant scoped by the config key (bluesky) never matches the atproto inbound — the fb504733 bug"
+        );
+    }
+
     #[test]
     fn users_save_list_delete_roundtrip() {
         let store = scratch_store();

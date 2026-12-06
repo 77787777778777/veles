@@ -29,6 +29,10 @@ use crate::event::{CommitEvent, Gate, Lane};
 #[derive(Debug, Clone)]
 pub struct MatchedEvent {
     pub lane: Lane,
+    /// The network this event belongs to (its post collection's). The
+    /// receiver gates per-network, the processor resolves the relation on
+    /// this network's graph, and the inbound carries its platform.
+    pub net: crate::network::Network,
     pub key: String,
     /// The thread this belongs in (the conversation's chat_id).
     pub thread: String,
@@ -152,6 +156,7 @@ pub enum Frame {
 pub async fn run_jetstream(
     url: &str,
     collections: &[String],
+    networks: &[crate::network::Network],
     handle: FilterHandle,
     cursor_store: Arc<CursorStore>,
     mut shutdown: tokio::sync::watch::Receiver<bool>,
@@ -162,11 +167,19 @@ pub async fn run_jetstream(
             return Ok(());
         }
         let resumed = cursor_store.load().ok().flatten().is_some();
-        let (end, progressed) =
-            match jetstream_once(url, collections, &handle, &cursor_store, &mut shutdown).await {
-                Ok(progressed) => (Ok(()), progressed),
-                Err(e) => (Err(e), false),
-            };
+        let (end, progressed) = match jetstream_once(
+            url,
+            collections,
+            networks,
+            &handle,
+            &cursor_store,
+            &mut shutdown,
+        )
+        .await
+        {
+            Ok(progressed) => (Ok(()), progressed),
+            Err(e) => (Err(e), false),
+        };
         // A resume that delivered nothing is a dead end, and the server
         // does not always say so: a cursor below its retention floor (or
         // one it simply will not serve — 2026-10-09, ~10:00 on, 60–80
@@ -222,6 +235,7 @@ struct BackoffMs(u64);
 async fn jetstream_once(
     url: &str,
     collections: &[String],
+    networks: &[crate::network::Network],
     handle: &FilterHandle,
     cursor_store: &Arc<CursorStore>,
     shutdown: &mut tokio::sync::watch::Receiver<bool>,
@@ -313,7 +327,7 @@ async fn jetstream_once(
                     }
                     _ => continue, // pings/pongs handled in the reader
                 };
-                let matched = match parse_frame(&text) {
+                let matched = match parse_frame(networks, &text) {
                     Frame::Event(matched) => *matched,
                     Frame::Info { name, message } => {
                         tracing::warn!("atproto jetstream: {name}: {message}");
@@ -388,15 +402,15 @@ pub fn subscribe_url(base: &str, collections: &[String], cursor: Option<i64>) ->
 /// None = not an event a consumer could care about (an account/identity/
 /// sync/info frame, a non-create op, or a collection outside the app-notif
 /// set).
-pub fn parse_event(text: &str) -> Option<MatchedEvent> {
-    match parse_frame(text) {
+pub fn parse_event(networks: &[crate::network::Network], text: &str) -> Option<MatchedEvent> {
+    match parse_frame(networks, text) {
         Frame::Event(ev) => Some(*ev),
         Frame::Info { .. } | Frame::Skip => None,
     }
 }
 
 /// Classify one Jetstream v2 frame.
-pub fn parse_frame(text: &str) -> Frame {
+pub fn parse_frame(networks: &[crate::network::Network], text: &str) -> Frame {
     let Some(payload) = serde_json::from_str::<JetstreamFrame>(text)
         .ok()
         .and_then(|f| f.payload)
@@ -417,17 +431,16 @@ pub fn parse_frame(text: &str) -> Frame {
         return Frame::Skip; // updates/deletes never author a new event
     }
     let collection = payload.collection.unwrap_or_default();
-    // The app-notification set, plus posts (which carry mentions/replies):
-    // the union any consumer gates within.
-    const APP_NOTIF: &[&str] = &[
-        "app.bsky.feed.post",
-        "app.bsky.feed.like",
-        "app.bsky.feed.repost",
-        "app.bsky.graph.follow",
-    ];
-    if !APP_NOTIF.contains(&collection.as_str()) {
+    // The app-notification set of the configured networks, plus their
+    // posts (which carry mentions/replies): the union any consumer gates
+    // within. The lane is broad; the per-network gate is downstream.
+    if !crate::network::Network::is_notif_collection(networks, &collection) {
         return Frame::Skip;
     }
+    // The network whose POST collection this is. A like/repost/follow is
+    // not a post (it never becomes a turn — it is a notice), so it carries
+    // the first configured network as a label only.
+    let net = crate::network::Network::network_of(networks, &collection).unwrap_or(networks[0]);
     let record = payload.record.unwrap_or(serde_json::Value::Null);
     let author_did = payload.did.unwrap_or_default();
     let rkey = payload.rkey.unwrap_or_default();
@@ -454,6 +467,7 @@ pub fn parse_frame(text: &str) -> Frame {
         .map(|t| t.timestamp_micros());
     Frame::Event(Box::new(MatchedEvent {
         lane: Lane::Jetstream,
+        net,
         key: crate::event::event_key(&commit_ev),
         thread: crate::event::thread_key(&commit_ev),
         author_did,
@@ -469,9 +483,9 @@ pub fn parse_frame(text: &str) -> Frame {
 /// The veles consumer's gate: is this event a POST addressed to the bot?
 /// Applied by the adapter on its subscription, leaving the broadcast
 /// stream broad for other consumers (courier).
-pub fn gates_bot(bot_did: &str, ev: &MatchedEvent) -> bool {
-    ev.record.get("$type").and_then(|t| t.as_str()) == Some("app.bsky.feed.post")
-        && crate::event::gate_bot_post(bot_did, &ev.author_did, &ev.record) == Gate::Addressed
+pub fn gates_bot(net: crate::network::Network, bot_did: &str, ev: &MatchedEvent) -> bool {
+    ev.record.get("$type").and_then(|t| t.as_str()) == Some(net.post().as_str())
+        && crate::event::gate_bot_post(net, bot_did, &ev.author_did, &ev.record) == Gate::Addressed
 }
 
 /// Durable cursor persistence: write-temp-then-rename, so a crash cannot
@@ -601,8 +615,11 @@ impl BacklogWatch {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::network::Network;
 
     const BOT: &str = "did:plc:bot";
+    const B: Network = Network::BLUESKY;
+    const NETS: &[Network] = &[Network::BLUESKY];
 
     fn jetstream_post(did: &str, mention: Option<&str>) -> String {
         let facets = match mention {
@@ -637,31 +654,35 @@ mod tests {
 
     #[test]
     fn a_post_mentioning_the_bot_parses_and_passes_the_consumer_gate() {
-        let m = parse_event(&jetstream_post("did:plc:alice", Some(BOT))).unwrap();
+        let m = parse_event(NETS, &jetstream_post("did:plc:alice", Some(BOT))).unwrap();
         assert_eq!(m.author_did, "did:plc:alice");
         assert_eq!(m.text, "hi @bot");
         assert_eq!(m.post_uri, "at://did:plc:alice/app.bsky.feed.post/rk");
         assert_eq!(m.lane, Lane::Jetstream);
         assert_eq!(m.key, "at://did:plc:alice/app.bsky.feed.post/rk#bafy");
         // The consumer gate confirms it.
-        assert!(gates_bot(BOT, &m));
+        assert!(gates_bot(B, BOT, &m));
     }
 
     #[test]
     fn the_bots_own_post_never_passes_its_gate() {
         // A self-mention or a thread continuation by the bot itself.
-        let mine = parse_event(&jetstream_post(BOT, Some(BOT))).unwrap();
-        assert!(!gates_bot(BOT, &mine));
+        let mine = parse_event(NETS, &jetstream_post(BOT, Some(BOT))).unwrap();
+        assert!(!gates_bot(B, BOT, &mine));
     }
 
     #[test]
     fn the_stream_is_broad_but_the_consumer_gate_is_strict() {
         // A post NOT addressed to the bot still PARSES (it is broadcast for
         // other consumers like courier) but FAILS the veles bot gate.
-        let other = parse_event(&jetstream_post("did:plc:alice", Some("did:plc:other"))).unwrap();
-        assert!(!gates_bot(BOT, &other));
-        let no_mention = parse_event(&jetstream_post("did:plc:alice", None)).unwrap();
-        assert!(!gates_bot(BOT, &no_mention));
+        let other = parse_event(
+            NETS,
+            &jetstream_post("did:plc:alice", Some("did:plc:other")),
+        )
+        .unwrap();
+        assert!(!gates_bot(B, BOT, &other));
+        let no_mention = parse_event(NETS, &jetstream_post("did:plc:alice", None)).unwrap();
+        assert!(!gates_bot(B, BOT, &no_mention));
         // A like/repost/follow parses too (courier pushes for those) and is
         // never a bot-gate hit (not a post).
         let like = v2_commit(
@@ -670,8 +691,8 @@ mod tests {
             "app.bsky.feed.like",
             serde_json::json!({"$type":"app.bsky.feed.like"}),
         );
-        let like_ev = parse_event(&like).unwrap();
-        assert!(!gates_bot(BOT, &like_ev));
+        let like_ev = parse_event(NETS, &like).unwrap();
+        assert!(!gates_bot(B, BOT, &like_ev));
     }
 
     #[test]
@@ -680,14 +701,14 @@ mod tests {
             "$type":"network.bsky.jetstream.subscribeEvents#account",
             "did":"did:plc:x","seq":7,"account":{}}})
         .to_string();
-        assert!(parse_event(&account).is_none());
+        assert!(parse_event(NETS, &account).is_none());
         let delete = v2_commit(
             "did:plc:x",
             "delete",
             "app.bsky.feed.post",
             serde_json::Value::Null,
         );
-        assert!(parse_event(&delete).is_none());
+        assert!(parse_event(NETS, &delete).is_none());
         // A collection outside the app-notif set is dropped.
         let other = v2_commit(
             "did:plc:x",
@@ -695,7 +716,7 @@ mod tests {
             "app.bsky.actor.profile",
             serde_json::json!({"$type":"app.bsky.actor.profile"}),
         );
-        assert!(parse_event(&other).is_none());
+        assert!(parse_event(NETS, &other).is_none());
     }
 
     /// v2's cursor is the event's `seq`; its time is `time`. They used to
@@ -703,7 +724,7 @@ mod tests {
     /// as a time.
     #[test]
     fn the_cursor_is_the_seq_and_the_time_is_the_commit_time() {
-        let m = parse_event(&jetstream_post("did:plc:alice", Some(BOT))).unwrap();
+        let m = parse_event(NETS, &jetstream_post("did:plc:alice", Some(BOT))).unwrap();
         assert_eq!(m.cursor, Some(26695517704));
         assert_eq!(m.at_us, Some(1_791_293_628_707_461));
     }
@@ -714,7 +735,7 @@ mod tests {
             "$type":"network.bsky.jetstream.subscribeEvents#info","name":"OutdatedCursor",
             "message":"requested timestamp cursor below retention floor; starting at seq 26650021043"}})
         .to_string();
-        match parse_frame(&info) {
+        match parse_frame(NETS, &info) {
             Frame::Info { name, message } => {
                 assert_eq!(name, "OutdatedCursor");
                 assert!(message.contains("retention floor"));
@@ -731,7 +752,7 @@ mod tests {
             "commit": { "operation":"create", "collection":"app.bsky.feed.post", "rkey":"rk",
                 "record": { "$type":"app.bsky.feed.post", "text":"hi" } } })
         .to_string();
-        assert!(parse_event(&v1).is_none());
+        assert!(parse_event(NETS, &v1).is_none());
     }
 
     #[test]
@@ -805,7 +826,9 @@ mod tests {
         let url = format!("ws://{addr}/xrpc/network.bsky.jetstream.subscribeEvents");
         let cols = vec!["app.bsky.feed.post".to_string()];
         let lane =
-            tokio::spawn(async move { run_jetstream(&url, &cols, handle, cursor, stop_rx).await });
+            tokio::spawn(
+                async move { run_jetstream(&url, &cols, NETS, handle, cursor, stop_rx).await },
+            );
 
         let first = uri_rx.recv().await.unwrap();
         assert!(first.ends_with("cursor=26000000000"), "resumed: {first}");
@@ -878,7 +901,9 @@ mod tests {
         let url = format!("ws://{addr}/xrpc/network.bsky.jetstream.subscribeEvents");
         let cols = vec!["app.bsky.feed.post".to_string()];
         let lane =
-            tokio::spawn(async move { run_jetstream(&url, &cols, handle, cursor, stop_rx).await });
+            tokio::spawn(
+                async move { run_jetstream(&url, &cols, NETS, handle, cursor, stop_rx).await },
+            );
 
         let first = uri_rx.recv().await.unwrap();
         assert!(first.contains("collections=app.bsky.feed.post"), "{first}");
@@ -903,8 +928,8 @@ mod tests {
 
     #[test]
     fn malformed_json_is_dropped_not_a_crash() {
-        assert!(parse_event("{not json").is_none());
-        assert!(parse_event("").is_none());
+        assert!(parse_event(NETS, "{not json").is_none());
+        assert!(parse_event(NETS, "").is_none());
     }
 
     #[test]

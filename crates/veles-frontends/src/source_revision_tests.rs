@@ -34,7 +34,10 @@ fn stamped(root: &Path, scratch: &Path) -> String {
         .args(["run", "--quiet", "--offline", "--manifest-path"])
         .arg(root.join("crates/probe/Cargo.toml"))
         .env("CARGO_TARGET_DIR", scratch.join("target"))
-        .env("CARGO_HOME", scratch.join("cargo-home"))
+        // Keep the normal cached registry: --offline with an empty Cargo
+        // home cannot resolve the build script's dependencies. The
+        // scratch repository and target remain isolated; no network is
+        // allowed by --offline.
         // The nix test derivation exports the flake's revision; the
         // probe is the local-checkout path, which never sees it.
         .env_remove("VELES_SOURCE_REVISION")
@@ -52,7 +55,7 @@ fn a_development_build_restamps_its_revision_after_edits_and_commits() {
     std::fs::create_dir_all(probe.join("src")).unwrap();
     std::fs::write(
         probe.join("Cargo.toml"),
-        "[package]\nname = \"probe\"\nversion = \"0.0.0\"\nedition = \"2021\"\n\n[workspace]\n",
+        "[package]\nname = \"probe\"\nversion = \"0.0.0\"\nedition = \"2021\"\n\n[workspace]\n\n[build-dependencies]\nblake3 = \"1\"\n",
     )
     .unwrap();
     std::fs::write(probe.join("build.rs"), include_str!("../build.rs")).unwrap();
@@ -72,10 +75,38 @@ fn a_development_build_restamps_its_revision_after_edits_and_commits() {
     // An edit after that clean build: the binary is no longer the
     // commit, and must not claim to be.
     std::fs::write(probe.join("src/main.rs"), format!("// edited\n{main}")).unwrap();
+    let edited = stamped(&root, scratch.path());
+    let expected_prefix = format!("{}-dirty-", &first[..8]);
+    assert!(
+        edited.starts_with(&expected_prefix)
+            && edited.len() == expected_prefix.len() + 12
+            && edited[expected_prefix.len()..]
+                .bytes()
+                .all(|b| b.is_ascii_hexdigit()),
+        "a dirty build names its base commit and a short source checksum: {edited}"
+    );
+    std::fs::write(
+        probe.join("src/main.rs"),
+        format!("// edited again\n{main}"),
+    )
+    .unwrap();
+    let edited_again = stamped(&root, scratch.path());
+    assert_ne!(
+        edited, edited_again,
+        "the checksum changes with the tracked source, not just the fact it is dirty"
+    );
+    std::fs::write(root.join("untracked.txt"), "not part of the source\n").unwrap();
     assert_eq!(
         stamped(&root, scratch.path()),
-        "unreported-dirty-build",
-        "an edited tree is not the clean commit it was first built at"
+        edited_again,
+        "untracked build output does not change the tracked-source checksum"
+    );
+    std::fs::remove_file(root.join("untracked.txt")).unwrap();
+    git(&root, &["add", "crates/probe/src/main.rs"]);
+    assert_eq!(
+        stamped(&root, scratch.path()),
+        edited_again,
+        "an identical staged patch has the same source identity"
     );
 
     // Committing the edit makes the tree clean again, at a NEW commit.
@@ -97,7 +128,6 @@ fn snapshot_stamped(root: &Path, scratch: &Path, env: Option<&str>) -> String {
     cmd.args(["run", "--quiet", "--offline", "--manifest-path"])
         .arg(root.join("crates/probe/Cargo.toml"))
         .env("CARGO_TARGET_DIR", scratch.join("target"))
-        .env("CARGO_HOME", scratch.join("cargo-home"))
         .env_remove("VELES_SOURCE_REVISION")
         .env_remove("VELES_SNAPSHOT_OF");
     if let Some(value) = env {
@@ -125,7 +155,7 @@ fn a_build_of_an_exported_tree_names_the_commit_it_was_exported_from() {
     std::fs::create_dir_all(probe.join("src")).unwrap();
     std::fs::write(
         probe.join("Cargo.toml"),
-        "[package]\nname = \"probe\"\nversion = \"0.0.0\"\nedition = \"2021\"\n\n[workspace]\n",
+        "[package]\nname = \"probe\"\nversion = \"0.0.0\"\nedition = \"2021\"\n\n[workspace]\n\n[build-dependencies]\nblake3 = \"1\"\n",
     )
     .unwrap();
     std::fs::write(probe.join("build.rs"), include_str!("../build.rs")).unwrap();

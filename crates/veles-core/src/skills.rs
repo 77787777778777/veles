@@ -609,7 +609,7 @@ pub fn view_skill_capped(
         return format!("skill not found: {name}{hint}");
     };
     if let Some(fp) = file_path {
-        return read_linked_file(s, fp, offset, limit);
+        return read_linked_file(s, fp, offset, limit, cap);
     }
     let path = s.dir.join("SKILL.md");
     let body = std::fs::read_to_string(&path).unwrap_or_default();
@@ -637,6 +637,7 @@ pub fn view_skill_capped(
             body.as_bytes(),
             offset.unwrap_or(1).max(1),
             limit.unwrap_or(2000),
+            cap,
             None,
         ));
     } else {
@@ -656,6 +657,7 @@ fn read_linked_file(
     fp: &str,
     offset: Option<usize>,
     limit: Option<usize>,
+    cap: usize,
 ) -> String {
     // path traversal guard: only allow paths under the skill dir. The
     // lexical half first: a `..`, a root or a drive in the reference is
@@ -697,6 +699,7 @@ fn read_linked_file(
             body.as_bytes(),
             offset.unwrap_or(1).max(1),
             limit.unwrap_or(2000),
+            cap,
             None,
         );
     }

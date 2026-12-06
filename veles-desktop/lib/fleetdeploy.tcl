@@ -195,6 +195,15 @@ proc ::vfleetdeploy::manifest {selected release service_model} {
     return $m
 }
 
+# A local development build identifies its base commit and tracked-patch
+# checksum, rather than pretending to be a clean release commit. This is
+# an identity for observation/rollback only: signed release installation
+# still requires its exact full commit above and below.
+proc ::vfleetdeploy::_development_revision {revision} {
+    return [expr {$revision in {unreported-development-build unreported-dirty-build unreported}
+        || [regexp {^[a-f0-9]{8}-dirty-[a-f0-9]{12}$} $revision]}]
+}
+
 proc ::vfleetdeploy::preflight {m observations} {
     set checked {}
     foreach target [dict get $m targets] {
@@ -220,7 +229,7 @@ proc ::vfleetdeploy::preflight {m observations} {
         if {[string trim $revision] eq ""} {
             return -code error "node $id does not report a running source revision"
         }
-        if {$revision ni {unreported-development-build unreported-dirty-build unreported} &&
+        if {![_development_revision $revision] &&
             ![regexp {^[a-f0-9]{40}$} $revision]} {
             return -code error "node $id returned an invalid running source revision"
         }
@@ -471,7 +480,7 @@ proc ::vfleetdeploy::_fresh_health {target} {
     if {[string trim [_field $health revision]] eq ""} {
         return -code error "target does not report its running source revision"
     }
-    if {[_field $health revision] ni {unreported-development-build unreported-dirty-build unreported} &&
+    if {![_development_revision [_field $health revision]] &&
         ![regexp {^[a-f0-9]{40}$} [_field $health revision]]} {
         return -code error "target reports an invalid running source revision"
     }
@@ -968,7 +977,8 @@ proc ::vfleetdeploy::_rollback {op id} {
     }
     set before [dict get $op preflight $id revision]
     set exact [regexp {^[a-f0-9]{40}$} $before]
-    set unknown [expr {$before in {unreported-development-build unreported-dirty-build unreported}}]
+    set source_identified [regexp {^[a-f0-9]{8}-dirty-[a-f0-9]{12}$} $before]
+    set unknown [_development_revision $before]
     if {!$exact && !$unknown} {
         return -code error "rollback has an invalid recorded prior source revision"
     }
@@ -1005,10 +1015,17 @@ proc ::vfleetdeploy::_rollback {op id} {
         }
         set detail {prior core is healthy and runs the recorded prior source revision}
     } else {
-        if {$running ni {unreported-development-build unreported-dirty-build unreported}} {
+        if {$running ne $before} {
             return -code error "rollback target reports a source revision different from the recorded development state"
         }
-        set detail {prior core restored and healthy; prior source revision was unreported and cannot be proven}
+        if {$source_identified} {
+            # A source-derived checksum identifies the restored source state.
+            # A legacy "unreported" label does not, even when it repeats.
+            set exact 1
+            set detail {prior core restored and healthy; its development source checksum matches the recorded state}
+        } else {
+            set detail {prior core restored and healthy; prior source revision was unreported and cannot be proven}
+        }
     }
     set op [::vfleetjournal::rollback_verified $op $id $running $exact]
     set op [_step $op $id rolled-back $detail $running]

@@ -22,4 +22,6 @@
 //! already gone says so instead of erroring.
 
 pub mod command;
+pub mod delve;
+pub mod delve_tools;
 pub mod module;

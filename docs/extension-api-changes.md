@@ -7,6 +7,145 @@ newest one against the spec (`crates/veles-cli/tests/ext_api.rs`).
 Every entry says what changed and what a plugin author has to do. See
 [extending.md](extending.md), "How a change to the API is published".
 
+## 0.13 sha256:0591ef1c4333737a (2026-12-05)
+
+The atproto plugin's Delvetown OAuth consent gains a headless operator door
+(T9, PLAN-delve-town §4.7): the bot's one-time consent no longer needs a
+human at a browser. The `delve.oauth.*` services were already internal; what
+was missing was an operator command that reaches them. `/delve oauth
+<status|metadata|begin|login|finish>` (and `veles delve oauth <verb>`) is now
+a builtin on every surface, owner-only (Cap::All), forwarded through the
+in-process atproto-cmd module like `/delve join`.
+
+Added:
+- `delve.oauth.login` (service, internal): drive vlpds's own authorization
+  pages headlessly as the bot, with the bot's OWN stored main password
+  (PAR + PKCE S256 + DPoP, then the authorize → sign-in → consent pages),
+  then run the SAME code exchange `delve.oauth.finish` runs; the session is
+  stored 0600. The password goes only to the bot's own issuer origin
+  (redirect-following disabled; a client metadata URL of another origin is
+  refused before any password is sent). A second-factor account, a wrong
+  password or a rate-limited sign-in is a named error naming the manual
+  `begin`/`finish` fallback. Nothing prints or logs the password, the csrf,
+  the code, the verifier, tokens or HTML pages. Params `{}`; answer
+  `{did, scope, confidential, stored, accessExpiresAt}`. An operator act:
+  reachable only through `/delve oauth login`, never a model tool, never
+  triggered by autonomy, a wake or a mention.
+
+Author action: none for existing plugins. A plugin that calls the new
+service must be an in-process module (it is internal); the operator door is
+`/delve oauth login` / `veles delve oauth login`. `begin`/`finish` stay as
+the manual browser fallback.
+
+## 0.12 sha256:7d3f07184f7f432b (2026-12-05)
+
+The atproto plugin gains Delvetown standing services (PLAN-delve-town T2),
+the Delvetown Spaces services — groups, notes, the invite inbox and the
+bot's OAuth session (T7 + the confidential client, §4.7) — and the Town
+surface (T3): the read/write services and the stop-interacting list,
+backing the delve_read/delve_post/delve_react/delve_stop_interacting model
+tools. One 0.12: every half ships in release-0.3.0.
+
+Added:
+- `delve.status` (service, cap `any`): the bot's standing in Delvetown —
+  membership, the `bot` self-label, the Town profile, and each half of the
+  ident.link principal pair, with a rendered report. Params `{}`; answer
+  `DelveStatusValue`.
+- `delve.join` (service, internal): join Delvetown
+  (`town.delve.membership.join`, `participation: "aiSystem"`). Params
+  `DelveJoinParams {invite_code}`; answer `DelveMembershipValue`. An
+  operator act: the invite is read from a file by the caller and never
+  logged; refuses unless the label and a Town description are present.
+- `delve.profile` (service, internal): write the Town profile from config
+  and ensure the `bot` self-label, read-merge-write with `swapRecord`.
+  Params `{}`; answer `DelveProfileWritten`.
+- `delve.oauth.status` (service, internal): the bot's Delvetown OAuth
+  session — held, scope, issuer, client kind (public loopback or
+  confidential `private_key_jwt`), lifetimes and the expiry alert.
+- `delve.oauth.begin` (service, internal): begin the ONE browser consent
+  (PAR + PKCE S256 + DPoP); answers the authorize URL. Confidential mode
+  refuses until the client metadata is published, and refuses a scope
+  wider than the published one.
+- `delve.oauth.finish` (service, internal): finish the consent from the
+  browser's redirect address — state + account check, code exchange,
+  session stored 0600.
+- `delve.oauth.client_metadata` (service, internal): generate the
+  confidential client key once (0600, separate from the session DPoP key)
+  and print the metadata document to publish at the client_id URL.
+- `delve.groups.list` (service, internal): the bot's Delvetown groups
+  (service-auth to the group host, `aud` without a fragment).
+- `delve.groups.invites` (service, internal): the bot's group invites;
+  ensures the invite inbox (a publicwrite memberspace) first.
+- `delve.groups.join` (service, internal): ask to join a group; writes the
+  `org.atgrp.confirmation` record on admission.
+- `delve.groups.feed` (service, internal): the bot's OWN posts in a group's
+  feed (reading other members' repos needs the space credential chain,
+  not built in 0.3.0).
+- `delve.groups.post` (service, internal): post or reply in a group's feed
+  space (`Network::DELVE.post()`).
+- `delve.notes.list` / `delve.notes.get` / `delve.notes.create` /
+  `delve.notes.update` / `delve.notes.delete` (services, internal): the
+  bot's agent notes in its agent space
+  (`at:space/<principal>/town.delve.space.agent/<agent>`). The principal's
+  client creates the space; the tools refuse clearly until it exists.
+- `delve.query` (service, cap `any`, T3): one read-only Town AppView query
+  (`town.delve.*.get*|search*|list*`) as the bot, proxied to the Town
+  AppView. Params `DelveQueryParams {method, params}`; answer
+  `AppviewQueryValue`. A non-read method is refused.
+- `delve.write` (service, internal, T3): one Town write as the bot —
+  post, reply, quote, like, unlike, repost, unrepost, follow, unfollow.
+  Params `DelveWriteParams {action, text, target, did, rkey, langs}`;
+  answer `DelveWritten {uris, cids}`. The app's content is `town.delve.*`;
+  follows/unfollows are the SHARED `app.bsky.graph.*` (never
+  `town.delve.graph.*`).
+- `delve.stop_interacting` (service, internal, T3): drop one author's
+  Town mentions for the configured time (default 30 days). Params
+  `DelveStopParams {did, reason}`; answer `{}`.
+- `delve.write_gate` (service, internal, T4 + Integration 3 X2): pause
+  (`paused: true`, with a reason) or resume (`paused: false`) the Town's
+  writes AND its mention turns. While paused, `delve.write` and a turn's
+  reply refuse with the reason and no Town turn opens for an inbound
+  mention (counted in `delve.status`'s `skipped_mentions`, not replayed on
+  resume); the owner's reads and doors keep working. Params
+  `DelveWriteGateParams {paused, reason}` (an empty reason on a pause means
+  "paused by the owner"); answer `null`. Core PUSHES every pause change
+  here through delve_wake's one shared commit; the plugin PULLS
+  `delve.autonomy_state` when it comes online. NOT named `delve.pause`:
+  that name is core's owner door `{action, reason}` — a plugin providing
+  it covered core's handler with incompatible params (the X2 collision
+  this name retires; the registry now refuses a plugin covering a
+  core-provided service that is not a declared override point).
+- `delve.autonomy_state` (service, core provides it, X2): the Town's
+  persisted pause state, core's authoritative answer. No params; answer
+  `{paused, reason}`. Cap `any` (a process plugin calls it with no session
+  behind it, the `delve.alert` posture). The plugin pulls it right after
+  login and applies it to its write gate, so a pause made while the plugin
+  was down still lands.
+- `delve.alert` (service, core provides it, T4): the plugin reports a
+  Town membership suspension/withdrawal or a session refused after
+  refresh as an event B's autonomy subscribes to. Params
+  `DelveAlertParams {kind, detail}` (`kind` is `membership_suspended`,
+  `membership_withdrawn` or `session_refused`); answer `{}`. The plugin
+  only calls it; a node without the core service logs once and carries on.
+
+The Town's writes are quota'd (T4, `[platforms.atproto.delve.limits]`):
+16/h and 100/day for posts/replies/reposts, likes+follows their own 60/h
+bucket, 8 replies/thread/day and 12 interactions/author/day, a
+stop-interacting list (30 days) and blocks honoured. A refusal carries
+`retry_after_secs` and a sentence the model can pass on; the wait is in
+the sentence itself, since the service boundary flattens an error to its
+message. `delve.status` answers `quota {writes_left_hour, writes_left_day,
+reactions_left_hour, resets_at}` and `paused` beside the standing. The
+Spaces writes (`delve.groups.post`, `delve.notes.create`/`update`/`delete`)
+pass the same write-quota + pause gate (X3/F3): a generic record write to
+the Town PDS counts against the write bucket, a group reply keys the
+per-thread cap on its root, and before the limits store is up a write
+refuses as "not online yet". The Spaces reads stay ungated.
+
+What a plugin author has to do: nothing. Existing API 0.11 operations and
+manifests remain valid. The new services are provided by the atproto
+plugin; a caller reaches them through the service registry like any other.
+
 ## 0.11 sha256:866fd01868c96e63 (2026-11-03)
 
 Tcl plugin manifests can declare a source version, and native Anthropic

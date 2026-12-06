@@ -109,6 +109,34 @@ proc ::vsidebar::_busy_mark {sid} {
     return [expr {$r ? "▶ " : ""}]
 }
 
+# Sessions with an open approval, as sid -> 1. The chat pane's every-session
+# ask poll sets this; a "?" prefix marks the row so an approval parked for a
+# session you are not looking at is visible from the sidebar. The mark goes
+# when the ask is answered (the next poll lists it no more).
+namespace eval ::vsidebar {
+    variable ask_open {}
+}
+proc ::vsidebar::mark_asks {sids} {
+    variable ask_open
+    set new {}
+    foreach s $sids { dict set new $s 1 }
+    # Re-render only the rows whose mark changed, so a poll that lists the
+    # same asks does not repaint the whole list.
+    set changed {}
+    foreach s [dict keys $new] {
+        if {![dict exists $ask_open $s]} { lappend changed $s }
+    }
+    foreach s [dict keys $ask_open] {
+        if {![dict exists $new $s]} { lappend changed $s }
+    }
+    set ask_open $new
+    foreach s $changed { catch { ::vsidebar::_redraw_row $s } }
+}
+proc ::vsidebar::_ask_mark {sid} {
+    variable ask_open
+    return [expr {[dict exists $ask_open $sid] ? "? " : ""}]
+}
+
 # The label a session shows, from the last list this pane fetched.
 #
 # `/api/sessions` already carries every session's title and this pane
@@ -152,7 +180,7 @@ proc ::vsidebar::_row {id label count mark {depth 0} {child 0}} {
     }
     set pad [string repeat "  " [expr {1 + ($depth > 4 ? 4 : $depth)}]]
     set glyph [expr {$child ? "↳ " : ""}]
-    return "$pad$glyph$mark[_busy_mark $id]$label  ·  $count"
+    return "$pad$glyph$mark[_busy_mark $id][_ask_mark $id]$label  ·  $count"
 }
 
 # Insert one session's row and remember what it was made of, so

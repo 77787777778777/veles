@@ -120,6 +120,21 @@ impl IterationBudget {
         self.used.store(0, Ordering::SeqCst);
     }
 
+    /// Replace the cap (T5: the `delve:self` subject's per-turn tool
+    /// rounds differ from the global guard). Set at the turn boundary
+    /// alongside `reset`; the next turn's boundary sets it again from
+    /// the config/subject, so a capped subject cannot leak its cap into
+    /// other turns of the same agent.
+    pub fn set_cap(&self, cap: u32) {
+        self.cap.store(cap, Ordering::SeqCst);
+    }
+
+    /// The cap in force — the halt message names it, so it must be the
+    /// REAL cap (a subject's), not the config default.
+    pub fn cap(&self) -> u32 {
+        self.cap.load(Ordering::SeqCst)
+    }
+
     /// Give one back (execute_code-style programmatic rounds don't eat
     /// the budget in hermes; veles refunds on request).
     pub fn refund(&self) {

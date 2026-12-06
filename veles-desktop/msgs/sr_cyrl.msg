@@ -58,6 +58,7 @@ package require msgcat
 ::msgcat::mcset sr_cyrl {%1$s is set to something this box cannot edit (%2$s)} {%1$s је подешено на нешто што се овде не може мењати (%2$s)}
 ::msgcat::mcset sr_cyrl {%1$s is unreachable: %2$s} {%1$s је недоступан: %2$s}
 ::msgcat::mcset sr_cyrl {%1$s is up, but its node binding is wrong: %2$s} {%1$s ради, али његова веза с чвором није исправна: %2$s}
+::msgcat::mcset sr_cyrl {%1$s left this hour · %2$s left today · reactions: %3$s left this hour} {%1$s остало у овом сату · %2$s остало данас · реакције: %3$s остало у овом сату}
 ::msgcat::mcset sr_cyrl {%1$s not compared: %2$s} {%1$s није упоређено: %2$s}
 ::msgcat::mcset sr_cyrl {%1$s of %2$s characters} {%1$s од %2$s знакова}
 ::msgcat::mcset sr_cyrl {%1$s of %2$s sessions} {%1$s од %2$s сесија}
@@ -365,6 +366,7 @@ package require msgcat
 ::msgcat::mcset sr_cyrl {Delete trigger %s?} {Обриши окидач %s?}
 ::msgcat::mcset sr_cyrl {Delete user} {Обриши корисника}
 ::msgcat::mcset sr_cyrl {Delete workspace?} {Обриши радни простор?}
+::msgcat::mcset sr_cyrl Delvetown Delvetown
 ::msgcat::mcset sr_cyrl Deop {Одузми op}
 ::msgcat::mcset sr_cyrl {Deployment consistency unknown: %s node(s) could not be compared.} {Усклађеност испоруке је непозната: %s чвор(ова) није могло бити упоређено.}
 ::msgcat::mcset sr_cyrl {Deployment consistency: not checked yet (Drift… compares every node).} {Усклађеност испоруке: још није проверена (Одступање… упоређује сваки чвор).}
@@ -703,6 +705,7 @@ package require msgcat
 ::msgcat::mcset sr_cyrl Paste Налепи
 ::msgcat::mcset sr_cyrl {Paste the API key below: it goes into the encrypted vault on the gateway's machine, never into config.toml, and the agent can use it without ever seeing it.} {Налепите API кључ испод: иде у шифровани трезор на рачунару пролаза, никад у config.toml, а агент може да га користи а да га никад не види.}
 ::msgcat::mcset sr_cyrl {Paste the code instead} {Уместо тога налепи код}
+::msgcat::mcset sr_cyrl {Pause Town} {Паузирај Town}
 ::msgcat::mcset sr_cyrl {Pause scheduler} {Паузирај планер}
 ::msgcat::mcset sr_cyrl {Peek (C-c C-p)} {Погледај (C-c C-p)}
 ::msgcat::mcset sr_cyrl {Peek definition} {Погледај дефиницију}
@@ -713,6 +716,7 @@ package require msgcat
 ::msgcat::mcset sr_cyrl {Phones made by %s also stop apps on their own. In veles' app settings, let it start by itself and run in the background.} {Телефони произвођача %s и сами заустављају апликације. У подешавањима апликације veles дозволите јој да се сама покреће и ради у позадини.}
 ::msgcat::mcset sr_cyrl {Pin / unpin} {Закачи / откачи}
 ::msgcat::mcset sr_cyrl {Pin to home screen} {Закачи на почетни екран}
+::msgcat::mcset sr_cyrl Platforms Платформе
 ::msgcat::mcset sr_cyrl {Plugin author guide} {Водич за ауторе плугина}
 ::msgcat::mcset sr_cyrl {Plugin history} {Историја плугина}
 ::msgcat::mcset sr_cyrl Plugins Плугини
@@ -811,6 +815,7 @@ package require msgcat
 ::msgcat::mcset sr_cyrl {Restore selected} {Врати изабрано}
 ::msgcat::mcset sr_cyrl {Restore this commit} {Врати ову комиту}
 ::msgcat::mcset sr_cyrl {Restore this revision} {Врати ову измену}
+::msgcat::mcset sr_cyrl {Resume Town} {Настави Town}
 ::msgcat::mcset sr_cyrl {Resume scheduler} {Настави планер}
 ::msgcat::mcset sr_cyrl {Resume unfinished operation} {Настави незавршену радњу}
 ::msgcat::mcset sr_cyrl Revert Поврати
@@ -1002,7 +1007,7 @@ package require msgcat
 ::msgcat::mcset sr_cyrl {The editor opens gateway files, including remote instances, and runs the language server for the file's language on the gateway: typescript-language-server (TypeScript and JavaScript), rust-analyzer (a Rust plugin crate or module), clangd (C), racket-langserver, a Common Lisp server, and tcl-lsp for Tcl where the gateway has it (the Linux packages of veles ship it). Hover, go to definition, completion and live diagnostics work for every language the gateway has a server for; when it has none, the editor says which program to install there and keeps syntax highlighting. Check runs the matching checker on the gateway: tsc --noEmit, node --check, cargo check, clang -fsyntax-only, the Racket and Lisp readers, and for Tcl the engine's own tclsh (a completeness check, or tcl-lsp's lint where installed). Save, reload in Manage extensions, and test the extension without publishing local state.} {Уређивач отвара датотеке гејтвеја, укључујући удаљене инстанце, и покреће језички сервер за језик датотеке на гејтвеју: typescript-language-server (TypeScript и JavaScript), rust-analyzer (crat или модул Rust плугина), clangd (C), racket-langserver, сервер за Common Lisp и tcl-lsp за Tcl где га гејтвеј има (Linux пакети veles-а га садрже). Лебдење, прелазак на дефиницију, довршавање и дијагностика уживо раде за сваки језик за који гејтвеј има сервер; када га нема, уређивач каже који програм тамо инсталирати и задржава истицање синтаксе. Провери покреће одговарајући проверавач на гејтвеју: tsc --noEmit, node --check, cargo check, clang -fsyntax-only, читаче за Racket и Lisp, а за Tcl сам tclsh машине (провера потпуности, или lint tcl-lsp-а где је инсталиран). Сачувајте, поново учитајте у Управљању екстезијама и тестирајте екстезију без објављивања локалног стања.}
 ::msgcat::mcset sr_cyrl {The first handoff prepares secrets, the pinned image and runtime files but does not start the PDS. Back up the KEK and PLC rotation key offline, then make a newly reviewed request with backup acknowledgement to set up HTTP-01 TLS and activation. DNS records must point directly to this host; no CDN proxy or DNS changes are made by veles.} {Први handoff припрема тајне, прикачену слику и фајлове извршног окружења, али не покреће PDS. Начините офлајн резервну копију KEK-а и PLC кључа за ротацију, па поднесете поново прегледан захтев уз потврду о резервној копији, за подешавање HTTP-01 TLS и активацију. DNS записи морају да показују директно на овог хоста; veles не мења подешавања CDN проксија ни DNS записа.}
 ::msgcat::mcset sr_cyrl {The fleet is NOT consistent: %s node(s) differ.} {Флота НИЈЕ усклађена: %s чвор(ова) се разликује.}
-::msgcat::mcset sr_cyrl {The fleet is consistent: %s node(s) run the same release and commit.} {Флота је усклађена: %s чвор(ова) има исто издање и исти комит.}
+::msgcat::mcset sr_cyrl {The fleet is consistent: %s node(s) run the same release version.} {Флота је усаглашена: %s чвор(ова) ради на истој верзији издања.}
 ::msgcat::mcset sr_cyrl {The form changed since the extension was generated. Generate again, or preview the plain scaffold.} {Формулар се променио од генерисања екстензије. Генериши поново или прегледај обичан скелет.}
 ::msgcat::mcset sr_cyrl {The gateway did not receive the purpose as written. Nothing was created.} {Гејтвеј није примио сврху онако како је написана. Ништа није направљено.}
 ::msgcat::mcset sr_cyrl {The gateway does not serve the extension guides (it is older than 0.2.2), and this desktop has no copy of them.} {Гејтвеј не служи водиче за екстезије (старији је од 0.2.2), а овај десктоп нема њихову копију.}
@@ -1062,6 +1067,9 @@ package require msgcat
 ::msgcat::mcset sr_cyrl {Topic for %s} {Тема за %s}
 ::msgcat::mcset sr_cyrl {Touch and hold a session, or anything else that has a menu, to open the menu. A tap outside it, or Back, closes it.} {Додирните и задржите сесију, или било шта друго што има мени, да отворите мени. Додир изван њега, или Назад, га затвара.}
 ::msgcat::mcset sr_cyrl {Touch and hold a word to select it. When you lift your finger, its menu opens, with Copy at the top.} {Додирните и задржите реч да је изаберете. Кад подигнете прст, отвара се њен мени, са Копирај на врху.}
+::msgcat::mcset sr_cyrl {Town paused} {Town паузиран}
+::msgcat::mcset sr_cyrl {Town resumed} {Town настављен}
+::msgcat::mcset sr_cyrl {Town writes} {Town пише}
 ::msgcat::mcset sr_cyrl Translate Преведи
 ::msgcat::mcset sr_cyrl {Translate selection} {Преведи означено}
 ::msgcat::mcset sr_cyrl Translating… Преводим…
@@ -1149,11 +1157,13 @@ package require msgcat
 ::msgcat::mcset sr_cyrl {a keyboard} тастатура
 ::msgcat::mcset sr_cyrl {a plugin} плагин
 ::msgcat::mcset sr_cyrl {a server} сервер
+::msgcat::mcset sr_cyrl {a surface's default route (owner)} {подразумевана рута једне површине (власник)}
 ::msgcat::mcset sr_cyrl {a trigger needs a name} {окидач захтева име}
 ::msgcat::mcset sr_cyrl {a turn finished in another session} {окрет је завршен у другој сесији}
 ::msgcat::mcset sr_cyrl {a turn is running — /cancel first} {окрет је у току — прво /cancel}
 ::msgcat::mcset sr_cyrl {a turn is running — /queue parks text, /steer redirects it} {окрет је у току — /queue паркира текст, /steer га преусмерава}
 ::msgcat::mcset sr_cyrl {abort / cancel (emacs law)} {прекини / откажи (emacs правило)}
+::msgcat::mcset sr_cyrl absent нема
 ::msgcat::mcset sr_cyrl {acl not configured (legacy mode)} {acl није конфигурисан (legacy режим)}
 ::msgcat::mcset sr_cyrl {acl: %s → %s%s} {acl: %s → %s%s}
 ::msgcat::mcset sr_cyrl {acl: grant failed: %s} {acl: додела није успела: %s}
@@ -1220,6 +1230,7 @@ package require msgcat
 ::msgcat::mcset sr_cyrl {attached to %s} {прикачен на %s}
 ::msgcat::mcset sr_cyrl {attached to child session %1$s} {прикачен на подређену сесију %1$s}
 ::msgcat::mcset sr_cyrl automatic аутоматски
+::msgcat::mcset sr_cyrl autonomy аутономија
 ::msgcat::mcset sr_cyrl {aux model} {помоћни модел}
 ::msgcat::mcset sr_cyrl {aux provider} {помоћни провајдер}
 ::msgcat::mcset sr_cyrl available доступно
@@ -1454,6 +1465,7 @@ package require msgcat
 ::msgcat::mcset sr_cyrl failover_next_route {  следећа рута би била: %{provider} (%{model})}
 ::msgcat::mcset sr_cyrl failover_no_more_routes {  нема других подешених рута}
 ::msgcat::mcset sr_cyrl failover_what_next {шта да урадим?}
+::msgcat::mcset sr_cyrl fallback {резервна рута}
 ::msgcat::mcset sr_cyrl {fetch from %s} {да преузима са %s}
 ::msgcat::mcset sr_cyrl {field: %s} {поље: %s}
 ::msgcat::mcset sr_cyrl file датотека
@@ -1561,6 +1573,7 @@ package require msgcat
 ::msgcat::mcset sr_cyrl {join rollback on %s failed: %s} {повратак придруживања на %s није успео: %s}
 ::msgcat::mcset sr_cyrl {join someone's session: what you write goes there and runs with your rights} {придруживање туђој сесији: оно што напишете иде тамо и извршава се са вашим правима}
 ::msgcat::mcset sr_cyrl {join: attach to %s failed; previous view kept} {придруживање: прикључивање на %s није успело; претходни приказ је задржан}
+::msgcat::mcset sr_cyrl joined учлањен
 ::msgcat::mcset sr_cyrl {joined %s on %s with owner rights; /leave returns to %s/%s} {придружено %s на %s са правима власника; /leave враћа на %s/%s}
 ::msgcat::mcset sr_cyrl {jump to the latest output and keep following} {пређи на најновији излаз и настави праћење}
 ::msgcat::mcset sr_cyrl {jump to transcript} {скочи на транскрипт}
@@ -1606,6 +1619,7 @@ package require msgcat
 ::msgcat::mcset sr_cyrl {list skills} {списак вештина}
 ::msgcat::mcset sr_cyrl {list tools} {списак алата}
 ::msgcat::mcset sr_cyrl {listed here only; [notify] fleet_alerts is off} {само је овде наведено; [notify] fleet_alerts је искључено}
+::msgcat::mcset sr_cyrl live активна
 ::msgcat::mcset sr_cyrl {live patching ARMED} {живо крпење АКТИВНО}
 ::msgcat::mcset sr_cyrl {live patching ARMED — an agent can now redefine procs in this window} {живо крпење АКТИВНО — агент сада може да редефинише процедуре у овом прозору}
 ::msgcat::mcset sr_cyrl {live patching disarmed} {живо крпење искључено}
@@ -1634,6 +1648,7 @@ package require msgcat
 ::msgcat::mcset sr_cyrl {mechanism %1$s failed: %2$s} {механизам %1$s није успео: %2$s}
 ::msgcat::mcset sr_cyrl {mechanisms failed: %s} {механизми нису успели: %s}
 ::msgcat::mcset sr_cyrl {mechanisms unreachable: %s} {механизми недоступни: %s}
+::msgcat::mcset sr_cyrl membership чланство
 ::msgcat::mcset sr_cyrl {memory entries} {меморијски уноси}
 ::msgcat::mcset sr_cyrl {memory files} {датотеке меморије}
 ::msgcat::mcset sr_cyrl {memory stats} {статистика меморије}
@@ -1679,6 +1694,7 @@ package require msgcat
 ::msgcat::mcset sr_cyrl {next buffer} {следећи бафер}
 ::msgcat::mcset sr_cyrl {next match} {следеће поклапање}
 ::msgcat::mcset sr_cyrl {next session} {следећа сесија}
+::msgcat::mcset sr_cyrl {next wake} {следеће буђење}
 ::msgcat::mcset sr_cyrl {no IRC buffer selected} {није изабран IRC бафер}
 ::msgcat::mcset sr_cyrl {no MCP servers configured — Add server… writes one into config.toml} {није конфигурисан ниједан MCP сервер — Додај сервер… уписује један у config.toml}
 ::msgcat::mcset sr_cyrl {no URLs in this buffer} {нема URL-ова у овом баферу}
@@ -1720,7 +1736,9 @@ package require msgcat
 ::msgcat::mcset sr_cyrl {no plugins yet — New… scaffolds one} {још нема додатака — Ново… прави шаблон}
 ::msgcat::mcset sr_cyrl {no program to open URLs} {нема програма за отварање URL-ова}
 ::msgcat::mcset sr_cyrl {no provider is configured — add a [[custom_providers]] entry and set the [model] pair before running a turn} {ниједан провајдер није подешен — додајте запис у [[custom_providers]] и поставите пар [model] пре покретања потеза}
+::msgcat::mcset sr_cyrl {no reading} {нема очитавања}
 ::msgcat::mcset sr_cyrl {no reading yet — press Refresh} {још нема читања — притисни Освежи}
+::msgcat::mcset sr_cyrl {no reading — staying on the base route} {нема очитавања — остајемо на основној рути}
 ::msgcat::mcset sr_cyrl {no sample available} {нема доступног узорка}
 ::msgcat::mcset sr_cyrl {no search bar on this surface} {нема траке за претрагу на овом сучељу}
 ::msgcat::mcset sr_cyrl {no session matching %s} {ниједна сесија не одговара %s}
@@ -1762,9 +1780,12 @@ package require msgcat
 ::msgcat::mcset sr_cyrl {not allowlisted} {није на белој листи}
 ::msgcat::mcset sr_cyrl {not attached} {није прикачено}
 ::msgcat::mcset sr_cyrl {not attached to a gateway} {није прикачено на gateway}
+::msgcat::mcset sr_cyrl {not available} {није доступно}
+::msgcat::mcset sr_cyrl {not available — %s} {није доступно — %s}
 ::msgcat::mcset sr_cyrl {not configured} {није конфигурисано}
 ::msgcat::mcset sr_cyrl {not ignoring %s} {не занемарујем %s}
 ::msgcat::mcset sr_cyrl {not installed} {није инсталирано}
+::msgcat::mcset sr_cyrl {not joined} {није придружен}
 ::msgcat::mcset sr_cyrl {not reported} {није пријављено}
 ::msgcat::mcset sr_cyrl {not running} {не ради}
 ::msgcat::mcset sr_cyrl {not saved: drafting the change as an extension} {није сачувано: измена се припрема као екстезија}
@@ -1833,6 +1854,7 @@ package require msgcat
 ::msgcat::mcset sr_cyrl {patches reloaded} {закрпе поново учитане}
 ::msgcat::mcset sr_cyrl patches.tcl patches.tcl
 ::msgcat::mcset sr_cyrl {path, e.g. reference/topic.md} {путања, нпр. reference/topic.md}
+::msgcat::mcset sr_cyrl paused паузирано
 ::msgcat::mcset sr_cyrl {peek the definition} {погледај дефиницију}
 ::msgcat::mcset sr_cyrl {pick a binding scheme (↑↓ Enter · Esc)} {изабери схему пречица (↑↓ Enter · Esc)}
 ::msgcat::mcset sr_cyrl {pick a language (↑↓ Enter · Esc) · ◆ active · ★ default · ⇄ swap target} {изабери језик (↑↓ Enter · Esc) · ◆ активни · ★ подразумевани · ⇄ циљ замене}
@@ -1867,6 +1889,7 @@ package require msgcat
 ::msgcat::mcset sr_cyrl {previous command was not a yank} {претходна команда није била yank}
 ::msgcat::mcset sr_cyrl {previous match} {претходно поклапање}
 ::msgcat::mcset sr_cyrl {previous session} {претходна сесија}
+::msgcat::mcset sr_cyrl {principal pair} {пар принципала}
 ::msgcat::mcset sr_cyrl {probing %s…} {провера %s…}
 ::msgcat::mcset sr_cyrl {proc body} {тело процедуре}
 ::msgcat::mcset sr_cyrl {profile unavailable: %s} {профил није доступан: %s}
@@ -1884,6 +1907,8 @@ package require msgcat
 ::msgcat::mcset sr_cyrl {queue failed: %{e}} {ред није успео: %{e}}
 ::msgcat::mcset sr_cyrl {queued #%{seq} — runs when this turn ends (/queue to see or cancel)} {у реду #%{seq} — покреће се кад се овај круг заврши (/queue за преглед или отказивање)}
 ::msgcat::mcset sr_cyrl quit изађи
+::msgcat::mcset sr_cyrl quota квота
+::msgcat::mcset sr_cyrl {re-read the platform rows} {поново прочитај редове платформи}
 ::msgcat::mcset sr_cyrl {re-source every plugin} {поново учитај све плугине}
 ::msgcat::mcset sr_cyrl {re-sync the slopdrop state mirror} {поново синхронизуј slopdrop огледало стања}
 ::msgcat::mcset sr_cyrl {read and set the clipboard} {да чита и поставља привремену меморију}
@@ -1929,6 +1954,8 @@ package require msgcat
 ::msgcat::mcset sr_cyrl {repaired desktop state — %s} {поправљено стање десктопа — %s}
 ::msgcat::mcset sr_cyrl {research freely, change nothing · /plan show|tasks|status [session]} {истражуј слободно, ништа не мењај · /plan show|tasks|status [session]}
 ::msgcat::mcset sr_cyrl {resend the last prompt} {поново пошаљи последњи промпт}
+::msgcat::mcset sr_cyrl resets {ресетује се}
+::msgcat::mcset sr_cyrl {restart the Town's turns and writes (owner)} {поново покрени обрате разговора и уписе Town-а (власник)}
 ::msgcat::mcset sr_cyrl {restore a checkpoint} {врати контролну тачку}
 ::msgcat::mcset sr_cyrl {restore failed: %s} {враћање није успело: %s}
 ::msgcat::mcset sr_cyrl {restored %s window(s)} {враћено %s прозор(а)}
@@ -1947,6 +1974,7 @@ package require msgcat
 ::msgcat::mcset sr_cyrl {roles and capabilities explained} {објашњене улоге и могућности}
 ::msgcat::mcset sr_cyrl {roll back one revision} {врати једну измену}
 ::msgcat::mcset sr_cyrl {rolled back to %s} {враћено на %s}
+::msgcat::mcset sr_cyrl route рута
 ::msgcat::mcset sr_cyrl {route removed — Save globally to keep it} {рута уклоњена — Сачувај глобално да би остала}
 ::msgcat::mcset sr_cyrl {routes NEW sessions start on; /model is this session only} {руте на којима почињу НОВЕ сесије; /model важи само за ову сесију}
 ::msgcat::mcset sr_cyrl {run a command as a background shell} {покрени команду као љуску у позадини}
@@ -2069,6 +2097,7 @@ package require msgcat
 ::msgcat::mcset sr_cyrl {steer queued: %s} {steer у реду: %s}
 ::msgcat::mcset sr_cyrl {steer queued: '%{msg}' — will inject after the next tool call} {steer у реду: '%{msg}' — убризгаће се после следећег позива алата}
 ::msgcat::mcset sr_cyrl {stop requested…} {затражено заустављање…}
+::msgcat::mcset sr_cyrl {stop the Town's turns and writes (owner)} {заустави обрате разговора и уписе Town-а (власник)}
 ::msgcat::mcset sr_cyrl {stop the running turn} {заустави потез у току}
 ::msgcat::mcset sr_cyrl {stop the turn} {заустави потез}
 ::msgcat::mcset sr_cyrl {stop writing into the session you joined} {престанак писања у сесију којој сте се придружили}
@@ -2115,6 +2144,7 @@ package require msgcat
 ::msgcat::mcset sr_cyrl {the TODO list (same as /tasks)} {TODO списак (исто као /tasks)}
 ::msgcat::mcset sr_cyrl {the TODO list (same as /todos)} {TODO списак (исто као /todos)}
 ::msgcat::mcset sr_cyrl {the TUI has no '%{other}' pane — /help lists what it does have} {TUI нема пане '%{other}' — /help их наводи}
+::msgcat::mcset sr_cyrl {the Town's surface route (owner)} {рута површине Town-а (власник)}
 ::msgcat::mcset sr_cyrl {the agent's task list and plan} {листа задатака и план агента}
 ::msgcat::mcset sr_cyrl {the agent's todo list and its plan} {агентова листа задатака и његов план}
 ::msgcat::mcset sr_cyrl {the answers changed, so that is a fresh preview — press “Write it” again to write it} {одговори су се променили, па је ово свеж преглед — притисни „Упиши“ поново да би се уписало}
@@ -2208,6 +2238,7 @@ package require msgcat
 ::msgcat::mcset sr_cyrl {unknown theme '%{name}'} {непозната тема '%{name}'}
 ::msgcat::mcset sr_cyrl {unknown theme '%{rest}' · /themes to list} {непозната тема '%{rest}' · /themes да излисташ}
 ::msgcat::mcset sr_cyrl {unloaded %1$s (%2$s kept)} {искључено %1$s (%2$s задржано)}
+::msgcat::mcset sr_cyrl {unreachable — is the gateway up?} {недоступно — да ли је гејтвеј покренут?}
 ::msgcat::mcset sr_cyrl {unreachable: %s} {недостижно: %s}
 ::msgcat::mcset sr_cyrl {upstream plan credits and windows — /usage is the local ledger} {кредити и прозори плана код провајдера — /usage је локална евиденција}
 ::msgcat::mcset sr_cyrl {upstream plan quota} {квота плана код провајдера}
@@ -2249,6 +2280,7 @@ package require msgcat
 ::msgcat::mcset sr_cyrl {wait (seconds)} {чекај (секунде)}
 ::msgcat::mcset sr_cyrl {waiting for first poll…} {чекам прву проверу…}
 ::msgcat::mcset sr_cyrl {wake session} {буђење сесије}
+::msgcat::mcset sr_cyrl {wakes today} {данашња буђења}
 ::msgcat::mcset sr_cyrl {warn after N identical calls} {упозори после N идентичних позива}
 ::msgcat::mcset sr_cyrl what шта
 ::msgcat::mcset sr_cyrl {what promote would do, in the engine's words} {шта би promote урадио, речима мотора}
