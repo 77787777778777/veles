@@ -13,7 +13,8 @@ fn command(home: &std::path::Path) -> Command {
         .env("XDG_CACHE_HOME", home.join("xdg-cache"))
         .env_remove("VELES_MODULE_PATH")
         .env_remove("VELES_PLUGIN_PATH")
-        .env_remove("VELES_TEST_COSIGN")
+        .env_remove("VELES_TEST_RELEASE_KEY")
+        .env_remove("VELES_TEST_RELEASE_UNIX_SOCKET")
         .env_remove("DESKTOP_BEARER_TOKEN");
     command
 }
@@ -92,7 +93,8 @@ fn configure_refusal_writes_nothing_and_yes_applies_the_reviewed_plan() {
 
 #[cfg(unix)]
 use veles_install::test_support::{
-    fixture as signed_bundle_fixture, fixture_with_info as signed_bundle_fixture_with_info,
+    fixture as signed_bundle_fixture, fixture_with_info as signed_bundle_fixture_with_info, Case,
+    Release,
 };
 
 #[cfg(unix)]
@@ -104,31 +106,61 @@ fn assert_no_signed_staging(home: &std::path::Path) {
     );
 }
 
+/// `veles install download` of the fixture release, trusting its
+/// throwaway key. No PATH: no external program may take part.
 #[cfg(unix)]
-#[test]
-fn a_signed_download_is_verified_before_the_existing_bundle_install() {
-    let temp = tempfile::tempdir().unwrap();
-    let (release, socket) = signed_bundle_fixture(temp.path(), false, false);
-    command(temp.path())
-        .env("PATH", temp.path())
-        .env("VELES_TEST_RELEASE_UNIX_SOCKET", socket)
+fn download(home: &std::path::Path, release: &Release, yes: bool) -> assert_cmd::assert::Assert {
+    let mut command = command(home);
+    command
+        .env("PATH", home.join("no-programs"))
+        .env("VELES_TEST_RELEASE_UNIX_SOCKET", &release.socket)
+        .env("VELES_TEST_RELEASE_KEY", &release.key)
         .args([
             "install",
             "download",
             "--release",
-            &release,
+            &release.base,
             "--repository",
             "77787777778777/veles",
             "--tag",
             "v1.0.0",
             "--commit",
             "abcdef1234567890abcdef1234567890abcdef12",
-            "--workflow-sha",
-            "1234567890abcdef1234567890abcdef12345678",
-            "--yes",
-        ])
-        .assert()
-        .success();
+        ]);
+    if yes {
+        command.arg("--yes");
+    } else {
+        command.write_stdin("no\n");
+    }
+    command.assert()
+}
+
+#[cfg(unix)]
+fn requests(home: &std::path::Path) -> Vec<String> {
+    std::fs::read_to_string(home.join("release-requests"))
+        .unwrap_or_default()
+        .lines()
+        .map(|line| line.rsplit('/').next().unwrap().to_owned())
+        .collect()
+}
+
+#[cfg(unix)]
+fn assert_refused(home: &std::path::Path, case: Case, refusal: &str) {
+    let release = signed_bundle_fixture(home, case);
+    download(home, &release, true)
+        .failure()
+        .stderr(predicates::str::contains(refusal));
+    assert!(!home.join("install/current").exists());
+    assert!(!home.join("install.toml").exists());
+    assert_no_signed_staging(home);
+}
+
+#[cfg(unix)]
+#[test]
+fn a_signed_download_is_verified_before_the_existing_bundle_install() {
+    let temp = tempfile::tempdir().unwrap();
+    let release = signed_bundle_fixture(temp.path(), Case::Good);
+    download(temp.path(), &release, true).success();
     assert_eq!(
         std::fs::read_to_string(temp.path().join("install/current/bin/veles")).unwrap(),
         "signed fixture\n"
@@ -137,46 +169,65 @@ fn a_signed_download_is_verified_before_the_existing_bundle_install() {
         .args(["install", "verify"])
         .assert()
         .success();
-    let calls = std::fs::read_to_string(temp.path().join("cosign-calls")).unwrap();
-    assert_eq!(calls.lines().count(), 3, "{calls}");
-    assert!(calls.contains("--certificate-github-workflow-ref refs/tags/v1.0.0"));
-    assert!(calls
-        .contains("--certificate-github-workflow-sha 1234567890abcdef1234567890abcdef12345678"));
+    // The signed list and its signature come first; nothing else is asked
+    // for (the licence is listed but not needed).
+    assert_eq!(
+        requests(temp.path()),
+        [
+            "SHA256SUMS",
+            "SHA256SUMS.rsa4096.sig",
+            "release-manifest.json",
+            "veles-1.0.0-abcdef1-linux-x86_64.tar.zst"
+        ]
+        .map(|name| name.replace("x86_64", std::env::consts::ARCH))
+    );
     assert_no_signed_staging(temp.path());
     command(temp.path())
-        .args(["install", "download", "--release", &release, "--yes"])
+        .args(["install", "download", "--release", &release.base, "--yes"])
         .assert()
         .failure()
         .stderr(predicates::str::contains(
-            "explicit repository, tag, source commit and workflow SHA",
+            "explicit repository, tag and source commit",
         ));
 }
 
 #[cfg(unix)]
 #[test]
-fn a_signed_archive_for_a_different_version_is_not_selected() {
+fn the_pinned_release_key_does_not_trust_a_throwaway_signature() {
+    // The same good fixture release, without the test-only key: the
+    // binary's compiled-in release key refuses it.
     let temp = tempfile::tempdir().unwrap();
-    let (release, socket) =
-        signed_bundle_fixture_with_info(temp.path(), false, false, "2.0.0", "2.0.0", "abcdef1");
+    let release = signed_bundle_fixture(temp.path(), Case::Good);
     command(temp.path())
-        .env("PATH", temp.path())
-        .env("VELES_TEST_RELEASE_UNIX_SOCKET", socket)
+        .env("PATH", temp.path().join("no-programs"))
+        .env("VELES_TEST_RELEASE_UNIX_SOCKET", &release.socket)
         .args([
             "install",
             "download",
             "--release",
-            &release,
+            &release.base,
             "--repository",
             "77787777778777/veles",
             "--tag",
             "v1.0.0",
             "--commit",
             "abcdef1234567890abcdef1234567890abcdef12",
-            "--workflow-sha",
-            "1234567890abcdef1234567890abcdef12345678",
             "--yes",
         ])
         .assert()
+        .failure()
+        .stderr(predicates::str::contains("does not verify SHA256SUMS"));
+    assert!(!temp.path().join("install/current").exists());
+    assert_no_signed_staging(temp.path());
+}
+
+#[cfg(unix)]
+#[test]
+fn a_signed_archive_for_a_different_version_is_not_selected() {
+    let temp = tempfile::tempdir().unwrap();
+    let release =
+        signed_bundle_fixture_with_info(temp.path(), Case::Good, "2.0.0", "2.0.0", "abcdef1");
+    download(temp.path(), &release, true)
         .failure()
         .stderr(predicates::str::contains(
             "manifest version does not match release tag",
@@ -189,27 +240,9 @@ fn a_signed_archive_for_a_different_version_is_not_selected() {
 #[test]
 fn embedded_bundle_identity_must_match_the_signed_manifest_and_source() {
     let temp = tempfile::tempdir().unwrap();
-    let (release, socket) =
-        signed_bundle_fixture_with_info(temp.path(), false, false, "1.0.0", "2.0.0", "0000000");
-    command(temp.path())
-        .env("PATH", temp.path())
-        .env("VELES_TEST_RELEASE_UNIX_SOCKET", socket)
-        .args([
-            "install",
-            "download",
-            "--release",
-            &release,
-            "--repository",
-            "77787777778777/veles",
-            "--tag",
-            "v1.0.0",
-            "--commit",
-            "abcdef1234567890abcdef1234567890abcdef12",
-            "--workflow-sha",
-            "1234567890abcdef1234567890abcdef12345678",
-            "--yes",
-        ])
-        .assert()
+    let release =
+        signed_bundle_fixture_with_info(temp.path(), Case::Good, "1.0.0", "2.0.0", "0000000");
+    download(temp.path(), &release, true)
         .failure()
         .stderr(predicates::str::contains(
             "bundle metadata differs from signed release identity",
@@ -221,129 +254,85 @@ fn embedded_bundle_identity_must_match_the_signed_manifest_and_source() {
 
 #[cfg(unix)]
 #[test]
-fn a_rejected_archive_cannot_be_installed_or_left_as_a_reviewed_source() {
+fn a_release_signed_by_another_key_cannot_be_installed_or_left_as_a_reviewed_source() {
     let temp = tempfile::tempdir().unwrap();
-    let cosign = std::env::var_os("VELES_TEST_COSIGN")
-        .map(std::path::PathBuf::from)
-        .or_else(|| {
-            std::env::var_os("PATH")
-                .map(|path| std::env::split_paths(&path).collect::<Vec<_>>())
-                .into_iter()
-                .flatten()
-                .map(|dir| dir.join("cosign"))
-                .find(|candidate| candidate.is_file())
-        })
-        .expect("the dev shell must provide the real cosign test dependency");
-    let (release, socket) = signed_bundle_fixture(temp.path(), true, false);
-    let bindir = temp.path().join("real-cosign-bin");
-    std::fs::create_dir(&bindir).unwrap();
-    std::os::unix::fs::symlink(&cosign, bindir.join("cosign")).unwrap();
-    command(temp.path())
-        .env("PATH", &bindir)
-        .env("VELES_TEST_COSIGN", &cosign)
-        .env("VELES_TEST_RELEASE_UNIX_SOCKET", socket)
-        .args([
-            "install",
-            "download",
-            "--release",
-            &release,
-            "--repository",
-            "77787777778777/veles",
-            "--tag",
-            "v1.0.0",
-            "--commit",
-            "abcdef1234567890abcdef1234567890abcdef12",
-            "--workflow-sha",
-            "1234567890abcdef1234567890abcdef12345678",
-            "--yes",
-        ])
-        .assert()
-        .failure()
-        .stderr(predicates::str::contains("cosign rejected"));
-    assert!(!temp.path().join("install/current").exists());
-    assert!(!temp.path().join("install.toml").exists());
-    assert_no_signed_staging(temp.path());
+    assert_refused(temp.path(), Case::SignedByOtherKey, "does not verify");
+    // Refused at the signature: nothing the list names was fetched.
+    assert_eq!(
+        requests(temp.path()),
+        ["SHA256SUMS", "SHA256SUMS.rsa4096.sig"]
+    );
     // The lock file is a persistent mutex anchor, not an installation
     // or downloaded artifact. It may exist after the rejected operation.
 }
 
 #[cfg(unix)]
 #[test]
-fn declining_the_verified_preview_leaves_no_install_or_staged_download() {
+fn a_release_without_the_rsa_signature_is_refused_as_older_than_0_3_1() {
     let temp = tempfile::tempdir().unwrap();
-    let (release, socket) = signed_bundle_fixture(temp.path(), false, false);
-    command(temp.path())
-        .env("PATH", temp.path())
-        .env("VELES_TEST_RELEASE_UNIX_SOCKET", socket)
-        .args([
-            "install",
-            "download",
-            "--release",
-            &release,
-            "--repository",
-            "77787777778777/veles",
-            "--tag",
-            "v1.0.0",
-            "--commit",
-            "abcdef1234567890abcdef1234567890abcdef12",
-            "--workflow-sha",
-            "1234567890abcdef1234567890abcdef12345678",
-        ])
-        .write_stdin("no\n")
-        .assert()
-        .failure()
-        .stderr(predicates::str::contains("cancelled"));
-    assert!(!temp.path().join("install/current").exists());
-    assert!(!temp.path().join("install.toml").exists());
-    assert_no_signed_staging(temp.path());
-    let calls = std::fs::read_to_string(temp.path().join("cosign-calls")).unwrap();
-    assert_eq!(
-        calls.lines().count(),
-        2,
-        "declined plans are never applied: {calls}"
+    assert_refused(
+        temp.path(),
+        Case::NoSignature,
+        "releases before 0.3.1 were signed with Sigstore, and this veles does not check those",
     );
 }
 
 #[cfg(unix)]
 #[test]
-fn a_digest_mismatch_is_refused_even_when_the_signature_stub_accepts() {
+fn an_archive_the_signed_sums_do_not_list_is_refused() {
     let temp = tempfile::tempdir().unwrap();
-    let (release, socket) = signed_bundle_fixture(temp.path(), true, false);
-    let cosign = temp.path().join("cosign");
-    std::fs::write(
-        &cosign,
-        "#!/bin/sh\nprintf '%s\\n' \"$*\" >> cosign-calls\n[ \"$1\" = verify-blob ]\n",
-    )
-    .unwrap();
-    #[cfg(unix)]
-    {
-        use std::os::unix::fs::PermissionsExt as _;
-        std::fs::set_permissions(&cosign, std::fs::Permissions::from_mode(0o700)).unwrap();
-    }
-    command(temp.path())
-        .env("PATH", temp.path())
-        .env("VELES_TEST_RELEASE_UNIX_SOCKET", socket)
-        .current_dir(temp.path())
-        .args([
-            "install",
-            "download",
-            "--release",
-            &release,
-            "--repository",
-            "77787777778777/veles",
-            "--tag",
-            "v1.0.0",
-            "--commit",
-            "abcdef1234567890abcdef1234567890abcdef12",
-            "--workflow-sha",
-            "1234567890abcdef1234567890abcdef12345678",
-            "--yes",
-        ])
-        .assert()
+    assert_refused(
+        temp.path(),
+        Case::ArchiveUnlisted,
+        "is not listed in the signed SHA256SUMS",
+    );
+}
+
+#[cfg(unix)]
+#[test]
+fn a_manifest_other_than_the_listed_one_is_refused() {
+    let temp = tempfile::tempdir().unwrap();
+    assert_refused(
+        temp.path(),
+        Case::ManifestChanged,
+        "release-manifest.json: its bytes differ from the signed SHA256SUMS",
+    );
+}
+
+#[cfg(unix)]
+#[test]
+fn a_manifest_that_contradicts_the_signed_sums_is_refused() {
+    let temp = tempfile::tempdir().unwrap();
+    assert_refused(
+        temp.path(),
+        Case::ManifestDisagrees,
+        "the manifest and the signed SHA256SUMS disagree",
+    );
+    // Refused before the archive is fetched.
+    assert!(!requests(temp.path())
+        .iter()
+        .any(|r| r.ends_with(".tar.zst")));
+}
+
+#[cfg(unix)]
+#[test]
+fn a_digest_mismatch_is_refused_even_when_the_signature_is_good() {
+    let temp = tempfile::tempdir().unwrap();
+    assert_refused(
+        temp.path(),
+        Case::ArchiveChanged,
+        "bytes differ from the signed SHA256SUMS",
+    );
+}
+
+#[cfg(unix)]
+#[test]
+fn declining_the_verified_preview_leaves_no_install_or_staged_download() {
+    let temp = tempfile::tempdir().unwrap();
+    let release = signed_bundle_fixture(temp.path(), Case::Good);
+    download(temp.path(), &release, false)
         .failure()
-        .stderr(predicates::str::contains(
-            "archive bytes differ from the signed manifest",
-        ));
+        .stderr(predicates::str::contains("cancelled"));
     assert!(!temp.path().join("install/current").exists());
     assert!(!temp.path().join("install.toml").exists());
     assert_no_signed_staging(temp.path());

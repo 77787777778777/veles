@@ -3328,7 +3328,7 @@ mod tests {
             "id = \"placer0001\"\nname = \"placer\"\n",
         )
         .unwrap();
-        let (key, _) = SignerKey::generate().unwrap();
+        let (key, _) = SignerKey::test_key(0);
         let key = Arc::new(key);
         let seen = Arc::new(Mutex::new(Vec::new()));
         let node = crate::placement::BackendSpec::Node("vps".into());
@@ -3464,12 +3464,12 @@ mod tests {
                 None,
                 None,
                 None,
-                Some("veles-ticket:1.x".into()),
+                Some("veles-ticket:2.x".into()),
                 None
             )
             .ticket
             .as_deref(),
-            Some("veles-ticket:1.x"),
+            Some("veles-ticket:2.x"),
             "a signed ticket travels with the ask"
         );
         // ASK-2: the placing session travels, so the peer can parent its

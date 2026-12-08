@@ -134,6 +134,8 @@ package require msgcat
 ::msgcat::mcset uk {%{name} is not a secret these answers use — only the provider key, the bot token and the SASL password are stored here} {%{name} — не секрет, який використовують ці відповіді: тут зберігаються лише ключ провайдера, токен бота та пароль SASL}
 ::msgcat::mcset uk {%{open} open todo — /todos} {%{open} відкрити todos — /todos}
 ::msgcat::mcset uk {%{platform} is enabled with no [acl] section: until %{var} in .env names who may talk to the bot, anyone who reaches it is treated as owner, with every tool} {%{platform} увімкнено без розділу [acl]: доки %{var} у .env не вкаже, хто може писати ботові, будь-хто, хто до нього дістанеться, вважається власником — з усіма інструментами}
+::msgcat::mcset uk {%{whose} is a version %{version} vault from a veles older than 0.3.1, which this node no longer reads: upgrade that node to 0.3.1 or later (its vault migrates at its first start), then send again} {%{whose} — це сховище версії %{version} від veles, старшого за 0.3.1, яке цей вузол більше не читає: оновіть той вузол до 0.3.1 або новішого (його сховище переноситься при першому запуску), потім надішліть знову}
+::msgcat::mcset uk {%{whose} is a version %{version} vault, newer than this veles reads (version %{mine}): upgrade this node} {%{whose} — це сховище версії %{version}, новіше, ніж читає цей veles (версія %{mine}): оновіть цей вузол}
 ::msgcat::mcset uk (%{route}) (%{route})
 ::msgcat::mcset uk {(CLI redraws automatically)} {(CLI перемальовується автоматично)}
 ::msgcat::mcset uk {(binary; not publishable)} {(двійковий; не для публікації)}
@@ -399,7 +401,7 @@ package require msgcat
 ::msgcat::mcset uk {Disk: %1$s free of %2$s at %3$s} {Диск: вільно %1$s із %2$s у %3$s}
 ::msgcat::mcset uk Done Готово
 ::msgcat::mcset uk {Done — config written} {Готово — конфіг записано}
-::msgcat::mcset uk {Download and verify the release manifest and host archive before installing. All five identity fields are required. The gateway keeps the private staged archive; nothing is installed by this preview.} {Завантажте та перевірте маніфест випуску й архів хоста перед встановленням. Усі п’ять полів ідентичності обов’язкові. Шлюз зберігає приватний проміжний архів; цей перегляд нічого не встановлює.}
+::msgcat::mcset uk {Download and verify the release manifest and host archive before installing. The gateway keeps the private staged archive; nothing is installed by this preview.} {Завантажте та перевірте маніфест випуску й архів хоста перед встановленням. Шлюз зберігає приватний проміжний архів; цей перегляд нічого не встановлює.}
 ::msgcat::mcset uk {Downloading and verifying the signed release…} {Завантаження та перевірка підписаного випуску…}
 ::msgcat::mcset uk {Draft this as an extension?} {Оформити це як розширення?}
 ::msgcat::mcset uk {Draft this change as an extension?} {Оформити цю зміну як розширення?}
@@ -474,7 +476,6 @@ package require msgcat
 ::msgcat::mcset uk Fork Відгалузити
 ::msgcat::mcset uk {Free space} {Вільне місце}
 ::msgcat::mcset uk {Full source commit SHA} {Повний SHA коміту джерела}
-::msgcat::mcset uk {Full workflow commit SHA} {Повний SHA коміту робочого процесу}
 ::msgcat::mcset uk {Gateway account} {Обліковий запис шлюзу}
 ::msgcat::mcset uk {Gateway image sha256 digest} {Дайджест образу шлюзу sha256}
 ::msgcat::mcset uk {Gateway quadlet name} {Назва quadlet шлюзу}
@@ -1138,8 +1139,6 @@ package require msgcat
 ::msgcat::mcset uk Whois Whois
 ::msgcat::mcset uk {Wire protocol (chat_completions, responses or plugin)} {Проводковий протокол (chat_completions, responses або plugin)}
 ::msgcat::mcset uk {With a keyboard attached, every key works as on a laptop.} {З підключеною клавіатурою кожна клавіша працює як на ноутбуці.}
-::msgcat::mcset uk {Workflow SHA} {SHA робочого процесу}
-::msgcat::mcset uk {Workflow commit} {Коміт робочого процесу}
 ::msgcat::mcset uk Worktree {Робоче дерево}
 ::msgcat::mcset uk {Write cancelled.} {Запис скасовано.}
 ::msgcat::mcset uk {Write it} Записати
@@ -1566,6 +1565,7 @@ package require msgcat
 ::msgcat::mcset uk {irc: not sent — %s} {irc: не надіслано — %s}
 ::msgcat::mcset uk {irc: stream fell behind, refetching} {irc: потік відстав, повторно завантажую}
 ::msgcat::mcset uk {irc:account · telegram:1234 · or nick!user@host masks — every line that matches this person resolves to the same role, on any network} {irc:account · telegram:1234 · або маски nick!user@host — кожен рядок, що збігається з цією особою, отримує ту саму роль у будь-якій мережі}
+::msgcat::mcset uk {its keys are in the form a veles older than 0.3.1 made, which this node no longer takes: upgrade that node to 0.3.1 or later} {його ключі мають той вигляд, який створював veles, старший за 0.3.1, а цей вузол їх більше не приймає: оновіть той вузол до 0.3.1 або новішого}
 ::msgcat::mcset uk {job created} {завдання створено}
 ::msgcat::mcset uk {job updated} {завдання оновлено}
 ::msgcat::mcset uk {join cancelled; could not save its return state: %s} {приєднання скасовано; не вдалося зберегти стан повернення: %s}
@@ -2257,11 +2257,16 @@ package require msgcat
 ::msgcat::mcset uk {user profile} {профіль користувача}
 ::msgcat::mcset uk {user role} {роль користувача}
 ::msgcat::mcset uk {value (TOML: 5, true, "text", ["a","b"])} {значення (TOML: 5, true, "text", ["a","b"])}
+::msgcat::mcset uk {vault: making this node's two RSA-4096 keys; this takes a few seconds (longer on a phone)} {сховище: створюємо два ключі RSA-4096 для цього вузла; це триває кілька секунд (на телефоні довше)}
 ::msgcat::mcset uk veles veles
 ::msgcat::mcset uk {veles editor} {редактор veles}
 ::msgcat::mcset uk {veles fleet: node %{node} is failing — %{detail}} {veles fleet: вузол %{node} збоїть — %{detail}}
 ::msgcat::mcset uk {veles fleet: node %{node} is stale — %{detail}} {veles fleet: вузол %{node} застарілий — %{detail}}
 ::msgcat::mcset uk {veles fleet: node %{node} recovered (it was %{was})} {veles fleet: вузол %{node} відновився (був %{was})}
+::msgcat::mcset uk {veles reads web pages with only X25519 key exchange and RSA server certificates (`[tls] web_curves = "minimal"`), and a site that offers neither ends the handshake this way; if that is the cause, `[tls] web_curves = "all"` in the config allows the NIST curves for web pages, from the next start} {veles читає вебсторінки лише з обміном ключами X25519 і серверними сертифікатами RSA (`[tls] web_curves = "minimal"`), і сайт, який не пропонує жодного з них, так завершує рукостискання; якщо причина в цьому, `[tls] web_curves = "all"` у конфігурації дозволяє криві NIST для вебсторінок, починаючи з наступного запуску}
+::msgcat::mcset uk {veles reads web pages with only X25519 key exchange and RSA server certificates (`[tls] web_curves = "minimal"`), and this site offers neither; `[tls] web_curves = "all"` in the config allows the NIST curves for web pages, from the next start} {veles читає вебсторінки лише з обміном ключами X25519 і серверними сертифікатами RSA (`[tls] web_curves = "minimal"`), а цей сайт не пропонує жодного з них; `[tls] web_curves = "all"` у конфігурації дозволяє криві NIST для вебсторінок, починаючи з наступного запуску}
+::msgcat::mcset uk {veles takes only X25519 key exchange and RSA server certificates by default, and a server that offers neither ends the handshake this way; if that is the cause, `[tls] curves = "all"` in the config (or VELES_TLS_CURVES=all) allows the NIST curves, from the next start} {типово veles приймає лише обмін ключами X25519 і серверні сертифікати RSA, і сервер, який не пропонує жодного з них, так завершує рукостискання; якщо причина в цьому, `[tls] curves = "all"` у конфігурації (або VELES_TLS_CURVES=all) дозволяє криві NIST, починаючи з наступного запуску}
+::msgcat::mcset uk {veles takes only X25519 key exchange and RSA server certificates by default, and this server offers neither; `[tls] curves = "all"` in the config (or VELES_TLS_CURVES=all) allows the NIST curves, from the next start} {типово veles приймає лише обмін ключами X25519 і серверні сертифікати RSA, а цей сервер не пропонує жодного з них; `[tls] curves = "all"` у конфігурації (або VELES_TLS_CURVES=all) дозволяє криві NIST, починаючи з наступного запуску}
 ::msgcat::mcset uk {veles · keyboard help (bindings: %s)} {veles · довідка з клавіатури (клавіші: %s)}
 ::msgcat::mcset uk {veles · touch help} {veles · довідка з жестів}
 ::msgcat::mcset uk {veles — %s} {veles — %s}

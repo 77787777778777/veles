@@ -14394,9 +14394,23 @@ mod tests {
         ])
         .await;
         let agent = agent_at_session(&url, "orphan-ticket-session");
-        let ticket = "veles-ticket:1.key.payload.signature";
-
         let mut history = Vec::new();
+        // An older release's ticket is no prompt either (PLAN-pq.md D3).
+        let old = agent
+            .run_turn(
+                &mut history,
+                "veles-ticket:1.key.payload.signature",
+                None,
+                |_| {},
+            )
+            .await
+            .expect("a ticket is answered, not an error");
+        assert!(
+            old.reply.contains("no call is waiting for this ticket"),
+            "{}",
+            old.reply
+        );
+        let ticket = "veles-ticket:2.key.payload.signature";
         let res = agent
             .run_turn(
                 &mut history,
@@ -15163,7 +15177,7 @@ mod tests {
         }
 
         let (home, _env) = crate::testenv::scratch_home();
-        let (key, _) = crate::ticket::SignerKey::generate().unwrap();
+        let (key, _) = crate::ticket::SignerKey::test_key(0);
         let key = Arc::new(key);
         std::fs::write(
             crate::config::config_dir().join("node.toml"),
@@ -15319,7 +15333,7 @@ mod tests {
             }
         }
         let (home, _env) = crate::testenv::scratch_home();
-        let (key, _) = crate::ticket::SignerKey::generate().unwrap();
+        let (key, _) = crate::ticket::SignerKey::test_key(0);
         let key = Arc::new(key);
         std::fs::write(
             crate::config::config_dir().join("node.toml"),

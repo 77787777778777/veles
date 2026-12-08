@@ -134,6 +134,8 @@ package require msgcat
 ::msgcat::mcset am {%{name} is not a secret these answers use — only the provider key, the bot token and the SASL password are stored here} {%{name} እነዚህ መልሶች የሚጠቀሙበት ምስጢር አይደለም — እዚህ የሚቀመጡት የአቅራቢው key፣ የቦቱ ቶከን እና የSASL የይለፍ ቃል ብቻ ናቸው}
 ::msgcat::mcset am {%{open} open todo — /todos} {%{open} todo ክፈት — /todos}
 ::msgcat::mcset am {%{platform} is enabled with no [acl] section: until %{var} in .env names who may talk to the bot, anyone who reaches it is treated as owner, with every tool} {%{platform} ያለ [acl] ክፍል ነቅቷል፦ በ.env ውስጥ ያለው %{var} ከቦቱ ጋር ማን መነጋገር እንደሚችል እስኪገልጽ ድረስ፣ ወደ እሱ የሚደርስ ማንኛውም ሰው እንደ ባለቤት ይቆጠራል፣ ከሁሉም መሣሪያዎች ጋር}
+::msgcat::mcset am {%{whose} is a version %{version} vault from a veles older than 0.3.1, which this node no longer reads: upgrade that node to 0.3.1 or later (its vault migrates at its first start), then send again} {%{whose} ከ0.3.1 የቆየ veles የመጣ የስሪት %{version} ካዝና ነው፣ ይህ ኖድ ከእንግዲህ አያነበውም፦ ያንን ኖድ ወደ 0.3.1 ወይም ከዚያ በኋላ ያሻሽሉ (ካዝናው መጀመሪያ ሲነሳ ይለወጣል)፣ ከዚያ እንደገና ይላኩ}
+::msgcat::mcset am {%{whose} is a version %{version} vault, newer than this veles reads (version %{mine}): upgrade this node} {%{whose} የስሪት %{version} ካዝና ነው፣ ይህ veles ከሚያነበው የበለጠ አዲስ ነው (ስሪት %{mine})፦ ይህን ኖድ ያሻሽሉ}
 ::msgcat::mcset am (%{route}) (%{route})
 ::msgcat::mcset am {(CLI redraws automatically)} {(CLI በራሱ እንደገና ይሳላል)}
 ::msgcat::mcset am {(binary; not publishable)} {(ሁለትዮሽ፤ ሊታተም አይችልም)}
@@ -399,7 +401,7 @@ package require msgcat
 ::msgcat::mcset am {Disk: %1$s free of %2$s at %3$s} {ዲስክ፦ %1$s ነፃ ከ%2$s በ%3$s}
 ::msgcat::mcset am Done ተጠናቀቀ
 ::msgcat::mcset am {Done — config written} {ተጠናቋል — config ተጽፏል}
-::msgcat::mcset am {Download and verify the release manifest and host archive before installing. All five identity fields are required. The gateway keeps the private staged archive; nothing is installed by this preview.} {ከመጫን በፊት የመልቀቂያውን ማኒፌስት እና የአስተናጋጅ አርካይቭ ያውርዱ እና ያረጋግጡ። ሁሉም አምስት የማንነት መረጃዎች ያስፈልጋሉ። ጌትዌዩ የግል ተረካቢውን አርካይቭ ይዟል፤ በዚህ ቅድመ እይታ ምንም አልተጫነም።}
+::msgcat::mcset am {Download and verify the release manifest and host archive before installing. The gateway keeps the private staged archive; nothing is installed by this preview.} {ከመጫን በፊት የመልቀቂያውን ማኒፌስት እና የአስተናጋጅ አርካይቭ ያውርዱ እና ያረጋግጡ። ጌትዌዩ የግል ተረካቢውን አርካይቭ ይዟል፤ በዚህ ቅድመ እይታ ምንም አልተጫነም።}
 ::msgcat::mcset am {Downloading and verifying the signed release…} {የተፈረመውን መልቀቂያ በማውረድ እና በማረጋገጥ ላይ…}
 ::msgcat::mcset am {Draft this as an extension?} {ይህን እንደ ማስፋፊያ ረቂቅ ያድርጉት?}
 ::msgcat::mcset am {Draft this change as an extension?} {ይህን ለውጥ እንደ ኤክስቴንሽን ረቂቅ ያድርጉ?}
@@ -474,7 +476,6 @@ package require msgcat
 ::msgcat::mcset am Fork {ቅርንጫፍ ፍጠር}
 ::msgcat::mcset am {Free space} {ነፃ ቦታ}
 ::msgcat::mcset am {Full source commit SHA} {የሙሉ ምንጭ ኮሚት SHA}
-::msgcat::mcset am {Full workflow commit SHA} {የሙሉ የስራ ፍሰት ኮሚት SHA}
 ::msgcat::mcset am {Gateway account} {የጌትዌይ መለያ-ሂሳብ}
 ::msgcat::mcset am {Gateway image sha256 digest} {የጌትዌይ ንድፈ-ሐሳብ sha256 ዣይፎ}
 ::msgcat::mcset am {Gateway quadlet name} {የጌትዌይ quadlet ስም}
@@ -1138,8 +1139,6 @@ package require msgcat
 ::msgcat::mcset am Whois Whois
 ::msgcat::mcset am {Wire protocol (chat_completions, responses or plugin)} {የመላለፊያ ፕሮቶኮል (chat_completions፣ responses ወይም plugin)}
 ::msgcat::mcset am {With a keyboard attached, every key works as on a laptop.} {የቁልፍ ሰሌዳ ሲገናኝ እያንዳንዱ ቁልፍ እንደ ላፕቶፕ ይሠራል።}
-::msgcat::mcset am {Workflow SHA} {የስራ ፍሰት SHA}
-::msgcat::mcset am {Workflow commit} {የስራ ፍሰት commit}
 ::msgcat::mcset am Worktree የስራ-ዛፍ
 ::msgcat::mcset am {Write cancelled.} {ጽሕፈቱ ተሰርዟል።}
 ::msgcat::mcset am {Write it} ጻፈው
@@ -1566,6 +1565,7 @@ package require msgcat
 ::msgcat::mcset am {irc: not sent — %s} {irc: አልተላከም — %s}
 ::msgcat::mcset am {irc: stream fell behind, refetching} {irc: ዥረቱ ወደኋላ ቀርቷል፣ እየመለሰ ነው}
 ::msgcat::mcset am {irc:account · telegram:1234 · or nick!user@host masks — every line that matches this person resolves to the same role, on any network} {irc:account · telegram:1234 · ወይም የnick!user@host ማስክ — ከዚህ ሰው ጋር የሚመሳሰል ማንኛውም መስመር በማንኛውም አውታረ መረብ ላይ ወደ ተመሳሳይ ሚና ይመደባል}
+::msgcat::mcset am {its keys are in the form a veles older than 0.3.1 made, which this node no longer takes: upgrade that node to 0.3.1 or later} {ቁልፎቹ ከ0.3.1 የቆየ veles በሠራው ቅርጽ ናቸው፣ ይህ ኖድ ከእንግዲህ አይቀበላቸውም፦ ያንን ኖድ ወደ 0.3.1 ወይም ከዚያ በኋላ ያሻሽሉ}
 ::msgcat::mcset am {job created} {ስራ ተፈጥሯል}
 ::msgcat::mcset am {job updated} {ስራ ተሻሽሏል}
 ::msgcat::mcset am {join cancelled; could not save its return state: %s} {መቀላቀል ተሰርዟል; የመመለሻ ሁኔታውን መቀመጥ አልተቻለም: %s}
@@ -2257,11 +2257,16 @@ package require msgcat
 ::msgcat::mcset am {user profile} {የተጠቃሚ መገለጫ}
 ::msgcat::mcset am {user role} {የተጠቃሚ ሚና}
 ::msgcat::mcset am {value (TOML: 5, true, "text", ["a","b"])} {እሴት (TOML: 5, true, "text", ["a","b"])}
+::msgcat::mcset am {vault: making this node's two RSA-4096 keys; this takes a few seconds (longer on a phone)} {ካዝና፦ የዚህን ኖድ ሁለቱን RSA-4096 ቁልፎች በማዘጋጀት ላይ; ጥቂት ሰከንዶች ይወስዳል (በስልክ ላይ የበለጠ)}
 ::msgcat::mcset am veles veles
 ::msgcat::mcset am {veles editor} {veles ኤዲተር}
 ::msgcat::mcset am {veles fleet: node %{node} is failing — %{detail}} {veles ፍሊት፦ ኖድ %{node} እየተሳናት ነው — %{detail}}
 ::msgcat::mcset am {veles fleet: node %{node} is stale — %{detail}} {veles ፍሊት፦ ኖድ %{node} ጊዜው አልፎበታል — %{detail}}
 ::msgcat::mcset am {veles fleet: node %{node} recovered (it was %{was})} {veles ፍሊት፦ ኖድ %{node} አገግሟል (ቀድሞ %{was} ነበር)}
+::msgcat::mcset am {veles reads web pages with only X25519 key exchange and RSA server certificates (`[tls] web_curves = "minimal"`), and a site that offers neither ends the handshake this way; if that is the cause, `[tls] web_curves = "all"` in the config allows the NIST curves for web pages, from the next start} {veles የድረ-ገጾችን የሚያነበው በX25519 ቁልፍ ልውውጥ እና በRSA የአገልጋይ ሰርተፊኬቶች ብቻ ነው (`[tls] web_curves = "minimal"`)፣ ሁለቱንም የማያቀርብ ጣቢያም የTLS ማገናኘቱን በዚህ መንገድ ይጨርሳል፤ ምክንያቱ ይህ ከሆነ፣ በውቅሩ ውስጥ `[tls] web_curves = "all"` ለድረ-ገጾች የNIST ኩርባዎችን ይፈቅዳል፣ ከሚቀጥለው ጅማሬ ጀምሮ}
+::msgcat::mcset am {veles reads web pages with only X25519 key exchange and RSA server certificates (`[tls] web_curves = "minimal"`), and this site offers neither; `[tls] web_curves = "all"` in the config allows the NIST curves for web pages, from the next start} {veles የድረ-ገጾችን የሚያነበው በX25519 ቁልፍ ልውውጥ እና በRSA የአገልጋይ ሰርተፊኬቶች ብቻ ነው (`[tls] web_curves = "minimal"`)፣ ይህ ጣቢያም ሁለቱንም አያቀርብም፤ በውቅሩ ውስጥ `[tls] web_curves = "all"` ለድረ-ገጾች የNIST ኩርባዎችን ይፈቅዳል፣ ከሚቀጥለው ጅማሬ ጀምሮ}
+::msgcat::mcset am {veles takes only X25519 key exchange and RSA server certificates by default, and a server that offers neither ends the handshake this way; if that is the cause, `[tls] curves = "all"` in the config (or VELES_TLS_CURVES=all) allows the NIST curves, from the next start} {veles በነባሪነት የሚቀበለው የX25519 ቁልፍ ልውውጥን እና የRSA የአገልጋይ ሰርተፊኬቶችን ብቻ ነው፣ ሁለቱንም የማያቀርብ አገልጋይም የTLS ማገናኘቱን በዚህ መንገድ ይጨርሳል፤ ምክንያቱ ይህ ከሆነ፣ በውቅሩ ውስጥ `[tls] curves = "all"` (ወይም VELES_TLS_CURVES=all) የNIST ኩርባዎችን ይፈቅዳል፣ ከሚቀጥለው ጅማሬ ጀምሮ}
+::msgcat::mcset am {veles takes only X25519 key exchange and RSA server certificates by default, and this server offers neither; `[tls] curves = "all"` in the config (or VELES_TLS_CURVES=all) allows the NIST curves, from the next start} {veles በነባሪነት የሚቀበለው የX25519 ቁልፍ ልውውጥን እና የRSA የአገልጋይ ሰርተፊኬቶችን ብቻ ነው፣ ይህ አገልጋይም ሁለቱንም አያቀርብም፤ በውቅሩ ውስጥ `[tls] curves = "all"` (ወይም VELES_TLS_CURVES=all) የNIST ኩርባዎችን ይፈቅዳል፣ ከሚቀጥለው ጅማሬ ጀምሮ}
 ::msgcat::mcset am {veles · keyboard help (bindings: %s)} {veles · የቁልፍ ሰሌዳ እገዛ (ቁልፎች: %s)}
 ::msgcat::mcset am {veles · touch help} {veles · የንክኪ እርዳታ}
 ::msgcat::mcset am {veles — %s} {veles — %s}

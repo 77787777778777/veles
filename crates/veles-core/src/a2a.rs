@@ -774,7 +774,7 @@ impl A2AClient {
             match self.http.get(format!("{base}{path}")).send().await {
                 Ok(r) if r.status().is_success() => return Ok(r.json().await?),
                 Ok(r) => last_err = Some(format!("HTTP {}", r.status())),
-                Err(e) => last_err = Some(e.to_string()),
+                Err(e) => last_err = Some(crate::tls::explain(&e)),
             }
         }
         anyhow::bail!(
@@ -813,7 +813,7 @@ impl A2AClient {
             req = req.header("Authorization", format!("Bearer {tok}"));
         }
         crate::durable::barrier_within(SYNC_PATIENCE).await?;
-        let resp = req.send().await?;
+        let resp = req.send().await.map_err(crate::tls::annotate)?;
         let status = resp.status();
         // A non-JSON-RPC answer (a proxy's error page, a body-limit 413)
         // is named by its status and its first words — "error decoding
@@ -887,7 +887,7 @@ impl A2AClient {
             req = req.header("Authorization", format!("Bearer {tok}"));
         }
         crate::durable::barrier_within(SYNC_PATIENCE).await?;
-        let resp = req.send().await?;
+        let resp = req.send().await.map_err(crate::tls::annotate)?;
         let status = resp.status();
         let raw = resp.text().await?;
         let body: Value = match serde_json::from_str(&raw) {
@@ -943,7 +943,7 @@ impl A2AClient {
             req = req.header("Authorization", format!("Bearer {tok}"));
         }
         crate::durable::barrier_within(SYNC_PATIENCE).await?;
-        let resp = req.send().await?;
+        let resp = req.send().await.map_err(crate::tls::annotate)?;
         let body: Value = resp.json().await?;
         if let Some(err) = body.get("error") {
             anyhow::bail!(

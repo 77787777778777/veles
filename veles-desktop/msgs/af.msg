@@ -134,6 +134,8 @@ package require msgcat
 ::msgcat::mcset af {%{name} is not a secret these answers use — only the provider key, the bot token and the SASL password are stored here} {%{name} is nie 'n geheim wat hierdie antwoorde gebruik nie — net die verskaffer se sleutel, die bot se token en die SASL-wagwoord word hier gestoor}
 ::msgcat::mcset af {%{open} open todo — /todos} {%{open} maak todo oop — /todos}
 ::msgcat::mcset af {%{platform} is enabled with no [acl] section: until %{var} in .env names who may talk to the bot, anyone who reaches it is treated as owner, with every tool} {%{platform} is aangeskakel sonder 'n [acl]-afdeling: totdat %{var} in .env noem wie met die bot mag praat, word enigiemand wat dit bereik as eienaar behandel, met elke gereedskap}
+::msgcat::mcset af {%{whose} is a version %{version} vault from a veles older than 0.3.1, which this node no longer reads: upgrade that node to 0.3.1 or later (its vault migrates at its first start), then send again} {%{whose} is 'n kluis van weergawe %{version} van 'n veles ouer as 0.3.1, wat hierdie knooppunt nie meer lees nie: werk daardie knooppunt op na 0.3.1 of later (sy kluis migreer by sy eerste begin), en stuur dan weer}
+::msgcat::mcset af {%{whose} is a version %{version} vault, newer than this veles reads (version %{mine}): upgrade this node} {%{whose} is 'n kluis van weergawe %{version}, nuwer as wat hierdie veles lees (weergawe %{mine}): werk hierdie knooppunt op}
 ::msgcat::mcset af (%{route}) (%{route})
 ::msgcat::mcset af {(CLI redraws automatically)} {(die CLI teken self oor)}
 ::msgcat::mcset af {(binary; not publishable)} {(binêr; nie publiseerbaar nie)}
@@ -399,7 +401,7 @@ package require msgcat
 ::msgcat::mcset af {Disk: %1$s free of %2$s at %3$s} {Skyf: %1$s vry van %2$s by %3$s}
 ::msgcat::mcset af Done Klaar
 ::msgcat::mcset af {Done — config written} {Klaar — konfigurasie geskryf}
-::msgcat::mcset af {Download and verify the release manifest and host archive before installing. All five identity fields are required. The gateway keeps the private staged archive; nothing is installed by this preview.} {Laai die vrystelling-manifes en gasheerrargief af en verifieer dit voordat jy installeer. Al vyf identiteitsvelde word vereis. Die gateway hou die private opgevoerde argief; niks word deur hierdie voorskou geïnstalleer nie.}
+::msgcat::mcset af {Download and verify the release manifest and host archive before installing. The gateway keeps the private staged archive; nothing is installed by this preview.} {Laai die vrystelling-manifes en gasheerrargief af en verifieer dit voordat jy installeer. Die gateway hou die private opgevoerde argief; niks word deur hierdie voorskou geïnstalleer nie.}
 ::msgcat::mcset af {Downloading and verifying the signed release…} {Laai die getekende vrystelling af en verifieer dit…}
 ::msgcat::mcset af {Draft this as an extension?} {Stel dit as 'n uitbreiding op?}
 ::msgcat::mcset af {Draft this change as an extension?} {Stel hierdie verandering as 'n uitbreiding op?}
@@ -474,7 +476,6 @@ package require msgcat
 ::msgcat::mcset af Fork Vertak
 ::msgcat::mcset af {Free space} {Vrye spasie}
 ::msgcat::mcset af {Full source commit SHA} {Volle brontoevoeging-SHA}
-::msgcat::mcset af {Full workflow commit SHA} {Volle werkvloei-toevoeging-SHA}
 ::msgcat::mcset af {Gateway account} Gateway-rekening
 ::msgcat::mcset af {Gateway image sha256 digest} {Gateway-beeld sha256-verdigsel}
 ::msgcat::mcset af {Gateway quadlet name} Gateway-quadlet-naam
@@ -1138,8 +1139,6 @@ package require msgcat
 ::msgcat::mcset af Whois Whois
 ::msgcat::mcset af {Wire protocol (chat_completions, responses or plugin)} {Draadprotokol (chat_completions, responses of plugin)}
 ::msgcat::mcset af {With a keyboard attached, every key works as on a laptop.} {Met 'n sleutelbord gekoppel werk elke sleutel soos op 'n skootrekenaar.}
-::msgcat::mcset af {Workflow SHA} Werkvloei-SHA
-::msgcat::mcset af {Workflow commit} Werkvloei-commit
 ::msgcat::mcset af Worktree Worktree
 ::msgcat::mcset af {Write cancelled.} {Skryf gekanselleer.}
 ::msgcat::mcset af {Write it} {Skryf dit}
@@ -1566,6 +1565,7 @@ package require msgcat
 ::msgcat::mcset af {irc: not sent — %s} {irc: nie gestuur nie — %s}
 ::msgcat::mcset af {irc: stream fell behind, refetching} {irc: stroom het agtergeraak, laai weer}
 ::msgcat::mcset af {irc:account · telegram:1234 · or nick!user@host masks — every line that matches this person resolves to the same role, on any network} {irc:account · telegram:1234 · of nick!user@host-maskers — elke reël wat by hierdie persoon pas, kry dieselfde rol, op enige netwerk}
+::msgcat::mcset af {its keys are in the form a veles older than 0.3.1 made, which this node no longer takes: upgrade that node to 0.3.1 or later} {sy sleutels is in die vorm wat 'n veles ouer as 0.3.1 gemaak het, wat hierdie knooppunt nie meer aanvaar nie: werk daardie knooppunt op na 0.3.1 of later}
 ::msgcat::mcset af {job created} {taak geskep}
 ::msgcat::mcset af {job updated} {taak bygewerk}
 ::msgcat::mcset af {join cancelled; could not save its return state: %s} {aansluiting gekanselleer; kon nie die terugkeertoestand stoor nie: %s}
@@ -2257,11 +2257,16 @@ package require msgcat
 ::msgcat::mcset af {user profile} gebruikersprofiel
 ::msgcat::mcset af {user role} gebruikerrol
 ::msgcat::mcset af {value (TOML: 5, true, "text", ["a","b"])} {waarde (TOML: 5, true, "text", ["a","b"])}
+::msgcat::mcset af {vault: making this node's two RSA-4096 keys; this takes a few seconds (longer on a phone)} {kluis: maak hierdie knooppunt se twee RSA-4096-sleutels; dit neem 'n paar sekondes (langer op 'n selfoon)}
 ::msgcat::mcset af veles veles
 ::msgcat::mcset af {veles editor} veles-redigeerder
 ::msgcat::mcset af {veles fleet: node %{node} is failing — %{detail}} {veles-vloot: knooppunt %{node} faal — %{detail}}
 ::msgcat::mcset af {veles fleet: node %{node} is stale — %{detail}} {veles-vloot: knooppunt %{node} is verouderd — %{detail}}
 ::msgcat::mcset af {veles fleet: node %{node} recovered (it was %{was})} {veles-vloot: knooppunt %{node} het herstel (dit was %{was})}
+::msgcat::mcset af {veles reads web pages with only X25519 key exchange and RSA server certificates (`[tls] web_curves = "minimal"`), and a site that offers neither ends the handshake this way; if that is the cause, `[tls] web_curves = "all"` in the config allows the NIST curves for web pages, from the next start} {veles lees webblaaie met slegs X25519-sleuteluitruiling en RSA-bediener-sertifikate (`[tls] web_curves = "minimal"`), en 'n webwerf wat nie een van die twee bied nie, beëindig die handdruk op hierdie manier; as dit die oorsaak is, laat `[tls] web_curves = "all"` in die konfigurasie die NIST-kurwes vir webblaaie toe, van die volgende begin af}
+::msgcat::mcset af {veles reads web pages with only X25519 key exchange and RSA server certificates (`[tls] web_curves = "minimal"`), and this site offers neither; `[tls] web_curves = "all"` in the config allows the NIST curves for web pages, from the next start} {veles lees webblaaie met slegs X25519-sleuteluitruiling en RSA-bediener-sertifikate (`[tls] web_curves = "minimal"`), en hierdie webwerf bied nie een van die twee nie; `[tls] web_curves = "all"` in die konfigurasie laat die NIST-kurwes vir webblaaie toe, van die volgende begin af}
+::msgcat::mcset af {veles takes only X25519 key exchange and RSA server certificates by default, and a server that offers neither ends the handshake this way; if that is the cause, `[tls] curves = "all"` in the config (or VELES_TLS_CURVES=all) allows the NIST curves, from the next start} {veles aanvaar by verstek slegs X25519-sleuteluitruiling en RSA-bediener-sertifikate, en 'n bediener wat nie een van die twee bied nie, beëindig die handdruk op hierdie manier; as dit die oorsaak is, laat `[tls] curves = "all"` in die konfigurasie (of VELES_TLS_CURVES=all) die NIST-kurwes toe, van die volgende begin af}
+::msgcat::mcset af {veles takes only X25519 key exchange and RSA server certificates by default, and this server offers neither; `[tls] curves = "all"` in the config (or VELES_TLS_CURVES=all) allows the NIST curves, from the next start} {veles aanvaar by verstek slegs X25519-sleuteluitruiling en RSA-bediener-sertifikate, en hierdie bediener bied nie een van die twee nie; `[tls] curves = "all"` in die konfigurasie (of VELES_TLS_CURVES=all) laat die NIST-kurwes toe, van die volgende begin af}
 ::msgcat::mcset af {veles · keyboard help (bindings: %s)} {veles · sleutelbordhulp (bindings: %s)}
 ::msgcat::mcset af {veles · touch help} {veles · aanraakhulp}
 ::msgcat::mcset af {veles — %s} {veles — %s}

@@ -409,7 +409,7 @@ storesync_auto = true
 failover = true
 
 [cluster.ticket_signers.laptop]
-key = "ed25519:<laptop's public key>"
+key = "rsa4096:<laptop's public key>"
 ```
 
 **laptop** `~/.config/veles/.env`:
@@ -455,7 +455,7 @@ failover = true
 "browser_*" = "laptop"
 
 [cluster.ticket_signers.laptop]
-key = "ed25519:<laptop's public key>"
+key = "rsa4096:<laptop's public key>"
 ```
 
 **phone** `files/home/.env`:
@@ -495,7 +495,7 @@ environment, which on the phone is the only channel there is
 # 1. WireGuard up on both; the phone can reach the laptop and back.
 # 2. The laptop's key, so both sides trust the same signer:
 printf '<passphrase>\n<passphrase>\n' | veles ticket keygen laptop
-#    it prints ed25519:<pub>; that string goes in BOTH configs'
+#    it prints rsa4096:<pub>; that string goes in BOTH configs'
 #    [cluster.ticket_signers.laptop], and its key dir stays beside the
 #    laptop's config dir (never inside a gateway home).
 

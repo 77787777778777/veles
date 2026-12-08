@@ -134,6 +134,8 @@ package require msgcat
 ::msgcat::mcset rw {%{name} is not a secret these answers use — only the provider key, the bot token and the SASL password are stored here} {%{name} si ibanga ibi bisubizo bikoresha — hano hibikwa gusa urufunguzo rw'utanga serivisi, token ya bot n'ijambo ry'ibanga rya SASL}
 ::msgcat::mcset rw {%{open} open todo — /todos} {%{open} fungura todo — /todos}
 ::msgcat::mcset rw {%{platform} is enabled with no [acl] section: until %{var} in .env names who may talk to the bot, anyone who reaches it is treated as owner, with every tool} {%{platform} irakora nta gice cya [acl]: kugeza igihe %{var} muri .env izavuga uwemerewe kuvugana na bot, umuntu wese uyigezeho afatwa nka nyirayo, afite ibikoresho byose}
+::msgcat::mcset rw {%{whose} is a version %{version} vault from a veles older than 0.3.1, which this node no longer reads: upgrade that node to 0.3.1 or later (its vault migrates at its first start), then send again} {%{whose} ni ububiko bwa verisiyo %{version} buva muri veles ishaje kurusha 0.3.1, iyi node ntisoma ukundi: vugurura iyo node kuri 0.3.1 cyangwa nyuma (ububiko bwayo buhinduka ku itangira ryayo rya mbere), hanyuma wohereze ukundi}
+::msgcat::mcset rw {%{whose} is a version %{version} vault, newer than this veles reads (version %{mine}): upgrade this node} {%{whose} ni ububiko bwa verisiyo %{version}, bushya kurusha uwo iyi veles isoma (verisiyo %{mine}): vugurura iyi node}
 ::msgcat::mcset rw (%{route}) (%{route})
 ::msgcat::mcset rw {(CLI redraws automatically)} {(CLI yisubiramo ubwayo)}
 ::msgcat::mcset rw {(binary; not publishable)} {(binary; ntishobora gutangazwa)}
@@ -399,7 +401,7 @@ package require msgcat
 ::msgcat::mcset rw {Disk: %1$s free of %2$s at %3$s} {Disiki: %1$s zisigaye kuri %2$s kuri %3$s}
 ::msgcat::mcset rw Done Byarangiye
 ::msgcat::mcset rw {Done — config written} {Byarangiye — config yanditswe}
-::msgcat::mcset rw {Download and verify the release manifest and host archive before installing. All five identity fields are required. The gateway keeps the private staged archive; nothing is installed by this preview.} {Gukurura no kugenzura urutonde rw'irekurwa n'arkive ya host mbere yo gushyiraho. Imyanya y'indangamuntu yose itanu irakenewe. Gateway igumana arkive y'iteguro ry'ibanga; nta na kimwe gishyirwaho n'iyi ngaragaza.}
+::msgcat::mcset rw {Download and verify the release manifest and host archive before installing. The gateway keeps the private staged archive; nothing is installed by this preview.} {Gukurura no kugenzura urutonde rw'irekurwa n'arkive ya host mbere yo gushyiraho. Gateway igumana arkive y'iteguro ry'ibanga; nta na kimwe gishyirwaho n'iyi ngaragaza.}
 ::msgcat::mcset rw {Downloading and verifying the signed release…} {Gukurura no kugenzura irekurwa ryashyizweho umukono…}
 ::msgcat::mcset rw {Draft this as an extension?} {Kwandika ibi nka extension?}
 ::msgcat::mcset rw {Draft this change as an extension?} {Kwandika iyi mpinduka nka extension?}
@@ -474,7 +476,6 @@ package require msgcat
 ::msgcat::mcset rw Fork {Kora ishami}
 ::msgcat::mcset rw {Free space} {Umwanya usigaye}
 ::msgcat::mcset rw {Full source commit SHA} {SHA yuzuye ya commit y'inkomoko}
-::msgcat::mcset rw {Full workflow commit SHA} {SHA yuzuye ya commit y'umurimo}
 ::msgcat::mcset rw {Gateway account} {Konti ya Gateway}
 ::msgcat::mcset rw {Gateway image sha256 digest} {Digest ya sha256 ya image ya Gateway}
 ::msgcat::mcset rw {Gateway quadlet name} {Izina rya quadlet rya Gateway}
@@ -1138,8 +1139,6 @@ package require msgcat
 ::msgcat::mcset rw Whois Whois
 ::msgcat::mcset rw {Wire protocol (chat_completions, responses or plugin)} {Protokolo y'ihuza (chat_completions, responses cyangwa plugin)}
 ::msgcat::mcset rw {With a keyboard attached, every key works as on a laptop.} {Iyo clavier icometse, buri rufunguzo rukora nk'uko rukora kuri mudasobwa igendanwa.}
-::msgcat::mcset rw {Workflow SHA} {SHA y'umurimo}
-::msgcat::mcset rw {Workflow commit} {Commit ya workflow}
 ::msgcat::mcset rw Worktree Worktree
 ::msgcat::mcset rw {Write cancelled.} {Kwandika byahagaritswe.}
 ::msgcat::mcset rw {Write it} Yandike
@@ -1566,6 +1565,7 @@ package require msgcat
 ::msgcat::mcset rw {irc: not sent — %s} {irc: ntibyoherejwe — %s}
 ::msgcat::mcset rw {irc: stream fell behind, refetching} {irc: stream yagumye inyuma, turasubira gufata}
 ::msgcat::mcset rw {irc:account · telegram:1234 · or nick!user@host masks — every line that matches this person resolves to the same role, on any network} {irc:account · telegram:1234 · cyangwa nick!user@host masks — buri murongo uhuza uyu muntu uhabwa role imwe, kuri network iyo ari yo yose}
+::msgcat::mcset rw {its keys are in the form a veles older than 0.3.1 made, which this node no longer takes: upgrade that node to 0.3.1 or later} {urufunguzo rwayo ruri mu miterere yakozwe na veles ishaje kurusha 0.3.1, iyi node ntiyikira ukundi: vugurura iyo node kuri 0.3.1 cyangwa nyuma}
 ::msgcat::mcset rw {job created} {job yaremewe}
 ::msgcat::mcset rw {job updated} {job yahinduwe}
 ::msgcat::mcset rw {join cancelled; could not save its return state: %s} {kwinjira byahagaritswe; ntabwo byashobotse kubika imerere yo gusubira: %s}
@@ -2257,11 +2257,16 @@ package require msgcat
 ::msgcat::mcset rw {user profile} {umwirondoro w'ukoresha}
 ::msgcat::mcset rw {user role} {inshingano z'umukoresha}
 ::msgcat::mcset rw {value (TOML: 5, true, "text", ["a","b"])} {agaciro (TOML: 5, true, "text", ["a","b"])}
+::msgcat::mcset rw {vault: making this node's two RSA-4096 keys; this takes a few seconds (longer on a phone)} {ububiko: turimo gukora urufunguzo rwa RSA-4096 rwa iyi node; ibi bifata amasegonda make (igihe kinini kuri telefoni)}
 ::msgcat::mcset rw veles veles
 ::msgcat::mcset rw {veles editor} {muhinduzi veles}
 ::msgcat::mcset rw {veles fleet: node %{node} is failing — %{detail}} {veles fleet: node %{node} irananirwa — %{detail}}
 ::msgcat::mcset rw {veles fleet: node %{node} is stale — %{detail}} {veles fleet: node %{node} irashaje — %{detail}}
 ::msgcat::mcset rw {veles fleet: node %{node} recovered (it was %{was})} {veles fleet: node %{node} yakize (yari %{was})}
+::msgcat::mcset rw {veles reads web pages with only X25519 key exchange and RSA server certificates (`[tls] web_curves = "minimal"`), and a site that offers neither ends the handshake this way; if that is the cause, `[tls] web_curves = "all"` in the config allows the NIST curves for web pages, from the next start} {veles isoma impapuro z'urubuga gusa hakoreshejwe guhinduranya urufunguzo X25519 n'impamyabushobozi za seriveri RSA (`[tls] web_curves = "minimal"`), kandi urubuga rutanga nta na kimwe muri ibyo rusoza handshake gutya; niba iyo ari yo mpamvu, `[tls] web_curves = "all"` mu igenamiterere yemera imirongo ya NIST ku mpapuro z'urubuga, guhera mu gutangira gukurikira}
+::msgcat::mcset rw {veles reads web pages with only X25519 key exchange and RSA server certificates (`[tls] web_curves = "minimal"`), and this site offers neither; `[tls] web_curves = "all"` in the config allows the NIST curves for web pages, from the next start} {veles isoma impapuro z'urubuga gusa hakoreshejwe guhinduranya urufunguzo X25519 n'impamyabushobozi za seriveri RSA (`[tls] web_curves = "minimal"`), kandi uru rubuga ntirutanga nta na kimwe muri ibyo; `[tls] web_curves = "all"` mu igenamiterere yemera imirongo ya NIST ku mpapuro z'urubuga, guhera mu gutangira gukurikira}
+::msgcat::mcset rw {veles takes only X25519 key exchange and RSA server certificates by default, and a server that offers neither ends the handshake this way; if that is the cause, `[tls] curves = "all"` in the config (or VELES_TLS_CURVES=all) allows the NIST curves, from the next start} {veles yemera gusa guhinduranya urufunguzo X25519 n'impamyabushobozi za seriveri RSA mu buryo busanzwe, kandi seriveri itanga nta na kimwe muri ibyo isoreza handshake gutya; niba iyo ari yo mpamvu, `[tls] curves = "all"` mu igenamiterere (cyangwa VELES_TLS_CURVES=all) yemera imirongo ya NIST, guhera mu gutangira gukurikira}
+::msgcat::mcset rw {veles takes only X25519 key exchange and RSA server certificates by default, and this server offers neither; `[tls] curves = "all"` in the config (or VELES_TLS_CURVES=all) allows the NIST curves, from the next start} {veles yemera gusa guhinduranya urufunguzo X25519 n'impamyabushobozi za seriveri RSA mu buryo busanzwe, kandi iyi seriveri ntitanga nta na kimwe muri ibyo; `[tls] curves = "all"` mu igenamiterere (cyangwa VELES_TLS_CURVES=all) yemera imirongo ya NIST, guhera mu gutangira gukurikira}
 ::msgcat::mcset rw {veles · keyboard help (bindings: %s)} {veles · ubufasha bwa keyboard (bindings: %s)}
 ::msgcat::mcset rw {veles · touch help} {veles · ubufasha bwo gukoraho}
 ::msgcat::mcset rw {veles — %s} {veles — %s}

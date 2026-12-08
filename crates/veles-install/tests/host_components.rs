@@ -381,6 +381,7 @@ fn invite_client_config(dir: &Path) -> PathBuf {
         address: "10.0.30.2".parse().unwrap(),
         private_key: private,
         public_key: public,
+        preshared_key: veles_core::pool::wg_preshared_key().unwrap(),
     };
     let path = dir.join("pool-wg.conf");
     std::fs::write(&path, veles_core::pool::wg_client_config(&wg, &peer)).unwrap();
@@ -400,6 +401,11 @@ fn pool_member_installs_the_invite_tunnel_without_showing_its_key() {
         .lines()
         .find_map(|l| l.strip_prefix("PrivateKey = ").map(str::to_string))
         .unwrap();
+    let preshared = std::fs::read_to_string(&client)
+        .unwrap()
+        .lines()
+        .find_map(|l| l.strip_prefix("PresharedKey = ").map(str::to_string))
+        .expect("the invite's tunnel has a pre-shared key (PLAN-pq.md D6)");
     let member = HostComponent::PoolMember(PoolMemberOptions {
         interface: "wg0".into(),
         client_config: client.clone(),
@@ -408,6 +414,10 @@ fn pool_member_installs_the_invite_tunnel_without_showing_its_key() {
     assert!(
         !preview.to_string().contains(&private),
         "the private key is never previewed"
+    );
+    assert!(
+        !preview.to_string().contains(&preshared),
+        "nor the pre-shared key"
     );
     assert_eq!(preview["address"], "10.0.30.2/32");
     let mut fake = Fake::new(&root);
@@ -419,6 +429,16 @@ fn pool_member_installs_the_invite_tunnel_without_showing_its_key() {
         0o600
     );
     assert!(std::fs::read_to_string(&conf).unwrap().contains(&private));
+    // The pre-shared key goes into the peer's stanza as it came: without
+    // it the hub, which has it, never completes a handshake.
+    let installed = std::fs::read_to_string(&conf).unwrap();
+    assert!(
+        installed.find("[Peer]").unwrap()
+            < installed
+                .find(&format!("PresharedKey = {preshared}"))
+                .expect("the pre-shared key is installed"),
+        "{installed}"
+    );
     assert!(fake
         .calls
         .contains(&"systemctl enable --now wg-quick@wg0.service".to_string()));
@@ -433,7 +453,12 @@ fn pool_member_refuses_anything_but_the_invite_shape() {
         ("[Peer]\n", "DNS = 1.1.1.1\n[Peer]\n"),
         ("AllowedIPs = 10.0.30.0/24", "AllowedIPs = 0.0.0.0/0"),
         ("/32", "/24"),
+        // A tunnel on the curve alone, as a hub before 0.3.1 minted it
+        // (PLAN-pq.md D6), and a pre-shared key that is not one.
+        ("PresharedKey = ", "# PresharedKey = "),
+        ("PresharedKey = ", "PresharedKey = short"),
     ] {
+        assert!(text.contains(from), "the invite shape has {from:?}");
         std::fs::write(&client, text.replacen(from, to, 1)).unwrap();
         let member = HostComponent::PoolMember(PoolMemberOptions {
             interface: "wg0".into(),

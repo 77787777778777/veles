@@ -34,7 +34,7 @@ proc fixture_instances {} {
     return [dict create alpha [dict create node_id node-a url https://alpha.invalid token alpha-secret host alpha@example.invalid unit veles-gateway] beta [dict create node_id node-b url https://beta.invalid token beta-secret host beta@example.invalid unit veles-gateway]]
 }
 proc release {} {
-    return [dict create repository 77787777778777/veles tag v0.1.6 commit [string repeat a 40] workflow_sha [string repeat b 40]]
+    return [dict create repository 77787777778777/veles tag v0.1.6 commit [string repeat a 40]]
 }
 proc observations {} {
     return [dict create node-a [dict create status ok version 0.1.6 revision [string repeat c 40]] node-b [dict create status ok version 0.1.5 revision [string repeat d 40]]]
@@ -94,7 +94,7 @@ proc fake_transport {action target payload} {
         }
         set ::pending($id) $request
         if {$::preview_failure} { error "HTTP 502: signed release preview failed" }
-        return [dict create preview true confirm_required true action install-signed-bundle plan_id $request verification {fixture cosign verification} review_expires_seconds 3600 credential_debug {Bearer fixture-must-not-persist} download [dict create archive_sha256 [string repeat e 64] manifest_sha256 [string repeat f 64] repository [dict get $release repository] tag [dict get $release tag] commit [dict get $release commit] workflow_sha [dict get $release workflow_sha]]]
+        return [dict create preview true confirm_required true action install-signed-bundle plan_id $request verification {fixture signature verification} review_expires_seconds 3600 credential_debug {Bearer fixture-must-not-persist} download [dict create archive_sha256 [string repeat e 64] manifest_sha256 [string repeat f 64] repository [dict get $release repository] tag [dict get $release tag] commit [dict get $release commit]]]
     }
     if {$action eq "download-cancel"} {
         set plan [json_text [dict get $payload plan_id]]

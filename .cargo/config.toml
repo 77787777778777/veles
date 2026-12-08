@@ -30,11 +30,16 @@
 [env.RUST_MIN_STACK]
 value = "8388608"
 
-# Test scratch space in RAM on Linux. A test binary run through cargo gets
-# a TMPDIR under /dev/shm unless its TMPDIR is tmpfs already; the script's
-# header says why (a bare `cargo test` on disk took 68 minutes for one
-# crate) and what it leaves alone. The path is relative to the directory
-# that holds `.cargo/`. Other platforms have no entry: Windows and macOS
-# tests use the system temp directory as before.
+# Test scratch space in RAM, and a scratch home, on Linux. A test binary
+# run through cargo gets a TMPDIR under /dev/shm unless its TMPDIR is
+# tmpfs already, and a HOME of its own with no veles or XDG directory
+# variable; the script's header says why (a bare `cargo test` on disk took
+# 68 minutes for one crate; a gate migrated the developer's real vault,
+# HANDOFF pitfall 397) and what it leaves alone. The path is relative to
+# the directory that holds `.cargo/`. Other platforms have no entry:
+# Windows and macOS tests use the system temp directory as before, and
+# their home is covered by `testenv`'s floor and, in the Windows gate, by
+# scripts/win/check.bat.
+
 [target.'cfg(target_os = "linux")']
 runner = "scripts/cargo-test-runner.sh"

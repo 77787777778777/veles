@@ -1,0 +1,4 @@
+# veles vault identity for node birch — never copy this file off the machine
+# created: 2026-12-07T22:45:25.780725018Z
+# public key: age1cl3smn6n97kc4m8fldfl8ea4ksn0r8q9a9e3a9nh0tuh0m5hgukq90u7cm
+AGE-SECRET-KEY-12Y73FL92TUT69SFCXMH77RYGQ2Q00APUN2SRQ5JLSYLKRCYV582SQWG8RQ

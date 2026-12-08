@@ -1924,10 +1924,10 @@ async fn vault_step(
         ));
     }
     let req = if had_keys {
-        vault::Vault::open_local()?.join_request()
+        vault::Vault::open_local()?.join_request()?
     } else {
         let r = vault::reidentify(&dir, me, my_name)?;
-        let req = r.vault.join_request();
+        let req = r.vault.join_request()?;
         let reply = vault::push_to_peer(
             &vault::Message::Join(req.clone()),
             &peer.url,

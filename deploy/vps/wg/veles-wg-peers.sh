@@ -9,6 +9,7 @@
 # queue changes.
 #
 #   <queue>/<name>.conf    add:    "[Peer]", "PublicKey = <key>",
+#                                  "PresharedKey = <key>",
 #                                  "AllowedIPs = <a.b.c.d>/32"
 #   <queue>/<name>.remove  remove: the peer's public key
 #
@@ -17,7 +18,15 @@
 # never followed), only a 44-character base64 key, only a /32 inside the
 # subnet that no peer already holds (a gateway cannot take over the
 # laptop's address), and the config file is rewritten from what was
-# parsed, never from the queued text. Done files move to <queue>/done.
+# parsed, never from the queued text. Done removals move to <queue>/done.
+#
+# The pre-shared key (PLAN-pq.md D6) is what keeps a recorded tunnel
+# closed to somebody who can later undo Curve25519, so a peer without one
+# is refused (a gateway older than 0.3.1 queued it), and the key is kept
+# in one place on this host: the interface's config, which is root's. It
+# reaches `wg` on standard input, never on a command line, it is not
+# printed, and the queued file that carried it is deleted once applied
+# rather than moved to done/, which the gateway's user can read.
 #
 #   veles-wg-peers <interface> <subnet a.b.c.0/24> <queue dir>
 #
@@ -84,9 +93,14 @@ for f in $(find "$queue" -maxdepth 1 -type f -name '*.conf' | sort); do
     name=$(basename "$f" .conf)
     printf '%s' "$name" | grep -Eq '^[a-z0-9-]{1,32}$' || { echo "skip $f: bad name" >&2; continue; }
     key=$(sed -n 's/^PublicKey[[:space:]]*=[[:space:]]*//p' "$f" | head -1 | tr -d '\r')
+    psk=$(sed -n 's/^PresharedKey[[:space:]]*=[[:space:]]*//p' "$f" | head -1 | tr -d '\r')
     ip=$(sed -n 's/^AllowedIPs[[:space:]]*=[[:space:]]*//p' "$f" | head -1 | tr -d '\r ')
     addr=${ip%/32}
     if ! valid_key "$key"; then echo "skip $name: not a WireGuard public key" >&2; continue; fi
+    if [ -z "$psk" ]; then
+        echo "skip $name: no pre-shared key (the gateway that queued it is older than veles 0.3.1; update it and make the invite again)" >&2; continue
+    fi
+    if ! valid_key "$psk"; then echo "skip $name: the pre-shared key is not a WireGuard key" >&2; continue; fi
     if [ "$ip" != "$addr/32" ] || [ "${addr%.*}" != "$prefix" ]; then
         echo "skip $name: $ip is not a /32 in $subnet" >&2; continue
     fi
@@ -96,14 +110,15 @@ for f in $(find "$queue" -maxdepth 1 -type f -name '*.conf' | sort); do
     if held | grep -qx "$addr"; then
         echo "skip $name: $addr is already held by a peer" >&2; continue
     fi
-    run wg set "$iface" peer "$key" allowed-ips "$addr/32"
-    stanza=$(printf '\n# veles pool: %s\n[Peer]\nPublicKey = %s\nAllowedIPs = %s/32\n' "$name" "$key" "$addr")
+    # printf is the shell's own, so the key is in no process's arguments.
+    printf '%s\n' "$psk" | run wg set "$iface" peer "$key" preshared-key /dev/stdin allowed-ips "$addr/32"
     if [ "$dry" = 1 ]; then
-        echo "would append to $conf:$stanza"
+        # Nothing was applied, so the file stays queued.
+        printf 'would append to %s:\n# veles pool: %s\n[Peer]\nPublicKey = %s\nPresharedKey = (not shown)\nAllowedIPs = %s/32\n' "$conf" "$name" "$key" "$addr"
     else
-        printf '%s\n' "$stanza" >> "$conf"
+        printf '\n# veles pool: %s\n[Peer]\nPublicKey = %s\nPresharedKey = %s\nAllowedIPs = %s/32\n' "$name" "$key" "$psk" "$addr" >> "$conf"
+        rm -f -- "$f"
     fi
-    mv "$f" "$queue/done/"
     echo "added $name: $addr"
 done
 

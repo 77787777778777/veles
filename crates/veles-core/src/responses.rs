@@ -195,7 +195,7 @@ impl ResponsesClient {
             .request_builder(&body, req)
             .send()
             .await
-            .map_err(|e| ProviderError::Network(e.to_string()))?;
+            .map_err(|e| ProviderError::Network(crate::tls::explain(&e)))?;
         let v = classify_and_read(resp).await?;
         let (prompt_tokens, completion_tokens, cached_tokens, cache_write_tokens) =
             responses_usage(&v["usage"]);
@@ -238,7 +238,7 @@ impl ResponsesClient {
             .request_builder(&body, req)
             .send()
             .await
-            .map_err(|e| ProviderError::Network(e.to_string()))?;
+            .map_err(|e| ProviderError::Network(crate::tls::explain(&e)))?;
         let status = resp.status().as_u16();
         if status == 429 {
             let body = resp.text().await.unwrap_or_default();

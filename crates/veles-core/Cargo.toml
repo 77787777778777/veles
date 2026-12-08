@@ -38,14 +38,27 @@ libloading = "0.8"
 # Reads a module file's key section and symbols BEFORE dlopen (module.rs).
 object = { version = "0.39", default-features = false, features = ["read_core", "elf", "pe", "std"] }
 veles-plugin-abi = { path = "../veles-plugin-abi" }
-# ABI 4 host services (soservices.rs): a native plugin's TCP sockets,
-# with TLS through the host's own rustls (ring, as veles-irc pins it:
-# rustls panics when ring and aws-lc-rs are both compiled in and no
-# provider is named) and the webpki trust roots reqwest already ships.
+# Outbound TLS (tls.rs, PLAN-pq.md D5): every process installs ONE rustls
+# provider, aws-lc-rs with no NIST curve unless `[tls] curves = "all"`
+# says otherwise (the policy itself is veles-types' `tls` feature, shared with
+# the process plugins). The ABI 4 host services (soservices.rs: a native
+# plugin's TCP sockets) connect with the same provider and the webpki
+# trust roots reqwest already ships. ring stays compiled in (reqwest and
+# the `ring` features below pull it), but no code path picks it: with two
+# providers in the build, rustls refuses to guess, so the install is what
+# decides.
 tokio-rustls = { version = "0.26", default-features = false, features = ["ring", "tls12"] }
-rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+rustls = { version = "0.23", default-features = false, features = ["ring", "aws_lc_rs", "std", "tls12"] }
 webpki-roots = "1.0"
-veles-types = { path = "../veles-types" }
+# RSA-4096 ticket signatures (PLAN-pq.md D2): AWS-LC, already in the
+# tree under rustls and built on every target, Android and Windows
+# included.
+aws-lc-rs = "1.17"
+# The system's trust roots for the web-reading clients' own TLS config
+# (tls::default_roots), as reqwest's `rustls-tls-native-roots` loads them
+# for a client it configures itself. Already in the tree under reqwest.
+rustls-native-certs = "0.8"
+veles-types = { path = "../veles-types", features = ["tls"] }
 
 # Request heads in the guest browser's proxy (guestproxy.rs); already in
 # the tree under hyper.
@@ -126,6 +139,12 @@ hmac = "0.12"
 # .md). Pure Rust; `html` (a default feature) is the renderer itself.
 pulldown-cmark = { version = "0.13", default-features = false, features = ["html"] }
 age = { version = "0.12", features = ["armor"] }
+# The vault writes and reads age's `ssh-rsa` recipient stanza itself, over
+# AWS-LC (rsa4096.rs, PLAN-pq.md D4): `age::Recipient` and `age::Identity`
+# speak in age-core's `Stanza` and `FileKey`, which age does not re-export.
+# Not age's `ssh` feature: it brings the RustCrypto `rsa` crate
+# (RUSTSEC-2023-0071). Already in the tree under `age`.
+age-core = "0.12"
 # Pool pairing by QR (pool.rs, PLAN-sessions-and-phone.md P2d): the
 # invite drawn as a QR (terminal, PNG), the phone's photo of it read back
 # (rqrr, pure Rust), JPEG/PNG through `image`; WireGuard keys are X25519,

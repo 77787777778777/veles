@@ -997,9 +997,12 @@ proc ::vask::_secret_close {id} {
 # The ask's detail describes the exact call — its arguments in full — and
 # ends with the request token. The answer is the TICKET, as free text:
 # signed here by `veles ticket sign`, a child that reads the passphrase on
-# its stdin (Tcl has no Ed25519, and a gateway never holds a key or a
+# its stdin (Tcl has no RSA-PSS, and a gateway never holds a key or a
 # passphrase), or pasted after signing it on another device. Any trusted
-# key signs, wherever it lives (ticket.rs).
+# key signs, wherever it lives (ticket.rs). A ticket is `veles-ticket:2.`
+# and about 830 characters; one from an older release (`veles-ticket:1.`,
+# Ed25519) is passed on as it is, so the engine's refusal says what to do
+# about it (PLAN-pq.md D3) instead of this dialog calling it no ticket.
 
 # The request token inside an ask's detail.
 proc ::vask::ticket_request {detail} {
@@ -1116,7 +1119,7 @@ proc ::vask::_ticket_sign {id req} {
     set ticket_pass ""
     catch { exec $exe {*}$words << "$pass\n" 2>@1 } out
     set pass ""
-    if {[regexp {veles-ticket:1\.[A-Za-z0-9_.-]+} $out t]} {
+    if {[regexp {veles-ticket:2\.[A-Za-z0-9_.-]+} $out t]} {
         ::vask::_answer $id "" $t
         return
     }
@@ -1148,7 +1151,7 @@ proc ::vask::_ticket_why {out} {
 proc ::vask::_ticket_use {id} {
     variable ticket_paste
     set w .ask
-    if {[regexp {veles-ticket:1\.[A-Za-z0-9_.-]+} $ticket_paste t]} {
+    if {[regexp {veles-ticket:[12]\.[A-Za-z0-9_.-]+} $ticket_paste t]} {
         set ticket_paste ""
         ::vask::_answer $id "" $t
         return

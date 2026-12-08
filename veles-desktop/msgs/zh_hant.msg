@@ -134,6 +134,8 @@ package require msgcat
 ::msgcat::mcset zh_hant {%{name} is not a secret these answers use — only the provider key, the bot token and the SASL password are stored here} {%{name} 不是這些回答會用到的密鑰——這裡只儲存供應商金鑰、機器人權杖和 SASL 密碼}
 ::msgcat::mcset zh_hant {%{open} open todo — /todos} {%{open} 開啟待辦 — /todos}
 ::msgcat::mcset zh_hant {%{platform} is enabled with no [acl] section: until %{var} in .env names who may talk to the bot, anyone who reaches it is treated as owner, with every tool} {%{platform} 已啟用但沒有 [acl] 區段：在 .env 中的 %{var} 指定誰可以與機器人對話之前，任何能聯絡到它的人都會被當作擁有者，擁有全部工具}
+::msgcat::mcset zh_hant {%{whose} is a version %{version} vault from a veles older than 0.3.1, which this node no longer reads: upgrade that node to 0.3.1 or later (its vault migrates at its first start), then send again} {%{whose} 是來自比 0.3.1 更舊之 veles 的版本 %{version} 保險庫，此節點已不再讀取：請將該節點升級至 0.3.1 或更新版本（其保險庫會在首次啟動時遷移），然後重新傳送}
+::msgcat::mcset zh_hant {%{whose} is a version %{version} vault, newer than this veles reads (version %{mine}): upgrade this node} {%{whose} 是版本 %{version} 的保險庫，比此 veles 所能讀取的版本（%{mine}）更新：請升級此節點}
 ::msgcat::mcset zh_hant (%{route}) (%{route})
 ::msgcat::mcset zh_hant {(CLI redraws automatically)} {（CLI 會自動重繪）}
 ::msgcat::mcset zh_hant {(binary; not publishable)} （二進位檔；無法發佈）
@@ -399,7 +401,7 @@ package require msgcat
 ::msgcat::mcset zh_hant {Disk: %1$s free of %2$s at %3$s} {磁碟：%3$s 上可用 %1$s，共 %2$s}
 ::msgcat::mcset zh_hant Done 完成
 ::msgcat::mcset zh_hant {Done — config written} {完成 — 設定已寫入}
-::msgcat::mcset zh_hant {Download and verify the release manifest and host archive before installing. All five identity fields are required. The gateway keeps the private staged archive; nothing is installed by this preview.} 請先下載並驗證發行版資訊清單與主機封存檔，再進行安裝。五個身分欄位皆為必填。閘道會保留私用的暫存封存檔；此預覽不會安裝任何內容。
+::msgcat::mcset zh_hant {Download and verify the release manifest and host archive before installing. The gateway keeps the private staged archive; nothing is installed by this preview.} 請先下載並驗證發行版資訊清單與主機封存檔，再進行安裝。閘道會保留私用的暫存封存檔；此預覽不會安裝任何內容。
 ::msgcat::mcset zh_hant {Downloading and verifying the signed release…} 正在下載並驗證簽署發行版…
 ::msgcat::mcset zh_hant {Draft this as an extension?} 要將此草擬為擴充嗎？
 ::msgcat::mcset zh_hant {Draft this change as an extension?} 要將此變更草擬為擴充功能嗎？
@@ -474,7 +476,6 @@ package require msgcat
 ::msgcat::mcset zh_hant Fork 分支
 ::msgcat::mcset zh_hant {Free space} 可用空間
 ::msgcat::mcset zh_hant {Full source commit SHA} {完整來源提交 SHA}
-::msgcat::mcset zh_hant {Full workflow commit SHA} {完整工作流程提交 SHA}
 ::msgcat::mcset zh_hant {Gateway account} 閘道帳號
 ::msgcat::mcset zh_hant {Gateway image sha256 digest} {閘道映像 sha256 摘要}
 ::msgcat::mcset zh_hant {Gateway quadlet name} {閘道 quadlet 名稱}
@@ -1138,8 +1139,6 @@ package require msgcat
 ::msgcat::mcset zh_hant Whois Whois
 ::msgcat::mcset zh_hant {Wire protocol (chat_completions, responses or plugin)} {線路協定（chat_completions、responses 或 plugin）}
 ::msgcat::mcset zh_hant {With a keyboard attached, every key works as on a laptop.} 連接鍵盤後，每個按鍵的作用都和在筆電上一樣。
-::msgcat::mcset zh_hant {Workflow SHA} {工作流程 SHA}
-::msgcat::mcset zh_hant {Workflow commit} 工作流程提交
 ::msgcat::mcset zh_hant Worktree 工作樹
 ::msgcat::mcset zh_hant {Write cancelled.} 寫入已取消。
 ::msgcat::mcset zh_hant {Write it} 寫入
@@ -1566,6 +1565,7 @@ package require msgcat
 ::msgcat::mcset zh_hant {irc: not sent — %s} {irc：未送出 — %s}
 ::msgcat::mcset zh_hant {irc: stream fell behind, refetching} irc：串流落後，重新擷取中
 ::msgcat::mcset zh_hant {irc:account · telegram:1234 · or nick!user@host masks — every line that matches this person resolves to the same role, on any network} {irc:account · telegram:1234 · 或 nick!user@host 遮罩 — 與此人相符的每一行都會解析為相同角色，且適用於任何網路}
+::msgcat::mcset zh_hant {its keys are in the form a veles older than 0.3.1 made, which this node no longer takes: upgrade that node to 0.3.1 or later} {其金鑰是比 0.3.1 更舊的 veles 所製作的格式，此節點已不再接受：請將該節點升級至 0.3.1 或更新版本}
 ::msgcat::mcset zh_hant {job created} 工作已建立
 ::msgcat::mcset zh_hant {job updated} 工作已更新
 ::msgcat::mcset zh_hant {join cancelled; could not save its return state: %s} 已取消加入；無法儲存其返回狀態：%s
@@ -2257,11 +2257,16 @@ package require msgcat
 ::msgcat::mcset zh_hant {user profile} 使用者設定檔
 ::msgcat::mcset zh_hant {user role} 使用者角色
 ::msgcat::mcset zh_hant {value (TOML: 5, true, "text", ["a","b"])} {數值（TOML：5、true、"text"、["a","b"]）}
+::msgcat::mcset zh_hant {vault: making this node's two RSA-4096 keys; this takes a few seconds (longer on a phone)} {保險庫：正在產生此節點的兩把 RSA-4096 金鑰；這需要幾秒鐘（在手機上會更久）}
 ::msgcat::mcset zh_hant veles veles
 ::msgcat::mcset zh_hant {veles editor} {veles 編輯器}
 ::msgcat::mcset zh_hant {veles fleet: node %{node} is failing — %{detail}} {veles 機群：節點 %{node} 故障中 — %{detail}}
 ::msgcat::mcset zh_hant {veles fleet: node %{node} is stale — %{detail}} {veles 機群：節點 %{node} 已過期 — %{detail}}
 ::msgcat::mcset zh_hant {veles fleet: node %{node} recovered (it was %{was})} {veles 機群：節點 %{node} 已恢復（原本為 %{was}）}
+::msgcat::mcset zh_hant {veles reads web pages with only X25519 key exchange and RSA server certificates (`[tls] web_curves = "minimal"`), and a site that offers neither ends the handshake this way; if that is the cause, `[tls] web_curves = "all"` in the config allows the NIST curves for web pages, from the next start} {veles 讀取網頁時只使用 X25519 金鑰交換與 RSA 伺服器憑證（`[tls] web_curves = "minimal"`），而兩者都不提供的網站會以此方式結束握手；若原因在此，設定中的 `[tls] web_curves = "all"` 可為網頁允許 NIST 曲線，從下次啟動起生效}
+::msgcat::mcset zh_hant {veles reads web pages with only X25519 key exchange and RSA server certificates (`[tls] web_curves = "minimal"`), and this site offers neither; `[tls] web_curves = "all"` in the config allows the NIST curves for web pages, from the next start} {veles 讀取網頁時只使用 X25519 金鑰交換與 RSA 伺服器憑證（`[tls] web_curves = "minimal"`），而此網站兩者都不提供；設定中的 `[tls] web_curves = "all"` 可為網頁允許 NIST 曲線，從下次啟動起生效}
+::msgcat::mcset zh_hant {veles takes only X25519 key exchange and RSA server certificates by default, and a server that offers neither ends the handshake this way; if that is the cause, `[tls] curves = "all"` in the config (or VELES_TLS_CURVES=all) allows the NIST curves, from the next start} {veles 預設只接受 X25519 金鑰交換與 RSA 伺服器憑證，而兩者都不提供的伺服器會以此方式結束握手；若原因在此，設定中的 `[tls] curves = "all"`（或 VELES_TLS_CURVES=all）可允許 NIST 曲線，從下次啟動起生效}
+::msgcat::mcset zh_hant {veles takes only X25519 key exchange and RSA server certificates by default, and this server offers neither; `[tls] curves = "all"` in the config (or VELES_TLS_CURVES=all) allows the NIST curves, from the next start} {veles 預設只接受 X25519 金鑰交換與 RSA 伺服器憑證，而此伺服器兩者都不提供；設定中的 `[tls] curves = "all"`（或 VELES_TLS_CURVES=all）可允許 NIST 曲線，從下次啟動起生效}
 ::msgcat::mcset zh_hant {veles · keyboard help (bindings: %s)} {veles · 鍵盤說明（綁定：%s）}
 ::msgcat::mcset zh_hant {veles · touch help} {veles · 觸控說明}
 ::msgcat::mcset zh_hant {veles — %s} {veles — %s}

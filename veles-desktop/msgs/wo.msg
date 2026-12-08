@@ -134,6 +134,8 @@ package require msgcat
 ::msgcat::mcset wo {%{name} is not a secret these answers use — only the provider key, the bot token and the SASL password are stored here} {%{name} du kumpa bi tontu yii di jëfandikoo — fii, key bu joxekat bi, token bu bot bi ak baatu jàll bu SASL rekk lañuy denc}
 ::msgcat::mcset wo {%{open} open todo — /todos} {%{open} ubbi todo — /todos}
 ::msgcat::mcset wo {%{platform} is enabled with no [acl] section: until %{var} in .env names who may talk to the bot, anyone who reaches it is treated as owner, with every tool} {%{platform} dafa taal te amul xaaju [acl]: ba %{var} ci .env di wax kan mën a waxtaan ak bot bi, ku ko jot, dinañu ko jàppe ni boroom bi, ak jumtukaay yépp}
+::msgcat::mcset wo {%{whose} is a version %{version} vault from a veles older than 0.3.1, which this node no longer reads: upgrade that node to 0.3.1 or later (its vault migrates at its first start), then send again} {%{whose} mooy kees bu version %{version} bu joge ci veles bu njëkk 0.3.1, te node bii jàngatu ko: yokkal node boobu ba 0.3.1 walla ci kaw (kees bi dina soppi ci tàmbali bi jëkk), ba noppi yónne ko ci beneen yoon}
+::msgcat::mcset wo {%{whose} is a version %{version} vault, newer than this veles reads (version %{mine}): upgrade this node} {%{whose} mooy kees bu version %{version}, bu gën a bees ci li veles bii jàng (version %{mine}): yokkal node bii}
 ::msgcat::mcset wo (%{route}) (%{route})
 ::msgcat::mcset wo {(CLI redraws automatically)} {(CLI bi dafay nataalaat boppam)}
 ::msgcat::mcset wo {(binary; not publishable)} {(binary; mënul a ñu ko publiye)}
@@ -399,7 +401,7 @@ package require msgcat
 ::msgcat::mcset wo {Disk: %1$s free of %2$s at %3$s} {Disk: %1$s yu des ci %2$s ci %3$s}
 ::msgcat::mcset wo Done {Jeex na}
 ::msgcat::mcset wo {Done — config written} {Wóor — config bi bind na}
-::msgcat::mcset wo {Download and verify the release manifest and host archive before installing. All five identity fields are required. The gateway keeps the private staged archive; nothing is installed by this preview.} {Yeb te xool manifestu release bi ak arsiifu masin bi balaa install. Bépp ci juróom ci dàttu idantité yi soxl nañu. Gateway bi dafay denc arsiif bi ñu stoke ci wàll wu sutura; xool bii installul dara.}
+::msgcat::mcset wo {Download and verify the release manifest and host archive before installing. The gateway keeps the private staged archive; nothing is installed by this preview.} {Yeb te xool manifestu release bi ak arsiifu masin bi balaa install. Gateway bi dafay denc arsiif bi ñu stoke ci wàll wu sutura; xool bii installul dara.}
 ::msgcat::mcset wo {Downloading and verifying the signed release…} {Ñu ngi yeb te xool release bi ñu signe…}
 ::msgcat::mcset wo {Draft this as an extension?} {Defal lii ni ekstansiyon?}
 ::msgcat::mcset wo {Draft this change as an extension?} {Waajal coppite bii ni extension?}
@@ -474,7 +476,6 @@ package require msgcat
 ::msgcat::mcset wo Fork {Sos ab car}
 ::msgcat::mcset wo {Free space} {Barab bu des}
 ::msgcat::mcset wo {Full source commit SHA} {SHA bu wéer bu commit bu sòrs bi}
-::msgcat::mcset wo {Full workflow commit SHA} {SHA bu wéer bu commit bu workflow bi}
 ::msgcat::mcset wo {Gateway account} {Kontu gateway}
 ::msgcat::mcset wo {Gateway image sha256 digest} {Digest sha256 bu image gateway bi}
 ::msgcat::mcset wo {Gateway quadlet name} {Turu quadlet bu gateway bi}
@@ -1138,8 +1139,6 @@ package require msgcat
 ::msgcat::mcset wo Whois Whois
 ::msgcat::mcset wo {Wire protocol (chat_completions, responses or plugin)} {Protokol wire (chat_completions, responses walla plugin)}
 ::msgcat::mcset wo {With a keyboard attached, every key works as on a laptop.} {Bu klawiye takkoo, touche yépp dañuy dox ni ci ordinatëer bu ñuy yóbbu.}
-::msgcat::mcset wo {Workflow SHA} {SHA bu workflow bi}
-::msgcat::mcset wo {Workflow commit} {Commit bu workflow}
 ::msgcat::mcset wo Worktree Worktree
 ::msgcat::mcset wo {Write cancelled.} {Bind bi cancel na.}
 ::msgcat::mcset wo {Write it} {Bindal ko}
@@ -1566,6 +1565,7 @@ package require msgcat
 ::msgcat::mcset wo {irc: not sent — %s} {irc: duñu ko yónnee — %s}
 ::msgcat::mcset wo {irc: stream fell behind, refetching} {irc: stream bi gaawul na, di ko wut ci kaw}
 ::msgcat::mcset wo {irc:account · telegram:1234 · or nick!user@host masks — every line that matches this person resolves to the same role, on any network} {irc:account · telegram:1234 · walla masks yu nick!user@host — raŋ bi bu wattu ci nit bi, moo jëm ci benn role, ci réseau bu nekk}
+::msgcat::mcset wo {its keys are in the form a veles older than 0.3.1 made, which this node no longer takes: upgrade that node to 0.3.1 or later} {tus yi ci moom dañu ci jëmm bi veles bu njëkk 0.3.1 def, te node bii jëlatu ko: yokkal node boobu ba 0.3.1 walla ci kaw}
 ::msgcat::mcset wo {job created} {Sos nañu job bi}
 ::msgcat::mcset wo {job updated} {Yeesal nañu job bi}
 ::msgcat::mcset wo {join cancelled; could not save its return state: %s} {ñu dibbi bokk bi; mënuñu denc state bi ngir dellu: %s}
@@ -2257,11 +2257,16 @@ package require msgcat
 ::msgcat::mcset wo {user profile} {profil jëfandikukat}
 ::msgcat::mcset wo {user role} {role bu user}
 ::msgcat::mcset wo {value (TOML: 5, true, "text", ["a","b"])} {value (TOML: 5, true, "text", ["a","b"])}
+::msgcat::mcset wo {vault: making this node's two RSA-4096 keys; this takes a few seconds (longer on a phone)} {kees: ñu ngi def ñaari tus yu RSA-4096 yu node bii; dafay jël ay saa yu nooy (bu gën a yàgg ci telefon)}
 ::msgcat::mcset wo veles veles
 ::msgcat::mcset wo {veles editor} {editor bu veles}
 ::msgcat::mcset wo {veles fleet: node %{node} is failing — %{detail}} {veles fleet: node %{node} dafay fàccu — %{detail}}
 ::msgcat::mcset wo {veles fleet: node %{node} is stale — %{detail}} {veles fleet: node %{node} maggat na — %{detail}}
 ::msgcat::mcset wo {veles fleet: node %{node} recovered (it was %{was})} {veles fleet: node %{node} wér na (bu ko doon %{was})}
+::msgcat::mcset wo {veles reads web pages with only X25519 key exchange and RSA server certificates (`[tls] web_curves = "minimal"`), and a site that offers neither ends the handshake this way; if that is the cause, `[tls] web_curves = "all"` in the config allows the NIST curves for web pages, from the next start} {veles dafay jàng xët yi ci web ak X25519 wayoo tus ak sertifika yu RSA yu server yi rekk (`[tls] web_curves = "minimal"`), te sit bi jeexul benn ci lii dafay tëj handshake bi ci yoon wii; su fekkee lii mooy tax, `[tls] web_curves = "all"` ci config bi dafay may NIST curves ngir xët yi ci web, dale ci tàmbali bi ñëw}
+::msgcat::mcset wo {veles reads web pages with only X25519 key exchange and RSA server certificates (`[tls] web_curves = "minimal"`), and this site offers neither; `[tls] web_curves = "all"` in the config allows the NIST curves for web pages, from the next start} {veles dafay jàng xët yi ci web ak X25519 wayoo tus ak sertifika yu RSA yu server yi rekk (`[tls] web_curves = "minimal"`), te sit bii jeexul benn ci lii; `[tls] web_curves = "all"` ci config bi dafay may NIST curves ngir xët yi ci web, dale ci tàmbali bi ñëw}
+::msgcat::mcset wo {veles takes only X25519 key exchange and RSA server certificates by default, and a server that offers neither ends the handshake this way; if that is the cause, `[tls] curves = "all"` in the config (or VELES_TLS_CURVES=all) allows the NIST curves, from the next start} {veles dafay jël X25519 wayoo tus ak sertifika yu RSA yu server yi rekk ci defò, te server bu jeexul benn ci lii dafay tëj handshake bi ci yoon wii; su fekkee lii mooy tax, `[tls] curves = "all"` ci config bi (walla VELES_TLS_CURVES=all) dafay may NIST curves, dale ci tàmbali bi ñëw}
+::msgcat::mcset wo {veles takes only X25519 key exchange and RSA server certificates by default, and this server offers neither; `[tls] curves = "all"` in the config (or VELES_TLS_CURVES=all) allows the NIST curves, from the next start} {veles dafay jël X25519 wayoo tus ak sertifika yu RSA yu server yi rekk ci defò, te server bii jeexul benn ci lii; `[tls] curves = "all"` ci config bi (walla VELES_TLS_CURVES=all) dafay may NIST curves, dale ci tàmbali bi ñëw}
 ::msgcat::mcset wo {veles · keyboard help (bindings: %s)} {veles · help gu keyboard (bindings: %s)}
 ::msgcat::mcset wo {veles · touch help} {veles · ndimbal ci laal}
 ::msgcat::mcset wo {veles — %s} {veles — %s}

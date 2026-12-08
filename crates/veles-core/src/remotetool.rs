@@ -923,7 +923,7 @@ async fn ask_one_signer(
         .await;
     let r = match r {
         Ok(r) => r,
-        Err(e) => return SignerAnswer::Unavailable(format!("{url}: {e}")),
+        Err(e) => return SignerAnswer::Unavailable(format!("{url}: {}", crate::tls::explain(&e))),
     };
     let status = r.status().as_u16();
     let body: Value = r.json().await.unwrap_or(Value::Null);
@@ -1686,7 +1686,7 @@ mod tests {
         let (_home, _env) = crate::testenv::scratch_home();
         let (url, mut seen) = stub_signer(
             200,
-            serde_json::json!({ "ticket": "veles-ticket:1.KID.PAYLOAD.SIG", "approved_by": "telegram:1" }),
+            serde_json::json!({ "ticket": "veles-ticket:2.KID.PAYLOAD.SIG", "approved_by": "telegram:1" }),
         )
         .await;
         use_signer(&url);
@@ -1699,7 +1699,7 @@ mod tests {
             &request,
         )
         .await;
-        assert_eq!(t.as_deref(), Some("veles-ticket:1.KID.PAYLOAD.SIG"));
+        assert_eq!(t.as_deref(), Some("veles-ticket:2.KID.PAYLOAD.SIG"));
         let sent = seen.recv().await.expect("the signer was asked");
         assert!(sent.contains("POST /v1/sign"), "{sent}");
         assert!(
@@ -2489,7 +2489,7 @@ mod tests {
 
     /// A trusted signer and its key.
     fn signer_cfg() -> (crate::ticket::SignerKey, crate::config::VelesConfig) {
-        let (key, _) = crate::ticket::SignerKey::generate().unwrap();
+        let (key, _) = crate::ticket::SignerKey::test_key(0);
         let mut cfg = crate::config::VelesConfig::default();
         cfg.cluster.ticket_signers.insert(
             "phone".into(),

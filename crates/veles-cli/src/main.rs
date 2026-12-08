@@ -54,9 +54,6 @@ enum InstallAction {
         /// Full source commit expected in the signed release manifest
         #[arg(long, default_value = "")]
         commit: String,
-        /// Full tag-object SHA expected in the signing certificate
-        #[arg(long, default_value = "")]
-        workflow_sha: String,
         #[arg(long)]
         yes: bool,
     },
@@ -696,9 +693,13 @@ enum VaultAction {
     /// Create the vault with this node as its first member (a first
     /// `veles secret set` does this too)
     Init,
-    /// This node's fingerprint and public keys — what the other machine
-    /// compares before an admit or a first sync
+    /// This node's fingerprint — what the other machine compares before
+    /// an admit or a first sync
     Whoami,
+    /// Migrate this node's vault from before 0.3.1 to version 2 now and
+    /// print what was done (the first command or gateway start that
+    /// opens the vault does it too, once)
+    Migrate,
     /// Members, the secrets this node can read, and the inbox
     Status,
     /// Ask to join a vault: send this node's public keys to a member's
@@ -910,8 +911,11 @@ enum SignerAction {
 
 #[derive(Subcommand)]
 enum TicketAction {
-    /// Make this device a ticket signer: a new key, encrypted to a
-    /// passphrase, and the lines each gateway that should trust it adds
+    /// Make this device a ticket signer: a new RSA-4096 key, encrypted to
+    /// a passphrase, and the lines each gateway that should trust it adds
+    /// (the keys releases before 0.3.1 made are no longer taken). The
+    /// passphrase is asked for twice, or read from the file
+    /// SIGNER_PASSPHRASE_FILE names when that is set (a headless signer's)
     Keygen {
         /// A name for the key (e.g. laptop-desktop, phone)
         name: String,
@@ -1055,7 +1059,7 @@ enum SessionAction {
     Takeover {
         /// The session id (the subtree root).
         id: String,
-        /// A ticket authorizing it (`veles-ticket:1.…`)
+        /// A ticket authorizing it (`veles-ticket:2.…`)
         #[arg(long)]
         ticket: Option<String>,
     },
@@ -1798,10 +1802,25 @@ fn vault_family(action: VaultAction) -> anyhow::Result<()> {
             };
             println!("node        {} ({})", v.keys.name, v.keys.node);
             println!("fingerprint {}", v.keys.fingerprint());
-            println!("recipient   {}", v.keys.recipient());
             println!("keys        {}", v.dir.display());
             if v.is_initialized() {
                 println!("identity    {}", status.summary(&id.id, &dir));
+            }
+            Ok(())
+        }
+        VaultAction::Migrate => {
+            let id =
+                veles_core::node::NodeIdentity::load_or_create(&veles_core::config::config_dir())?;
+            match veles_core::vault_v1::migrate(&vault::vault_dir(), &id.id, &id.name)? {
+                None => println!(
+                    "nothing to migrate: the vault in {} is not from before 0.3.1",
+                    vault::vault_dir().display()
+                ),
+                Some(done) => {
+                    for line in done.lines() {
+                        println!("{line}");
+                    }
+                }
             }
             Ok(())
         }
@@ -1820,11 +1839,11 @@ fn vault_family(action: VaultAction) -> anyhow::Result<()> {
         }
         VaultAction::Join { push, bearer, out } => {
             let v = vault::Vault::open_or_create_local()?;
-            send_join(&v.join_request(), push, bearer, out)
+            send_join(&v.join_request()?, push, bearer, out)
         }
         VaultAction::Reidentify { push, bearer, out } => {
             let r = vault::reidentify_local()?;
-            let req = r.vault.join_request();
+            let req = r.vault.join_request()?;
             for p in &r.backed_up {
                 println!("old key file set aside: {}", p.display());
             }
@@ -2152,14 +2171,8 @@ fn signer_family(action: SignerAction) -> anyhow::Result<()> {
                 "no gateway may ask: set SIGNER_GATEWAY_TOKENS=name:token,… in {}",
                 dir.join("signer.env").display()
             );
-            let pass = match std::env::var("SIGNER_PASSPHRASE_FILE")
-                .ok()
-                .filter(|v| !v.is_empty())
-            {
-                Some(f) => std::fs::read_to_string(&f)
-                    .with_context(|| format!("reading the passphrase file {f}"))?
-                    .trim_end_matches(['\n', '\r'])
-                    .to_string(),
+            let pass = match passphrase_file()? {
+                Some((_, pass)) => pass,
                 None => veles_cli::read_secret(&format!("passphrase for the key {}: ", cfg.key))?,
             };
             let key = veles_core::ticket::load_key(&dir.join(format!("{}.key", cfg.key)), &pass)?;
@@ -2200,6 +2213,26 @@ fn signer_family(action: SignerAction) -> anyhow::Result<()> {
     }
 }
 
+/// The file `SIGNER_PASSPHRASE_FILE` names and the passphrase in it, when
+/// the variable is set (a podman secret, a systemd credential). `veles
+/// signer run` unlocks its key with it and `veles ticket keygen` encrypts
+/// a new key to it, so a signer nobody sits at is started and re-keyed
+/// without a terminal. The file's line end is not part of the passphrase.
+fn passphrase_file() -> anyhow::Result<Option<(String, String)>> {
+    use anyhow::Context as _;
+    let Some(file) = std::env::var("SIGNER_PASSPHRASE_FILE")
+        .ok()
+        .filter(|v| !v.is_empty())
+    else {
+        return Ok(None);
+    };
+    let pass = std::fs::read_to_string(&file)
+        .with_context(|| format!("reading the passphrase file {file}"))?
+        .trim_end_matches(['\n', '\r'])
+        .to_string();
+    Ok(Some((file, pass)))
+}
+
 fn ticket_family(action: TicketAction) -> anyhow::Result<()> {
     use veles_core::ticket;
     let this_node = || {
@@ -2223,13 +2256,27 @@ fn ticket_family(action: TicketAction) -> anyhow::Result<()> {
                 "{} exists — pick another name",
                 path.display()
             );
-            let pass = veles_cli::read_secret("passphrase for the new key: ")?;
-            let again = veles_cli::read_secret("again: ")?;
-            anyhow::ensure!(pass == again, "the passphrases differ — nothing written");
+            // A signer nobody sits at: the passphrase its `signer run`
+            // already reads. What is typed never stands in for that file.
+            let (pass, whose) = match passphrase_file()? {
+                Some((file, pass)) => (pass, format!("the passphrase in {file}")),
+                None => {
+                    let pass = veles_cli::read_secret("passphrase for the new key: ")?;
+                    let again = veles_cli::read_secret("again: ")?;
+                    anyhow::ensure!(pass == again, "the passphrases differ — nothing written");
+                    (pass, "your passphrase".to_string())
+                }
+            };
+            // An RSA-4096 key takes a moment to find; say so rather than
+            // sit silent (the wait varies from run to run).
+            eprintln!(
+                "making an {} key: this takes a few seconds, longer on a phone…",
+                ticket::ALGORITHM
+            );
             let (key, pkcs8) = ticket::SignerKey::generate()?;
             ticket::save_key(&path, &pkcs8, &pass)?;
             println!(
-                "key written: {} (encrypted to your passphrase)
+                "key written: {} (encrypted to {whose})
 
 Add this to [cluster] on every gateway that should accept the tickets it signs:
 
@@ -2698,7 +2745,7 @@ fn pool_family(action: PoolAction) -> anyhow::Result<()> {
                     minted.recover_via.unwrap_or("?"),
                     ttl / 60
                 );
-                println!("{}", pool::qr_text(&invite_text)?);
+                println!("{}", pool::invite_for_terminal(&invite_text));
                 return Ok(());
             }
             if let Some(dir) = &png {
@@ -2725,11 +2772,15 @@ fn pool_family(action: PoolAction) -> anyhow::Result<()> {
             } else {
                 println!("In veles on the new node: Phone page, Join a pool, and scan this:\n");
             }
-            println!("{}", pool::qr_text(&invite_text)?);
+            // The invite is minted and open by now: one too long for a
+            // code is shown as its text, not lost to an error.
+            println!("{}", pool::invite_for_terminal(&invite_text));
             if let Some(dir) = &png {
-                let p = dir.join(format!("invite-{name}.png"));
-                std::fs::write(&p, pool::qr_png(&invite_text, 8)?)?;
-                println!("   (also {})", p.display());
+                if let Ok(picture) = pool::qr_png(&invite_text, 8) {
+                    let p = dir.join(format!("invite-{name}.png"));
+                    std::fs::write(&p, picture)?;
+                    println!("   (also {})", p.display());
+                }
             }
             println!(
                 "\nOr on a laptop: veles pool join '<the text>' (`veles pool invite {name} --text` \
@@ -4204,7 +4255,6 @@ fn run_install(action: InstallAction) -> anyhow::Result<()> {
             repository,
             tag,
             commit,
-            workflow_sha,
             yes,
         } => {
             let request = veles_runtime::veles_install::ReleaseRequest {
@@ -4212,7 +4262,6 @@ fn run_install(action: InstallAction) -> anyhow::Result<()> {
                 repository,
                 tag,
                 commit,
-                workflow_sha,
             };
             // No ambient Tokio runtime here: component discovery uses
             // its own synchronous runtime in the existing CLI paths.
@@ -4639,6 +4688,14 @@ fn main() -> anyhow::Result<()> {
         let cfg_locale = veles_core::config::load().ok().and_then(|c| c.tui.locale);
         let _ = veles_core::i18n::init(cfg_locale.as_deref());
     }
+    // Outbound TLS (PLAN-pq.md D5): veles's own rustls provider, no NIST
+    // curve unless `[tls] curves = "all"` (or VELES_TLS_CURVES=all) says
+    // so, installed as the process default before any command builds a
+    // client. Every surface goes through here: the gateway and what it
+    // loads, the signer, `veles install` (no config yet: the variable or
+    // strict), Android's libveles.so. reqwest falls back to ring when no
+    // default is installed, so this must come first.
+    veles_core::tls::install_from_config();
     // In-tree Rust plugins (Phase A): register before any surface boots
     // an agent or the gateway — see register_builtin_rust_plugins. Not
     // in the signer: it holds a decrypted signing key, and nothing in

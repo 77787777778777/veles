@@ -840,7 +840,7 @@ proc ::vinstall::choose_signed {} {
     ttk::frame $w.f -padding 12
     pack $w.f -fill both -expand yes
     ttk::label $w.f.intro -wraplength 650 -justify left
-    ::vi18n::label $w.f.intro {Download and verify the release manifest and host archive before installing. All five identity fields are required. The gateway keeps the private staged archive; nothing is installed by this preview.}
+    ::vi18n::label $w.f.intro {Download and verify the release manifest and host archive before installing. The gateway keeps the private staged archive; nothing is installed by this preview.}
     pack $w.f.intro -anchor w -fill x
     set row 0
     foreach {field label} {
@@ -848,7 +848,6 @@ proc ::vinstall::choose_signed {} {
         repository {Repository (owner/name)}
         tag {Release tag}
         commit {Full source commit SHA}
-        workflow_sha {Full workflow commit SHA}
     } {
         ttk::label $w.f.l$row
         ::vi18n::label $w.f.l$row $label
@@ -859,11 +858,10 @@ proc ::vinstall::choose_signed {} {
         incr row
     }
     if {![info exists ::vinstall::signed_release]} {
-        set ::vinstall::signed_release https://github.com/77787777778777/veles/releases/download/v0.3.0/
+        set ::vinstall::signed_release https://github.com/77787777778777/veles/releases/download/v0.3.1/
         set ::vinstall::signed_repository 77787777778777/veles
-        set ::vinstall::signed_tag v0.3.0
+        set ::vinstall::signed_tag v0.3.1
         set ::vinstall::signed_commit {}
-        set ::vinstall::signed_workflow_sha {}
     }
     ttk::frame $w.f.buttons
     pack $w.f.buttons -fill x -pady {10 0}
@@ -879,7 +877,7 @@ proc ::vinstall::choose_signed {} {
     text $w.f.review -width 85 -height 15 -wrap word -state disabled
     pack $w.f.review -fill both -expand yes -pady {8 0}
     ::va11y::name $w.f.review [::vi18n::mc {verified release review}]
-    ::va11y::tab_order [list $w.f.e0 $w.f.e1 $w.f.e2 $w.f.e3 $w.f.e4 $w.f.buttons.preview $w.f.review $w.f.buttons.install $w.f.buttons.cancel]
+    ::va11y::tab_order [list $w.f.e0 $w.f.e1 $w.f.e2 $w.f.e3 $w.f.buttons.preview $w.f.review $w.f.buttons.install $w.f.buttons.cancel]
     focus $w.f.e3
     catch {grab set $w}
     ::vi18n::on_locale_change [list ::vinstall::retext_signed]
@@ -894,7 +892,6 @@ proc ::vinstall::retext_signed {} {
         1 {Repository (owner/name)}
         2 {Release tag}
         3 {Full source commit SHA}
-        4 {Full workflow commit SHA}
     } {
         ::vi18n::aname .signed_download.f.e$row $label
     }
@@ -924,7 +921,7 @@ proc ::vinstall::review_signed {} {
     set request_id [::vinstall::signed_request_id]
     dict set ::vinstall::signed_request $generation $request_id
     set body {}
-    foreach field {release repository tag commit workflow_sha} {
+    foreach field {release repository tag commit} {
         dict set body $field [::vapi::json_string [string trim [set ::vinstall::signed_$field]]]
     }
     dict set body confirm [::vapi::json_bool 0]
@@ -969,7 +966,7 @@ proc ::vinstall::signed_preview_done {epoch value} {
     if {[catch {
         foreach key {preview confirm_required plan_id download verification actions} { dict get $value $key }
         if {[dict get $value preview] ne "true" || [dict get $value confirm_required] ne "true" || [dict get $value action] ne "install-signed-bundle" || [string trim [dict get $value plan_id]] eq ""} { error "malformed signed preview" }
-        foreach key {archive_name archive_sha256 manifest_sha256 version revision repository tag commit workflow_sha} { dict get $value download $key }
+        foreach key {archive_name archive_sha256 manifest_sha256 version revision repository tag commit} { dict get $value download $key }
     } why]} {
         set valid 0
         ::vsetup::_say [::vi18n::mc {The signed release preview was malformed; nothing was installed.}]
@@ -988,7 +985,7 @@ proc ::vinstall::signed_preview_done {epoch value} {
     set text "[::vi18n::mc {Verified signed release — not installed yet}]\n\n"
     foreach {key label} {
         repository {Repository} tag {Tag} version {Version} revision {Revision}
-        commit {Source commit} workflow_sha {Workflow SHA} archive_name {Archive}
+        commit {Source commit} archive_name {Archive}
         archive_sha256 {Archive SHA-256} manifest_sha256 {Manifest SHA-256}
     } {
         # Literal message keys keep the static extractor honest. The
@@ -999,7 +996,6 @@ proc ::vinstall::signed_preview_done {epoch value} {
             version { ::vi18n::mc {Version} }
             revision { ::vi18n::mc {Revision} }
             commit { ::vi18n::mc {Source commit} }
-            workflow_sha { ::vi18n::mc {Workflow SHA} }
             archive_name { ::vi18n::mc {Archive} }
             archive_sha256 { ::vi18n::mc {Archive SHA-256} }
             manifest_sha256 { ::vi18n::mc {Manifest SHA-256} }

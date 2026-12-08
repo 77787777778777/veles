@@ -282,7 +282,7 @@ in
         default = true;
         description = ''
           Install the `age` command-line tool. Every value in the vault
-          is an armored age file, so `age -d -i <identityDir>/identity.txt`
+          is an armored age file, so `age -d -i <identityDir>/identity.pem`
           opens one by hand — the way out when veles itself cannot.
         '';
       };

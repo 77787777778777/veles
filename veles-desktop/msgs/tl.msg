@@ -134,6 +134,8 @@ package require msgcat
 ::msgcat::mcset tl {%{name} is not a secret these answers use — only the provider key, the bot token and the SASL password are stored here} {Ang %{name} ay hindi sikretong ginagamit ng mga sagot na ito — dito, ang key ng provider, ang token ng bot at ang SASL password lang ang itinatago}
 ::msgcat::mcset tl {%{open} open todo — /todos} {%{open} buksan ang todo — /todos}
 ::msgcat::mcset tl {%{platform} is enabled with no [acl] section: until %{var} in .env names who may talk to the bot, anyone who reaches it is treated as owner, with every tool} {Naka-enable ang %{platform} nang walang seksiyong [acl]: hangga't hindi pinangangalanan ng %{var} sa .env kung sino ang puwedeng kumausap sa bot, sinumang makaabot dito ay ituturing na owner, kasama ang lahat ng tool}
+::msgcat::mcset tl {%{whose} is a version %{version} vault from a veles older than 0.3.1, which this node no longer reads: upgrade that node to 0.3.1 or later (its vault migrates at its first start), then send again} {Ang %{whose} ay vault na bersyon %{version} mula sa veles na mas luma kaysa 0.3.1, na hindi na binabasa ng node na ito: i-upgrade ang node na iyon sa 0.3.1 o mas bago (nagmi-migrate ang vault nito sa unang start), saka ipadala muli}
+::msgcat::mcset tl {%{whose} is a version %{version} vault, newer than this veles reads (version %{mine}): upgrade this node} {Ang %{whose} ay vault na bersyon %{version}, mas bago kaysa nababasa ng veles na ito (bersyon %{mine}): i-upgrade ang node na ito}
 ::msgcat::mcset tl (%{route}) (%{route})
 ::msgcat::mcset tl {(CLI redraws automatically)} {(kusang nire-redraw ang CLI)}
 ::msgcat::mcset tl {(binary; not publishable)} {(binary; hindi maaaring i-publish)}
@@ -399,7 +401,7 @@ package require msgcat
 ::msgcat::mcset tl {Disk: %1$s free of %2$s at %3$s} {Disk: %1$s bakante sa %2$s sa %3$s}
 ::msgcat::mcset tl Done {Tapos na}
 ::msgcat::mcset tl {Done — config written} {Tapos na — naisulat ang config}
-::msgcat::mcset tl {Download and verify the release manifest and host archive before installing. All five identity fields are required. The gateway keeps the private staged archive; nothing is installed by this preview.} {I-download at i-verify ang release manifest at host archive bago i-install. Kailangan ang lahat ng limang identity field. Inilalagay ng gateway sa pribadong staging ang archive; walang na-install ang preview na ito.}
+::msgcat::mcset tl {Download and verify the release manifest and host archive before installing. The gateway keeps the private staged archive; nothing is installed by this preview.} {I-download at i-verify ang release manifest at host archive bago i-install. Inilalagay ng gateway sa pribadong staging ang archive; walang na-install ang preview na ito.}
 ::msgcat::mcset tl {Downloading and verifying the signed release…} {Dine-download at nire-verify ang signed release…}
 ::msgcat::mcset tl {Draft this as an extension?} {I-draft ito bilang extension?}
 ::msgcat::mcset tl {Draft this change as an extension?} {I-draft ang pagbabagong ito bilang extension?}
@@ -474,7 +476,6 @@ package require msgcat
 ::msgcat::mcset tl Fork Mag-branch
 ::msgcat::mcset tl {Free space} {Bakanteng espasyo}
 ::msgcat::mcset tl {Full source commit SHA} {Buong source commit SHA}
-::msgcat::mcset tl {Full workflow commit SHA} {Buong workflow commit SHA}
 ::msgcat::mcset tl {Gateway account} {Account ng gateway}
 ::msgcat::mcset tl {Gateway image sha256 digest} {sha256 digest ng gateway image}
 ::msgcat::mcset tl {Gateway quadlet name} {Pangalan ng gateway quadlet}
@@ -1138,8 +1139,6 @@ package require msgcat
 ::msgcat::mcset tl Whois Whois
 ::msgcat::mcset tl {Wire protocol (chat_completions, responses or plugin)} {Wire protocol (chat_completions, responses o plugin)}
 ::msgcat::mcset tl {With a keyboard attached, every key works as on a laptop.} {Kapag may nakakabit na keyboard, gumagana ang bawat key na parang sa laptop.}
-::msgcat::mcset tl {Workflow SHA} {Workflow SHA}
-::msgcat::mcset tl {Workflow commit} {Commit ng workflow}
 ::msgcat::mcset tl Worktree Worktree
 ::msgcat::mcset tl {Write cancelled.} {Kinansela ang write.}
 ::msgcat::mcset tl {Write it} {Isulat ito}
@@ -1566,6 +1565,7 @@ package require msgcat
 ::msgcat::mcset tl {irc: not sent — %s} {irc: hindi naipadala — %s}
 ::msgcat::mcset tl {irc: stream fell behind, refetching} {irc: nahuli ang stream, kumukuha ulit}
 ::msgcat::mcset tl {irc:account · telegram:1234 · or nick!user@host masks — every line that matches this person resolves to the same role, on any network} {irc:account · telegram:1234 · o nick!user@host mask — bawat linyang tumutugma sa taong ito ay napupunta sa parehong role, sa kahit anong network}
+::msgcat::mcset tl {its keys are in the form a veles older than 0.3.1 made, which this node no longer takes: upgrade that node to 0.3.1 or later} {ang mga key nito ay nasa anyong ginawa ng veles na mas luma kaysa 0.3.1, na hindi na tinatanggap ng node na ito: i-upgrade ang node na iyon sa 0.3.1 o mas bago}
 ::msgcat::mcset tl {job created} {nalikha ang job}
 ::msgcat::mcset tl {job updated} {na-update ang job}
 ::msgcat::mcset tl {join cancelled; could not save its return state: %s} {nakansela ang join; hindi ma-save ang return state nito: %s}
@@ -2257,11 +2257,16 @@ package require msgcat
 ::msgcat::mcset tl {user profile} {profile ng user}
 ::msgcat::mcset tl {user role} {papel ng user}
 ::msgcat::mcset tl {value (TOML: 5, true, "text", ["a","b"])} {value (TOML: 5, true, "text", ["a","b"])}
+::msgcat::mcset tl {vault: making this node's two RSA-4096 keys; this takes a few seconds (longer on a phone)} {vault: gumagawa ng dalawang RSA-4096 key ng node na ito; ilang segundo lang ito (mas matagal sa telepono)}
 ::msgcat::mcset tl veles veles
 ::msgcat::mcset tl {veles editor} {veles editor}
 ::msgcat::mcset tl {veles fleet: node %{node} is failing — %{detail}} {veles fleet: pumapalya ang node %{node} — %{detail}}
 ::msgcat::mcset tl {veles fleet: node %{node} is stale — %{detail}} {veles fleet: lipas na ang node %{node} — %{detail}}
 ::msgcat::mcset tl {veles fleet: node %{node} recovered (it was %{was})} {veles fleet: gumaling ang node %{node} (dating %{was})}
+::msgcat::mcset tl {veles reads web pages with only X25519 key exchange and RSA server certificates (`[tls] web_curves = "minimal"`), and a site that offers neither ends the handshake this way; if that is the cause, `[tls] web_curves = "all"` in the config allows the NIST curves for web pages, from the next start} {Binabasa ng veles ang mga web page gamit lang ang X25519 key exchange at RSA server certificate (`[tls] web_curves = "minimal"`), at ang site na wala ni isa sa dalawa ay tinatapos ang handshake sa ganitong paraan; kung iyon ang dahilan, pinapayagan ng `[tls] web_curves = "all"` sa config ang NIST curves para sa mga web page, mula sa susunod na start}
+::msgcat::mcset tl {veles reads web pages with only X25519 key exchange and RSA server certificates (`[tls] web_curves = "minimal"`), and this site offers neither; `[tls] web_curves = "all"` in the config allows the NIST curves for web pages, from the next start} {Binabasa ng veles ang mga web page gamit lang ang X25519 key exchange at RSA server certificate (`[tls] web_curves = "minimal"`), at wala ni isa sa dalawa ang site na ito; pinapayagan ng `[tls] web_curves = "all"` sa config ang NIST curves para sa mga web page, mula sa susunod na start}
+::msgcat::mcset tl {veles takes only X25519 key exchange and RSA server certificates by default, and a server that offers neither ends the handshake this way; if that is the cause, `[tls] curves = "all"` in the config (or VELES_TLS_CURVES=all) allows the NIST curves, from the next start} {X25519 key exchange at RSA server certificate lang ang tinatanggap ng veles bilang default, at ang server na wala ni isa sa dalawa ay tinatapos ang handshake sa ganitong paraan; kung iyon ang dahilan, pinapayagan ng `[tls] curves = "all"` sa config (o VELES_TLS_CURVES=all) ang NIST curves, mula sa susunod na start}
+::msgcat::mcset tl {veles takes only X25519 key exchange and RSA server certificates by default, and this server offers neither; `[tls] curves = "all"` in the config (or VELES_TLS_CURVES=all) allows the NIST curves, from the next start} {X25519 key exchange at RSA server certificate lang ang tinatanggap ng veles bilang default, at wala ni isa sa dalawa ang server na ito; pinapayagan ng `[tls] curves = "all"` sa config (o VELES_TLS_CURVES=all) ang NIST curves, mula sa susunod na start}
 ::msgcat::mcset tl {veles · keyboard help (bindings: %s)} {veles · tulong sa keyboard (mga binding: %s)}
 ::msgcat::mcset tl {veles · touch help} {veles · tulong sa paghipo}
 ::msgcat::mcset tl {veles — %s} {veles — %s}

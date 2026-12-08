@@ -81,11 +81,14 @@ pub const BACKUP_SET: &[(&str, Root)] = &[
     ("plugins", Root::Config),
     ("skills", Root::Config),
     // The vault: the shared secrets, encrypted, and this node's
-    // identity for it (`identity.txt` + `signing.key`, the node's own
-    // key as one of the members). A restore without it re-enters every
-    // key by hand; a restore without the identity makes the node a
-    // stranger to its own vault. That case is detected now (pitfall
-    // 76): `Vault::open` refuses to mint new keys while vault.json still
+    // identity for it (`identity.pem` + `signing.pem`, the node's own
+    // keys as one of the members; from before 0.3.1 `identity.txt` +
+    // `signing.key`, and after the migration those set aside as
+    // `*.bak-<stamp>`, which the whole directory carries too). A restore
+    // without it re-enters every key by hand; a restore without the
+    // identity makes the node a stranger to its own vault. That case is
+    // detected now (pitfall 76): `Vault::open` refuses to mint new keys
+    // while vault.json still
     // names the node, `veles doctor` / `veles vault status` report the
     // lost or mismatched identity, and the way back without this backup
     // is `veles vault reidentify` + a member's `veles vault admit

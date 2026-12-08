@@ -134,6 +134,8 @@ package require msgcat
 ::msgcat::mcset sk {%{name} is not a secret these answers use — only the provider key, the bot token and the SASL password are stored here} {%{name} nie je tajomstvo, ktoré tieto odpovede používajú — ukladá sa tu len kľúč poskytovateľa, token bota a heslo SASL}
 ::msgcat::mcset sk {%{open} open todo — /todos} {%{open} otvoriť todo — /todos}
 ::msgcat::mcset sk {%{platform} is enabled with no [acl] section: until %{var} in .env names who may talk to the bot, anyone who reaches it is treated as owner, with every tool} {%{platform} je zapnutý bez sekcie [acl]: kým %{var} v .env neurčí, kto smie botovi písať, každý, kto sa k nemu dostane, sa považuje za vlastníka — so všetkými nástrojmi}
+::msgcat::mcset sk {%{whose} is a version %{version} vault from a veles older than 0.3.1, which this node no longer reads: upgrade that node to 0.3.1 or later (its vault migrates at its first start), then send again} {%{whose} je trezor verzie %{version} z veles staršieho ako 0.3.1, ktorý tento uzol už nečíta: upgradujte ten uzol na 0.3.1 alebo novší (jeho trezor sa pri prvom spustení migruje) a potom pošlite znova}
+::msgcat::mcset sk {%{whose} is a version %{version} vault, newer than this veles reads (version %{mine}): upgrade this node} {%{whose} je trezor verzie %{version}, novší, než aký tento veles číta (verzia %{mine}): upgradujte tento uzol}
 ::msgcat::mcset sk (%{route}) (%{route})
 ::msgcat::mcset sk {(CLI redraws automatically)} {(CLI sa prekresľuje automaticky)}
 ::msgcat::mcset sk {(binary; not publishable)} {(binárne; nedá sa publikovať)}
@@ -399,7 +401,7 @@ package require msgcat
 ::msgcat::mcset sk {Disk: %1$s free of %2$s at %3$s} {Disk: %1$s voľných z %2$s v %3$s}
 ::msgcat::mcset sk Done Hotovo
 ::msgcat::mcset sk {Done — config written} {Hotovo — konfigurácia zapísaná}
-::msgcat::mcset sk {Download and verify the release manifest and host archive before installing. All five identity fields are required. The gateway keeps the private staged archive; nothing is installed by this preview.} {Pred inštaláciou stiahnite a overte manifest vydania a archív hostiteľa. Všetkých päť polí identity je povinných. Brána drží súkromný pripravený archív; týmto náhľadom sa nič nenainštaluje.}
+::msgcat::mcset sk {Download and verify the release manifest and host archive before installing. The gateway keeps the private staged archive; nothing is installed by this preview.} {Pred inštaláciou stiahnite a overte manifest vydania a archív hostiteľa. Brána drží súkromný pripravený archív; týmto náhľadom sa nič nenainštaluje.}
 ::msgcat::mcset sk {Downloading and verifying the signed release…} {Sťahovanie a overovanie podpísaného vydania…}
 ::msgcat::mcset sk {Draft this as an extension?} {Navrhnúť toto ako rozšírenie?}
 ::msgcat::mcset sk {Draft this change as an extension?} {Navrhnúť túto zmenu ako rozšírenie?}
@@ -474,7 +476,6 @@ package require msgcat
 ::msgcat::mcset sk Fork Rozvetviť
 ::msgcat::mcset sk {Free space} {Voľné miesto}
 ::msgcat::mcset sk {Full source commit SHA} {Celý SHA commitu zdroja}
-::msgcat::mcset sk {Full workflow commit SHA} {Celý SHA commitu pracovného postupu}
 ::msgcat::mcset sk {Gateway account} {Účet brány}
 ::msgcat::mcset sk {Gateway image sha256 digest} {Digest obrazu brány sha256}
 ::msgcat::mcset sk {Gateway quadlet name} {Názov quadletu brány}
@@ -1138,8 +1139,6 @@ package require msgcat
 ::msgcat::mcset sk Whois Whois
 ::msgcat::mcset sk {Wire protocol (chat_completions, responses or plugin)} {Wire protokol (chat_completions, responses alebo plugin)}
 ::msgcat::mcset sk {With a keyboard attached, every key works as on a laptop.} {S pripojenou klávesnicou funguje každý kláves ako na notebooku.}
-::msgcat::mcset sk {Workflow SHA} {SHA pracovného postupu}
-::msgcat::mcset sk {Workflow commit} {Commit workflow}
 ::msgcat::mcset sk Worktree Worktree
 ::msgcat::mcset sk {Write cancelled.} {Zápis zrušený.}
 ::msgcat::mcset sk {Write it} Zapísať
@@ -1566,6 +1565,7 @@ package require msgcat
 ::msgcat::mcset sk {irc: not sent — %s} {irc: neodoslané — %s}
 ::msgcat::mcset sk {irc: stream fell behind, refetching} {irc: tok zaostal, načítavam znova}
 ::msgcat::mcset sk {irc:account · telegram:1234 · or nick!user@host masks — every line that matches this person resolves to the same role, on any network} {irc:account · telegram:1234 · alebo masky nick!user@host — každý riadok, ktorý sa zhoduje s touto osobou, sa vyhodnotí na rovnakú rolu v akejkoľvek sieti}
+::msgcat::mcset sk {its keys are in the form a veles older than 0.3.1 made, which this node no longer takes: upgrade that node to 0.3.1 or later} {jeho kľúče sú vo formáte, aký vytváral veles starší ako 0.3.1 a ktorý tento uzol už neprijíma: upgradujte ten uzol na 0.3.1 alebo novší}
 ::msgcat::mcset sk {job created} {úloha vytvorená}
 ::msgcat::mcset sk {job updated} {úloha aktualizovaná}
 ::msgcat::mcset sk {join cancelled; could not save its return state: %s} {pripojenie zrušené; nepodarilo sa uložiť jeho návratový stav: %s}
@@ -2257,11 +2257,16 @@ package require msgcat
 ::msgcat::mcset sk {user profile} {profil používateľa}
 ::msgcat::mcset sk {user role} {používateľská rola}
 ::msgcat::mcset sk {value (TOML: 5, true, "text", ["a","b"])} {hodnota (TOML: 5, true, "text", ["a","b"])}
+::msgcat::mcset sk {vault: making this node's two RSA-4096 keys; this takes a few seconds (longer on a phone)} {trezor: vytvárajú sa dva kľúče RSA-4096 tohto uzla; potrvá to niekoľko sekúnd (na telefóne dlhšie)}
 ::msgcat::mcset sk veles veles
 ::msgcat::mcset sk {veles editor} {veles editor}
 ::msgcat::mcset sk {veles fleet: node %{node} is failing — %{detail}} {veles flotila: uzol %{node} zlyháva — %{detail}}
 ::msgcat::mcset sk {veles fleet: node %{node} is stale — %{detail}} {veles flotila: uzol %{node} je zastaraný — %{detail}}
 ::msgcat::mcset sk {veles fleet: node %{node} recovered (it was %{was})} {veles flotila: uzol %{node} sa spamätal (predtým %{was})}
+::msgcat::mcset sk {veles reads web pages with only X25519 key exchange and RSA server certificates (`[tls] web_curves = "minimal"`), and a site that offers neither ends the handshake this way; if that is the cause, `[tls] web_curves = "all"` in the config allows the NIST curves for web pages, from the next start} {veles číta webové stránky len s výmenou kľúčov X25519 a serverovými certifikátmi RSA (`[tls] web_curves = "minimal"`), a stránka, ktorá neponúka ani jedno, takto ukončí handshake; ak je to príčina, `[tls] web_curves = "all"` v konfigurácii povolí krivky NIST pre webové stránky, od nasledujúceho spustenia}
+::msgcat::mcset sk {veles reads web pages with only X25519 key exchange and RSA server certificates (`[tls] web_curves = "minimal"`), and this site offers neither; `[tls] web_curves = "all"` in the config allows the NIST curves for web pages, from the next start} {veles číta webové stránky len s výmenou kľúčov X25519 a serverovými certifikátmi RSA (`[tls] web_curves = "minimal"`), a táto stránka neponúka ani jedno; `[tls] web_curves = "all"` v konfigurácii povolí krivky NIST pre webové stránky, od nasledujúceho spustenia}
+::msgcat::mcset sk {veles takes only X25519 key exchange and RSA server certificates by default, and a server that offers neither ends the handshake this way; if that is the cause, `[tls] curves = "all"` in the config (or VELES_TLS_CURVES=all) allows the NIST curves, from the next start} {veles predvolene prijíma len výmenu kľúčov X25519 a serverové certifikáty RSA, a server, ktorý neponúka ani jedno, takto ukončí handshake; ak je to príčina, `[tls] curves = "all"` v konfigurácii (alebo VELES_TLS_CURVES=all) povolí krivky NIST, od nasledujúceho spustenia}
+::msgcat::mcset sk {veles takes only X25519 key exchange and RSA server certificates by default, and this server offers neither; `[tls] curves = "all"` in the config (or VELES_TLS_CURVES=all) allows the NIST curves, from the next start} {veles predvolene prijíma len výmenu kľúčov X25519 a serverové certifikáty RSA, a tento server neponúka ani jedno; `[tls] curves = "all"` v konfigurácii (alebo VELES_TLS_CURVES=all) povolí krivky NIST, od nasledujúceho spustenia}
 ::msgcat::mcset sk {veles · keyboard help (bindings: %s)} {veles · pomoc pre klávesnicu (väzby: %s)}
 ::msgcat::mcset sk {veles · touch help} {veles · pomocník pre dotyk}
 ::msgcat::mcset sk {veles — %s} {veles — %s}

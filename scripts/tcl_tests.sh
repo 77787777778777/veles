@@ -35,6 +35,24 @@ if command -v flock >/dev/null 2>&1 && [ -z "${VELES_TCL_TESTS_LOCKED:-}" ]; the
     export VELES_TCL_TESTS_LOCKED=1
     exec flock /tmp/veles-tcl-tests.lock "$0" "$@"
 fi
+# ── a scratch home ───────────────────────────────────────────────────
+#
+# The suites never see the home of whoever runs them (HANDOFF pitfall
+# 397): most take over HOME for their own fixture, and what runs before
+# or after one must not land in the developer's ~/.config/veles or
+# ~/.cache/veles. One directory for the run, removed afterwards; the
+# variables that name a veles or XDG directory do not come along.
+# pathtest.tcl checks it. (`nix flake check` runs the suites in a sandbox
+# that has no home.)
+if [ -z "${VELES_TCL_TESTS_HOME:-}" ]; then
+    suite_home=$(mktemp -d "${TMPDIR:-/tmp}/veles-tcl-home.XXXXXX") || exit 1
+    env -u VELES_HOME -u VELES_VAULT_DIR -u VELES_PROFILE \
+        -u XDG_CONFIG_HOME -u XDG_DATA_HOME -u XDG_CACHE_HOME -u XDG_STATE_HOME \
+        VELES_TCL_TESTS_HOME="$suite_home" HOME="$suite_home" "$0" "$@"
+    rc=$?
+    rm -rf "$suite_home"
+    exit $rc
+fi
 TESTS="veles-desktop/lib/granttest.tcl veles-desktop/lib/exporttest.tcl veles-desktop/lib/fleetdeploytest.tcl veles-desktop/lib/fleetexecutortest.tcl veles-desktop/lib/fleetworkertest.tcl veles-desktop/lib/fleetjournaltest.tcl veles-desktop/lib/fleetdeployuitest.tcl veles-desktop/lib/fleetobstest.tcl veles-desktop/lib/fleetmanagetest.tcl veles-desktop/lib/i18ntest.tcl veles-desktop/lib/i18nkeysetest.tcl veles-desktop/lib/pathtest.tcl veles-desktop/lib/jointest.tcl veles-desktop/lib/mdtest.tcl veles-desktop/lib/mdspectest.tcl veles-desktop/lib/transcriptspectest.tcl veles-desktop/lib/uitest.tcl veles-desktop/lib/listtest.tcl veles-desktop/lib/emacstest.tcl veles-desktop/lib/titletest.tcl veles-desktop/lib/sessiontest.tcl veles-desktop/lib/texttest.tcl veles-desktop/lib/translatetest.tcl veles-desktop/lib/contributetest.tcl veles-desktop/lib/extensionassisttest.tcl veles-desktop/lib/rendertest.tcl veles-desktop/lib/lsptest.tcl veles-desktop/lib/fgtest.tcl veles-desktop/lib/devtest.tcl veles-desktop/lib/mediatest.tcl veles-desktop/lib/chrometest.tcl veles-desktop/lib/statetest.tcl veles-desktop/lib/coachtest.tcl veles-desktop/lib/whichkeytest.tcl veles-desktop/lib/comptest.tcl veles-desktop/lib/tabtest.tcl veles-desktop/lib/irctest.tcl veles-desktop/lib/apittest.tcl veles-desktop/lib/insttest.tcl veles-desktop/lib/instwindowtest.tcl veles-desktop/lib/installtest.tcl veles-desktop/lib/sectest.tcl veles-desktop/lib/acltest.tcl veles-desktop/lib/setuptest.tcl veles-desktop/lib/cmdstest.tcl veles-desktop/lib/sandboxtest.tcl veles-desktop/lib/lspstarttest.tcl veles-desktop/lib/tiptest.tcl veles-desktop/lib/tipzonetest.tcl veles-desktop/lib/statustest.tcl veles-desktop/lib/statusbuildtest.tcl veles-desktop/lib/quotatest.tcl veles-desktop/lib/taskstest.tcl veles-desktop/lib/asktest.tcl veles-desktop/lib/askpolltest.tcl veles-desktop/lib/panetest.tcl veles-desktop/lib/sidebartest.tcl veles-desktop/lib/sessionswintest.tcl veles-desktop/lib/overlaytest.tcl veles-desktop/lib/responsivitytest.tcl veles-desktop/lib/memfilestest.tcl veles-desktop/lib/streamtest.tcl veles-desktop/lib/androidtest.tcl veles-desktop/lib/cmdtreetest.tcl veles-desktop/lib/devicetest.tcl veles-desktop/lib/phonetest.tcl veles-desktop/lib/settingsformtest.tcl veles-desktop/lib/appstest.tcl veles-desktop/lib/platformstest.tcl"
 # Kept for the messages below (both suites share the same requirements).
 TEST="veles-desktop/lib/mdtest.tcl"

@@ -40,6 +40,9 @@ failover = true
 # it the gateway can touch (a separate user; deploy/vps/veles.nft).
 signers = ["http://10.0.30.1:9911"]
 
+# The keys whose tickets this gateway takes: `rsa4096:…`, as each
+# signing device's `veles ticket keygen` printed it. An `ed25519:` key
+# from an older release is skipped with a warning (PLAN-pq.md D3).
 [cluster.ticket_signers.vps-signer]
 key = "@VPS_SIGNER_PUBLIC_KEY@"
 

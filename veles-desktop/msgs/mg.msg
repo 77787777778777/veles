@@ -134,6 +134,8 @@ package require msgcat
 ::msgcat::mcset mg {%{name} is not a secret these answers use — only the provider key, the bot token and the SASL password are stored here} {Tsy tsiambaratelo ampiasain'ireo valiny ireo ny %{name} — eto dia ny key an'ny mpamatsy, ny token an'ny bot ary ny tenimiafina SASL ihany no tehirizina}
 ::msgcat::mcset mg {%{open} open todo — /todos} {%{open} sokafy ny todo — /todos}
 ::msgcat::mcset mg {%{platform} is enabled with no [acl] section: until %{var} in .env names who may talk to the bot, anyone who reaches it is treated as owner, with every tool} {Mandeha ny %{platform} tsy misy fizarana [acl]: mandra-pilazan'ny %{var} ao amin'ny .env hoe iza no afaka miresaka amin'ny bot, izay rehetra tonga aminy dia raisina ho tompony, miaraka amin'ny fitaovana rehetra}
+::msgcat::mcset mg {%{whose} is a version %{version} vault from a veles older than 0.3.1, which this node no longer reads: upgrade that node to 0.3.1 or later (its vault migrates at its first start), then send again} {%{whose} dia vata fitehirizana kinova %{version} avy amin'ny veles tranainy noho ny 0.3.1, izay tsy vakian'ity node ity intsony: havaozy ho 0.3.1 na mihoatra ny veles amin'io node io (miova endrika ny vata fitehirizanany amin'ny fanombohana voalohany), avy eo alefaso indray}
+::msgcat::mcset mg {%{whose} is a version %{version} vault, newer than this veles reads (version %{mine}): upgrade this node} {%{whose} dia vata fitehirizana kinova %{version}, vaovao kokoa noho izay vakian'ity veles ity (kinova %{mine}): havaozy ity node ity}
 ::msgcat::mcset mg (%{route}) (%{route})
 ::msgcat::mcset mg {(CLI redraws automatically)} {(ny CLI dia manao sary indray ho azy)}
 ::msgcat::mcset mg {(binary; not publishable)} {(binary; tsy azo avoaka)}
@@ -399,7 +401,7 @@ package require msgcat
 ::msgcat::mcset mg {Disk: %1$s free of %2$s at %3$s} {Kapila: %1$s malalaka amin'ny %2$s ao amin'ny %3$s}
 ::msgcat::mcset mg Done Vita
 ::msgcat::mcset mg {Done — config written} {Vita — voasoratra ny config}
-::msgcat::mcset mg {Download and verify the release manifest and host archive before installing. All five identity fields are required. The gateway keeps the private staged archive; nothing is installed by this preview.} {Alavo ary hamarino ny manifest sy ny fonosana ho an'ity solosaina ity vao ampidirina. Tsy maintsy feno ny saha maha-izy dimy. Miotra ao amin'ny gateway ny fonosana napetraka manokana; tsy misy ampidirina amin'ity fijery mialoha ity.}
+::msgcat::mcset mg {Download and verify the release manifest and host archive before installing. The gateway keeps the private staged archive; nothing is installed by this preview.} {Alavo ary hamarino ny manifest sy ny fonosana ho an'ity solosaina ity vao ampidirina. Miotra ao amin'ny gateway ny fonosana napetraka manokana; tsy misy ampidirina amin'ity fijery mialoha ity.}
 ::msgcat::mcset mg {Downloading and verifying the signed release…} {Manalava ary mamarino ny famoahana voasaina-tanana…}
 ::msgcat::mcset mg {Draft this as an extension?} {Foronina ho fanitarana ve ity?}
 ::msgcat::mcset mg {Draft this change as an extension?} {Haforonina ho extension ve ity fanovana ity?}
@@ -474,7 +476,6 @@ package require msgcat
 ::msgcat::mcset mg Fork {Mamorona sampana}
 ::msgcat::mcset mg {Free space} {Toerana malalaka}
 ::msgcat::mcset mg {Full source commit SHA} {SHA feno ny commit loharano}
-::msgcat::mcset mg {Full workflow commit SHA} {SHA feno ny commit workflow}
 ::msgcat::mcset mg {Gateway account} {Kaontin'ny gateway}
 ::msgcat::mcset mg {Gateway image sha256 digest} {Hash sha256 ny sary gateway}
 ::msgcat::mcset mg {Gateway quadlet name} {Anaran'ny quadlet gateway}
@@ -1138,8 +1139,6 @@ package require msgcat
 ::msgcat::mcset mg Whois Whois
 ::msgcat::mcset mg {Wire protocol (chat_completions, responses or plugin)} {Wire protocol (chat_completions, responses na plugin)}
 ::msgcat::mcset mg {With a keyboard attached, every key works as on a laptop.} {Rehefa misy fitendry mifandray, miasa toy ny amin'ny solosaina finday ny lakile rehetra.}
-::msgcat::mcset mg {Workflow SHA} {SHA ny workflow}
-::msgcat::mcset mg {Workflow commit} {Commit workflow}
 ::msgcat::mcset mg Worktree Worktree
 ::msgcat::mcset mg {Write cancelled.} {Nofoanana ny fanoratana.}
 ::msgcat::mcset mg {Write it} Soraty
@@ -1566,6 +1565,7 @@ package require msgcat
 ::msgcat::mcset mg {irc: not sent — %s} {irc: tsy nalefa — %s}
 ::msgcat::mcset mg {irc: stream fell behind, refetching} {irc: nihemotra ny stream, maka indray}
 ::msgcat::mcset mg {irc:account · telegram:1234 · or nick!user@host masks — every line that matches this person resolves to the same role, on any network} {irc:account · telegram:1234 · na masks nick!user@host — ny andalana rehetra mifanandrify amin'ity olona ity dia lasa rôle mitovy avokoa, na amin'ny network inona na inona}
+::msgcat::mcset mg {its keys are in the form a veles older than 0.3.1 made, which this node no longer takes: upgrade that node to 0.3.1 or later} {ny fanalahidiny dia amin'ny endrika nataon'ny veles tranainy noho ny 0.3.1, izay tsy eken'ity node ity intsony: havaozy ho 0.3.1 na mihoatra ny veles amin'io node io}
 ::msgcat::mcset mg {job created} {Voaforona ny job}
 ::msgcat::mcset mg {job updated} {Nohavaozina ny job}
 ::msgcat::mcset mg {join cancelled; could not save its return state: %s} {Nofoana ny fidirana; tsy azo natahiry ny toe-javatra hiverenana: %s}
@@ -2257,11 +2257,16 @@ package require msgcat
 ::msgcat::mcset mg {user profile} {mombamomba ny mpampiasa}
 ::msgcat::mcset mg {user role} {andraikitry ny mpampiasa}
 ::msgcat::mcset mg {value (TOML: 5, true, "text", ["a","b"])} {sanda (TOML: 5, true, "text", ["a","b"])}
+::msgcat::mcset mg {vault: making this node's two RSA-4096 keys; this takes a few seconds (longer on a phone)} {vata fitehirizana: mamorona ny fanalahidy RSA-4096 roa an'ity node ity; maharitra segondra vitsivitsy izao (maharitra kokoa amin'ny telefaona)}
 ::msgcat::mcset mg veles veles
 ::msgcat::mcset mg {veles editor} {veles editor}
 ::msgcat::mcset mg {veles fleet: node %{node} is failing — %{detail}} {veles fleet: tsy mandeha ny node %{node} — %{detail}}
 ::msgcat::mcset mg {veles fleet: node %{node} is stale — %{detail}} {veles fleet: lany andro ny node %{node} — %{detail}}
 ::msgcat::mcset mg {veles fleet: node %{node} recovered (it was %{was})} {veles fleet: sitrana ny node %{node} (teo aloha %{was})}
+::msgcat::mcset mg {veles reads web pages with only X25519 key exchange and RSA server certificates (`[tls] web_curves = "minimal"`), and a site that offers neither ends the handshake this way; if that is the cause, `[tls] web_curves = "all"` in the config allows the NIST curves for web pages, from the next start} {veles dia mamaky pejy web amin'ny fifanakalozana fanalahidy X25519 sy certificat mizara RSA ihany (`[tls] web_curves = "minimal"`), ary ny tranokala tsy manolotra izy roa dia mamarana ny handshake amin'izao fomba izao; raha izany no antony, ny `[tls] web_curves = "all"` ao amin'ny config dia mamela ny curves NIST ho an'ny pejy web, hatramin'ny fanombohana manaraka}
+::msgcat::mcset mg {veles reads web pages with only X25519 key exchange and RSA server certificates (`[tls] web_curves = "minimal"`), and this site offers neither; `[tls] web_curves = "all"` in the config allows the NIST curves for web pages, from the next start} {veles dia mamaky pejy web amin'ny fifanakalozana fanalahidy X25519 sy certificat mizara RSA ihany (`[tls] web_curves = "minimal"`), ary ity tranokala ity dia tsy manolotra izy roa; ny `[tls] web_curves = "all"` ao amin'ny config dia mamela ny curves NIST ho an'ny pejy web, hatramin'ny fanombohana manaraka}
+::msgcat::mcset mg {veles takes only X25519 key exchange and RSA server certificates by default, and a server that offers neither ends the handshake this way; if that is the cause, `[tls] curves = "all"` in the config (or VELES_TLS_CURVES=all) allows the NIST curves, from the next start} {veles dia manaiky fifanakalozana fanalahidy X25519 sy certificat mizara RSA ihany amin'ny fototra, ary ny mpizara tsy manolotra izy roa dia mamarana ny handshake amin'izao fomba izao; raha izany no antony, ny `[tls] curves = "all"` ao amin'ny config (na VELES_TLS_CURVES=all) dia mamela ny curves NIST, hatramin'ny fanombohana manaraka}
+::msgcat::mcset mg {veles takes only X25519 key exchange and RSA server certificates by default, and this server offers neither; `[tls] curves = "all"` in the config (or VELES_TLS_CURVES=all) allows the NIST curves, from the next start} {veles dia manaiky fifanakalozana fanalahidy X25519 sy certificat mizara RSA ihany amin'ny fototra, ary ity mpizara ity dia tsy manolotra izy roa; ny `[tls] curves = "all"` ao amin'ny config (na VELES_TLS_CURVES=all) dia mamela ny curves NIST, hatramin'ny fanombohana manaraka}
 ::msgcat::mcset mg {veles · keyboard help (bindings: %s)} {veles · fanampiana momba ny fitendry (bindings: %s)}
 ::msgcat::mcset mg {veles · touch help} {veles · fanampiana momba ny fikasihana}
 ::msgcat::mcset mg {veles — %s} {veles — %s}

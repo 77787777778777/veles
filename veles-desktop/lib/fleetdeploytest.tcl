@@ -57,8 +57,7 @@ proc fixture_instances {} {
 proc release {} {
     return [dict create \
         repository 77787777778777/veles tag v0.1.6 \
-        commit 98cc833012d884334604f20abc7f7b90182737e3 \
-        workflow_sha 1234567890abcdef1234567890abcdef12345678]
+        commit 98cc833012d884334604f20abc7f7b90182737e3]
 }
 
 namespace eval ::vfleetdeploy {

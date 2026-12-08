@@ -32,6 +32,8 @@ pub mod knob;
 pub mod plugin;
 mod sender;
 pub mod text;
+#[cfg(feature = "tls")]
+pub mod tls;
 
 pub use knob::{Knob, Shape};
 pub use sender::SenderContext;

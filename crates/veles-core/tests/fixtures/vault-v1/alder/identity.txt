@@ -1,0 +1,4 @@
+# veles vault identity for node alder — never copy this file off the machine
+# created: 2026-12-07T22:45:25.703856892Z
+# public key: age1dxa4yewk5w8g8m27f5l57pd0agng4t5wsyur3k2pxcpxrjp7nu6qga2daw
+AGE-SECRET-KEY-1SPRMF4L9WMKJVLQYRA75G56M7G33FNPEA95R0HUCZL3F6TQFA0LSGPG8DZ

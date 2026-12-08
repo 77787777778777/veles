@@ -55,6 +55,10 @@ const GUARDED: &[(&str, &str)] = &[
     ("node", "this machine's identity in the pool"),
     ("pool", "how new machines join the pool"),
     ("vault", "where credentials are kept"),
+    (
+        "tls",
+        "which key exchange and server certificates veles trusts",
+    ),
     ("hooks", "the commands run on events"),
     ("mcp_servers", "the programs veles starts"),
     ("platforms.a2a", "which other agents can reach this one"),

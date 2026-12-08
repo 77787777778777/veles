@@ -1,7 +1,7 @@
 //! The signer against stub wires: a stub Telegram Bot API and a stub IRC
 //! server stand where the real ones do, and the real legs, the real HTTP
-//! endpoint and a real Ed25519 key do everything else. Stub the wire,
-//! not the function.
+//! endpoint and a real signing key (from the test pool) do everything
+//! else. Stub the wire, not the function.
 
 use super::*;
 use std::collections::VecDeque;
@@ -51,7 +51,7 @@ fn secrets() -> Secrets {
 /// Start the HTTP side on a free port; returns its base URL and the
 /// signer's public key config.
 async fn start(cfg: SignerConfig, desk: Arc<Desk>) -> (String, String) {
-    let (key, _) = SignerKey::generate().expect("key");
+    let (key, _) = SignerKey::test_key(0);
     let public = key.public_config();
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0")
         .await

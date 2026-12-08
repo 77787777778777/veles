@@ -16,8 +16,12 @@ veles-runtime = { path = "../veles-runtime" }
 # Transport/parsing/TLS/CAP/SASL primitives (slopdrop uses this crate too).
 # We drive the IRCv3 negotiation ourselves on top of its send helpers.
 irc = { version = "1.1", default-features = false, features = ["tls-rust", "channel-lists"] }
-# Pinned crypto provider: rustls 0.23 panics when both ring and
-# aws-lc-rs features unify; we install ring explicitly at connect time.
+# The irc crate's TLS is rustls with the process default provider, which
+# is veles's own (`veles_core::tls`, PLAN-pq.md D5: aws-lc-rs, no NIST
+# curve unless `[tls] curves = "all"`); the connect path makes sure it is
+# installed. Nothing here names a provider any more. The `ring` feature is
+# left as it was: ring is in the build anyway (reqwest), and with two
+# providers rustls refuses to guess, which is why the install decides.
 rustls = { version = "0.23", default-features = false, features = ["ring"] }
 futures = "0.3"
 tokio = { version = "1", features = ["full"] }

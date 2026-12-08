@@ -134,6 +134,8 @@ package require msgcat
 ::msgcat::mcset bn {%{name} is not a secret these answers use — only the provider key, the bot token and the SASL password are stored here} {%{name} এমন কোনো সিক্রেট নয় যা এই উত্তরগুলো ব্যবহার করে — এখানে শুধু প্রোভাইডারের key, বটের টোকেন আর SASL পাসওয়ার্ড রাখা হয়}
 ::msgcat::mcset bn {%{open} open todo — /todos} {%{open} টোডো খুলুন — /todos}
 ::msgcat::mcset bn {%{platform} is enabled with no [acl] section: until %{var} in .env names who may talk to the bot, anyone who reaches it is treated as owner, with every tool} {%{platform} [acl] অংশ ছাড়াই চালু আছে: .env-এ %{var} বটের সঙ্গে কে কথা বলতে পারবে তা না জানানো পর্যন্ত, যে-ই এর কাছে পৌঁছায় তাকেই মালিক ধরা হয়, সব টুলসহ}
+::msgcat::mcset bn {%{whose} is a version %{version} vault from a veles older than 0.3.1, which this node no longer reads: upgrade that node to 0.3.1 or later (its vault migrates at its first start), then send again} {%{whose} হলো 0.3.1-এর চেয়ে পুরোনো veles থেকে আসা %{version} সংস্করণের ভল্ট, যা এই নোড আর পড়ে না: ওই নোডটি 0.3.1 বা তার পরে আপগ্রেড করুন (প্রথম বার চালু হলে এর ভল্ট মাইগ্রেট হয়), তারপর আবার পাঠান}
+::msgcat::mcset bn {%{whose} is a version %{version} vault, newer than this veles reads (version %{mine}): upgrade this node} {%{whose} হলো %{version} সংস্করণের ভল্ট, এই veles যে সংস্করণ পড়তে পারে তার চেয়ে নতুন (সংস্করণ %{mine}): এই নোডটি আপগ্রেড করুন}
 ::msgcat::mcset bn (%{route}) (%{route})
 ::msgcat::mcset bn {(CLI redraws automatically)} {(CLI নিজে থেকেই আবার আঁকে)}
 ::msgcat::mcset bn {(binary; not publishable)} {(বাইনারি; প্রকাশযোগ্য নয়)}
@@ -399,7 +401,7 @@ package require msgcat
 ::msgcat::mcset bn {Disk: %1$s free of %2$s at %3$s} {ডিস্ক: %3$s-এ %2$s-এর মধ্যে %1$s খালি}
 ::msgcat::mcset bn Done সম্পন্ন
 ::msgcat::mcset bn {Done — config written} {সম্পন্ন — config লেখা হয়েছে}
-::msgcat::mcset bn {Download and verify the release manifest and host archive before installing. All five identity fields are required. The gateway keeps the private staged archive; nothing is installed by this preview.} {ইনস্টল করার আগে রিলিজ ম্যানিফেস্ট ও হোস্ট আর্কাইভ ডাউনলোড করে যাচাই করুন। পাঁচটি পরিচয়-ক্ষেত্রই আবশ্যক। ব্যক্তিগত স্টেজড আর্কাইভটি গেটওয়ে নিজের কাছে রাখে; এই প্রিভিউ কিছুই ইনস্টল করে না।}
+::msgcat::mcset bn {Download and verify the release manifest and host archive before installing. The gateway keeps the private staged archive; nothing is installed by this preview.} {ইনস্টল করার আগে রিলিজ ম্যানিফেস্ট ও হোস্ট আর্কাইভ ডাউনলোড করে যাচাই করুন। ব্যক্তিগত স্টেজড আর্কাইভটি গেটওয়ে নিজের কাছে রাখে; এই প্রিভিউ কিছুই ইনস্টল করে না।}
 ::msgcat::mcset bn {Downloading and verifying the signed release…} {স্বাক্ষরিত রিলিজ ডাউনলোড ও যাচাই করা হচ্ছে…}
 ::msgcat::mcset bn {Draft this as an extension?} {এটিকে একটি এক্সটেনশন হিসেবে খসড়া করবেন?}
 ::msgcat::mcset bn {Draft this change as an extension?} {এই পরিবর্তনটি একটি এক্সটেনশন হিসেবে খসড়া করবেন?}
@@ -474,7 +476,6 @@ package require msgcat
 ::msgcat::mcset bn Fork {শাখা তৈরি করুন}
 ::msgcat::mcset bn {Free space} {খালি জায়গা}
 ::msgcat::mcset bn {Full source commit SHA} {সম্পূর্ণ সোর্স কমিট SHA}
-::msgcat::mcset bn {Full workflow commit SHA} {সম্পূর্ণ ওয়ার্কফ্লো কমিট SHA}
 ::msgcat::mcset bn {Gateway account} {গেটওয়ে অ্যাকাউন্ট}
 ::msgcat::mcset bn {Gateway image sha256 digest} {গেটওয়ে ইমেজ sha256 ডাইজেস্ট}
 ::msgcat::mcset bn {Gateway quadlet name} {গেটওয়ে quadlet নাম}
@@ -1138,8 +1139,6 @@ package require msgcat
 ::msgcat::mcset bn Whois Whois
 ::msgcat::mcset bn {Wire protocol (chat_completions, responses or plugin)} {ওয়্যার প্রোটোকল (chat_completions, responses বা plugin)}
 ::msgcat::mcset bn {With a keyboard attached, every key works as on a laptop.} {কীবোর্ড সংযুক্ত থাকলে প্রতিটি কী ল্যাপটপের মতো কাজ করে।}
-::msgcat::mcset bn {Workflow SHA} {ওয়ার্কফ্লো SHA}
-::msgcat::mcset bn {Workflow commit} {ওয়ার্কফ্লো কমিট}
 ::msgcat::mcset bn Worktree ওয়ার্কট্রি
 ::msgcat::mcset bn {Write cancelled.} {লেখা বাতিল।}
 ::msgcat::mcset bn {Write it} লিখুন
@@ -1566,6 +1565,7 @@ package require msgcat
 ::msgcat::mcset bn {irc: not sent — %s} {irc: পাঠানো হয়নি — %s}
 ::msgcat::mcset bn {irc: stream fell behind, refetching} {irc: স্ট্রিম পিছিয়ে পড়েছে, আবার আনছি}
 ::msgcat::mcset bn {irc:account · telegram:1234 · or nick!user@host masks — every line that matches this person resolves to the same role, on any network} {irc:account · telegram:1234 · বা nick!user@host মাস্ক — এই ব্যক্তির সাথে মেলা প্রতিটি লাইন, যেকোনো নেটওয়ার্কে, একই রোলে যায়}
+::msgcat::mcset bn {its keys are in the form a veles older than 0.3.1 made, which this node no longer takes: upgrade that node to 0.3.1 or later} {এর কীগুলো 0.3.1-এর চেয়ে পুরোনো veles যে আকারে বানিয়েছিল সেভাবেই আছে, যা এই নোড আর নেয় না: ওই নোডটি 0.3.1 বা তার পরে আপগ্রেড করুন}
 ::msgcat::mcset bn {job created} {কাজ তৈরি হয়েছে}
 ::msgcat::mcset bn {job updated} {কাজ আপডেট হয়েছে}
 ::msgcat::mcset bn {join cancelled; could not save its return state: %s} {join বাতিল; এর ফেরার অবস্থা সংরক্ষণ করা গেল না: %s}
@@ -2257,11 +2257,16 @@ package require msgcat
 ::msgcat::mcset bn {user profile} {ব্যবহারকারীর প্রোফাইল}
 ::msgcat::mcset bn {user role} {ব্যবহারকারীর ভূমিকা}
 ::msgcat::mcset bn {value (TOML: 5, true, "text", ["a","b"])} {মান (TOML: 5, true, "text", ["a","b"])}
+::msgcat::mcset bn {vault: making this node's two RSA-4096 keys; this takes a few seconds (longer on a phone)} {ভল্ট: এই নোডের দুটি RSA-4096 কী তৈরি হচ্ছে; এতে কয়েক সেকেন্ড লাগে (ফোনে আরও বেশি)}
 ::msgcat::mcset bn veles veles
 ::msgcat::mcset bn {veles editor} {veles এডিটর}
 ::msgcat::mcset bn {veles fleet: node %{node} is failing — %{detail}} {veles ফ্লিট: নোড %{node} ব্যর্থ হচ্ছে — %{detail}}
 ::msgcat::mcset bn {veles fleet: node %{node} is stale — %{detail}} {veles ফ্লিট: নোড %{node} বাসি — %{detail}}
 ::msgcat::mcset bn {veles fleet: node %{node} recovered (it was %{was})} {veles ফ্লিট: নোড %{node} সেরে উঠেছে (আগে ছিল %{was})}
+::msgcat::mcset bn {veles reads web pages with only X25519 key exchange and RSA server certificates (`[tls] web_curves = "minimal"`), and a site that offers neither ends the handshake this way; if that is the cause, `[tls] web_curves = "all"` in the config allows the NIST curves for web pages, from the next start} {veles কেবল X25519 কী এক্সচেঞ্জ ও RSA সার্ভার সার্টিফিকেট দিয়ে ওয়েব পেজ পড়ে (`[tls] web_curves = "minimal"`), আর কোনও সাইট এর কোনওটিই না দিলে হ্যান্ডশেক এভাবেই শেষ হয়; এটাই কারণ হলে, কনফিগে `[tls] web_curves = "all"` ওয়েব পেজের জন্য NIST কার্ভ অনুমোদন করে, পরের বার শুরুর পর থেকে}
+::msgcat::mcset bn {veles reads web pages with only X25519 key exchange and RSA server certificates (`[tls] web_curves = "minimal"`), and this site offers neither; `[tls] web_curves = "all"` in the config allows the NIST curves for web pages, from the next start} {veles কেবল X25519 কী এক্সচেঞ্জ ও RSA সার্ভার সার্টিফিকেট দিয়ে ওয়েব পেজ পড়ে (`[tls] web_curves = "minimal"`), আর এই সাইট এর কোনওটিই দেয় না; কনফিগে `[tls] web_curves = "all"` ওয়েব পেজের জন্য NIST কার্ভ অনুমোদন করে, পরের বার শুরুর পর থেকে}
+::msgcat::mcset bn {veles takes only X25519 key exchange and RSA server certificates by default, and a server that offers neither ends the handshake this way; if that is the cause, `[tls] curves = "all"` in the config (or VELES_TLS_CURVES=all) allows the NIST curves, from the next start} {veles ডিফল্টভাবে কেবল X25519 কী এক্সচেঞ্জ ও RSA সার্ভার সার্টিফিকেট নেয়, আর যে সার্ভার এর কোনওটিই দেয় না হ্যান্ডশেক এভাবেই শেষ হয়; এটাই কারণ হলে, কনফিগে `[tls] curves = "all"` (বা VELES_TLS_CURVES=all) NIST কার্ভ অনুমোদন করে, পরের বার শুরুর পর থেকে}
+::msgcat::mcset bn {veles takes only X25519 key exchange and RSA server certificates by default, and this server offers neither; `[tls] curves = "all"` in the config (or VELES_TLS_CURVES=all) allows the NIST curves, from the next start} {veles ডিফল্টভাবে কেবল X25519 কী এক্সচেঞ্জ ও RSA সার্ভার সার্টিফিকেট নেয়, আর এই সার্ভার এর কোনওটিই দেয় না; কনফিগে `[tls] curves = "all"` (বা VELES_TLS_CURVES=all) NIST কার্ভ অনুমোদন করে, পরের বার শুরুর পর থেকে}
 ::msgcat::mcset bn {veles · keyboard help (bindings: %s)} {veles · কীবোর্ড সাহায্য (বাইন্ডিং: %s)}
 ::msgcat::mcset bn {veles · touch help} {veles · স্পর্শ সাহায্য}
 ::msgcat::mcset bn {veles — %s} {veles — %s}

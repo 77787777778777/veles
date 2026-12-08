@@ -13,5 +13,5 @@ fi
 opts="--noreplace --quiet-build=y"
 [ "${VELES_GENTOO_SOURCE:-0}" = 1 ] || opts="$opts --getbinpkg --binpkg-respect-use=y"
 # shellcheck disable=SC2086
-$SUDO emerge $opts net-misc/curl app-crypt/ca-certificates app-containers/cosign app-misc/jq app-arch/zstd \
+$SUDO emerge $opts net-misc/curl app-crypt/ca-certificates dev-libs/openssl app-misc/jq app-arch/zstd \
     || die "could not install the signed-bootstrap dependencies"

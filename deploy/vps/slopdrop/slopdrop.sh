@@ -7,6 +7,9 @@
 #   sudo sh slopdrop.sh migrate   once: the state and the config from the
 #                                 owner's ~/slopdrop, then the first start
 #   sudo sh slopdrop.sh update    a new build: binary and tcl/, restart
+#   sudo sh slopdrop.sh rekey     once, on a host set up before 2026-12-07:
+#                                 move the state repo from the old
+#                                 Ed25519 deploy key to the RSA one
 #   sudo sh slopdrop.sh stock-proxy
 #                                 the stock commands' way out that is not
 #                                 Tor (stock-proxy.service), and
@@ -29,6 +32,11 @@ here=$(cd "$(dirname "$0")" && pwd)
 home=/srv/pool/slopdrop
 user=slopdrop
 owner=wrath
+# The state repo's deploy key is RSA-4096 (PLAN-pq.md P5: no elliptic
+# curves where the choice is ours; OpenSSH has no post-quantum key that
+# stands without one). A host set up before 2026-12-07 has $oldkey.
+key=$home/.ssh/id_rsa
+oldkey=$home/.ssh/id_ed25519
 src=$(getent passwd "$owner" | cut -d: -f6)/slopdrop
 proxy=socks5h://10.0.30.1:9050
 
@@ -49,9 +57,9 @@ setup() {
     install -d -m 0750 -o "$user" -g "$user" "$home"
     install -d -m 0750 -o root -g "$user" "$home/bin" "$home/tcl"
     install -d -m 0700 -o "$user" -g "$user" "$home/.ssh"
-    if [ ! -f "$home/.ssh/id_ed25519" ]; then
-        runuser -u "$user" -- ssh-keygen -q -t ed25519 -N '' \
-            -C "slopdrop-state@$(hostname)" -f "$home/.ssh/id_ed25519"
+    if [ ! -f "$key" ]; then
+        runuser -u "$user" -- ssh-keygen -q -t rsa -b 4096 -N '' \
+            -C "slopdrop-state@$(hostname)" -f "$key"
     fi
     # The state repo's host is this host's sshd (gitea), so its keys are
     # read from here rather than from the network.
@@ -64,7 +72,10 @@ setup() {
     install -m 0644 "$here/slopdrop.service" /etc/systemd/system/slopdrop.service
     systemctl daemon-reload
     echo "slopdrop.sh: the state repo's deploy key (write access) is:"
-    cat "$home/.ssh/id_ed25519.pub"
+    cat "$key.pub"
+    if [ -f "$oldkey" ]; then
+        echo "slopdrop.sh: $oldkey is still in use. Register the key above, then: slopdrop.sh rekey"
+    fi
 }
 
 update() {
@@ -112,7 +123,7 @@ migrate() {
     chown -R "$user:$user" "$home/state"
     # The config, with the state repo's key and the proxy changed and
     # nothing else (checked by parsing both).
-    python3 -I - "$src/config.toml" "$home/config.toml.new" "$home/.ssh/id_ed25519" "$proxy" <<'EOF'
+    python3 -I - "$src/config.toml" "$home/config.toml.new" "$key" "$proxy" <<'EOF'
 import sys, tomllib
 src, dst, key, proxy = sys.argv[1:]
 text = open(src, encoding="utf-8").read()
@@ -147,6 +158,38 @@ EOF
     mv "$src/state" "$src/state.migrated-$(date +%Y%m%d)"
     systemctl enable slopdrop.service
     update
+}
+
+# A host set up before 2026-12-07 pushes its state with an Ed25519 key.
+# `setup` makes the RSA one beside it and prints it; once that is the
+# state repo's deploy key (write access), this moves slopdrop onto it
+# and removes the old pair. A dry-run push is the proof: the repo's host
+# authorizes the write before anything is sent, so a key that is missing
+# or read-only is refused here and slopdrop keeps the key that works.
+rekey() {
+    [ -f "$key" ] || { echo "slopdrop.sh: no $key: run setup first" >&2; exit 1; }
+    grep -q "^ssh_key = \"$oldkey\"\$" "$home/config.toml" || {
+        echo "slopdrop.sh: config.toml does not name $oldkey: nothing to move" >&2
+        exit 1
+    }
+    runuser -u "$user" -- env \
+        GIT_SSH_COMMAND="ssh -i $key -o IdentitiesOnly=yes -o BatchMode=yes" \
+        git -C "$home/state" push --dry-run origin HEAD >/dev/null 2>&1 || {
+        echo "slopdrop.sh: the state repo refuses a push with $key.pub:" >&2
+        echo "  register it as the repo's deploy key with write access, then run this again" >&2
+        exit 1
+    }
+    cp -p "$home/config.toml" "$home/config.toml.bak-pre-rekey"
+    sed "s|^ssh_key = \"$oldkey\"\$|ssh_key = \"$key\"|" "$home/config.toml" >"$home/config.toml.new"
+    chown root:"$user" "$home/config.toml.new"
+    chmod 0640 "$home/config.toml.new"
+    mv -f "$home/config.toml.new" "$home/config.toml"
+    if systemctl is-enabled --quiet slopdrop.service; then
+        systemctl restart slopdrop.service
+        check
+    fi
+    rm -f "$oldkey" "$oldkey.pub"
+    echo "slopdrop.sh: the state repo is pushed with $key. Remove the old deploy key from the repo."
 }
 
 # Yahoo refuses Tor exits, so the stock commands leave through a proxy
@@ -268,7 +311,8 @@ case "${1:-}" in
     setup) setup ;;
     update) update ;;
     migrate) migrate ;;
+    rekey) rekey ;;
     check) check ;;
     stock-proxy) stock_proxy ;;
-    *) echo "usage: slopdrop.sh setup|migrate|update|check|stock-proxy" >&2; exit 2 ;;
+    *) echo "usage: slopdrop.sh setup|migrate|update|rekey|check|stock-proxy" >&2; exit 2 ;;
 esac

@@ -134,6 +134,8 @@ package require msgcat
 ::msgcat::mcset zh_hans {%{name} is not a secret these answers use — only the provider key, the bot token and the SASL password are stored here} {%{name} 不是这些回答会用到的密钥——这里只保存提供商密钥、机器人令牌和 SASL 密码}
 ::msgcat::mcset zh_hans {%{open} open todo — /todos} {%{open} 打开待办 — /todos}
 ::msgcat::mcset zh_hans {%{platform} is enabled with no [acl] section: until %{var} in .env names who may talk to the bot, anyone who reaches it is treated as owner, with every tool} {%{platform} 已启用但没有 [acl] 段：在 .env 中的 %{var} 指定谁可以与机器人对话之前，任何能联系到它的人都会被当作所有者，拥有全部工具}
+::msgcat::mcset zh_hans {%{whose} is a version %{version} vault from a veles older than 0.3.1, which this node no longer reads: upgrade that node to 0.3.1 or later (its vault migrates at its first start), then send again} {%{whose} 是来自 0.3.1 之前版本的 veles 的 %{version} 版保险库，本节点已不再读取：请将该节点升级到 0.3.1 或更高版本（其保险库会在首次启动时迁移），然后重新发送}
+::msgcat::mcset zh_hans {%{whose} is a version %{version} vault, newer than this veles reads (version %{mine}): upgrade this node} {%{whose} 是 %{version} 版保险库，比本 veles 能读取的版本更新（版本 %{mine}）：请升级本节点}
 ::msgcat::mcset zh_hans (%{route}) (%{route})
 ::msgcat::mcset zh_hans {(CLI redraws automatically)} {（CLI 会自动重绘）}
 ::msgcat::mcset zh_hans {(binary; not publishable)} （二进制文件；无法发布）
@@ -399,7 +401,7 @@ package require msgcat
 ::msgcat::mcset zh_hans {Disk: %1$s free of %2$s at %3$s} {磁盘：位于 %3$s 的 %2$s 中可用 %1$s}
 ::msgcat::mcset zh_hans Done 完成
 ::msgcat::mcset zh_hans {Done — config written} 完成——配置已写入
-::msgcat::mcset zh_hans {Download and verify the release manifest and host archive before installing. All five identity fields are required. The gateway keeps the private staged archive; nothing is installed by this preview.} 安装前，请先下载并验证发布清单与主机归档包。所有五个身份字段均为必填项。网关会保留私有的暂存归档包；此预览不会安装任何内容。
+::msgcat::mcset zh_hans {Download and verify the release manifest and host archive before installing. The gateway keeps the private staged archive; nothing is installed by this preview.} 安装前，请先下载并验证发布清单与主机归档包。网关会保留私有的暂存归档包；此预览不会安装任何内容。
 ::msgcat::mcset zh_hans {Downloading and verifying the signed release…} 正在下载并验证已签名发布…
 ::msgcat::mcset zh_hans {Draft this as an extension?} 将此内容草拟为扩展？
 ::msgcat::mcset zh_hans {Draft this change as an extension?} 将此更改起草为扩展？
@@ -474,7 +476,6 @@ package require msgcat
 ::msgcat::mcset zh_hans Fork 分支
 ::msgcat::mcset zh_hans {Free space} 可用空间
 ::msgcat::mcset zh_hans {Full source commit SHA} {完整源提交 SHA}
-::msgcat::mcset zh_hans {Full workflow commit SHA} {完整工作流提交 SHA}
 ::msgcat::mcset zh_hans {Gateway account} 网关账户
 ::msgcat::mcset zh_hans {Gateway image sha256 digest} {网关镜像 sha256 摘要}
 ::msgcat::mcset zh_hans {Gateway quadlet name} {网关 quadlet 名称}
@@ -1138,8 +1139,6 @@ package require msgcat
 ::msgcat::mcset zh_hans Whois Whois
 ::msgcat::mcset zh_hans {Wire protocol (chat_completions, responses or plugin)} {线路协议（chat_completions、responses 或 plugin）}
 ::msgcat::mcset zh_hans {With a keyboard attached, every key works as on a laptop.} 连接键盘后，每个按键的作用都与在笔记本电脑上相同。
-::msgcat::mcset zh_hans {Workflow SHA} {工作流 SHA}
-::msgcat::mcset zh_hans {Workflow commit} 工作流提交
 ::msgcat::mcset zh_hans Worktree 工作树
 ::msgcat::mcset zh_hans {Write cancelled.} 写入已取消。
 ::msgcat::mcset zh_hans {Write it} 写入
@@ -1566,6 +1565,7 @@ package require msgcat
 ::msgcat::mcset zh_hans {irc: not sent — %s} {irc：未发送 — %s}
 ::msgcat::mcset zh_hans {irc: stream fell behind, refetching} irc：流已滞后，正在重新获取
 ::msgcat::mcset zh_hans {irc:account · telegram:1234 · or nick!user@host masks — every line that matches this person resolves to the same role, on any network} {irc:account · telegram:1234 · 或 nick!user@host 掩码 — 与此人匹配的每一行都会解析为同一角色，无论哪个网络}
+::msgcat::mcset zh_hans {its keys are in the form a veles older than 0.3.1 made, which this node no longer takes: upgrade that node to 0.3.1 or later} {其密钥是 0.3.1 之前版本的 veles 生成的格式，本节点已不再接受：请将该节点升级到 0.3.1 或更高版本}
 ::msgcat::mcset zh_hans {job created} 任务已创建
 ::msgcat::mcset zh_hans {job updated} 任务已更新
 ::msgcat::mcset zh_hans {join cancelled; could not save its return state: %s} 加入已取消；无法保存其返回状态：%s
@@ -2257,11 +2257,16 @@ package require msgcat
 ::msgcat::mcset zh_hans {user profile} 用户资料
 ::msgcat::mcset zh_hans {user role} 用户角色
 ::msgcat::mcset zh_hans {value (TOML: 5, true, "text", ["a","b"])} {值 (TOML: 5, true, "text", ["a","b"])}
+::msgcat::mcset zh_hans {vault: making this node's two RSA-4096 keys; this takes a few seconds (longer on a phone)} {保险库：正在生成本节点的两个 RSA-4096 密钥；这需要几秒钟（在手机上更久）}
 ::msgcat::mcset zh_hans veles veles
 ::msgcat::mcset zh_hans {veles editor} {veles 编辑器}
 ::msgcat::mcset zh_hans {veles fleet: node %{node} is failing — %{detail}} {veles 机群：节点 %{node} 出现故障 — %{detail}}
 ::msgcat::mcset zh_hans {veles fleet: node %{node} is stale — %{detail}} {veles 机群：节点 %{node} 已陈旧 — %{detail}}
 ::msgcat::mcset zh_hans {veles fleet: node %{node} recovered (it was %{was})} {veles 机群：节点 %{node} 已恢复（之前为 %{was}）}
+::msgcat::mcset zh_hans {veles reads web pages with only X25519 key exchange and RSA server certificates (`[tls] web_curves = "minimal"`), and a site that offers neither ends the handshake this way; if that is the cause, `[tls] web_curves = "all"` in the config allows the NIST curves for web pages, from the next start} {veles 读取网页时只使用 X25519 密钥交换和 RSA 服务器证书（`[tls] web_curves = "minimal"`），两者都不提供的网站会以此方式结束握手；若确为此原因，在配置中使用 `[tls] web_curves = "all"` 可为网页启用 NIST 曲线，从下次启动起生效}
+::msgcat::mcset zh_hans {veles reads web pages with only X25519 key exchange and RSA server certificates (`[tls] web_curves = "minimal"`), and this site offers neither; `[tls] web_curves = "all"` in the config allows the NIST curves for web pages, from the next start} {veles 读取网页时只使用 X25519 密钥交换和 RSA 服务器证书（`[tls] web_curves = "minimal"`），而本网站两者都不提供；在配置中使用 `[tls] web_curves = "all"` 可为网页启用 NIST 曲线，从下次启动起生效}
+::msgcat::mcset zh_hans {veles takes only X25519 key exchange and RSA server certificates by default, and a server that offers neither ends the handshake this way; if that is the cause, `[tls] curves = "all"` in the config (or VELES_TLS_CURVES=all) allows the NIST curves, from the next start} {veles 默认只接受 X25519 密钥交换和 RSA 服务器证书，两者都不提供的服务器会以此方式结束握手；若确为此原因，在配置中使用 `[tls] curves = "all"`（或 VELES_TLS_CURVES=all）可启用 NIST 曲线，从下次启动起生效}
+::msgcat::mcset zh_hans {veles takes only X25519 key exchange and RSA server certificates by default, and this server offers neither; `[tls] curves = "all"` in the config (or VELES_TLS_CURVES=all) allows the NIST curves, from the next start} {veles 默认只接受 X25519 密钥交换和 RSA 服务器证书，而本服务器两者都不提供；在配置中使用 `[tls] curves = "all"`（或 VELES_TLS_CURVES=all）可启用 NIST 曲线，从下次启动起生效}
 ::msgcat::mcset zh_hans {veles · keyboard help (bindings: %s)} {veles · 键盘帮助 (键位: %s)}
 ::msgcat::mcset zh_hans {veles · touch help} {veles · 触控帮助}
 ::msgcat::mcset zh_hans {veles — %s} {veles — %s}

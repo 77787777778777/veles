@@ -1338,7 +1338,7 @@ impl ProviderClient {
             .json(&body)
             .send()
             .await
-            .map_err(|e| ProviderError::Network(e.to_string()))?;
+            .map_err(|e| ProviderError::Network(crate::tls::explain(&e)))?;
 
         let status = resp.status().as_u16();
         if status == 429 {
@@ -1381,7 +1381,7 @@ impl ProviderClient {
             .json(&body)
             .send()
             .await
-            .map_err(|e| ProviderError::Network(e.to_string()))?;
+            .map_err(|e| ProviderError::Network(crate::tls::explain(&e)))?;
 
         let status = resp.status().as_u16();
         if status == 429 {

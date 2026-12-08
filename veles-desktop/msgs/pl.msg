@@ -134,6 +134,8 @@ package require msgcat
 ::msgcat::mcset pl {%{name} is not a secret these answers use — only the provider key, the bot token and the SASL password are stored here} {%{name} nie jest sekretem używanym w tych odpowiedziach — zapisuje się tu tylko klucz dostawcy, token bota i hasło SASL}
 ::msgcat::mcset pl {%{open} open todo — /todos} {%{open} otwórz todo — /todos}
 ::msgcat::mcset pl {%{platform} is enabled with no [acl] section: until %{var} in .env names who may talk to the bot, anyone who reaches it is treated as owner, with every tool} {%{platform} jest włączony bez sekcji [acl]: dopóki %{var} w .env nie określi, kto może pisać do bota, każdy, kto do niego dotrze, jest traktowany jak właściciel — ze wszystkimi narzędziami}
+::msgcat::mcset pl {%{whose} is a version %{version} vault from a veles older than 0.3.1, which this node no longer reads: upgrade that node to 0.3.1 or later (its vault migrates at its first start), then send again} {%{whose} to sejf w wersji %{version} pochodzący z veles starszego niż 0.3.1, którego ten węzeł już nie odczytuje: zaktualizuj tamten węzeł do 0.3.1 lub nowszego (jego sejf zostanie zmigrowany przy pierwszym uruchomieniu), a następnie wyślij ponownie}
+::msgcat::mcset pl {%{whose} is a version %{version} vault, newer than this veles reads (version %{mine}): upgrade this node} {%{whose} to sejf w wersji %{version}, nowszy niż ten, który odczytuje ten veles (wersja %{mine}): zaktualizuj ten węzeł}
 ::msgcat::mcset pl (%{route}) (%{route})
 ::msgcat::mcset pl {(CLI redraws automatically)} {(CLI odświeża się automatycznie)}
 ::msgcat::mcset pl {(binary; not publishable)} {(dane binarne; nie do publikacji)}
@@ -399,7 +401,7 @@ package require msgcat
 ::msgcat::mcset pl {Disk: %1$s free of %2$s at %3$s} {Dysk: wolne %1$s z %2$s w %3$s}
 ::msgcat::mcset pl Done Gotowe
 ::msgcat::mcset pl {Done — config written} {Gotowe — konfiguracja zapisana}
-::msgcat::mcset pl {Download and verify the release manifest and host archive before installing. All five identity fields are required. The gateway keeps the private staged archive; nothing is installed by this preview.} {Pobierz i zweryfikuj manifest wydania oraz archiwum hosta przed instalacją. Wszystkie pięć pól tożsamości jest wymaganych. Brama przechowuje prywatne archiwum przygotowane do instalacji; ten podgląd niczego nie instaluje.}
+::msgcat::mcset pl {Download and verify the release manifest and host archive before installing. The gateway keeps the private staged archive; nothing is installed by this preview.} {Pobierz i zweryfikuj manifest wydania oraz archiwum hosta przed instalacją. Brama przechowuje prywatne archiwum przygotowane do instalacji; ten podgląd niczego nie instaluje.}
 ::msgcat::mcset pl {Downloading and verifying the signed release…} {Pobieranie i weryfikacja podpisanego wydania…}
 ::msgcat::mcset pl {Draft this as an extension?} {Przygotować z tego rozszerzenie?}
 ::msgcat::mcset pl {Draft this change as an extension?} {Przygotować tę zmianę jako rozszerzenie?}
@@ -474,7 +476,6 @@ package require msgcat
 ::msgcat::mcset pl Fork Rozgałęź
 ::msgcat::mcset pl {Free space} {Wolne miejsce}
 ::msgcat::mcset pl {Full source commit SHA} {Pełny SHA commitu źródłowego}
-::msgcat::mcset pl {Full workflow commit SHA} {Pełny SHA commitu workflow}
 ::msgcat::mcset pl {Gateway account} {Konto bramy}
 ::msgcat::mcset pl {Gateway image sha256 digest} {Skrót sha256 obrazu bramy}
 ::msgcat::mcset pl {Gateway quadlet name} {Nazwa quadletu bramy}
@@ -1138,8 +1139,6 @@ package require msgcat
 ::msgcat::mcset pl Whois Whois
 ::msgcat::mcset pl {Wire protocol (chat_completions, responses or plugin)} {Protokół połączenia (chat_completions, responses lub plugin)}
 ::msgcat::mcset pl {With a keyboard attached, every key works as on a laptop.} {Z podłączoną klawiaturą każdy klawisz działa jak na laptopie.}
-::msgcat::mcset pl {Workflow SHA} {SHA workflow}
-::msgcat::mcset pl {Workflow commit} {Commit workflow}
 ::msgcat::mcset pl Worktree {Drzewo robocze}
 ::msgcat::mcset pl {Write cancelled.} {Zapis anulowany.}
 ::msgcat::mcset pl {Write it} Zapisz
@@ -1566,6 +1565,7 @@ package require msgcat
 ::msgcat::mcset pl {irc: not sent — %s} {irc: niewysłane — %s}
 ::msgcat::mcset pl {irc: stream fell behind, refetching} {irc: strumień się opóźnił, pobieram ponownie}
 ::msgcat::mcset pl {irc:account · telegram:1234 · or nick!user@host masks — every line that matches this person resolves to the same role, on any network} {irc:account · telegram:1234 · albo maski nick!user@host — każda linia pasująca do tej osoby dostaje tę samą rolę, na każdej sieci}
+::msgcat::mcset pl {its keys are in the form a veles older than 0.3.1 made, which this node no longer takes: upgrade that node to 0.3.1 or later} {jego klucze mają format tworzony przez veles starsze niż 0.3.1, którego ten węzeł już nie akceptuje: zaktualizuj tamten węzeł do 0.3.1 lub nowszego}
 ::msgcat::mcset pl {job created} {zadanie utworzone}
 ::msgcat::mcset pl {job updated} {zadanie zaktualizowane}
 ::msgcat::mcset pl {join cancelled; could not save its return state: %s} {dołączanie anulowane; nie udało się zapisać stanu powrotu: %s}
@@ -2257,11 +2257,16 @@ package require msgcat
 ::msgcat::mcset pl {user profile} {profil użytkownika}
 ::msgcat::mcset pl {user role} {rola użytkownika}
 ::msgcat::mcset pl {value (TOML: 5, true, "text", ["a","b"])} {wartość (TOML: 5, true, "text", ["a","b"])}
+::msgcat::mcset pl {vault: making this node's two RSA-4096 keys; this takes a few seconds (longer on a phone)} {sejf: generowanie dwóch kluczy RSA-4096 tego węzła; to zajmuje kilka sekund (dłużej na telefonie)}
 ::msgcat::mcset pl veles veles
 ::msgcat::mcset pl {veles editor} {veles — edytor}
 ::msgcat::mcset pl {veles fleet: node %{node} is failing — %{detail}} {veles flota: węzeł %{node} zawodzi — %{detail}}
 ::msgcat::mcset pl {veles fleet: node %{node} is stale — %{detail}} {veles flota: węzeł %{node} jest nieaktualny — %{detail}}
 ::msgcat::mcset pl {veles fleet: node %{node} recovered (it was %{was})} {veles flota: węzeł %{node} wrócił do zdrowia (był %{was})}
+::msgcat::mcset pl {veles reads web pages with only X25519 key exchange and RSA server certificates (`[tls] web_curves = "minimal"`), and a site that offers neither ends the handshake this way; if that is the cause, `[tls] web_curves = "all"` in the config allows the NIST curves for web pages, from the next start} {veles odczytuje strony internetowe wyłącznie z wymianą kluczy X25519 i certyfikatami serwera RSA (`[tls] web_curves = "minimal"`), a witryna, która nie oferuje ani jednego, ani drugiego, kończy uzgadnianie w ten sposób; jeśli to jest przyczyna, `[tls] web_curves = "all"` w konfiguracji dopuszcza krzywe NIST dla stron internetowych — od następnego uruchomienia}
+::msgcat::mcset pl {veles reads web pages with only X25519 key exchange and RSA server certificates (`[tls] web_curves = "minimal"`), and this site offers neither; `[tls] web_curves = "all"` in the config allows the NIST curves for web pages, from the next start} {veles odczytuje strony internetowe wyłącznie z wymianą kluczy X25519 i certyfikatami serwera RSA (`[tls] web_curves = "minimal"`), a ta witryna nie oferuje ani jednego, ani drugiego; `[tls] web_curves = "all"` w konfiguracji dopuszcza krzywe NIST dla stron internetowych — od następnego uruchomienia}
+::msgcat::mcset pl {veles takes only X25519 key exchange and RSA server certificates by default, and a server that offers neither ends the handshake this way; if that is the cause, `[tls] curves = "all"` in the config (or VELES_TLS_CURVES=all) allows the NIST curves, from the next start} {veles domyślnie akceptuje wyłącznie wymianę kluczy X25519 i certyfikaty serwera RSA, a serwer, który nie oferuje ani jednego, ani drugiego, kończy uzgadnianie w ten sposób; jeśli to jest przyczyna, `[tls] curves = "all"` w konfiguracji (lub VELES_TLS_CURVES=all) dopuszcza krzywe NIST — od następnego uruchomienia}
+::msgcat::mcset pl {veles takes only X25519 key exchange and RSA server certificates by default, and this server offers neither; `[tls] curves = "all"` in the config (or VELES_TLS_CURVES=all) allows the NIST curves, from the next start} {veles domyślnie akceptuje wyłącznie wymianę kluczy X25519 i certyfikaty serwera RSA, a ten serwer nie oferuje ani jednego, ani drugiego; `[tls] curves = "all"` w konfiguracji (lub VELES_TLS_CURVES=all) dopuszcza krzywe NIST — od następnego uruchomienia}
 ::msgcat::mcset pl {veles · keyboard help (bindings: %s)} {veles · pomoc klawiatury (skróty: %s)}
 ::msgcat::mcset pl {veles · touch help} {veles · pomoc dotykowa}
 ::msgcat::mcset pl {veles — %s} {veles — %s}

@@ -558,6 +558,10 @@ struct WgClient {
     private_key: String,
     address: std::net::Ipv4Addr,
     peer_public_key: String,
+    /// The pair's pre-shared key (PLAN-pq.md D6). Required: a tunnel
+    /// without one rests on Curve25519 alone, and only a hub older than
+    /// 0.3.1 mints such an invite.
+    preshared_key: String,
     endpoint: String,
     allowed_ips: String,
     keepalive: u16,
@@ -599,6 +603,10 @@ impl WgClient {
         let private_key = take(&mut fields, "Interface.PrivateKey")?;
         let address = take(&mut fields, "Interface.Address")?;
         let peer_public_key = take(&mut fields, "Peer.PublicKey")?;
+        let preshared_key = fields.remove("Peer.PresharedKey").context(
+            "the WireGuard client config has no PresharedKey: the hub that made this invite \
+             is older than veles 0.3.1. Update the hub, then make the invite again",
+        )?;
         let endpoint = take(&mut fields, "Peer.Endpoint")?;
         let allowed_ips = take(&mut fields, "Peer.AllowedIPs")?;
         let keepalive = take(&mut fields, "Peer.PersistentKeepalive")?;
@@ -609,6 +617,7 @@ impl WgClient {
         );
         wg_key(&private_key, "the member's private key")?;
         wg_key(&peer_public_key, "the hub's public key")?;
+        wg_key(&preshared_key, "the pre-shared key")?;
         let address = address
             .strip_suffix("/32")
             .context("the member address must be a /32")?
@@ -630,6 +639,7 @@ impl WgClient {
             private_key,
             address,
             peer_public_key,
+            preshared_key,
             endpoint,
             allowed_ips,
             keepalive,
@@ -639,8 +649,14 @@ impl WgClient {
     #[cfg_attr(not(unix), allow(dead_code))]
     fn render(&self) -> String {
         format!(
-            "# Installed by `veles install host-component` (pool-member).\n[Interface]\nPrivateKey = {}\nAddress = {}/32\n\n[Peer]\nPublicKey = {}\nEndpoint = {}\nAllowedIPs = {}\nPersistentKeepalive = {}\n",
-            self.private_key, self.address, self.peer_public_key, self.endpoint, self.allowed_ips, self.keepalive
+            "# Installed by `veles install host-component` (pool-member).\n[Interface]\nPrivateKey = {}\nAddress = {}/32\n\n[Peer]\nPublicKey = {}\nPresharedKey = {}\nEndpoint = {}\nAllowedIPs = {}\nPersistentKeepalive = {}\n",
+            self.private_key,
+            self.address,
+            self.peer_public_key,
+            self.preshared_key,
+            self.endpoint,
+            self.allowed_ips,
+            self.keepalive
         )
     }
 }
@@ -682,7 +698,7 @@ impl PoolMemberOptions {
             "allowed_ips": client.allowed_ips,
             "keepalive": client.keepalive,
             "host_effects": {
-                "files": [{"path": self.conf_path(), "mode": "0600", "contents": "re-rendered from the parsed client config; the private key is never shown", "when": "missing or identical; a different existing file is refused"}],
+                "files": [{"path": self.conf_path(), "mode": "0600", "contents": "re-rendered from the parsed client config; the private key and the pre-shared key are never shown", "when": "missing or identical; a different existing file is refused"}],
                 "commands": [
                     {"argv": ["systemctl", "enable", "--now", format!("wg-quick@{}.service", self.interface)], "when": "not already enabled"},
                     {"argv": ["wg", "show", self.interface.as_str(), "latest-handshakes"], "when": "verify: observe a handshake with the hub (reported, not required: the hub applies its side when its queue changes)"}

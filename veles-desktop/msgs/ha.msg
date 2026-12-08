@@ -134,6 +134,8 @@ package require msgcat
 ::msgcat::mcset ha {%{name} is not a secret these answers use — only the provider key, the bot token and the SASL password are stored here} {%{name} ba sirri ne da waɗannan amsoshi ke amfani da shi ba — a nan ana ajiye key na mai samarwa, tokin na bot da kalmar sirri ta SASL kawai}
 ::msgcat::mcset ha {%{open} open todo — /todos} {%{open} buɗe todo — /todos}
 ::msgcat::mcset ha {%{platform} is enabled with no [acl] section: until %{var} in .env names who may talk to the bot, anyone who reaches it is treated as owner, with every tool} {An kunna %{platform} ba tare da sashen [acl] ba: har sai %{var} a cikin .env ya bayyana wanda zai iya magana da bot, duk wanda ya isa gare shi za a ɗauke shi a matsayin mai shi, da dukkan kayan aiki}
+::msgcat::mcset ha {%{whose} is a version %{version} vault from a veles older than 0.3.1, which this node no longer reads: upgrade that node to 0.3.1 or later (its vault migrates at its first start), then send again} {%{whose} ma'ajiya ce ta siga %{version} daga veles ɗin da bai kai 0.3.1 ba, wadda wannan node ɗin bai ƙara karantawa ba: sabunta wancan node ɗin zuwa 0.3.1 ko sabunta fiye da haka (ma'ajiyarsa tana canzawa a farkon kunnawa), sannan a sake aikawa}
+::msgcat::mcset ha {%{whose} is a version %{version} vault, newer than this veles reads (version %{mine}): upgrade this node} {%{whose} ma'ajiya ce ta siga %{version}, wadda ta fi wadda wannan veles ke karantawa sabo (siga %{mine}): sabunta wannan node ɗin}
 ::msgcat::mcset ha (%{route}) (%{route})
 ::msgcat::mcset ha {(CLI redraws automatically)} {(CLI yana sake zana kansa)}
 ::msgcat::mcset ha {(binary; not publishable)} {(binary; ba za a iya wallafa shi ba)}
@@ -399,7 +401,7 @@ package require msgcat
 ::msgcat::mcset ha {Disk: %1$s free of %2$s at %3$s} {Faifai: %1$s a sarari daga %2$s a %3$s}
 ::msgcat::mcset ha Done {An gama}
 ::msgcat::mcset ha {Done — config written} {An gama — an rubuta config.}
-::msgcat::mcset ha {Download and verify the release manifest and host archive before installing. All five identity fields are required. The gateway keeps the private staged archive; nothing is installed by this preview.} {Yi zazzagewa kuma a tantance manifest na fitowa da kafaftan host kafin a shigar. Ana buƙatar duk filayen asali biyar. Gateway yana riƙe kafaftan da aka shirya a sirri; wannan dubara ba ta shigar da komai ba.}
+::msgcat::mcset ha {Download and verify the release manifest and host archive before installing. The gateway keeps the private staged archive; nothing is installed by this preview.} {Yi zazzagewa kuma a tantance manifest na fitowa da kafaftan host kafin a shigar. Gateway yana riƙe kafaftan da aka shirya a sirri; wannan dubara ba ta shigar da komai ba.}
 ::msgcat::mcset ha {Downloading and verifying the signed release…} {Ana zazzagewa da tantance fitowa da aka sanya hannu…}
 ::msgcat::mcset ha {Draft this as an extension?} {A tsara wannan a matsayin faɗaɓɓara?}
 ::msgcat::mcset ha {Draft this change as an extension?} {A rubuta wannan canji a matsayin extension?}
@@ -474,7 +476,6 @@ package require msgcat
 ::msgcat::mcset ha Fork {Yi reshe}
 ::msgcat::mcset ha {Free space} {Sararin da ya rage}
 ::msgcat::mcset ha {Full source commit SHA} {SHA na cikakken source commit}
-::msgcat::mcset ha {Full workflow commit SHA} {SHA na cikakken workflow commit}
 ::msgcat::mcset ha {Gateway account} {Asalin gateway}
 ::msgcat::mcset ha {Gateway image sha256 digest} {sha256 digest na hoton gateway}
 ::msgcat::mcset ha {Gateway quadlet name} {Suna na quadlet na gateway}
@@ -1138,8 +1139,6 @@ package require msgcat
 ::msgcat::mcset ha Whois Whois
 ::msgcat::mcset ha {Wire protocol (chat_completions, responses or plugin)} {Hanyar sadarwa (chat_completions, responses ko plugin)}
 ::msgcat::mcset ha {With a keyboard attached, every key works as on a laptop.} {Idan an haɗa madannai, kowane maɓalli yana aiki kamar a kan kwamfutar tafi-da-gidanka.}
-::msgcat::mcset ha {Workflow SHA} {SHA na workflow}
-::msgcat::mcset ha {Workflow commit} {Commit na workflow}
 ::msgcat::mcset ha Worktree Worktree
 ::msgcat::mcset ha {Write cancelled.} {An soke rubutawa.}
 ::msgcat::mcset ha {Write it} {Rubuta shi}
@@ -1566,6 +1565,7 @@ package require msgcat
 ::msgcat::mcset ha {irc: not sent — %s} {irc: ba a aika ba — %s}
 ::msgcat::mcset ha {irc: stream fell behind, refetching} {irc: rafin ya ragu, ana sake dauko}
 ::msgcat::mcset ha {irc:account · telegram:1234 · or nick!user@host masks — every line that matches this person resolves to the same role, on any network} {irc:account · telegram:1234 · ko masks na nick!user@host — kowane layi da ya dace da wannan mutum yana samun rawa ɗaya, a kowace hanyar sadarwa}
+::msgcat::mcset ha {its keys are in the form a veles older than 0.3.1 made, which this node no longer takes: upgrade that node to 0.3.1 or later} {maɓallansa suna cikin siffar da veles ɗin da bai kai 0.3.1 ba ya yi, wadda wannan node ɗin bai ƙara karɓa ba: sabunta wancan node ɗin zuwa 0.3.1 ko sabunta fiye da haka}
 ::msgcat::mcset ha {job created} {an ƙirƙiri aiki}
 ::msgcat::mcset ha {job updated} {an sabunta aiki}
 ::msgcat::mcset ha {join cancelled; could not save its return state: %s} {an soke shiga; ba a iya ajiye maɗaukakinsa ba: %s}
@@ -2257,11 +2257,16 @@ package require msgcat
 ::msgcat::mcset ha {user profile} {bayanin mai amfani}
 ::msgcat::mcset ha {user role} {rawar mai amfani}
 ::msgcat::mcset ha {value (TOML: 5, true, "text", ["a","b"])} {ƙima (TOML: 5, true, "text", ["a","b"])}
+::msgcat::mcset ha {vault: making this node's two RSA-4096 keys; this takes a few seconds (longer on a phone)} {ma'ajiya: ana ƙirƙirar maɓallan RSA-4096 guda biyu na wannan node ɗin; wannan yana ɗaukar 'yan daƙiƙu (ya fi tsayi a waya)}
 ::msgcat::mcset ha veles veles
 ::msgcat::mcset ha {veles editor} {veles editor}
 ::msgcat::mcset ha {veles fleet: node %{node} is failing — %{detail}} {veles fleet: node %{node} yana gazawa — %{detail}}
 ::msgcat::mcset ha {veles fleet: node %{node} is stale — %{detail}} {veles fleet: node %{node} bai sabunta ba — %{detail}}
 ::msgcat::mcset ha {veles fleet: node %{node} recovered (it was %{was})} {veles fleet: node %{node} ya warke (ya kasance %{was})}
+::msgcat::mcset ha {veles reads web pages with only X25519 key exchange and RSA server certificates (`[tls] web_curves = "minimal"`), and a site that offers neither ends the handshake this way; if that is the cause, `[tls] web_curves = "all"` in the config allows the NIST curves for web pages, from the next start} {veles yana karanta shafukan yanar gizo da musayar maɓalli na X25519 da takardun shaidar sabar RSA kawai (`[tls] web_curves = "minimal"`), kuma rukunin yanar gizo da bai bayar da ɗaya daga cikinsu ba yana kawo ƙarshen handshake haka; idan wannan ne sanadin, `[tls] web_curves = "all"` a cikin config yana ba da izinin NIST curves don shafukan yanar gizo, daga farkon kunnawa na gaba}
+::msgcat::mcset ha {veles reads web pages with only X25519 key exchange and RSA server certificates (`[tls] web_curves = "minimal"`), and this site offers neither; `[tls] web_curves = "all"` in the config allows the NIST curves for web pages, from the next start} {veles yana karanta shafukan yanar gizo da musayar maɓalli na X25519 da takardun shaidar sabar RSA kawai (`[tls] web_curves = "minimal"`), kuma wannan rukunin yanar gizo bai bayar da ɗaya daga cikinsu ba; `[tls] web_curves = "all"` a cikin config yana ba da izinin NIST curves don shafukan yanar gizo, daga farkon kunnawa na gaba}
+::msgcat::mcset ha {veles takes only X25519 key exchange and RSA server certificates by default, and a server that offers neither ends the handshake this way; if that is the cause, `[tls] curves = "all"` in the config (or VELES_TLS_CURVES=all) allows the NIST curves, from the next start} {veles yana karɓar musayar maɓalli na X25519 da takardun shaidar sabar RSA kawai ta hanyar daidaitawa, kuma sabar da bai bayar da ɗaya daga cikinsu ba yana kawo ƙarshen handshake haka; idan wannan ne sanadin, `[tls] curves = "all"` a cikin config (ko VELES_TLS_CURVES=all) yana ba da izinin NIST curves, daga farkon kunnawa na gaba}
+::msgcat::mcset ha {veles takes only X25519 key exchange and RSA server certificates by default, and this server offers neither; `[tls] curves = "all"` in the config (or VELES_TLS_CURVES=all) allows the NIST curves, from the next start} {veles yana karɓar musayar maɓalli na X25519 da takardun shaidar sabar RSA kawai ta hanyar daidaitawa, kuma wannan sabar bai bayar da ɗaya daga cikinsu ba; `[tls] curves = "all"` a cikin config (ko VELES_TLS_CURVES=all) yana ba da izinin NIST curves, daga farkon kunnawa na gaba}
 ::msgcat::mcset ha {veles · keyboard help (bindings: %s)} {veles · taimakon madannai (bindings: %s)}
 ::msgcat::mcset ha {veles · touch help} {veles · taimakon taɓawa}
 ::msgcat::mcset ha {veles — %s} {veles — %s}

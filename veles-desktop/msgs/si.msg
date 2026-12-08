@@ -134,6 +134,8 @@ package require msgcat
 ::msgcat::mcset si {%{name} is not a secret these answers use — only the provider key, the bot token and the SASL password are stored here} {%{name} මෙම පිළිතුරු භාවිත කරන රහසක් නොවේ — මෙහි ගබඩා කරන්නේ සපයන්නාගේ key එක, බොට්ගේ ටෝකනය සහ SASL මුරපදය පමණි}
 ::msgcat::mcset si {%{open} open todo — /todos} {%{open} ටූඩූ විවෘත කරන්න — /todos}
 ::msgcat::mcset si {%{platform} is enabled with no [acl] section: until %{var} in .env names who may talk to the bot, anyone who reaches it is treated as owner, with every tool} {%{platform} [acl] කොටසක් නොමැතිව සක්‍රීයයි: .env හි %{var} බොට් සමඟ කතා කළ හැක්කේ කාටද යන්න නම් කරන තෙක්, එයට ළඟා වන ඕනෑම අයෙකු හිමිකරු ලෙස සලකනු ලැබේ, සියලු මෙවලම් සමඟ}
+::msgcat::mcset si {%{whose} is a version %{version} vault from a veles older than 0.3.1, which this node no longer reads: upgrade that node to 0.3.1 or later (its vault migrates at its first start), then send again} {%{whose} යනු 0.3.1 ට පැරණි veles එකකින් සාදන ලද අනුවාද %{version} සුරක්ෂිතාගාරයකි; මෙම නෝඩය එය තවදුරටත් කියවන්නේ නැත: එම නෝඩය 0.3.1 හෝ ඊට පසු අනුවාදයකට උත්ශ්‍රේණි කරන්න (එය පළමු වරට ආරම්භ වන විට එහි සුරක්ෂිතාගාරය නව ආකෘතියට මාරු වේ), පසුව නැවත යවන්න}
+::msgcat::mcset si {%{whose} is a version %{version} vault, newer than this veles reads (version %{mine}): upgrade this node} {%{whose} යනු අනුවාද %{version} සුරක්ෂිතාගාරයකි; මෙම veles කියවන අනුවාදය (%{mine}) ට වඩා අලුත් ය: මෙම නෝඩය උත්ශ්‍රේණි කරන්න}
 ::msgcat::mcset si (%{route}) (%{route})
 ::msgcat::mcset si {(CLI redraws automatically)} {(CLI ස්වයංක්‍රීයව නැවත අඳියි)}
 ::msgcat::mcset si {(binary; not publishable)} {(ද්විමය; ප්‍රකාශයට පත් කළ නොහැක)}
@@ -399,7 +401,7 @@ package require msgcat
 ::msgcat::mcset si {Disk: %1$s free of %2$s at %3$s} {තැටිය: %3$s හි, %2$s න් %1$s නිදහස්}
 ::msgcat::mcset si Done නිමයි
 ::msgcat::mcset si {Done — config written} {අවසන් — config ලියා ඇත}
-::msgcat::mcset si {Download and verify the release manifest and host archive before installing. All five identity fields are required. The gateway keeps the private staged archive; nothing is installed by this preview.} {ස්ථාපනය කිරීමට පෙර නිකුතු මැනිෆෙස්ටය සහ ධාරක සංරක්ෂිතය බාගන්න සහ තහවුරු කරන්න. අනන්‍යතා ක්ෂේත්‍ර පහම අවශ්‍ය වේ. gateway එක පුද්ගලිකව අදියරගත කළ සංරක්ෂිතය තබා ගනී; මෙම පෙරදසුනෙන් කිසිවක් ස්ථාපනය නොකෙරේ.}
+::msgcat::mcset si {Download and verify the release manifest and host archive before installing. The gateway keeps the private staged archive; nothing is installed by this preview.} {ස්ථාපනය කිරීමට පෙර නිකුතු මැනිෆෙස්ටය සහ ධාරක සංරක්ෂිතය බාගන්න සහ තහවුරු කරන්න. gateway එක පුද්ගලිකව අදියරගත කළ සංරක්ෂිතය තබා ගනී; මෙම පෙරදසුනෙන් කිසිවක් ස්ථාපනය නොකෙරේ.}
 ::msgcat::mcset si {Downloading and verifying the signed release…} {අත්සන් කළ නිකුතුව බාගනිමින් සහ තහවුරු කරමින්…}
 ::msgcat::mcset si {Draft this as an extension?} {මෙය දිගුවක් ලෙස කෙටුම්පත් කරන්නද?}
 ::msgcat::mcset si {Draft this change as an extension?} {මෙම වෙනස දිගුවක් ලෙස කෙටුම්පත් කරන්නද?}
@@ -474,7 +476,6 @@ package require msgcat
 ::msgcat::mcset si Fork {ශාඛාවක් සාදන්න}
 ::msgcat::mcset si {Free space} {නිදහස් ඉඩ}
 ::msgcat::mcset si {Full source commit SHA} {සම්පූර්ණ මූලාශ්‍ර කමිටු SHA}
-::msgcat::mcset si {Full workflow commit SHA} {සම්පූර්ණ වැඩ ප්‍රවාහ කමිටු SHA}
 ::msgcat::mcset si {Gateway account} {Gateway ගිණුම}
 ::msgcat::mcset si {Gateway image sha256 digest} {Gateway image sha256 digest එක}
 ::msgcat::mcset si {Gateway quadlet name} {Gateway quadlet නම}
@@ -1138,8 +1139,6 @@ package require msgcat
 ::msgcat::mcset si Whois Whois
 ::msgcat::mcset si {Wire protocol (chat_completions, responses or plugin)} {Wire ප්‍රොටෝකෝලය (chat_completions, responses හෝ plugin):}
 ::msgcat::mcset si {With a keyboard attached, every key works as on a laptop.} {යතුරු පුවරුවක් සම්බන්ධ කළ විට සෑම යතුරක්ම ලැප්ටොප් එකක මෙන් ක්‍රියා කරයි.}
-::msgcat::mcset si {Workflow SHA} {වැඩ ප්‍රවාහ SHA}
-::msgcat::mcset si {Workflow commit} {කාර්ය ප්‍රවාහ commit}
 ::msgcat::mcset si Worktree වර්ක්ට්‍රී
 ::msgcat::mcset si {Write cancelled.} {ලිවීම අවලංගු කරන ලදී.}
 ::msgcat::mcset si {Write it} {එය ලියන්න}
@@ -1566,6 +1565,7 @@ package require msgcat
 ::msgcat::mcset si {irc: not sent — %s} {irc: යවා නැත — %s}
 ::msgcat::mcset si {irc: stream fell behind, refetching} {irc: ප්‍රවාහය පසුගාමී විය, නැවත ලබාගනිමින්}
 ::msgcat::mcset si {irc:account · telegram:1234 · or nick!user@host masks — every line that matches this person resolves to the same role, on any network} {irc:account · telegram:1234 · හෝ nick!user@host masks — මෙම පුද්ගලයාට ගැළපෙන සෑම පේළියක්ම ඕනෑම ජාලයක එකම භූමිකාවට විසඳේ}
+::msgcat::mcset si {its keys are in the form a veles older than 0.3.1 made, which this node no longer takes: upgrade that node to 0.3.1 or later} {එහි යතුරු 0.3.1 ට පැරණි veles එකක් සාදන ලද ආකෘතියේ ය; මෙම නෝඩය ඒවා තවදුරටත් පිළිගන්නේ නැත: එම නෝඩය 0.3.1 හෝ ඊට පසු අනුවාදයකට උත්ශ්‍රේණි කරන්න}
 ::msgcat::mcset si {job created} {කාර්යය නිර්මාණය කෙරිණි}
 ::msgcat::mcset si {job updated} {කාර්යය යාවත්කාලීන කෙරිණි}
 ::msgcat::mcset si {join cancelled; could not save its return state: %s} {සම්බන්ධ වීම අවලංගුයි; එහි නැවත පැමිණීමේ තත්ත්වය සුරැකීමට නොහැකි විය: %s}
@@ -2257,11 +2257,16 @@ package require msgcat
 ::msgcat::mcset si {user profile} {පරිශීලක පැතිකඩ}
 ::msgcat::mcset si {user role} {පරිශීලක භූමිකාව}
 ::msgcat::mcset si {value (TOML: 5, true, "text", ["a","b"])} {අගය (TOML: 5, true, "text", ["a","b"])}
+::msgcat::mcset si {vault: making this node's two RSA-4096 keys; this takes a few seconds (longer on a phone)} {සුරක්ෂිතාගාරය: මෙම නෝඩයේ RSA-4096 යතුරු දෙක සාදමින් පවතී; මේ සඳහා තත්පර කිහිපයක් ගත වේ (දුරකථනයක වැඩි වේ)}
 ::msgcat::mcset si veles veles
 ::msgcat::mcset si {veles editor} {veles සංස්කාරකය}
 ::msgcat::mcset si {veles fleet: node %{node} is failing — %{detail}} {veles ෆ්ලීට්: නෝඩය %{node} අසමත් වෙමින් — %{detail}}
 ::msgcat::mcset si {veles fleet: node %{node} is stale — %{detail}} {veles ෆ්ලීට්: නෝඩය %{node} යාවත්කාලීන නොවේ — %{detail}}
 ::msgcat::mcset si {veles fleet: node %{node} recovered (it was %{was})} {veles ෆ්ලීට්: නෝඩය %{node} යථා තත්ත්වයට පත් විය (පෙර තිබුණේ %{was})}
+::msgcat::mcset si {veles reads web pages with only X25519 key exchange and RSA server certificates (`[tls] web_curves = "minimal"`), and a site that offers neither ends the handshake this way; if that is the cause, `[tls] web_curves = "all"` in the config allows the NIST curves for web pages, from the next start} {veles වෙබ් පිටු කියවන්නේ X25519 යතුරු හුවමාරුව සහ RSA සේවාදායක සහතික පමණක් භාවිතයෙනි (`[tls] web_curves = "minimal"`), ඒ දෙකම නොදෙන අඩවියක් මේ ආකාරයට හෑන්ඩ්ෂේක් එක අවසන් කරයි; හේතුව එය නම්, වින්‍යාසයේ `[tls] web_curves = "all"` මඟින් ඊළඟ ආරම්භයේ සිට වෙබ් පිටු සඳහා NIST වක්‍රවලට ඉඩ දෙයි}
+::msgcat::mcset si {veles reads web pages with only X25519 key exchange and RSA server certificates (`[tls] web_curves = "minimal"`), and this site offers neither; `[tls] web_curves = "all"` in the config allows the NIST curves for web pages, from the next start} {veles වෙබ් පිටු කියවන්නේ X25519 යතුරු හුවමාරුව සහ RSA සේවාදායක සහතික පමණක් භාවිතයෙනි (`[tls] web_curves = "minimal"`), මෙම අඩවිය ඒ දෙකම නොදෙයි; වින්‍යාසයේ `[tls] web_curves = "all"` මඟින් ඊළඟ ආරම්භයේ සිට වෙබ් පිටු සඳහා NIST වක්‍රවලට ඉඩ දෙයි}
+::msgcat::mcset si {veles takes only X25519 key exchange and RSA server certificates by default, and a server that offers neither ends the handshake this way; if that is the cause, `[tls] curves = "all"` in the config (or VELES_TLS_CURVES=all) allows the NIST curves, from the next start} {පෙරනිමියෙන් veles ගන්නේ X25519 යතුරු හුවමාරුව සහ RSA සේවාදායක සහතික පමණි, ඒ දෙකම නොදෙන සේවාදායකයක් මේ ආකාරයට හෑන්ඩ්ෂේක් එක අවසන් කරයි; හේතුව එය නම්, වින්‍යාසයේ `[tls] curves = "all"` (හෝ VELES_TLS_CURVES=all) මඟින් ඊළඟ ආරම්භයේ සිට NIST වක්‍රවලට ඉඩ දෙයි}
+::msgcat::mcset si {veles takes only X25519 key exchange and RSA server certificates by default, and this server offers neither; `[tls] curves = "all"` in the config (or VELES_TLS_CURVES=all) allows the NIST curves, from the next start} {පෙරනිමියෙන් veles ගන්නේ X25519 යතුරු හුවමාරුව සහ RSA සේවාදායක සහතික පමණි, මෙම සේවාදායකය ඒ දෙකම නොදෙයි; වින්‍යාසයේ `[tls] curves = "all"` (හෝ VELES_TLS_CURVES=all) මඟින් ඊළඟ ආරම්භයේ සිට NIST වක්‍රවලට ඉඩ දෙයි}
 ::msgcat::mcset si {veles · keyboard help (bindings: %s)} {veles · යතුරුපුවරු උදව් (බැඳීම්: %s)}
 ::msgcat::mcset si {veles · touch help} {veles · ස්පර්ශ උදව්}
 ::msgcat::mcset si {veles — %s} {veles — %s}

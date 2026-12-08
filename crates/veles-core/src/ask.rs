@@ -421,6 +421,116 @@ pub fn may_answer(id: &str, who: Decider) -> bool {
 /// only be answered by that sender or an owner — a guest typing "1"
 /// must not decide the owner's approval (S15 ACL).
 pub fn resolve_for_chat(chat_key: &str, text: &str, responder: Option<&str>) -> Option<String> {
+    match reply_for_chat(chat_key, text, responder) {
+        ChatReply::Answered(id) => Some(id),
+        _ => None,
+    }
+}
+
+/// What a chat message did to the asks open in its chat.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum ChatReply {
+    /// It answered this ask: swallow the message.
+    Answered(String),
+    /// A piece of a ticket pasted over several messages, held for the
+    /// rest: swallow it and say nothing.
+    TicketPart,
+    /// The last piece of a ticket pasted over several messages, and no
+    /// open ask took the whole (it had gone meanwhile, or the pieces do
+    /// not make a ticket): swallow it, and tell the replier as a lone
+    /// pasted ticket nobody waits for is told.
+    TicketUnclaimed,
+    /// Not an answer: the message goes on as ordinary input.
+    NotAnAnswer,
+}
+
+// ── a ticket pasted over several messages (PLAN-pq.md D2) ───────────
+//
+// A ticket signed without an elliptic curve does not fit one IRC line,
+// and may not fit one Telegram message: the owner's client cuts the paste
+// wherever its limit falls, and every piece after the first is bare
+// base64url. The pieces are held here, per chat and per replier, until
+// the ticket is whole; it then answers the ask exactly as a one-message
+// paste does. No piece is a prompt: a reply that continues a held ticket
+// is swallowed even when the ask has gone meanwhile, and a piece that
+// starts one is held whether or not an ask waits, so the lines after it
+// never reach the model either. A held ticket is dropped when its replier
+// says anything that is not a piece, or after TICKET_PART_IDLE with no
+// piece (a long ticket through IRC's flood control takes minutes, so the
+// clock restarts with each piece).
+
+const TICKET_PART_IDLE: std::time::Duration = std::time::Duration::from_secs(120);
+
+type HeldTickets = HashMap<(String, String), (String, std::time::Instant)>;
+
+static TICKET_PARTS: OnceLock<Mutex<HeldTickets>> = OnceLock::new();
+
+fn ticket_parts() -> &'static Mutex<HeldTickets> {
+    TICKET_PARTS.get_or_init(|| Mutex::new(HashMap::new()))
+}
+
+/// Is a ticket being pasted in pieces in this chat, by anyone? A surface
+/// whose gates would drop a line before [`reply_for_chat`] sees it (IRC's
+/// mention gate, its inbound rate limit) lets a possible piece through
+/// while this holds.
+pub fn holds_ticket_part(chat_key: &str) -> bool {
+    let now = std::time::Instant::now();
+    ticket_parts().lock_ok().iter().any(|((c, _), (_, at))| {
+        c == chat_key && now.saturating_duration_since(*at) < TICKET_PART_IDLE
+    })
+}
+
+/// [`resolve_for_chat`], and what a message that answered nothing was: a
+/// piece of a ticket pasted over several messages is held and put back
+/// together here.
+pub fn reply_for_chat(chat_key: &str, text: &str, responder: Option<&str>) -> ChatReply {
+    reply_for_chat_at(chat_key, text, responder, std::time::Instant::now())
+}
+
+fn reply_for_chat_at(
+    chat_key: &str,
+    text: &str,
+    responder: Option<&str>,
+    now: std::time::Instant,
+) -> ChatReply {
+    let mut whole = None;
+    if let Some(who) = responder {
+        let key = (chat_key.to_string(), who.to_string());
+        let mut parts = ticket_parts().lock_ok();
+        // Others' stale pastes go by the clock on the wall; this
+        // replier's by `now` (which a test moves).
+        let wall = std::time::Instant::now();
+        parts.retain(|_, (_, at)| wall.saturating_duration_since(*at) < TICKET_PART_IDLE);
+        // Anything from the replier that is not a piece drops what was
+        // held, and is read as itself below; so does a paste gone idle.
+        if let Some((held, at)) = parts.remove(&key) {
+            if now.saturating_duration_since(at) < TICKET_PART_IDLE
+                && crate::ticket::continues_ticket(text)
+            {
+                let joined = held + text.trim();
+                if crate::ticket::cut_short(&joined).is_some() {
+                    parts.insert(key, (joined, now));
+                    return ChatReply::TicketPart;
+                }
+                whole = Some(joined);
+            }
+        }
+        if whole.is_none() {
+            if let Some(token) = crate::ticket::cut_short(text) {
+                parts.insert(key, (token.to_string(), now));
+                return ChatReply::TicketPart;
+            }
+        }
+    }
+    let text = whole.as_deref().unwrap_or(text);
+    match answer_oldest(chat_key, text, responder) {
+        Some(id) => ChatReply::Answered(id),
+        None if whole.is_some() => ChatReply::TicketUnclaimed,
+        None => ChatReply::NotAnAnswer,
+    }
+}
+
+fn answer_oldest(chat_key: &str, text: &str, responder: Option<&str>) -> Option<String> {
     let candidates = open_for_chat(chat_key);
     let req = candidates
         .into_iter()
@@ -1322,10 +1432,19 @@ pub fn parse_reply(req: &AskRequest, text: &str) -> Option<AskAnswer> {
 
     // A ticket ask is answered by the ticket itself, wherever it sits in
     // the message (a pasted line keeps whatever the chat client put
-    // around it) — or declined.
+    // around it) — or declined. An older release's ticket answers too:
+    // whoever waits for the ticket refuses it with what to do
+    // (`Ticket::parse`), which tells the person more than an ask that
+    // silently stays open.
     if req.kind == AskKind::Ticket {
-        if crate::ticket::Ticket::parse(t).is_ok() {
-            let start = t.find(crate::ticket::TICKET_PREFIX).unwrap_or(0);
+        let legacy = crate::ticket::Ticket::is_pasted(t)
+            && !t.contains(crate::ticket::TICKET_PREFIX)
+            && t.contains(crate::ticket::LEGACY_TICKET_PREFIX);
+        if legacy || crate::ticket::Ticket::parse(t).is_ok() {
+            let start = t
+                .find(crate::ticket::TICKET_PREFIX)
+                .or_else(|| t.find(crate::ticket::LEGACY_TICKET_PREFIX))
+                .unwrap_or(0);
             let token: String = t[start..]
                 .chars()
                 .take_while(|c| !c.is_whitespace())
@@ -2778,6 +2897,176 @@ mod tests {
         assert_eq!(rx1.wait().await.first(), Some(CHOICE_ONCE));
         assert_eq!(open_for_chat(&chat).len(), 1);
         cancel(&r2.id);
+    }
+
+    fn ticket_ask(chat: &str, who: &str) -> (AskRequest, AskLeg) {
+        let r = AskRequest::new(
+            "s-pieces",
+            AskKind::Ticket,
+            "terminal on node n needs a ticket",
+            vec![AskChoice::new(CHOICE_TICKET_DECLINE, "decline")],
+        );
+        let rx = register(&r, Some(chat), Some(who)).expect("open ask");
+        (r, rx)
+    }
+
+    fn a_ticket() -> String {
+        let (key, _) = crate::ticket::SignerKey::test_key(0);
+        key.sign(
+            &crate::ticket::TicketRequest::new(
+                "node-a",
+                "node-b",
+                "s-pieces",
+                "terminal",
+                json!({"command": "make"}),
+                "owner",
+                600,
+            )
+            .unwrap(),
+        )
+        .unwrap()
+    }
+
+    /// The pieces of `ticket` as a client cuts a paste: `n` characters
+    /// each, wherever that falls, the first with a few words before it.
+    fn pieces(ticket: &str, n: usize) -> Vec<String> {
+        let mut out: Vec<String> = ticket
+            .as_bytes()
+            .chunks(n)
+            .map(|c| String::from_utf8(c.to_vec()).unwrap())
+            .collect();
+        out[0] = format!("here you go: {}", out[0]);
+        out
+    }
+
+    /// PLAN-pq.md D2: a ticket pasted over several messages answers the
+    /// ask once it is whole, as a one-message paste does, and no piece
+    /// before that is anything but held. Somebody else's line in the
+    /// middle is theirs, and does not touch the paste.
+    #[tokio::test]
+    async fn a_ticket_pasted_in_pieces_answers_the_ask_when_whole() {
+        let ticket = a_ticket();
+        for n in [97, 300, 400] {
+            let chat = crate::testenv::chat_key();
+            let (r, rx) = ticket_ask(&chat, "irc:orla");
+            let ps = pieces(&ticket, n);
+            assert!(ps.len() > 2, "{} pieces of {n}", ps.len());
+            for (i, p) in ps[..ps.len() - 1].iter().enumerate() {
+                assert_eq!(
+                    reply_for_chat(&chat, p, Some("irc:orla")),
+                    ChatReply::TicketPart,
+                    "piece {i} of {n}"
+                );
+                assert!(holds_ticket_part(&chat));
+                if i == 1 {
+                    assert_eq!(
+                        reply_for_chat(&chat, "AAAA", Some("irc:milo")),
+                        ChatReply::NotAnAnswer,
+                        "a bystander's line is not a piece of orla's paste"
+                    );
+                }
+            }
+            assert_eq!(
+                reply_for_chat(&chat, ps.last().unwrap(), Some("irc:orla")),
+                ChatReply::Answered(r.id.clone())
+            );
+            assert_eq!(rx.wait().await.free_text.as_deref(), Some(ticket.as_str()));
+            assert!(!holds_ticket_part(&chat), "nothing is held once whole");
+        }
+    }
+
+    /// The pieces of a paste whose ask went meanwhile are still no
+    /// prompt: held to the end, and the whole is reported unclaimed. A
+    /// reply that is not a piece drops what was held, and so does a
+    /// paste that stalls.
+    #[tokio::test]
+    async fn pieces_of_a_ticket_are_never_a_prompt() {
+        let ticket = a_ticket();
+        let ps = pieces(&ticket, 400);
+        let who = Some("irc:ash");
+
+        // The ask goes while the paste is under way.
+        let chat = crate::testenv::chat_key();
+        let (r, _rx) = ticket_ask(&chat, "irc:ash");
+        assert_eq!(reply_for_chat(&chat, &ps[0], who), ChatReply::TicketPart);
+        cancel(&r.id);
+        for p in &ps[1..ps.len() - 1] {
+            assert_eq!(reply_for_chat(&chat, p, who), ChatReply::TicketPart);
+        }
+        assert_eq!(
+            reply_for_chat(&chat, ps.last().unwrap(), who),
+            ChatReply::TicketUnclaimed
+        );
+
+        // A reply that is not a piece is read as itself, and drops the
+        // paste: what follows is no longer held.
+        let chat = crate::testenv::chat_key();
+        let (r, _rx) = ticket_ask(&chat, "irc:ash");
+        assert_eq!(reply_for_chat(&chat, &ps[0], who), ChatReply::TicketPart);
+        assert_eq!(
+            reply_for_chat(&chat, "hang on, wrong window", who),
+            ChatReply::NotAnAnswer
+        );
+        assert_eq!(reply_for_chat(&chat, &ps[1], who), ChatReply::NotAnAnswer);
+        assert!(!holds_ticket_part(&chat));
+
+        // Each piece restarts the clock: a slow paste whose whole takes
+        // longer than the idle limit still answers…
+        assert_eq!(ps.len(), 3);
+        let step = TICKET_PART_IDLE * 3 / 5;
+        let t0 = std::time::Instant::now();
+        assert_eq!(
+            reply_for_chat_at(&chat, &ps[0], who, t0),
+            ChatReply::TicketPart
+        );
+        assert_eq!(
+            reply_for_chat_at(&chat, &ps[1], who, t0 + step),
+            ChatReply::TicketPart
+        );
+        assert_eq!(
+            reply_for_chat_at(&chat, &ps[2], who, t0 + step * 2),
+            ChatReply::Answered(r.id.clone()),
+            "each piece restarts the clock"
+        );
+        // …and a paste that stalls past it is dropped.
+        let t1 = t0 + step * 3;
+        assert_eq!(
+            reply_for_chat_at(&chat, &ps[0], who, t1),
+            ChatReply::TicketPart
+        );
+        assert_eq!(
+            reply_for_chat_at(&chat, &ps[1], who, t1 + TICKET_PART_IDLE),
+            ChatReply::NotAnAnswer
+        );
+
+        // A first piece with no ask open is held too, so the lines after
+        // it are not prompts either.
+        let chat = crate::testenv::chat_key();
+        for p in &ps[..ps.len() - 1] {
+            assert_eq!(reply_for_chat(&chat, p, who), ChatReply::TicketPart);
+        }
+        assert_eq!(
+            reply_for_chat(&chat, ps.last().unwrap(), who),
+            ChatReply::TicketUnclaimed
+        );
+    }
+
+    /// D3: a ticket from an older release answers the ask, so that the
+    /// call's own check refuses it with what to do; the ask does not sit
+    /// out its time waiting for a ticket it was already handed.
+    #[tokio::test]
+    async fn an_older_ticket_answers_the_ask_to_be_refused() {
+        let chat = crate::testenv::chat_key();
+        let (r, rx) = ticket_ask(&chat, "irc:orla");
+        let old = "veles-ticket:1.0011223344556677.eyJpIjoiIn0.c2ln";
+        assert_eq!(
+            reply_for_chat(&chat, &format!("here: {old}"), Some("irc:orla")),
+            ChatReply::Answered(r.id.clone())
+        );
+        let got = rx.wait().await.free_text.unwrap();
+        assert_eq!(got, old);
+        let e = crate::ticket::Ticket::parse(&got).unwrap_err().to_string();
+        assert!(e.contains("Ed25519"), "{e}");
     }
 
     /// The owner override has to work for an owner recognised BY MASK —

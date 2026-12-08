@@ -134,6 +134,8 @@ package require msgcat
 ::msgcat::mcset th {%{name} is not a secret these answers use — only the provider key, the bot token and the SASL password are stored here} {%{name} ไม่ใช่ความลับที่คำตอบเหล่านี้ใช้ — ที่นี่เก็บเฉพาะคีย์ของผู้ให้บริการ โทเค็นของบอท และรหัสผ่าน SASL}
 ::msgcat::mcset th {%{open} open todo — /todos} {%{open} เปิด todo — /todos}
 ::msgcat::mcset th {%{platform} is enabled with no [acl] section: until %{var} in .env names who may talk to the bot, anyone who reaches it is treated as owner, with every tool} {%{platform} เปิดใช้อยู่โดยไม่มีส่วน [acl]: จนกว่า %{var} ใน .env จะระบุว่าใครคุยกับบอตได้ ใครก็ตามที่เข้าถึงบอตได้จะถือเป็นเจ้าของ และใช้เครื่องมือได้ทุกอย่าง}
+::msgcat::mcset th {%{whose} is a version %{version} vault from a veles older than 0.3.1, which this node no longer reads: upgrade that node to 0.3.1 or later (its vault migrates at its first start), then send again} {%{whose} เป็นตู้นิรภัยเวอร์ชัน %{version} จาก veles ที่เก่ากว่า 0.3.1 ซึ่งโหนดนี้อ่านไม่ได้แล้ว: อัปเกรดโหนดนั้นเป็น 0.3.1 หรือใหม่กว่า (ตู้นิรภัยของมันจะย้ายรูปแบบเมื่อเริ่มทำงานครั้งแรก) แล้วส่งอีกครั้ง}
+::msgcat::mcset th {%{whose} is a version %{version} vault, newer than this veles reads (version %{mine}): upgrade this node} {%{whose} เป็นตู้นิรภัยเวอร์ชัน %{version} ซึ่งใหม่กว่าที่ veles นี้รองรับ (เวอร์ชัน %{mine}): อัปเกรดโหนดนี้}
 ::msgcat::mcset th (%{route}) (%{route})
 ::msgcat::mcset th {(CLI redraws automatically)} {(CLI วาดใหม่เอง)}
 ::msgcat::mcset th {(binary; not publishable)} {(ไบนารี; เผยแพร่ไม่ได้)}
@@ -399,7 +401,7 @@ package require msgcat
 ::msgcat::mcset th {Disk: %1$s free of %2$s at %3$s} {ดิสก์: ว่าง %1$s จาก %2$s ที่ %3$s}
 ::msgcat::mcset th Done เสร็จ
 ::msgcat::mcset th {Done — config written} {เสร็จสิ้น — เขียนคอนฟิกแล้ว}
-::msgcat::mcset th {Download and verify the release manifest and host archive before installing. All five identity fields are required. The gateway keeps the private staged archive; nothing is installed by this preview.} {ดาวน์โหลดและตรวจสอบไฟล์แสดงรายการของเวอร์ชัน (manifest) และอาร์ไคฟ์ของเครื่องโฮสต์ก่อนติดตั้ง ต้องกรอกข้อมูลระบุตัวตนให้ครบทั้งห้าช่อง เกตเวย์จะเก็บริเวอร์ชันชั่วคราวที่แยกเป็นส่วนตัวไว้ ยังไม่มีการติดตั้งใด ๆ จากการดูตัวอย่างนี้}
+::msgcat::mcset th {Download and verify the release manifest and host archive before installing. The gateway keeps the private staged archive; nothing is installed by this preview.} {ดาวน์โหลดและตรวจสอบไฟล์แสดงรายการของเวอร์ชัน (manifest) และอาร์ไคฟ์ของเครื่องโฮสต์ก่อนติดตั้ง เกตเวย์จะเก็บริเวอร์ชันชั่วคราวที่แยกเป็นส่วนตัวไว้ ยังไม่มีการติดตั้งใด ๆ จากการดูตัวอย่างนี้}
 ::msgcat::mcset th {Downloading and verifying the signed release…} กำลังดาวน์โหลดและตรวจสอบเวอร์ชันที่ลงลายเซ็น…
 ::msgcat::mcset th {Draft this as an extension?} ร่างสิ่งนี้เป็นส่วนขยายหรือไม่?
 ::msgcat::mcset th {Draft this change as an extension?} ร่างการเปลี่ยนแปลงนี้เป็นส่วนขยายหรือไม่?
@@ -474,7 +476,6 @@ package require msgcat
 ::msgcat::mcset th Fork แตกแขนง
 ::msgcat::mcset th {Free space} พื้นที่ว่าง
 ::msgcat::mcset th {Full source commit SHA} {SHA แบบเต็มของคอมมิตซอร์ส}
-::msgcat::mcset th {Full workflow commit SHA} {SHA แบบเต็มของคอมมิต workflow}
 ::msgcat::mcset th {Gateway account} บัญชีเกตเวย์
 ::msgcat::mcset th {Gateway image sha256 digest} {ไดเจสต์ sha256 ของอิมเมจเกตเวย์}
 ::msgcat::mcset th {Gateway quadlet name} {ชื่อ quadlet ของเกตเวย์}
@@ -1138,8 +1139,6 @@ package require msgcat
 ::msgcat::mcset th Whois Whois
 ::msgcat::mcset th {Wire protocol (chat_completions, responses or plugin)} {โพรโทคอล wire (chat_completions, responses หรือ plugin)}
 ::msgcat::mcset th {With a keyboard attached, every key works as on a laptop.} {เมื่อต่อแป้นพิมพ์ ทุกปุ่มจะทำงานเหมือนบนแล็ปท็อป}
-::msgcat::mcset th {Workflow SHA} {SHA ของ workflow}
-::msgcat::mcset th {Workflow commit} {คอมมิตของ workflow}
 ::msgcat::mcset th Worktree เวิร์กทรี
 ::msgcat::mcset th {Write cancelled.} ยกเลิกการเขียนแล้ว
 ::msgcat::mcset th {Write it} เขียนเลย
@@ -1566,6 +1565,7 @@ package require msgcat
 ::msgcat::mcset th {irc: not sent — %s} {irc: ยังไม่ได้ส่ง — %s}
 ::msgcat::mcset th {irc: stream fell behind, refetching} {irc: สตรีมตามไม่ทัน กำลังดึงใหม่}
 ::msgcat::mcset th {irc:account · telegram:1234 · or nick!user@host masks — every line that matches this person resolves to the same role, on any network} {irc:account · telegram:1234 · หรือหน้ากาก nick!user@host — ทุกบรรทัดที่ตรงกับบุคคลนี้จะได้บทบาทเดียวกัน ไม่ว่าเครือข่ายใด}
+::msgcat::mcset th {its keys are in the form a veles older than 0.3.1 made, which this node no longer takes: upgrade that node to 0.3.1 or later} {คีย์ของมันอยู่ในรูปแบบที่ veles ที่เก่ากว่า 0.3.1 สร้างขึ้น ซึ่งโหนดนี้ไม่รับแล้ว: อัปเกรดโหนดนั้นเป็น 0.3.1 หรือใหม่กว่า}
 ::msgcat::mcset th {job created} สร้างงานแล้ว
 ::msgcat::mcset th {job updated} อัปเดตงานแล้ว
 ::msgcat::mcset th {join cancelled; could not save its return state: %s} {ยกเลิกการเข้าร่วมแล้ว; บันทึกสถานะกลับไม่ได้: %s}
@@ -2257,11 +2257,16 @@ package require msgcat
 ::msgcat::mcset th {user profile} โปรไฟล์ผู้ใช้
 ::msgcat::mcset th {user role} บทบาทผู้ใช้
 ::msgcat::mcset th {value (TOML: 5, true, "text", ["a","b"])} {ค่า (TOML: 5, true, "text", ["a","b"])}
+::msgcat::mcset th {vault: making this node's two RSA-4096 keys; this takes a few seconds (longer on a phone)} {ตู้นิรภัย: กำลังสร้างคีย์ RSA-4096 สองคีย์ของโหนดนี้; ใช้เวลาสองสามวินาที (นานกว่าบนโทรศัพท์)}
 ::msgcat::mcset th veles veles
 ::msgcat::mcset th {veles editor} {veles editor}
 ::msgcat::mcset th {veles fleet: node %{node} is failing — %{detail}} {veles fleet: โหนด %{node} กำลังมีปัญหา — %{detail}}
 ::msgcat::mcset th {veles fleet: node %{node} is stale — %{detail}} {veles fleet: โหนด %{node} ค้างเก่า — %{detail}}
 ::msgcat::mcset th {veles fleet: node %{node} recovered (it was %{was})} {veles fleet: โหนด %{node} กลับมาปกติแล้ว (ก่อนหน้านี้คือ %{was})}
+::msgcat::mcset th {veles reads web pages with only X25519 key exchange and RSA server certificates (`[tls] web_curves = "minimal"`), and a site that offers neither ends the handshake this way; if that is the cause, `[tls] web_curves = "all"` in the config allows the NIST curves for web pages, from the next start} {veles อ่านหน้าเว็บด้วยการแลกคีย์แบบ X25519 และใบรับรองเซิร์ฟเวอร์แบบ RSA เท่านั้น (`[tls] web_curves = "minimal"`) และไซต์ที่ไม่มีทั้งสองอย่างจะจบแฮนด์เชกด้วยวิธีนี้; หากนี่คือสาเหตุ `[tls] web_curves = "all"` ใน config จะอนุญาตเส้นโค้ง NIST สำหรับหน้าเว็บ โดยมีผลตั้งแต่การเริ่มทำงานครั้งถัดไป}
+::msgcat::mcset th {veles reads web pages with only X25519 key exchange and RSA server certificates (`[tls] web_curves = "minimal"`), and this site offers neither; `[tls] web_curves = "all"` in the config allows the NIST curves for web pages, from the next start} {veles อ่านหน้าเว็บด้วยการแลกคีย์แบบ X25519 และใบรับรองเซิร์ฟเวอร์แบบ RSA เท่านั้น (`[tls] web_curves = "minimal"`) และไซต์นี้ไม่มีทั้งสองอย่าง; `[tls] web_curves = "all"` ใน config จะอนุญาตเส้นโค้ง NIST สำหรับหน้าเว็บ โดยมีผลตั้งแต่การเริ่มทำงานครั้งถัดไป}
+::msgcat::mcset th {veles takes only X25519 key exchange and RSA server certificates by default, and a server that offers neither ends the handshake this way; if that is the cause, `[tls] curves = "all"` in the config (or VELES_TLS_CURVES=all) allows the NIST curves, from the next start} {โดยค่าเริ่มต้น veles รับเฉพาะการแลกคีย์แบบ X25519 และใบรับรองเซิร์ฟเวอร์แบบ RSA และเซิร์ฟเวอร์ที่ไม่มีทั้งสองอย่างจะจบแฮนด์เชกด้วยวิธีนี้; หากนี่คือสาเหตุ `[tls] curves = "all"` ใน config (หรือ VELES_TLS_CURVES=all) จะอนุญาตเส้นโค้ง NIST โดยมีผลตั้งแต่การเริ่มทำงานครั้งถัดไป}
+::msgcat::mcset th {veles takes only X25519 key exchange and RSA server certificates by default, and this server offers neither; `[tls] curves = "all"` in the config (or VELES_TLS_CURVES=all) allows the NIST curves, from the next start} {โดยค่าเริ่มต้น veles รับเฉพาะการแลกคีย์แบบ X25519 และใบรับรองเซิร์ฟเวอร์แบบ RSA และเซิร์ฟเวอร์นี้ไม่มีทั้งสองอย่าง; `[tls] curves = "all"` ใน config (หรือ VELES_TLS_CURVES=all) จะอนุญาตเส้นโค้ง NIST โดยมีผลตั้งแต่การเริ่มทำงานครั้งถัดไป}
 ::msgcat::mcset th {veles · keyboard help (bindings: %s)} {veles · คู่มือคีย์บอร์ด (คีย์ลัด: %s)}
 ::msgcat::mcset th {veles · touch help} {veles · วิธีใช้แบบสัมผัส}
 ::msgcat::mcset th {veles — %s} {veles — %s}

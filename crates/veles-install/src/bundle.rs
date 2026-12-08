@@ -9,8 +9,8 @@ use std::path::{Component as PathComponent, Path, PathBuf};
 pub enum ArtifactTrust {
     /// An already verified local directory supplied explicitly by the operator.
     LocalDirectory,
-    /// The bootstrap checked the artifact against the signed inventory
-    /// AND its Sigstore bundle; this flag is not inferred from a URL.
+    /// The bootstrap checked the artifact against the release-key-signed
+    /// SHA256SUMS (release_sig); this flag is not inferred from a URL.
     SignatureVerified,
 }
 
@@ -216,7 +216,7 @@ pub(crate) fn install_bundle_archive_reviewed(
 ) -> Result<Component> {
     anyhow::ensure!(
         trust == ArtifactTrust::SignatureVerified,
-        "an archive must pass signed-inventory and Sigstore verification before installation"
+        "an archive must pass release-signature verification before installation"
     );
     let parent = archive.parent().context("archive needs a parent")?;
     let stage = parent.join(format!(".veles-unpack-{}", std::process::id()));

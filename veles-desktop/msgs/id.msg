@@ -134,6 +134,8 @@ package require msgcat
 ::msgcat::mcset id {%{name} is not a secret these answers use — only the provider key, the bot token and the SASL password are stored here} {%{name} bukan rahasia yang dipakai jawaban-jawaban ini — di sini hanya kunci penyedia, token bot, dan kata sandi SASL yang disimpan}
 ::msgcat::mcset id {%{open} open todo — /todos} {%{open} buka todo — /todos}
 ::msgcat::mcset id {%{platform} is enabled with no [acl] section: until %{var} in .env names who may talk to the bot, anyone who reaches it is treated as owner, with every tool} {%{platform} aktif tanpa bagian [acl]: sampai %{var} di .env menyebutkan siapa yang boleh berbicara dengan bot, siapa pun yang menjangkaunya diperlakukan sebagai pemilik, dengan semua alat}
+::msgcat::mcset id {%{whose} is a version %{version} vault from a veles older than 0.3.1, which this node no longer reads: upgrade that node to 0.3.1 or later (its vault migrates at its first start), then send again} {%{whose} adalah brankas versi %{version} dari veles yang lebih lama dari 0.3.1, yang tidak lagi dibaca node ini: perbarui node itu ke 0.3.1 atau lebih baru (brankasnya dimigrasikan saat pertama kali dijalankan), lalu kirim lagi}
+::msgcat::mcset id {%{whose} is a version %{version} vault, newer than this veles reads (version %{mine}): upgrade this node} {%{whose} adalah brankas versi %{version}, lebih baru daripada yang dibaca veles ini (versi %{mine}): perbarui node ini}
 ::msgcat::mcset id (%{route}) (%{route})
 ::msgcat::mcset id {(CLI redraws automatically)} {(CLI menggambar ulang otomatis)}
 ::msgcat::mcset id {(binary; not publishable)} {(biner; tidak dapat dipublikasikan)}
@@ -399,7 +401,7 @@ package require msgcat
 ::msgcat::mcset id {Disk: %1$s free of %2$s at %3$s} {Disk: %1$s kosong dari %2$s di %3$s}
 ::msgcat::mcset id Done Selesai
 ::msgcat::mcset id {Done — config written} {Selesai — config ditulis}
-::msgcat::mcset id {Download and verify the release manifest and host archive before installing. All five identity fields are required. The gateway keeps the private staged archive; nothing is installed by this preview.} {Unduh dan verifikasi manifes rilis serta arsip host sebelum memasang. Kelima kolom identitas wajib diisi. Gateway menyimpan arsip panggung pribadi; pratinjau ini tidak memasang apa pun.}
+::msgcat::mcset id {Download and verify the release manifest and host archive before installing. The gateway keeps the private staged archive; nothing is installed by this preview.} {Unduh dan verifikasi manifes rilis serta arsip host sebelum memasang. Gateway menyimpan arsip panggung pribadi; pratinjau ini tidak memasang apa pun.}
 ::msgcat::mcset id {Downloading and verifying the signed release…} {Mengunduh dan memverifikasi rilis bertanda tangan…}
 ::msgcat::mcset id {Draft this as an extension?} {Rancang ini sebagai ekstensi?}
 ::msgcat::mcset id {Draft this change as an extension?} {Rancang perubahan ini sebagai ekstensi?}
@@ -474,7 +476,6 @@ package require msgcat
 ::msgcat::mcset id Fork Cabangkan
 ::msgcat::mcset id {Free space} {Ruang kosong}
 ::msgcat::mcset id {Full source commit SHA} {SHA commit sumber lengkap}
-::msgcat::mcset id {Full workflow commit SHA} {SHA commit workflow lengkap}
 ::msgcat::mcset id {Gateway account} {Akun gateway}
 ::msgcat::mcset id {Gateway image sha256 digest} {Digest sha256 image gateway}
 ::msgcat::mcset id {Gateway quadlet name} {Nama quadlet gateway}
@@ -1138,8 +1139,6 @@ package require msgcat
 ::msgcat::mcset id Whois Whois
 ::msgcat::mcset id {Wire protocol (chat_completions, responses or plugin)} {Protokol wire (chat_completions, responses, atau plugin)}
 ::msgcat::mcset id {With a keyboard attached, every key works as on a laptop.} {Dengan keyboard terpasang, setiap tombol bekerja seperti di laptop.}
-::msgcat::mcset id {Workflow SHA} {SHA workflow}
-::msgcat::mcset id {Workflow commit} {Commit alur kerja}
 ::msgcat::mcset id Worktree Worktree
 ::msgcat::mcset id {Write cancelled.} {Penulisan dibatalkan.}
 ::msgcat::mcset id {Write it} Tulis
@@ -1566,6 +1565,7 @@ package require msgcat
 ::msgcat::mcset id {irc: not sent — %s} {irc: tidak terkirim — %s}
 ::msgcat::mcset id {irc: stream fell behind, refetching} {irc: aliran tertinggal, memuat ulang}
 ::msgcat::mcset id {irc:account · telegram:1234 · or nick!user@host masks — every line that matches this person resolves to the same role, on any network} {irc:account · telegram:1234 · atau mask nick!user@host — setiap baris yang cocok dengan orang ini dipetakan ke peran yang sama, di jaringan mana pun}
+::msgcat::mcset id {its keys are in the form a veles older than 0.3.1 made, which this node no longer takes: upgrade that node to 0.3.1 or later} {kuncinya dalam bentuk yang dibuat veles yang lebih lama dari 0.3.1, yang tidak lagi diterima node ini: perbarui node itu ke 0.3.1 atau lebih baru}
 ::msgcat::mcset id {job created} {tugas dibuat}
 ::msgcat::mcset id {job updated} {tugas diperbarui}
 ::msgcat::mcset id {join cancelled; could not save its return state: %s} {join dibatalkan; tidak dapat menyimpan status kembalinya: %s}
@@ -2257,11 +2257,16 @@ package require msgcat
 ::msgcat::mcset id {user profile} {profil pengguna}
 ::msgcat::mcset id {user role} {peran pengguna}
 ::msgcat::mcset id {value (TOML: 5, true, "text", ["a","b"])} {nilai (TOML: 5, true, "text", ["a","b"])}
+::msgcat::mcset id {vault: making this node's two RSA-4096 keys; this takes a few seconds (longer on a phone)} {brankas: membuat dua kunci RSA-4096 node ini; ini butuh beberapa detik (lebih lama di ponsel)}
 ::msgcat::mcset id veles veles
 ::msgcat::mcset id {veles editor} {editor veles}
 ::msgcat::mcset id {veles fleet: node %{node} is failing — %{detail}} {veles fleet: node %{node} bermasalah — %{detail}}
 ::msgcat::mcset id {veles fleet: node %{node} is stale — %{detail}} {veles fleet: node %{node} usang — %{detail}}
 ::msgcat::mcset id {veles fleet: node %{node} recovered (it was %{was})} {veles fleet: node %{node} pulih (sebelumnya %{was})}
+::msgcat::mcset id {veles reads web pages with only X25519 key exchange and RSA server certificates (`[tls] web_curves = "minimal"`), and a site that offers neither ends the handshake this way; if that is the cause, `[tls] web_curves = "all"` in the config allows the NIST curves for web pages, from the next start} {veles membaca halaman web hanya dengan pertukaran kunci X25519 dan sertifikat server RSA (`[tls] web_curves = "minimal"`), dan situs yang tidak menawarkan keduanya mengakhiri handshake dengan cara ini; jika itulah penyebabnya, `[tls] web_curves = "all"` di config mengizinkan kurva NIST untuk halaman web, sejak start berikutnya}
+::msgcat::mcset id {veles reads web pages with only X25519 key exchange and RSA server certificates (`[tls] web_curves = "minimal"`), and this site offers neither; `[tls] web_curves = "all"` in the config allows the NIST curves for web pages, from the next start} {veles membaca halaman web hanya dengan pertukaran kunci X25519 dan sertifikat server RSA (`[tls] web_curves = "minimal"`), dan situs ini tidak menawarkan keduanya; `[tls] web_curves = "all"` di config mengizinkan kurva NIST untuk halaman web, sejak start berikutnya}
+::msgcat::mcset id {veles takes only X25519 key exchange and RSA server certificates by default, and a server that offers neither ends the handshake this way; if that is the cause, `[tls] curves = "all"` in the config (or VELES_TLS_CURVES=all) allows the NIST curves, from the next start} {secara bawaan veles hanya menerima pertukaran kunci X25519 dan sertifikat server RSA, dan server yang tidak menawarkan keduanya mengakhiri handshake dengan cara ini; jika itulah penyebabnya, `[tls] curves = "all"` di config (atau VELES_TLS_CURVES=all) mengizinkan kurva NIST, sejak start berikutnya}
+::msgcat::mcset id {veles takes only X25519 key exchange and RSA server certificates by default, and this server offers neither; `[tls] curves = "all"` in the config (or VELES_TLS_CURVES=all) allows the NIST curves, from the next start} {secara bawaan veles hanya menerima pertukaran kunci X25519 dan sertifikat server RSA, dan server ini tidak menawarkan keduanya; `[tls] curves = "all"` di config (atau VELES_TLS_CURVES=all) mengizinkan kurva NIST, sejak start berikutnya}
 ::msgcat::mcset id {veles · keyboard help (bindings: %s)} {veles · bantuan keyboard (bindings: %s)}
 ::msgcat::mcset id {veles · touch help} {veles · bantuan sentuh}
 ::msgcat::mcset id {veles — %s} {veles — %s}

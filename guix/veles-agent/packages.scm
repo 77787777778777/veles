@@ -41,7 +41,6 @@
             ecl-26.5.5
             veles-ecl-runtime
             veles-racket-runtime
-            cosign
             rust-analyzer-nightly
             typescript-language-server
             podman-remote
@@ -500,46 +499,6 @@ JPEG, PCX, PNG, PPM, PS, SGI, Sun, TGA, TIFF, XBM and XPM.")
 ;;; Programs of the tests.
 ;;;
 
-;; cosign for the test that a rejected release cannot be installed
-;; (crates/veles-cli/tests/install.rs) and on the gateway's PATH.
-;; Upstream's release program, a static Go executable, through
-;; goonix-toolchains' binary-package, as the toolchains take upstream's
-;; binaries; the SHA-256 is the one of the release's cosign_checksums.txt.
-(define %cosign-version "3.1.3")
-
-(define cosign
-  (binary-package
-   #:name "cosign"
-   #:version %cosign-version
-   #:sources
-   (lambda (system)
-     (match system
-       ("x86_64-linux"
-        (list (origin
-                (method url-fetch)
-                (uri (string-append
-                      "https://github.com/sigstore/cosign/releases/download/v"
-                      %cosign-version "/cosign-linux-amd64"))
-                (sha256
-                 (base32
-                  "0wbzzjgdznf71d94jl56f81lrngxx5d65qnpvpw5d031nxbwfaa6")))))
-       (_ (error "cosign: no release executable recorded for" system))))
-   #:install
-   #~(lambda (roots outputs)
-       (let ((program (string-append (assoc-ref outputs "out") "/bin/cosign")))
-         (mkdir-p (dirname program))
-         (copy-file (string-append (car roots) "/cosign-linux-amd64") program)
-         (chmod program #o555)
-         ;; A static executable runs here, where nothing else would.
-         (invoke program "version")))
-   #:supported-systems '("x86_64-linux")
-   #:home-page "https://github.com/sigstore/cosign"
-   #:synopsis "Sign and verify software artifacts"
-   #:description
-   "cosign signs and verifies container images and other artifacts with
-Sigstore.  This package is upstream's release executable."
-   #:license license:asl2.0))
-
 ;; typescript-language-server from its npm tarball, which has no
 ;; dependencies of its own (lib/cli.mjs is bundled).  Like nixpkgs, it falls
 ;; back to the TypeScript of this package's inputs when the project has none.
@@ -731,8 +690,6 @@ bin/tcl-lsp the gateway runs (VELES_TCL_LSP)."
             (symlink #$veles-ecl-runtime (string-append share "/ecl-home"))
             (symlink (string-append #$tcl-lsp "/bin/tcl-lsp")
                      (string-append share "/tcl-lsp"))
-            (symlink #$(file-append cosign "/bin/cosign")
-                     (string-append share "/cosign"))
             ;; The fonts Tk measures text with, chosen as NixOS chooses
             ;; them for the Nix shell (its 52-nixos-default-fonts.conf),
             ;; and no others: the phone checks of instwindowtest fit with
@@ -819,11 +776,6 @@ bin/tcl-lsp the gateway runs (VELES_TCL_LSP)."
        (separator #f)
        (file-type 'regular)
        (files '("share/veles-agent/tcl-lsp")))
-      (search-path-specification
-       (variable "VELES_TEST_COSIGN")
-       (separator #f)
-       (file-type 'regular)
-       (files '("share/veles-agent/cosign")))
       (search-path-specification
        (variable "VELES_TEST_LSP_PATH")
        (files '("share/veles-agent/test-lsp-bin"))))

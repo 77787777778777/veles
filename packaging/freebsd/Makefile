@@ -5,7 +5,8 @@
 # bash, and veles shells out with `-c` from six call sites.
 
 PORTNAME=	veles-agent
-DISTVERSION=	0.3.0
+DISTVERSION=	0.3.1
+
 CATEGORIES=	misc
 
 MAINTAINER=	noreply@example.invalid

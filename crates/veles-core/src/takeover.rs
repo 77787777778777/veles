@@ -73,7 +73,7 @@ pub struct TakeoverRecord {
     /// space: replicas keep ids). Anything the owner wrote above it, it
     /// wrote after the takeover's copy was made.
     pub last_source_msg_id: i64,
-    /// `arbiter:<node id>` or `ticket:<veles-ticket:1.…>`.
+    /// `arbiter:<node id>` or `ticket:<veles-ticket:2.…>`.
     pub authorized_by: String,
     pub at: String,
 }
@@ -1309,7 +1309,7 @@ mod tests {
         let p = pool();
         ship(&p.a, "node-a");
         let pl = plan(&p.b, "s1").unwrap();
-        let (key, _) = crate::ticket::SignerKey::generate().unwrap();
+        let (key, _) = crate::ticket::SignerKey::test_key(0);
         let trust =
             || vec![crate::ticket::TrustedSigner::from_config("k", &key.public_config()).unwrap()];
         let req =

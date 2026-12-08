@@ -385,13 +385,15 @@ fn tls_connector() -> tokio_rustls::TlsConnector {
         .get_or_init(|| {
             let mut roots = rustls::RootCertStore::empty();
             roots.extend(webpki_roots::TLS_SERVER_ROOTS.iter().cloned());
-            let provider = Arc::new(rustls::crypto::ring::default_provider());
+            // The process's own provider (crate::tls, PLAN-pq.md D5): a
+            // plugin's sockets refuse what the rest of veles refuses.
+            let provider = crate::tls::client_provider();
             let builder = rustls::ClientConfig::builder_with_provider(provider)
                 .with_safe_default_protocol_versions()
                 .unwrap_or_else(|e| {
-                    // ring supports every default version; this cannot
-                    // fail, and a panic here would be a host bug, not
-                    // a plugin's.
+                    // aws-lc-rs supports every default version; this
+                    // cannot fail, and a panic here would be a host bug,
+                    // not a plugin's.
                     panic!("rustls default protocol versions: {e}")
                 });
             Arc::new(builder.with_root_certificates(roots).with_no_client_auth())
@@ -501,7 +503,11 @@ async fn socket_task(
                     on_event,
                     ctx,
                     SOCK_ERROR,
-                    format!("tls handshake with {host}:{port}: {e}").into_bytes(),
+                    format!(
+                        "tls handshake with {host}:{port}: {}",
+                        crate::tls::describe(&e)
+                    )
+                    .into_bytes(),
                 )
                 .await;
                 forget(handle);

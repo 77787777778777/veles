@@ -134,6 +134,8 @@ package require msgcat
 ::msgcat::mcset or {%{name} is not a secret these answers use — only the provider key, the bot token and the SASL password are stored here} {%{name} ଏହି ଉତ୍ତରଗୁଡ଼ିକ ବ୍ୟବହାର କରୁଥିବା ଗୋପନ କଥା ନୁହେଁ — ଏଠାରେ କେବଳ ପ୍ରୋଭାଇଡରର key, ବଟର ଟୋକେନ ଏବଂ SASL ପାସୱାର୍ଡ ରଖାଯାଏ}
 ::msgcat::mcset or {%{open} open todo — /todos} {%{open} ଟୁଡୁ ଖୋଲନ୍ତୁ — /todos}
 ::msgcat::mcset or {%{platform} is enabled with no [acl] section: until %{var} in .env names who may talk to the bot, anyone who reaches it is treated as owner, with every tool} {%{platform} [acl] ବିଭାଗ ବିନା ସକ୍ରିୟ ଅଛି: .env ରେ %{var} ବଟ୍ ସହ କିଏ କଥା ହୋଇପାରିବ ତାହା ନ ଜଣାଇବା ପର୍ଯ୍ୟନ୍ତ, ଏହା ପାଖରେ ପହଞ୍ଚୁଥିବା ଯେକୌଣସି ବ୍ୟକ୍ତିଙ୍କୁ ମାଲିକ ଭାବେ ଧରାଯାଏ, ସମସ୍ତ ଟୁଲ୍ ସହ}
+::msgcat::mcset or {%{whose} is a version %{version} vault from a veles older than 0.3.1, which this node no longer reads: upgrade that node to 0.3.1 or later (its vault migrates at its first start), then send again} {%{whose} ହେଉଛି 0.3.1 ପୂର୍ବର veles ତିଆରି %{version} ସଂସ୍କରଣର ଭଲ୍ଟ, ଯାହା ଏହି ନୋଡ୍ ଆଉ ପଢ଼େ ନାହିଁ: ସେହି ନୋଡକୁ 0.3.1 କିମ୍ବା ପରବର୍ତ୍ତୀ ସଂସ୍କରଣକୁ ଅପଗ୍ରେଡ୍ କରନ୍ତୁ (ଏହାର ଭଲ୍ଟ ପ୍ରଥମ ଆରମ୍ଭରେ ମାଇଗ୍ରେଟ୍ ହୁଏ), ତା'ପରେ ପୁଣି ପଠାନ୍ତୁ}
+::msgcat::mcset or {%{whose} is a version %{version} vault, newer than this veles reads (version %{mine}): upgrade this node} {%{whose} ହେଉଛି %{version} ସଂସ୍କରଣର ଭଲ୍ଟ, ଯାହା ଏହି veles ପଢ଼ୁଥିବା ସଂସ୍କରଣ (%{mine}) ଠାରୁ ନୂଆ: ଏହି ନୋଡକୁ ଅପଗ୍ରେଡ୍ କରନ୍ତୁ}
 ::msgcat::mcset or (%{route}) (%{route})
 ::msgcat::mcset or {(CLI redraws automatically)} {(CLI ନିଜେ ପୁଣି ଆଙ୍କେ)}
 ::msgcat::mcset or {(binary; not publishable)} {(ବାଇନାରୀ; ପ୍ରକାଶନଯୋଗ୍ୟ ନୁହେଁ)}
@@ -399,7 +401,7 @@ package require msgcat
 ::msgcat::mcset or {Disk: %1$s free of %2$s at %3$s} {ଡିସ୍କ: %3$s ରେ %2$s ମଧ୍ୟରୁ %1$s ଖାଲି}
 ::msgcat::mcset or Done ହୋଇଗଲା
 ::msgcat::mcset or {Done — config written} {ସରିଲା — config ଲେଖାଗଲା}
-::msgcat::mcset or {Download and verify the release manifest and host archive before installing. All five identity fields are required. The gateway keeps the private staged archive; nothing is installed by this preview.} {ଇନ୍ସଟଲ୍ କରିବା ପୂର୍ବରୁ ରିଲିଜ୍ ମାନିଫେଷ୍ଟ୍ ଓ ହୋଷ୍ଟ ଆର୍କାଇଭ୍ ଡାଉନଲୋଡ୍ କରି ଯାଞ୍ଚ କରନ୍ତୁ। ସମସ୍ତ ପାଞ୍ଚଟି ପରିଚୟ କ୍ଷେତ୍ର ଆବଶ୍ୟକ। ଗେଟୱେ ଷ୍ଟେଜ୍ କରାଯାଇଥିବା ଆର୍କାଇଭ୍କୁ ନିଜସ୍ୱ ଗୋପନ ସ୍ଥାନରେ ରଖେ; ଏହି ପ୍ରିଭ୍ୟୁ ଦ୍ୱାରା କିଛି ଇନ୍ସଟଲ୍ ହୁଏ ନାହିଁ।}
+::msgcat::mcset or {Download and verify the release manifest and host archive before installing. The gateway keeps the private staged archive; nothing is installed by this preview.} {ଇନ୍ସଟଲ୍ କରିବା ପୂର୍ବରୁ ରିଲିଜ୍ ମାନିଫେଷ୍ଟ୍ ଓ ହୋଷ୍ଟ ଆର୍କାଇଭ୍ ଡାଉନଲୋଡ୍ କରି ଯାଞ୍ଚ କରନ୍ତୁ। ଗେଟୱେ ଷ୍ଟେଜ୍ କରାଯାଇଥିବା ଆର୍କାଇଭ୍କୁ ନିଜସ୍ୱ ଗୋପନ ସ୍ଥାନରେ ରଖେ; ଏହି ପ୍ରିଭ୍ୟୁ ଦ୍ୱାରା କିଛି ଇନ୍ସଟଲ୍ ହୁଏ ନାହିଁ।}
 ::msgcat::mcset or {Downloading and verifying the signed release…} {ସ୍ୱାକ୍ଷରିତ ରିଲିଜ୍ ଡାଉନଲୋଡ୍ ଓ ଯାଞ୍ଚ କରାଯାଉଛି…}
 ::msgcat::mcset or {Draft this as an extension?} {ଏହାକୁ ଏକ ଏକ୍ସଟେନସନ ଭାବେ ଡ୍ରାଫ୍ଟ କରିବେ?}
 ::msgcat::mcset or {Draft this change as an extension?} {ଏହି ପରିବର୍ତ୍ତନକୁ ଏକ ଏକ୍ସଟେନସନ ଭାବେ ଡ୍ରାଫ୍ଟ କରିବେ?}
@@ -474,7 +476,6 @@ package require msgcat
 ::msgcat::mcset or Fork {ଶାଖା କରନ୍ତୁ}
 ::msgcat::mcset or {Free space} {ଖାଲି ସ୍ଥାନ}
 ::msgcat::mcset or {Full source commit SHA} {ସମ୍ପୂର୍ଣ୍ଣ ସୋର୍ସ କମିଟ୍ SHA}
-::msgcat::mcset or {Full workflow commit SHA} {ସମ୍ପୂର୍ଣ୍ଣ ୱାର୍କଫ୍ଲୋ କମିଟ୍ SHA}
 ::msgcat::mcset or {Gateway account} {ଗେଟୱେ ଖାତା}
 ::msgcat::mcset or {Gateway image sha256 digest} {ଗେଟୱେ ଇମେଜ୍‌ର sha256 ଡାଇଜେଷ୍ଟ}
 ::msgcat::mcset or {Gateway quadlet name} {ଗେଟୱେ quadlet ନାମ}
@@ -1138,8 +1139,6 @@ package require msgcat
 ::msgcat::mcset or Whois Whois
 ::msgcat::mcset or {Wire protocol (chat_completions, responses or plugin)} {Wire ପ୍ରୋଟୋକଲ୍ (chat_completions, responses କିମ୍ବା plugin)}
 ::msgcat::mcset or {With a keyboard attached, every key works as on a laptop.} {କିବୋର୍ଡ ଲାଗିଥିଲେ ପ୍ରତ୍ୟେକ କି ଲାପଟପ୍ ପରି କାମ କରେ।}
-::msgcat::mcset or {Workflow SHA} {ୱାର୍କଫ୍ଲୋ SHA}
-::msgcat::mcset or {Workflow commit} {ୱାର୍କଫ୍ଲୋ କମିଟ୍}
 ::msgcat::mcset or Worktree ୱର୍କଟ୍ରି
 ::msgcat::mcset or {Write cancelled.} {ଲେଖା ବାତିଲ ହେଲା।}
 ::msgcat::mcset or {Write it} ଲେଖ
@@ -1566,6 +1565,7 @@ package require msgcat
 ::msgcat::mcset or {irc: not sent — %s} {irc: ପଠାଯାଇ ନାହିଁ — %s}
 ::msgcat::mcset or {irc: stream fell behind, refetching} {irc: ସ୍ଟ୍ରିମ୍ ପଛରେ ପଡ଼ିଗଲା, ପୁନଃଆଣୁଛି}
 ::msgcat::mcset or {irc:account · telegram:1234 · or nick!user@host masks — every line that matches this person resolves to the same role, on any network} {irc:account · telegram:1234 · କିମ୍ବା nick!user@host ମାସ୍କ — ଏହି ବ୍ୟକ୍ତିଙ୍କ ସହ ମେଳ ଖାଉଥିବା ପ୍ରତ୍ୟେକ ଧାଡ଼ି, ଯେକୌଣସି ନେଟୱର୍କରେ, ସମାନ ଭୂମିକା ପାଇଥାଏ}
+::msgcat::mcset or {its keys are in the form a veles older than 0.3.1 made, which this node no longer takes: upgrade that node to 0.3.1 or later} {ଏହାର ଚାବିଗୁଡ଼ିକ 0.3.1 ପୂର୍ବର veles ତିଆରି ରୂପରେ ଅଛି, ଯାହା ଏହି ନୋଡ୍ ଆଉ ଗ୍ରହଣ କରେ ନାହିଁ: ସେହି ନୋଡକୁ 0.3.1 କିମ୍ବା ପରବର୍ତ୍ତୀ ସଂସ୍କରଣକୁ ଅପଗ୍ରେଡ୍ କରନ୍ତୁ}
 ::msgcat::mcset or {job created} {କାର୍ଯ୍ୟ ସୃଷ୍ଟି ହେଲା}
 ::msgcat::mcset or {job updated} {କାର୍ଯ୍ୟ ଅପଡେଟ୍ ହେଲା}
 ::msgcat::mcset or {join cancelled; could not save its return state: %s} {ଯୋଗ ବାତିଲ; ଏହାର ଫେରିବା-ଅବସ୍ଥା ସଞ୍ଚିତ କରିହେଲା ନାହିଁ: %s}
@@ -2257,11 +2257,16 @@ package require msgcat
 ::msgcat::mcset or {user profile} {ଉପଯୋଗକର୍ତ୍ତା ପ୍ରୋଫାଇଲ}
 ::msgcat::mcset or {user role} {ଉପଭୋକ୍ତା ଭୂମିକା}
 ::msgcat::mcset or {value (TOML: 5, true, "text", ["a","b"])} {value (TOML: 5, true, "text", ["a","b"])}
+::msgcat::mcset or {vault: making this node's two RSA-4096 keys; this takes a few seconds (longer on a phone)} {ଭଲ୍ଟ: ଏହି ନୋଡର ଦୁଇଟି RSA-4096 ଚାବି ତିଆରି ହେଉଛି; ଏଥିରେ କିଛି ସେକେଣ୍ଡ ଲାଗେ (ଫୋନରେ ଅଧିକ ସମୟ)}
 ::msgcat::mcset or veles veles
 ::msgcat::mcset or {veles editor} {veles ସମ୍ପାଦକ}
 ::msgcat::mcset or {veles fleet: node %{node} is failing — %{detail}} {veles ଫ୍ଲିଟ୍: ନୋଡ %{node} ବିଫଳ ହେଉଛି — %{detail}}
 ::msgcat::mcset or {veles fleet: node %{node} is stale — %{detail}} {veles ଫ୍ଲିଟ୍: ନୋଡ %{node} ପୁରୁଣା ହୋଇଗଲା — %{detail}}
 ::msgcat::mcset or {veles fleet: node %{node} recovered (it was %{was})} {veles ଫ୍ଲିଟ୍: ନୋଡ %{node} ପୁନରୁଦ୍ଧାର ହେଲା (ପୂର୍ବେ %{was} ଥିଲା)}
+::msgcat::mcset or {veles reads web pages with only X25519 key exchange and RSA server certificates (`[tls] web_curves = "minimal"`), and a site that offers neither ends the handshake this way; if that is the cause, `[tls] web_curves = "all"` in the config allows the NIST curves for web pages, from the next start} {veles ୱେବ୍ ପୃଷ୍ଠା ପଢ଼ିବା ପାଇଁ କେବଳ X25519 କି-ଏକ୍ସଚେଞ୍ଜ ଏବଂ RSA ସର୍ଭର ସାର୍ଟିଫିକେଟ୍ ବ୍ୟବହାର କରେ (`[tls] web_curves = "minimal"`), ଆଉ ଯେଉଁ ସାଇଟ୍ ଦୁଇଟିରୁ କିଛି ଦେଉନାହିଁ ସେ ଏହିପରି ହ୍ୟାଣ୍ଡସେକ୍ ଶେଷ କରେ; ଯଦି ଏହା ହିଁ କାରଣ, ତେବେ କନଫିଗରେ `[tls] web_curves = "all"` ୱେବ୍ ପୃଷ୍ଠା ପାଇଁ NIST କର୍ଭକୁ ଅନୁମତି ଦିଏ, ପରବର୍ତ୍ତୀ ଆରମ୍ଭରୁ}
+::msgcat::mcset or {veles reads web pages with only X25519 key exchange and RSA server certificates (`[tls] web_curves = "minimal"`), and this site offers neither; `[tls] web_curves = "all"` in the config allows the NIST curves for web pages, from the next start} {veles ୱେବ୍ ପୃଷ୍ଠା ପଢ଼ିବା ପାଇଁ କେବଳ X25519 କି-ଏକ୍ସଚେଞ୍ଜ ଏବଂ RSA ସର୍ଭର ସାର୍ଟିଫିକେଟ୍ ବ୍ୟବହାର କରେ (`[tls] web_curves = "minimal"`), ଆଉ ଏହି ସାଇଟ୍ ଦୁଇଟିରୁ କିଛି ଦେଉନାହିଁ; କନଫିଗରେ `[tls] web_curves = "all"` ୱେବ୍ ପୃଷ୍ଠା ପାଇଁ NIST କର୍ଭକୁ ଅନୁମତି ଦିଏ, ପରବର୍ତ୍ତୀ ଆରମ୍ଭରୁ}
+::msgcat::mcset or {veles takes only X25519 key exchange and RSA server certificates by default, and a server that offers neither ends the handshake this way; if that is the cause, `[tls] curves = "all"` in the config (or VELES_TLS_CURVES=all) allows the NIST curves, from the next start} {veles ଡିଫଲ୍ଟରେ କେବଳ X25519 କି-ଏକ୍ସଚେଞ୍ଜ ଏବଂ RSA ସର୍ଭର ସାର୍ଟିଫିକେଟ୍ ଗ୍ରହଣ କରେ, ଆଉ ଯେଉଁ ସର୍ଭର ଦୁଇଟିରୁ କିଛି ଦେଉନାହିଁ ସେ ଏହିପରି ହ୍ୟାଣ୍ଡସେକ୍ ଶେଷ କରେ; ଯଦି ଏହା ହିଁ କାରଣ, ତେବେ କନଫିଗରେ `[tls] curves = "all"` (କିମ୍ବା VELES_TLS_CURVES=all) NIST କର୍ଭକୁ ଅନୁମତି ଦିଏ, ପରବର୍ତ୍ତୀ ଆରମ୍ଭରୁ}
+::msgcat::mcset or {veles takes only X25519 key exchange and RSA server certificates by default, and this server offers neither; `[tls] curves = "all"` in the config (or VELES_TLS_CURVES=all) allows the NIST curves, from the next start} {veles ଡିଫଲ୍ଟରେ କେବଳ X25519 କି-ଏକ୍ସଚେଞ୍ଜ ଏବଂ RSA ସର୍ଭର ସାର୍ଟିଫିକେଟ୍ ଗ୍ରହଣ କରେ, ଆଉ ଏହି ସର୍ଭର ଦୁଇଟିରୁ କିଛି ଦେଉନାହିଁ; କନଫିଗରେ `[tls] curves = "all"` (କିମ୍ବା VELES_TLS_CURVES=all) NIST କର୍ଭକୁ ଅନୁମତି ଦିଏ, ପରବର୍ତ୍ତୀ ଆରମ୍ଭରୁ}
 ::msgcat::mcset or {veles · keyboard help (bindings: %s)} {veles · କିବୋର୍ଡ ସହାୟତା (bindings: %s)}
 ::msgcat::mcset or {veles · touch help} {veles · ସ୍ପର୍ଶ ସହାୟତା}
 ::msgcat::mcset or {veles — %s} {veles — %s}

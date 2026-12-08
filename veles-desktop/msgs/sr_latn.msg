@@ -134,6 +134,8 @@ package require msgcat
 ::msgcat::mcset sr_latn {%{name} is not a secret these answers use — only the provider key, the bot token and the SASL password are stored here} {%{name} nije tajna koju ovi odgovori koriste — ovde se čuvaju samo ključ provajdera, token bota i SASL lozinka}
 ::msgcat::mcset sr_latn {%{open} open todo — /todos} {%{open} otvori todo — /todos}
 ::msgcat::mcset sr_latn {%{platform} is enabled with no [acl] section: until %{var} in .env names who may talk to the bot, anyone who reaches it is treated as owner, with every tool} {%{platform} je uključen bez odeljka [acl]: dok %{var} u .env ne navede ko sme da piše botu, svako ko do njega stigne smatra se vlasnikom — sa svim alatima}
+::msgcat::mcset sr_latn {%{whose} is a version %{version} vault from a veles older than 0.3.1, which this node no longer reads: upgrade that node to 0.3.1 or later (its vault migrates at its first start), then send again} {%{whose} je trezor verzije %{version} iz velesa starijeg od 0.3.1, koji ovaj čvor više ne čita: nadogradite taj čvor na 0.3.1 ili noviji (njegov trezor se migrira pri prvom pokretanju), pa pošaljite ponovo}
+::msgcat::mcset sr_latn {%{whose} is a version %{version} vault, newer than this veles reads (version %{mine}): upgrade this node} {%{whose} je trezor verzije %{version}, noviji nego što ovaj veles čita (verzija %{mine}): nadogradite ovaj čvor}
 ::msgcat::mcset sr_latn (%{route}) (%{route})
 ::msgcat::mcset sr_latn {(CLI redraws automatically)} {(CLI se sam iscrtava)}
 ::msgcat::mcset sr_latn {(binary; not publishable)} {(binarno; ne može se objaviti)}
@@ -399,7 +401,7 @@ package require msgcat
 ::msgcat::mcset sr_latn {Disk: %1$s free of %2$s at %3$s} {Disk: %1$s slobodno od %2$s na %3$s}
 ::msgcat::mcset sr_latn Done Gotovo
 ::msgcat::mcset sr_latn {Done — config written} {Gotovo — config upisan}
-::msgcat::mcset sr_latn {Download and verify the release manifest and host archive before installing. All five identity fields are required. The gateway keeps the private staged archive; nothing is installed by this preview.} {Preuzmite i verifikujte manifest izdanja i host arhivu pre instalacije. Svih pet polja identiteta je obavezno. Gateway čuva privatnu pripremljenu arhivu; ovaj pregled ništa ne instalira.}
+::msgcat::mcset sr_latn {Download and verify the release manifest and host archive before installing. The gateway keeps the private staged archive; nothing is installed by this preview.} {Preuzmite i verifikujte manifest izdanja i host arhivu pre instalacije. Gateway čuva privatnu pripremljenu arhivu; ovaj pregled ništa ne instalira.}
 ::msgcat::mcset sr_latn {Downloading and verifying the signed release…} {Preuzimanje i verifikacija potpisanog izdanja…}
 ::msgcat::mcset sr_latn {Draft this as an extension?} {Nacrtati ovo kao ekstenziju?}
 ::msgcat::mcset sr_latn {Draft this change as an extension?} {Da nacrtam ovu izmenu kao ekstenziju?}
@@ -474,7 +476,6 @@ package require msgcat
 ::msgcat::mcset sr_latn Fork Razgranaj
 ::msgcat::mcset sr_latn {Free space} {Slobodan prostor}
 ::msgcat::mcset sr_latn {Full source commit SHA} {Pun SHA source komita}
-::msgcat::mcset sr_latn {Full workflow commit SHA} {Pun SHA workflow komita}
 ::msgcat::mcset sr_latn {Gateway account} {Gateway nalog}
 ::msgcat::mcset sr_latn {Gateway image sha256 digest} {sha256 digest slike gateway-a}
 ::msgcat::mcset sr_latn {Gateway quadlet name} {Ime gateway quadlet-a}
@@ -1138,8 +1139,6 @@ package require msgcat
 ::msgcat::mcset sr_latn Whois Whois
 ::msgcat::mcset sr_latn {Wire protocol (chat_completions, responses or plugin)} {Wire protokol (chat_completions, responses ili plugin)}
 ::msgcat::mcset sr_latn {With a keyboard attached, every key works as on a laptop.} {Sa priključenom tastaturom svaki taster radi kao na laptopu.}
-::msgcat::mcset sr_latn {Workflow SHA} {Workflow SHA}
-::msgcat::mcset sr_latn {Workflow commit} {Komit radnog toka}
 ::msgcat::mcset sr_latn Worktree Worktree
 ::msgcat::mcset sr_latn {Write cancelled.} {Upis otkazan.}
 ::msgcat::mcset sr_latn {Write it} Zapiši
@@ -1566,6 +1565,7 @@ package require msgcat
 ::msgcat::mcset sr_latn {irc: not sent — %s} {irc: nije poslato — %s}
 ::msgcat::mcset sr_latn {irc: stream fell behind, refetching} {irc: tok je zaostao, ponovo preuzimam}
 ::msgcat::mcset sr_latn {irc:account · telegram:1234 · or nick!user@host masks — every line that matches this person resolves to the same role, on any network} {irc:account · telegram:1234 · ili nick!user@host maske — svaki red koji odgovara ovoj osobi dobija istu ulogu, na bilo kojoj mreži}
+::msgcat::mcset sr_latn {its keys are in the form a veles older than 0.3.1 made, which this node no longer takes: upgrade that node to 0.3.1 or later} {njegovi ključevi su u obliku koji je pravio veles stariji od 0.3.1, a koji ovaj čvor više ne prihvata: nadogradite taj čvor na 0.3.1 ili noviji}
 ::msgcat::mcset sr_latn {job created} {posao kreiran}
 ::msgcat::mcset sr_latn {job updated} {posao ažuriran}
 ::msgcat::mcset sr_latn {join cancelled; could not save its return state: %s} {priključenje otkazano; nije moguće sačuvati njegovo povratno stanje: %s}
@@ -2257,11 +2257,16 @@ package require msgcat
 ::msgcat::mcset sr_latn {user profile} {korisnički profil}
 ::msgcat::mcset sr_latn {user role} {korisnička uloga}
 ::msgcat::mcset sr_latn {value (TOML: 5, true, "text", ["a","b"])} {vrednost (TOML: 5, true, "text", ["a","b"])}
+::msgcat::mcset sr_latn {vault: making this node's two RSA-4096 keys; this takes a few seconds (longer on a phone)} {trezor: pravim dva RSA-4096 ključa ovog čvora; to traje nekoliko sekundi (duže na telefonu)}
 ::msgcat::mcset sr_latn veles veles
 ::msgcat::mcset sr_latn {veles editor} {veles editor}
 ::msgcat::mcset sr_latn {veles fleet: node %{node} is failing — %{detail}} {veles flota: čvor %{node} je u kvaru — %{detail}}
 ::msgcat::mcset sr_latn {veles fleet: node %{node} is stale — %{detail}} {veles flota: čvor %{node} je zastareo — %{detail}}
 ::msgcat::mcset sr_latn {veles fleet: node %{node} recovered (it was %{was})} {veles flota: čvor %{node} se oporavio (bio je %{was})}
+::msgcat::mcset sr_latn {veles reads web pages with only X25519 key exchange and RSA server certificates (`[tls] web_curves = "minimal"`), and a site that offers neither ends the handshake this way; if that is the cause, `[tls] web_curves = "all"` in the config allows the NIST curves for web pages, from the next start} {veles čita veb stranice samo sa X25519 razmenom ključeva i RSA serverskim sertifikatima (`[tls] web_curves = "minimal"`), a sajt koji ne nudi ni jedno ni drugo prekida rukovanje na ovaj način; ako je to uzrok, `[tls] web_curves = "all"` u konfiguraciji omogućava NIST krive za veb stranice, od sledećeg pokretanja}
+::msgcat::mcset sr_latn {veles reads web pages with only X25519 key exchange and RSA server certificates (`[tls] web_curves = "minimal"`), and this site offers neither; `[tls] web_curves = "all"` in the config allows the NIST curves for web pages, from the next start} {veles čita veb stranice samo sa X25519 razmenom ključeva i RSA serverskim sertifikatima (`[tls] web_curves = "minimal"`), a ovaj sajt ne nudi ni jedno ni drugo; `[tls] web_curves = "all"` u konfiguraciji omogućava NIST krive za veb stranice, od sledećeg pokretanja}
+::msgcat::mcset sr_latn {veles takes only X25519 key exchange and RSA server certificates by default, and a server that offers neither ends the handshake this way; if that is the cause, `[tls] curves = "all"` in the config (or VELES_TLS_CURVES=all) allows the NIST curves, from the next start} {veles podrazumevano prihvata samo X25519 razmenu ključeva i RSA serverske sertifikate, a server koji ne nudi ni jedno ni drugo prekida rukovanje na ovaj način; ako je to uzrok, `[tls] curves = "all"` u konfiguraciji (ili VELES_TLS_CURVES=all) omogućava NIST krive, od sledećeg pokretanja}
+::msgcat::mcset sr_latn {veles takes only X25519 key exchange and RSA server certificates by default, and this server offers neither; `[tls] curves = "all"` in the config (or VELES_TLS_CURVES=all) allows the NIST curves, from the next start} {veles podrazumevano prihvata samo X25519 razmenu ključeva i RSA serverske sertifikate, a ovaj server ne nudi ni jedno ni drugo; `[tls] curves = "all"` u konfiguraciji (ili VELES_TLS_CURVES=all) omogućava NIST krive, od sledećeg pokretanja}
 ::msgcat::mcset sr_latn {veles · keyboard help (bindings: %s)} {veles · pomoć za tastaturu (prečice: %s)}
 ::msgcat::mcset sr_latn {veles · touch help} {veles · pomoć za dodir}
 ::msgcat::mcset sr_latn {veles — %s} {veles — %s}

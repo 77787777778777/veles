@@ -20,9 +20,10 @@ curl -fsSL https://raw.githubusercontent.com/77787777778777/veles/master/scripts
 ```
 
 The installer downloads the latest release, checks it against the
-release's `SHA256SUMS`, verifies the Sigstore signature of that file when
-`cosign` is installed (`--require-signature` makes that mandatory), and
-installs into your home directory. Nothing needs a compiler, a system Tcl
+release's `SHA256SUMS`, verifies that file's signature by the veles
+release key (RSA-4096, `SHA256SUMS.rsa4096.sig`) when `openssl` is
+installed (`--require-signature` makes that mandatory), and installs into
+your home directory. Nothing needs a compiler, a system Tcl
 or root. Running it again upgrades in place and keeps your configuration.
 The release also carries an AppImage that runs without installing.
 

@@ -25,8 +25,12 @@ needs a **ticket**.
 
 A ticket authorizes exactly one call: this tool, with these arguments,
 from that node to this one, in this session, as this role, for ten
-minutes, once. It is an Ed25519 signature made on a **device**, never by
-a gateway: gateways hold only public keys and cannot sign anything.
+minutes, once. It is an RSA-4096 signature (RSASSA-PSS, SHA-512) made on
+a **device**, never by a gateway: gateways hold only public keys and
+cannot sign anything. No elliptic curve is involved (PLAN-pq.md D2): a
+forged signature needs the break at the moment of forging, so nothing
+signed today is at risk from a later one, and the key carries its
+algorithm as a tag so a later scheme can replace RSA.
 
 Any trusted key signs, including one on the machine of the node that
 asks. A compromised gateway already runs whatever it likes on its own
@@ -41,13 +45,19 @@ Make a key on each device that should be able to sign:
 veles ticket keygen phone        # asks for a passphrase twice
 ```
 
-It prints the public key and the lines to add on every node that should
+Making the key takes a few seconds (longer on a phone). It prints the public key and the lines to add on every node that should
 accept its tickets:
 
 ```toml
 [cluster.ticket_signers.phone]
-key = "ed25519:…"
+key = "rsa4096:…"
 ```
+
+Keys and tickets made by a release before this one (`ed25519:…`,
+`veles-ticket:1.…`) are refused, each with what to do: run
+`veles ticket keygen` again on the signing device and put the new key in
+every node's `[cluster.ticket_signers]` (PLAN-pq.md D3). Until then no
+raised cross-node call can be ticketed.
 
 `[cluster]` is local to each node: config sync never carries it, so a
 peer cannot add a signer to your trust list.
@@ -60,10 +70,20 @@ When a call needs a ticket, whoever is attached to the session is asked:
 - **TUI / REPL**: paste the ticket;
 - **IRC / Telegram**: the gateway posts the request; sign it on any
   key-holding device (`veles ticket sign '<request>'`) and send the
-  `veles-ticket:1.…` line back as a plain message — the emergency path —
+  `veles-ticket:2.…` line back as a plain message — the emergency path —
   or let the headless signer ask you (below). On IRC the paste needs no
   mention, also in a channel that otherwise requires one; a ticket that
   no call is waiting for is answered with a notice and starts nothing.
+  A ticket is about 830 characters: one Telegram message, and two or
+  three IRC lines. Paste it whole and let your client cut it: the lines
+  are put back together, none of them is read as a prompt, and the call
+  is answered once the ticket is whole. What has arrived is kept for two
+  minutes after its last line; a line that comes later than that is an
+  ordinary message again (in a private chat, a prompt), so paste the
+  whole ticket again. Paste it again too when the answer is that the
+  ticket is incomplete: something else you typed landed in the middle
+  of it.
+
   A request too long for one IRC line arrives in several: join them
   before signing.
 
@@ -526,9 +546,9 @@ signers = ["http://10.0.30.1:9911"]   # the headless signer beside the VPS
 sandbox_home = "<laptop id>"           # the phone only
 
 [cluster.ticket_signers.vps-signer]
-key = "ed25519:…"
+key = "rsa4096:…"
 [cluster.ticket_signers.laptop]
-key = "ed25519:…"
+key = "rsa4096:…"
 
 [tools.home]
 "web_*" = ["<laptop id>", "<vps id>"]
@@ -652,9 +672,9 @@ invite, instead of hand-written tokens on every side.
    call the newcomer: a-z, 0-9, -). It refuses on any other node. It
    needs `[node] endpoint` set: the newcomer dials the arbiter there.
    - With `[pool.wireguard]` set, the hub also mints the newcomer's
-     tunnel. It generates a key pair and the next free address in the
-     subnet, queues the hub's side for the root helper, and prints the
-     WireGuard app's code first.
+     tunnel. It generates a key pair, a pre-shared key for that one
+     pair and the next free address in the subnet, queues the hub's side
+     for the root helper, and prints the WireGuard app's code first.
    - Without it, `--url http://<its address>:9900` says how the pool
      will reach the newcomer.
    - The veles code follows. `--png <dir>` also writes both codes as
@@ -719,6 +739,19 @@ It accepts only a valid key and a /32 inside the subnet that no peer
 already holds, so a gateway cannot take over another node's address. It
 reads no symlinks and rewrites the interface's config from what it
 parsed. `scripts/test-wg-peers.sh` pins those refusals.
+
+WireGuard's key exchange is Curve25519, and the protocol offers no
+other. What it does offer is a **pre-shared key**: 32 random bytes that
+both ends hold and that go into every handshake, so the tunnel's keys do
+not rest on the curve alone. Every tunnel the hub mints has one of its
+own (`PresharedKey` in the WireGuard app's code and in the hub's peer).
+The helper refuses a queued peer without one, hands the key to `wg` on
+standard input, and deletes the queued file once applied: on the hub
+the key is kept only in the interface's config, which is root's. The
+`pool-member` installer refuses a client config without one too. A
+tunnel made before veles 0.3.1, or by hand, has a pre-shared key only if
+you gave it one: `wg show <interface> preshared-keys` lists `(none)` for
+a peer without.
 
 ## A node whose home was lost
 

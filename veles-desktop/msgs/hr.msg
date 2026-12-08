@@ -134,6 +134,8 @@ package require msgcat
 ::msgcat::mcset hr {%{name} is not a secret these answers use — only the provider key, the bot token and the SASL password are stored here} {%{name} nije tajna koju ovi odgovori koriste — ovdje se spremaju samo ključ pružatelja, token bota i SASL lozinka}
 ::msgcat::mcset hr {%{open} open todo — /todos} {%{open} otvori todo — /todos}
 ::msgcat::mcset hr {%{platform} is enabled with no [acl] section: until %{var} in .env names who may talk to the bot, anyone who reaches it is treated as owner, with every tool} {%{platform} je uključen bez odjeljka [acl]: dok %{var} u .env ne navede tko smije pisati botu, svatko tko do njega dođe smatra se vlasnikom — sa svim alatima}
+::msgcat::mcset hr {%{whose} is a version %{version} vault from a veles older than 0.3.1, which this node no longer reads: upgrade that node to 0.3.1 or later (its vault migrates at its first start), then send again} {%{whose} je trezor verzije %{version} iz velesa starijeg od 0.3.1, koji ovaj čvor više ne čita: nadogradite taj čvor na 0.3.1 ili noviji (njegov se trezor migrira pri prvom pokretanju), zatim pošaljite ponovno}
+::msgcat::mcset hr {%{whose} is a version %{version} vault, newer than this veles reads (version %{mine}): upgrade this node} {%{whose} je trezor verzije %{version}, noviji od onoga što ovaj veles čita (verzija %{mine}): nadogradite ovaj čvor}
 ::msgcat::mcset hr (%{route}) (%{route})
 ::msgcat::mcset hr {(CLI redraws automatically)} {(CLI se sam iscrtava)}
 ::msgcat::mcset hr {(binary; not publishable)} {(binarno; ne može se objaviti)}
@@ -399,7 +401,7 @@ package require msgcat
 ::msgcat::mcset hr {Disk: %1$s free of %2$s at %3$s} {Disk: %1$s slobodno od %2$s na %3$s}
 ::msgcat::mcset hr Done Gotovo
 ::msgcat::mcset hr {Done — config written} {Gotovo — konfiguracija zapisana}
-::msgcat::mcset hr {Download and verify the release manifest and host archive before installing. All five identity fields are required. The gateway keeps the private staged archive; nothing is installed by this preview.} {Preuzmite i provjerite manifest izdanja i arhivu računala domaćina prije instalacije. Svih pet polja identiteta je obavezno. Pristupnik čuva privatnu pripremljenu arhivu; ovim pregledom ništa se ne instalira.}
+::msgcat::mcset hr {Download and verify the release manifest and host archive before installing. The gateway keeps the private staged archive; nothing is installed by this preview.} {Preuzmite i provjerite manifest izdanja i arhivu računala domaćina prije instalacije. Pristupnik čuva privatnu pripremljenu arhivu; ovim pregledom ništa se ne instalira.}
 ::msgcat::mcset hr {Downloading and verifying the signed release…} {Preuzimanje i provjera potpisanog izdanja…}
 ::msgcat::mcset hr {Draft this as an extension?} {Sastaviti ovo kao dodatak?}
 ::msgcat::mcset hr {Draft this change as an extension?} {Sastaviti ovu promjenu kao proširenje?}
@@ -474,7 +476,6 @@ package require msgcat
 ::msgcat::mcset hr Fork Razgranaj
 ::msgcat::mcset hr {Free space} {Slobodan prostor}
 ::msgcat::mcset hr {Full source commit SHA} {Puni SHA izvornog commita}
-::msgcat::mcset hr {Full workflow commit SHA} {Puni SHA commita tijeka rada}
 ::msgcat::mcset hr {Gateway account} {Račun pristupnika}
 ::msgcat::mcset hr {Gateway image sha256 digest} {Sažetak sha256 slike pristupnika}
 ::msgcat::mcset hr {Gateway quadlet name} {Naziv quadlet pristupnika}
@@ -1138,8 +1139,6 @@ package require msgcat
 ::msgcat::mcset hr Whois Whois
 ::msgcat::mcset hr {Wire protocol (chat_completions, responses or plugin)} {Žičani protokol (chat_completions, responses ili plugin)}
 ::msgcat::mcset hr {With a keyboard attached, every key works as on a laptop.} {S priključenom tipkovnicom svaka tipka radi kao na prijenosnom računalu.}
-::msgcat::mcset hr {Workflow SHA} {SHA tijeka rada}
-::msgcat::mcset hr {Workflow commit} {Commit radnog toka}
 ::msgcat::mcset hr Worktree {Radno stablo}
 ::msgcat::mcset hr {Write cancelled.} {Zapis otkazan.}
 ::msgcat::mcset hr {Write it} Napiši
@@ -1566,6 +1565,7 @@ package require msgcat
 ::msgcat::mcset hr {irc: not sent — %s} {irc: nije poslano — %s}
 ::msgcat::mcset hr {irc: stream fell behind, refetching} {irc: tok je zaostao, ponovno dohvaćam}
 ::msgcat::mcset hr {irc:account · telegram:1234 · or nick!user@host masks — every line that matches this person resolves to the same role, on any network} {irc:account · telegram:1234 · ili maska nick!user@host — svaki redak koji odgovara ovoj osobi razrješava se na istu ulogu, na bilo kojoj mreži}
+::msgcat::mcset hr {its keys are in the form a veles older than 0.3.1 made, which this node no longer takes: upgrade that node to 0.3.1 or later} {njegovi su ključevi u obliku kakav je stvarao veles stariji od 0.3.1, a ovaj čvor ga više ne prihvaća: nadogradite taj čvor na 0.3.1 ili noviji}
 ::msgcat::mcset hr {job created} {posao stvoren}
 ::msgcat::mcset hr {job updated} {posao ažuriran}
 ::msgcat::mcset hr {join cancelled; could not save its return state: %s} {pridruživanje otkazano; nije moguće spremiti povratno stanje: %s}
@@ -2257,11 +2257,16 @@ package require msgcat
 ::msgcat::mcset hr {user profile} {korisnički profil}
 ::msgcat::mcset hr {user role} {korisnička uloga}
 ::msgcat::mcset hr {value (TOML: 5, true, "text", ["a","b"])} {vrijednost (TOML: 5, true, "text", ["a","b"])}
+::msgcat::mcset hr {vault: making this node's two RSA-4096 keys; this takes a few seconds (longer on a phone)} {trezor: izrađuju se dva RSA-4096 ključa ovog čvora; to traje nekoliko sekundi (dulje na telefonu)}
 ::msgcat::mcset hr veles veles
 ::msgcat::mcset hr {veles editor} {veles editor}
 ::msgcat::mcset hr {veles fleet: node %{node} is failing — %{detail}} {veles flota: čvor %{node} zatajuje — %{detail}}
 ::msgcat::mcset hr {veles fleet: node %{node} is stale — %{detail}} {veles flota: čvor %{node} je zastario — %{detail}}
 ::msgcat::mcset hr {veles fleet: node %{node} recovered (it was %{was})} {veles flota: čvor %{node} se oporavio (bio je %{was})}
+::msgcat::mcset hr {veles reads web pages with only X25519 key exchange and RSA server certificates (`[tls] web_curves = "minimal"`), and a site that offers neither ends the handshake this way; if that is the cause, `[tls] web_curves = "all"` in the config allows the NIST curves for web pages, from the next start} {veles čita web-stranice samo s X25519 razmjenom ključeva i RSA poslužiteljskim certifikatima (`[tls] web_curves = "minimal"`), a stranica koja ne nudi ni jedno od toga ovako završava rukovanje; ako je to uzrok, `[tls] web_curves = "all"` u konfiguraciji dopušta NIST krivulje za web-stranice, od sljedećeg pokretanja}
+::msgcat::mcset hr {veles reads web pages with only X25519 key exchange and RSA server certificates (`[tls] web_curves = "minimal"`), and this site offers neither; `[tls] web_curves = "all"` in the config allows the NIST curves for web pages, from the next start} {veles čita web-stranice samo s X25519 razmjenom ključeva i RSA poslužiteljskim certifikatima (`[tls] web_curves = "minimal"`), a ova stranica ne nudi ni jedno od toga; `[tls] web_curves = "all"` u konfiguraciji dopušta NIST krivulje za web-stranice, od sljedećeg pokretanja}
+::msgcat::mcset hr {veles takes only X25519 key exchange and RSA server certificates by default, and a server that offers neither ends the handshake this way; if that is the cause, `[tls] curves = "all"` in the config (or VELES_TLS_CURVES=all) allows the NIST curves, from the next start} {veles prema zadanim postavkama prihvaća samo X25519 razmjenu ključeva i RSA poslužiteljske certifikate, a poslužitelj koji ne nudi ni jedno od toga ovako završava rukovanje; ako je to uzrok, `[tls] curves = "all"` u konfiguraciji (ili VELES_TLS_CURVES=all) dopušta NIST krivulje, od sljedećeg pokretanja}
+::msgcat::mcset hr {veles takes only X25519 key exchange and RSA server certificates by default, and this server offers neither; `[tls] curves = "all"` in the config (or VELES_TLS_CURVES=all) allows the NIST curves, from the next start} {veles prema zadanim postavkama prihvaća samo X25519 razmjenu ključeva i RSA poslužiteljske certifikate, a ovaj poslužitelj ne nudi ni jedno od toga; `[tls] curves = "all"` u konfiguraciji (ili VELES_TLS_CURVES=all) dopušta NIST krivulje, od sljedećeg pokretanja}
 ::msgcat::mcset hr {veles · keyboard help (bindings: %s)} {veles · pomoć za tipkovnicu (prečaci: %s)}
 ::msgcat::mcset hr {veles · touch help} {veles · pomoć za dodir}
 ::msgcat::mcset hr {veles — %s} {veles — %s}

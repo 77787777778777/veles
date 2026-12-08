@@ -134,6 +134,8 @@ package require msgcat
 ::msgcat::mcset sw {%{name} is not a secret these answers use — only the provider key, the bot token and the SASL password are stored here} {%{name} si siri inayotumiwa na majibu haya — hapa huhifadhiwa tu key ya mtoa huduma, tokeni ya bot na nenosiri la SASL}
 ::msgcat::mcset sw {%{open} open todo — /todos} {%{open} fungua todo — /todos}
 ::msgcat::mcset sw {%{platform} is enabled with no [acl] section: until %{var} in .env names who may talk to the bot, anyone who reaches it is treated as owner, with every tool} {%{platform} imewashwa bila sehemu ya [acl]: hadi %{var} katika .env itakapotaja nani anaweza kuzungumza na bot, yeyote atakayeifikia huchukuliwa kama mmiliki, akiwa na zana zote}
+::msgcat::mcset sw {%{whose} is a version %{version} vault from a veles older than 0.3.1, which this node no longer reads: upgrade that node to 0.3.1 or later (its vault migrates at its first start), then send again} {%{whose} ni sefu ya toleo %{version} kutoka veles ya zamani kuliko 0.3.1, ambayo nodi hii haisomi tena: pandisha toleo la nodi hiyo hadi 0.3.1 au zaidi (sefu yake hubadilishwa umbizo lake mara ya kwanza inapoanzishwa), kisha tuma tena}
+::msgcat::mcset sw {%{whose} is a version %{version} vault, newer than this veles reads (version %{mine}): upgrade this node} {%{whose} ni sefu ya toleo %{version}, jipya zaidi kuliko linalosomwa na veles hii (toleo %{mine}): pandisha toleo la nodi hii}
 ::msgcat::mcset sw (%{route}) (%{route})
 ::msgcat::mcset sw {(CLI redraws automatically)} {(CLI hujichora upya yenyewe)}
 ::msgcat::mcset sw {(binary; not publishable)} {(binary; haiwezi kuchapishwa)}
@@ -399,7 +401,7 @@ package require msgcat
 ::msgcat::mcset sw {Disk: %1$s free of %2$s at %3$s} {Diski: %1$s wazi kati ya %2$s kwenye %3$s}
 ::msgcat::mcset sw Done Imekamilika
 ::msgcat::mcset sw {Done — config written} {Imekamilika — config imeandikwa}
-::msgcat::mcset sw {Download and verify the release manifest and host archive before installing. All five identity fields are required. The gateway keeps the private staged archive; nothing is installed by this preview.} {Pakua na uhakikishe manifesti ya toleo na akifu ya mwenyeji kabla ya kusakinisha. Sehemu zote tano za utambulishi zinahitajika. Gateway inahifadhi akifu iliyowekwa kando kwa faragha; hakuna kilichosakinishwa na ukaguzi huu.}
+::msgcat::mcset sw {Download and verify the release manifest and host archive before installing. The gateway keeps the private staged archive; nothing is installed by this preview.} {Pakua na uhakikishe manifesti ya toleo na akifu ya mwenyeji kabla ya kusakinisha. Gateway inahifadhi akifu iliyowekwa kando kwa faragha; hakuna kilichosakinishwa na ukaguzi huu.}
 ::msgcat::mcset sw {Downloading and verifying the signed release…} {Inapakua na kuhakiki toleo lililosainiwa…}
 ::msgcat::mcset sw {Draft this as an extension?} {Uandike hii kama programu-jalizi?}
 ::msgcat::mcset sw {Draft this change as an extension?} {Andika mabadiliko haya kama kiendelezi?}
@@ -474,7 +476,6 @@ package require msgcat
 ::msgcat::mcset sw Fork {Tengeneza tawi}
 ::msgcat::mcset sw {Free space} {Nafasi iliyo wazi}
 ::msgcat::mcset sw {Full source commit SHA} {SHA ya commit kamili ya chanzo}
-::msgcat::mcset sw {Full workflow commit SHA} {SHA ya commit kamili ya workflow}
 ::msgcat::mcset sw {Gateway account} {Akaunti ya gateway}
 ::msgcat::mcset sw {Gateway image sha256 digest} {Digest sha256 ya picha ya gateway}
 ::msgcat::mcset sw {Gateway quadlet name} {Jina la quadlet ya gateway}
@@ -1138,8 +1139,6 @@ package require msgcat
 ::msgcat::mcset sw Whois Whois
 ::msgcat::mcset sw {Wire protocol (chat_completions, responses or plugin)} {Itifaki ya wire (chat_completions, responses au programu-jalizi)}
 ::msgcat::mcset sw {With a keyboard attached, every key works as on a laptop.} {Kibodi ikiwa imeunganishwa, kila kitufe hufanya kazi kama kwenye kompyuta mpakato.}
-::msgcat::mcset sw {Workflow SHA} {SHA ya workflow}
-::msgcat::mcset sw {Workflow commit} {Commit ya mtiririko wa kazi}
 ::msgcat::mcset sw Worktree Worktree
 ::msgcat::mcset sw {Write cancelled.} {Kuandika kumefutwa.}
 ::msgcat::mcset sw {Write it} Iandike
@@ -1566,6 +1565,7 @@ package require msgcat
 ::msgcat::mcset sw {irc: not sent — %s} {irc: haikutumwa — %s}
 ::msgcat::mcset sw {irc: stream fell behind, refetching} {irc: mkondo umesalia nyuma, inapakua upya}
 ::msgcat::mcset sw {irc:account · telegram:1234 · or nick!user@host masks — every line that matches this person resolves to the same role, on any network} {irc:account · telegram:1234 · au masks za nick!user@host — kila mstari unaolingana na mtu huyu hupata jukumu lile lile, kwenye mtandao wowote}
+::msgcat::mcset sw {its keys are in the form a veles older than 0.3.1 made, which this node no longer takes: upgrade that node to 0.3.1 or later} {funguo zake ziko katika muundo uliotengenezwa na veles ya zamani kuliko 0.3.1, ambao nodi hii haukubali tena: pandisha toleo la nodi hiyo hadi 0.3.1 au zaidi}
 ::msgcat::mcset sw {job created} {kazi imeundwa}
 ::msgcat::mcset sw {job updated} {kazi imesasishwa}
 ::msgcat::mcset sw {join cancelled; could not save its return state: %s} {ujiungaji umeahirishwa; haikuweza kuhifadhi hali yake ya kurudi: %s}
@@ -2257,11 +2257,16 @@ package require msgcat
 ::msgcat::mcset sw {user profile} {wasifu wa mtumiaji}
 ::msgcat::mcset sw {user role} {jukumu la mtumiaji}
 ::msgcat::mcset sw {value (TOML: 5, true, "text", ["a","b"])} {thamani (TOML: 5, true, "text", ["a","b"])}
+::msgcat::mcset sw {vault: making this node's two RSA-4096 keys; this takes a few seconds (longer on a phone)} {sefu: inatengeneza funguo mbili za RSA-4096 za nodi hii; hii huchukua sekunde chache (muda mrefu zaidi kwenye simu)}
 ::msgcat::mcset sw veles veles
 ::msgcat::mcset sw {veles editor} {kihariri cha veles}
 ::msgcat::mcset sw {veles fleet: node %{node} is failing — %{detail}} {veles fleet: nodi %{node} inashindikana — %{detail}}
 ::msgcat::mcset sw {veles fleet: node %{node} is stale — %{detail}} {veles fleet: nodi %{node} imepitwa na wakati — %{detail}}
 ::msgcat::mcset sw {veles fleet: node %{node} recovered (it was %{was})} {veles fleet: nodi %{node} imepona (ilikuwa %{was})}
+::msgcat::mcset sw {veles reads web pages with only X25519 key exchange and RSA server certificates (`[tls] web_curves = "minimal"`), and a site that offers neither ends the handshake this way; if that is the cause, `[tls] web_curves = "all"` in the config allows the NIST curves for web pages, from the next start} {veles husoma kurasa za wavuti kwa ubadilishanaji wa funguo wa X25519 na vyeti vya seva vya RSA pekee (`[tls] web_curves = "minimal"`), na tovuti isiyotoa chochote kati ya hivyo humaliza handshake kwa njia hii; ikiwa hilo ndilo sababu, `[tls] web_curves = "all"` katika usanidi huruhusu mikondo ya NIST kwa kurasa za wavuti, kuanzia mwanzo ujao}
+::msgcat::mcset sw {veles reads web pages with only X25519 key exchange and RSA server certificates (`[tls] web_curves = "minimal"`), and this site offers neither; `[tls] web_curves = "all"` in the config allows the NIST curves for web pages, from the next start} {veles husoma kurasa za wavuti kwa ubadilishanaji wa funguo wa X25519 na vyeti vya seva vya RSA pekee (`[tls] web_curves = "minimal"`), na tovuti hii haitoi chochote kati ya hivyo; `[tls] web_curves = "all"` katika usanidi huruhusu mikondo ya NIST kwa kurasa za wavuti, kuanzia mwanzo ujao}
+::msgcat::mcset sw {veles takes only X25519 key exchange and RSA server certificates by default, and a server that offers neither ends the handshake this way; if that is the cause, `[tls] curves = "all"` in the config (or VELES_TLS_CURVES=all) allows the NIST curves, from the next start} {veles hukubali ubadilishanaji wa funguo wa X25519 na vyeti vya seva vya RSA pekee kwa chaguo-msingi, na seva isiyotoa chochote kati ya hivyo humaliza handshake kwa njia hii; ikiwa hilo ndilo sababu, `[tls] curves = "all"` katika usanidi (au VELES_TLS_CURVES=all) huruhusu mikondo ya NIST, kuanzia mwanzo ujao}
+::msgcat::mcset sw {veles takes only X25519 key exchange and RSA server certificates by default, and this server offers neither; `[tls] curves = "all"` in the config (or VELES_TLS_CURVES=all) allows the NIST curves, from the next start} {veles hukubali ubadilishanaji wa funguo wa X25519 na vyeti vya seva vya RSA pekee kwa chaguo-msingi, na seva hii haitoi chochote kati ya hivyo; `[tls] curves = "all"` katika usanidi (au VELES_TLS_CURVES=all) huruhusu mikondo ya NIST, kuanzia mwanzo ujao}
 ::msgcat::mcset sw {veles · keyboard help (bindings: %s)} {veles · usaidizi wa kibodi (funguo: %s)}
 ::msgcat::mcset sw {veles · touch help} {veles · msaada wa kugusa}
 ::msgcat::mcset sw {veles — %s} {veles — %s}

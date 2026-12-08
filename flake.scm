@@ -3,7 +3,7 @@
 ;; workspace (the gateway package, the desktop, the process plugins, the
 ;; overlay modules) and its checks; packages.scm has what goonix lacks
 ;; (Tcl/Tk 8.6.16, the desktop's Tk, TclCurl, tkimg, ECL 26.5.5, the Racket
-;; runtime, cosign, typescript-language-server).
+;; runtime, typescript-language-server).
 ;;
 ;;   guix shell                      the development shell
 ;;   guix shell -- scripts/check.sh  one command in it
@@ -137,6 +137,10 @@
              "docs/extension-api.json" "docs/extension-api-changes.md"
              "docs/extending.md" "docs/plugins.md" "docs/install.md"
              "browser-extension/manifest.json"
+             ;; veles-install's release_sig tests read these (PLAN-pq.md D8).
+             "scripts/release/release-key-rsa4096.pub.pem"
+             "scripts/install/install.sh" "scripts/install/install.ps1"
+             ".github/workflows/release.yml"
              self-docs))
 
     ;; What compiling the engine reads, and nothing the tests read (the Nix
@@ -341,7 +345,6 @@
        (tkimg . ,tkimg)
        (ecl . ,veles-ecl-runtime)
        (racket-runtime . ,veles-racket-runtime)
-       (cosign . ,cosign)
        (rust-analyzer-nightly . ,rust-analyzer-nightly)
        (typescript-language-server . ,typescript-language-server)
        (shell-variables . ,shell-variables)

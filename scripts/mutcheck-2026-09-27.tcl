@@ -27,7 +27,7 @@ set K veles-desktop/lib/ask.tcl
 set mutations [list \
     [list "vault: a row's signature is not checked (anyone could forge a key)" \
         $V \
-        {.is_some_and(|ks| ks.iter().any(|k| verify(k, msg, sig)))} \
+        {.is_some_and(|ks| ks.iter().any(|k| (scheme.verify)(k, msg, sig)))} \
         {.is_some_and(|_ks| true)} \
         "vault::tests::a_write_not_signed_by_a_member_is_refused"] \
     [list "vault: a revoked node's rows count whether vouched or not" \

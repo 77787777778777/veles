@@ -1,6 +1,24 @@
+veles-agent (0.3.1) unstable; urgency=medium
+
+  * No elliptic curves where the choice is veles's own. Not compatible
+    with 0.3.0 in the vault, tickets and pool invites: move every node of
+    a pool together and read "Upgrading from 0.3.0" in the release notes.
+  * Tickets are signed with RSA-4096 (RSASSA-PSS, SHA-512); a ticket
+    pasted across several chat lines is put back together.
+  * The vault is version 2: RSA-4096 keys, values in age files with
+    ssh-rsa recipients. A 0.3.0 vault migrates itself, one way.
+  * Outbound TLS offers X25519MLKEM768 and X25519 and takes RSA
+    certificates only ([tls] curves; web reading stays permissive).
+  * Every WireGuard tunnel the pool hub mints has a pre-shared key.
+  * The release is signed with an RSA-4096 key over SHA256SUMS; veles
+    install download verifies it in-process, cosign is no longer needed.
+
+ -- veles-agent maintainers <noreply@example.invalid>  Tue, 08 Dec 2026 00:00:00 +0000
+
 veles-agent (0.3.0) unstable; urgency=medium
 
   * Delvetown: the atproto plugin joins a second network, delve.town,
+
     beside Bluesky. A Town mention becomes a turn; the bot's standing
     (join, the bot label, the profile, the agent-of link) is owner-only.
   * Town write limits: a persisted per-account quota and a pause, checked

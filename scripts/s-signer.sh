@@ -62,7 +62,7 @@ printf 'id = "%s"\nname = "s-node-b"\n' "$B_ID" > "$B/node.toml"
 KEYOUT="$(printf 's5-passphrase\ns5-passphrase\n' \
     | VELES_HOME="$S/home" HOME="$S" "$BIN" ticket keygen laptop 2>&1)" \
     || fail "keygen failed: $KEYOUT"
-PUB=$(printf '%s' "$KEYOUT" | grep -o 'ed25519:[A-Za-z0-9_-]*' | head -1)
+PUB=$(printf '%s' "$KEYOUT" | grep -o 'rsa4096:[A-Za-z0-9_-]*' | head -1)
 [ -n "$PUB" ] || fail "keygen printed no public key: $KEYOUT"
 KEYDIR="$S/veles-signer"
 [ -f "$KEYDIR/laptop.key" ] || fail "no key file in $KEYDIR: $(ls -R "$S")"

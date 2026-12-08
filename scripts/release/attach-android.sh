@@ -11,9 +11,10 @@
 # the tag's release run, checks it was built from the tag's commit, signs
 # it with scripts/release/sign-android.sh (same certificate for both APKs,
 # verified with apksigner), and uploads the two APKs, android-signing.json
-# and their own SHA256SUMS-android to the release. The cosign-signed
-# SHA256SUMS is CI's and is not touched; the APK signature is what Android
-# checks. The AAB (Play upload) is left in the work directory, not attached.
+# and their own SHA256SUMS-android to the release. SHA256SUMS is CI's and
+# is not touched; the APK signature is what Android checks, and the next
+# step, scripts/release/sign-release.sh, signs both checksum lists with
+# the release key. The AAB (Play upload) is left in the work directory, not attached.
 #
 # Which key: the APK on the owner's phone was installed by
 # scripts/android-install.sh, signed with ~/.config/veles-android/sideload.p12
@@ -53,5 +54,6 @@ mkdir -p "$work/attach"
 cp "$work/artifact/payload/"*.apk "$work/artifact/payload/android-signing.json" "$work/attach/"
 (cd "$work/attach" && sha256sum ./*.apk android-signing.json | sed 's# \./# #' > SHA256SUMS-android && cat SHA256SUMS-android)
 gh release upload "$tag" -R "$repo" --clobber "$work/attach/"*
+echo "next: scripts/release/sign-release.sh $tag (signs SHA256SUMS and SHA256SUMS-android)"
 cp "$work/artifact/payload/"*.aab "$work/" 2>/dev/null || true
 echo "attached the signed Android APKs to the $tag draft; the AAB (for Play) is in $work"

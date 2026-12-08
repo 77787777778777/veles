@@ -2266,6 +2266,10 @@
   (crate-source "unsafe-libyaml" "0.2.11"
                 "0qdq69ffl3v5pzx9kzxbghzn0fzn266i1xn70y88maybz9csqfk7"))
 
+(define rust-untrusted-0.7.1
+  (crate-source "untrusted" "0.7.1"
+                "0jkbqaj9d3v5a91pp3wp9mffvng1nhycx6sh4qkdd9qyr62ccmm1"))
+
 (define rust-untrusted-0.9.0
   (crate-source "untrusted" "0.9.0"
                 "1ha7ib98vkc538x0z60gfn0fc5whqdd85mb87dvisdcaifi6vjwf"))
@@ -3196,6 +3200,7 @@
                     rust-unicode-xid-0.2.6
                     rust-universal-hash-0.5.1
                     rust-unsafe-libyaml-0.2.11
+                    rust-untrusted-0.7.1
                     rust-untrusted-0.9.0
                     rust-url-2.5.8
                     rust-utf-8-0.7.6

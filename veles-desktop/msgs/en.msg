@@ -133,6 +133,8 @@ package require msgcat
 ::msgcat::mcset en {%{name} is not a secret these answers use — only the provider key, the bot token and the SASL password are stored here} {%{name} is not a secret these answers use — only the provider key, the bot token and the SASL password are stored here}
 ::msgcat::mcset en {%{open} open todo — /todos} {%{open} open todo — /todos}
 ::msgcat::mcset en {%{platform} is enabled with no [acl] section: until %{var} in .env names who may talk to the bot, anyone who reaches it is treated as owner, with every tool} {%{platform} is enabled with no [acl] section: until %{var} in .env names who may talk to the bot, anyone who reaches it is treated as owner, with every tool}
+::msgcat::mcset en {%{whose} is a version %{version} vault from a veles older than 0.3.1, which this node no longer reads: upgrade that node to 0.3.1 or later (its vault migrates at its first start), then send again} {%{whose} is a version %{version} vault from a veles older than 0.3.1, which this node no longer reads: upgrade that node to 0.3.1 or later (its vault migrates at its first start), then send again}
+::msgcat::mcset en {%{whose} is a version %{version} vault, newer than this veles reads (version %{mine}): upgrade this node} {%{whose} is a version %{version} vault, newer than this veles reads (version %{mine}): upgrade this node}
 ::msgcat::mcset en (%{route}) (%{route})
 ::msgcat::mcset en {(CLI redraws automatically)} {(CLI redraws automatically)}
 ::msgcat::mcset en {(binary; not publishable)} {(binary; not publishable)}
@@ -398,7 +400,7 @@ package require msgcat
 ::msgcat::mcset en {Disk: %1$s free of %2$s at %3$s} {Disk: %1$s free of %2$s at %3$s}
 ::msgcat::mcset en Done Done
 ::msgcat::mcset en {Done — config written} {Done — config written}
-::msgcat::mcset en {Download and verify the release manifest and host archive before installing. All five identity fields are required. The gateway keeps the private staged archive; nothing is installed by this preview.} {Download and verify the release manifest and host archive before installing. All five identity fields are required. The gateway keeps the private staged archive; nothing is installed by this preview.}
+::msgcat::mcset en {Download and verify the release manifest and host archive before installing. The gateway keeps the private staged archive; nothing is installed by this preview.} {Download and verify the release manifest and host archive before installing. The gateway keeps the private staged archive; nothing is installed by this preview.}
 ::msgcat::mcset en {Downloading and verifying the signed release…} {Downloading and verifying the signed release…}
 ::msgcat::mcset en {Draft this as an extension?} {Draft this as an extension?}
 ::msgcat::mcset en {Draft this change as an extension?} {Draft this change as an extension?}
@@ -473,7 +475,6 @@ package require msgcat
 ::msgcat::mcset en Fork Fork
 ::msgcat::mcset en {Free space} {Free space}
 ::msgcat::mcset en {Full source commit SHA} {Full source commit SHA}
-::msgcat::mcset en {Full workflow commit SHA} {Full workflow commit SHA}
 ::msgcat::mcset en {Gateway account} {Gateway account}
 ::msgcat::mcset en {Gateway image sha256 digest} {Gateway image sha256 digest}
 ::msgcat::mcset en {Gateway quadlet name} {Gateway quadlet name}
@@ -1137,8 +1138,6 @@ package require msgcat
 ::msgcat::mcset en Whois Whois
 ::msgcat::mcset en {Wire protocol (chat_completions, responses or plugin)} {Wire protocol (chat_completions, responses or plugin)}
 ::msgcat::mcset en {With a keyboard attached, every key works as on a laptop.} {With a keyboard attached, every key works as on a laptop.}
-::msgcat::mcset en {Workflow SHA} {Workflow SHA}
-::msgcat::mcset en {Workflow commit} {Workflow commit}
 ::msgcat::mcset en Worktree Worktree
 ::msgcat::mcset en {Write cancelled.} {Write cancelled.}
 ::msgcat::mcset en {Write it} {Write it}
@@ -1565,6 +1564,7 @@ package require msgcat
 ::msgcat::mcset en {irc: not sent — %s} {irc: not sent — %s}
 ::msgcat::mcset en {irc: stream fell behind, refetching} {irc: stream fell behind, refetching}
 ::msgcat::mcset en {irc:account · telegram:1234 · or nick!user@host masks — every line that matches this person resolves to the same role, on any network} {irc:account · telegram:1234 · or nick!user@host masks — every line that matches this person resolves to the same role, on any network}
+::msgcat::mcset en {its keys are in the form a veles older than 0.3.1 made, which this node no longer takes: upgrade that node to 0.3.1 or later} {its keys are in the form a veles older than 0.3.1 made, which this node no longer takes: upgrade that node to 0.3.1 or later}
 ::msgcat::mcset en {job created} {job created}
 ::msgcat::mcset en {job updated} {job updated}
 ::msgcat::mcset en {join cancelled; could not save its return state: %s} {join cancelled; could not save its return state: %s}
@@ -2256,11 +2256,16 @@ package require msgcat
 ::msgcat::mcset en {user profile} {user profile}
 ::msgcat::mcset en {user role} {user role}
 ::msgcat::mcset en {value (TOML: 5, true, "text", ["a","b"])} {value (TOML: 5, true, "text", ["a","b"])}
+::msgcat::mcset en {vault: making this node's two RSA-4096 keys; this takes a few seconds (longer on a phone)} {vault: making this node's two RSA-4096 keys; this takes a few seconds (longer on a phone)}
 ::msgcat::mcset en veles veles
 ::msgcat::mcset en {veles editor} {veles editor}
 ::msgcat::mcset en {veles fleet: node %{node} is failing — %{detail}} {veles fleet: node %{node} is failing — %{detail}}
 ::msgcat::mcset en {veles fleet: node %{node} is stale — %{detail}} {veles fleet: node %{node} is stale — %{detail}}
 ::msgcat::mcset en {veles fleet: node %{node} recovered (it was %{was})} {veles fleet: node %{node} recovered (it was %{was})}
+::msgcat::mcset en {veles reads web pages with only X25519 key exchange and RSA server certificates (`[tls] web_curves = "minimal"`), and a site that offers neither ends the handshake this way; if that is the cause, `[tls] web_curves = "all"` in the config allows the NIST curves for web pages, from the next start} {veles reads web pages with only X25519 key exchange and RSA server certificates (`[tls] web_curves = "minimal"`), and a site that offers neither ends the handshake this way; if that is the cause, `[tls] web_curves = "all"` in the config allows the NIST curves for web pages, from the next start}
+::msgcat::mcset en {veles reads web pages with only X25519 key exchange and RSA server certificates (`[tls] web_curves = "minimal"`), and this site offers neither; `[tls] web_curves = "all"` in the config allows the NIST curves for web pages, from the next start} {veles reads web pages with only X25519 key exchange and RSA server certificates (`[tls] web_curves = "minimal"`), and this site offers neither; `[tls] web_curves = "all"` in the config allows the NIST curves for web pages, from the next start}
+::msgcat::mcset en {veles takes only X25519 key exchange and RSA server certificates by default, and a server that offers neither ends the handshake this way; if that is the cause, `[tls] curves = "all"` in the config (or VELES_TLS_CURVES=all) allows the NIST curves, from the next start} {veles takes only X25519 key exchange and RSA server certificates by default, and a server that offers neither ends the handshake this way; if that is the cause, `[tls] curves = "all"` in the config (or VELES_TLS_CURVES=all) allows the NIST curves, from the next start}
+::msgcat::mcset en {veles takes only X25519 key exchange and RSA server certificates by default, and this server offers neither; `[tls] curves = "all"` in the config (or VELES_TLS_CURVES=all) allows the NIST curves, from the next start} {veles takes only X25519 key exchange and RSA server certificates by default, and this server offers neither; `[tls] curves = "all"` in the config (or VELES_TLS_CURVES=all) allows the NIST curves, from the next start}
 ::msgcat::mcset en {veles · keyboard help (bindings: %s)} {veles · keyboard help (bindings: %s)}
 ::msgcat::mcset en {veles · touch help} {veles · touch help}
 ::msgcat::mcset en {veles — %s} {veles — %s}

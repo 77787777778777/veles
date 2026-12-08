@@ -7,7 +7,7 @@ or host Tcl needed; the archive carries its own runtime:
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/77787777778777/veles/master/scripts/install/install.sh | sh
-curl -fsSL .../install.sh | sh -s -- --version v0.1.0 --require-signature
+curl -fsSL .../install.sh | sh -s -- --version v0.3.1 --require-signature
 ```
 
 **Windows 10/11** (x64), in PowerShell — the portable zip (Tcl/Tk,
@@ -15,20 +15,41 @@ tcllib, sqlite and the C++ runtime beside `veles.exe`):
 
 ```powershell
 irm https://raw.githubusercontent.com/77787777778777/veles/master/scripts/install/install.ps1 | iex
-$env:VELES_VERSION = 'v0.1.0'; irm .../install.ps1 | iex
+$env:VELES_VERSION = 'v0.3.1'; irm .../install.ps1 | iex
 ```
 
 Then `veles setup` (terminal) or `veles gui` (the desktop app walks you
 through it). The AppImage and the Windows zip also run without installing.
 
-What the installers do: download the release's `SHA256SUMS` and the one
-archive for this machine, refuse on any checksum mismatch, and — when
-`cosign` is on PATH — verify `SHA256SUMS.sigstore.json` against this
-repository's release workflow (keyless Sigstore, GitHub OIDC) before
-anything is unpacked. Without cosign they print the exact `cosign
-verify-blob` command and continue on the checksum; `--require-signature`
-(`-RequireSignature`, `VELES_REQUIRE_SIGNATURE=1`) makes the signature
-mandatory. Linux installs into `~/.local/share/veles/install/releases/<v>-<rev>`
+What the installers do: download the release's `SHA256SUMS` and its
+signature `SHA256SUMS.rsa4096.sig`, check the signature, then download
+the one archive for this machine and refuse on any checksum mismatch, all
+before anything is unpacked. `SHA256SUMS` lists every file of the release,
+so its one signature covers them all. The signature is RSASSA-PSS with
+SHA-512 (MGF1-SHA-512, 64-byte salt) by the veles release key, an RSA-4096
+key the maintainer holds and signs with on their own machine
+(`scripts/release/sign-release.sh`); its public half is
+`scripts/release/release-key-rsa4096.pub.pem` (sha256 of its DER:
+`dd6fe65c21cb2d24727e1ec7a35bd6d87c53f4cdc0ecf6fbcbc2835aeef9e4d7`), and
+both installers and `veles install download` carry it. `install.ps1`
+always checks it (.NET does the work). `install.sh` checks it with
+`openssl` when that is on PATH (OpenSSL 1.1 or 3, or LibreSSL); without
+openssl it prints the commands to check it by hand and continues on the
+checksum, and `--require-signature` (`VELES_REQUIRE_SIGNATURE=1`) makes it
+refuse instead. A release without the signature file is refused wherever
+the signature is checked: releases before 0.3.1 were signed with
+Sigstore and carry none. To check a release by hand:
+
+```sh
+curl -fsSLO https://github.com/77787777778777/veles/releases/download/vX.Y.Z/SHA256SUMS
+curl -fsSLO https://github.com/77787777778777/veles/releases/download/vX.Y.Z/SHA256SUMS.rsa4096.sig
+openssl dgst -sha512 -verify scripts/release/release-key-rsa4096.pub.pem \
+  -sigopt rsa_padding_mode:pss -sigopt rsa_pss_saltlen:64 -sigopt rsa_mgf1_md:sha512 \
+  -signature SHA256SUMS.rsa4096.sig SHA256SUMS
+sha256sum --ignore-missing -c SHA256SUMS
+```
+
+Linux installs into `~/.local/share/veles/install/releases/<v>-<rev>`
 with a `current` link and a `~/.local/bin/veles` launcher; Windows into
 `%LOCALAPPDATA%\Programs\veles\releases\<v>-<rev>` with a `current`
 junction on the user PATH. Re-running upgrades in place and keeps the
@@ -38,7 +59,8 @@ previous release; `~/.config/veles` / `%APPDATA%\veles` are never touched.
 
 Android: the gateway and userland APKs are attached to the release by
 the maintainer, signed with the same certificate, listed in
-`SHA256SUMS-android` (docs/phone.md).
+`SHA256SUMS-android` (docs/phone.md), which is signed like `SHA256SUMS`
+(`SHA256SUMS-android.rsa4096.sig`).
 
 ## From source
 
@@ -223,10 +245,12 @@ not fetch it automatically or send it to the gateway, a model or a transcript.
 
 ## Secrets: the vault
 
-Keys live in `~/.config/veles/vault/`: `identity.txt` (this node's age
-identity) and `signing.key` stay on the machine; `vault.json` holds one
-armored age file per value, encrypted to every node admitted to the
-vault, and every row is signed by the node that wrote it.
+Keys live in `~/.config/veles/vault/`: `identity.pem` (this node's
+RSA-4096 key for decrypting) and `signing.pem` (its RSA-4096 key for
+signing) stay on the machine; `vault.json` holds one armored age file
+per value, encrypted to every node admitted to the vault, and every row
+is signed by the node that wrote it. Making the two keys takes a few
+seconds (longer on a phone), and the log says so.
 
 ```sh
 veles secret set NAME               # prompts without echo
@@ -253,8 +277,40 @@ need each other in `[cluster] memsync_peers`. From then on every vault
 write travels by itself (`[cluster] configsync_auto`). `veles vault
 revoke` removes a node and lists the keys it could read, to be replaced
 at their providers. There is no recovery key: losing every node's
-identity loses the vault. `age -d -i ~/.config/veles/vault/identity.txt`
+identity loses the vault. `age -d -i ~/.config/veles/vault/identity.pem`
 opens a record by hand.
+
+### Upgrading from 0.3.0
+
+0.3.1 no longer uses elliptic curves in the vault, and its vault
+(`vault.json` version 2) is not one a 0.3.0 node can share. The first
+command or gateway start that opens the vault migrates it, once, and
+says so in the log (`veles vault migrate` does it by hand and prints the
+same report): every value this node could read goes into a new vault
+with its policy, under two new keys, with this node as its only member.
+The old `identity.txt`, `signing.key` and `vault.json` are set aside
+beside the new files as `<name>.bak-<time>`, not deleted; a value this
+node could not read stays in that old `vault.json`, and the report
+names it.
+
+Stop the old gateway first. While a gateway from before 0.3.1 is still
+running on the node, nothing migrates: it would lose every secret the
+moment the files moved, without a word. A 0.3.1 command that needs the
+vault then fails naming that gateway's pid, and changes nothing.
+
+
+Every node migrates on its own, so a pool's vault has to be put back
+together: pick the node that keeps it, run `veles vault join --push
+<that node>` on each of the others, admit each there with `veles vault
+admit` after comparing fingerprints, and apply its next offer on the
+joining node with `veles vault apply --inbox --trust <its fingerprint>`.
+That adopts the pool's vault and carries over any name the pool lacks.
+Until every node runs 0.3.1 or later, an older node's offers are refused, and the
+refusal says it runs an older veles.
+
+Re-encrypting does not protect a copy of the old `vault.json` someone
+already has: rotate the secrets it held at their providers when
+convenient.
 
 A value exported in the environment (a systemd `EnvironmentFile`, the
 shell) still outranks the vault.
@@ -739,7 +795,9 @@ scripts/sandbox_vm_check.sh local       # native, nspawn, firecracker, podman �
 scripts/sandbox_vm_check.sh freebsd     # the jail fence, in the ci-freebsd VM
 nix build .#nixos-module-test           # the module, proven by booting it
 nix flake check                         # the fast gate: build, clippy, fmt, tests
-scripts/install/test-install.sh         # install.sh vs a loopback fixture release (needs socat)
+scripts/install/test-install.sh         # install.sh vs a loopback fixture release (needs socat, openssl)
+scripts/release/test-sign-release.sh    # sign-release.sh with throwaway keys, local dir and stub gh
+scripts/install/test-install-ps1-signature.sh # install.ps1's signature check under pwsh (nixpkgs#powershell)
 scripts/release/install-smoke.sh ARCHIVE # the real archive via install.sh on debian/fedora/arch
 scripts/win/release-zip.sh [host]        # the Windows release zip, built + proven on the build host
 ```

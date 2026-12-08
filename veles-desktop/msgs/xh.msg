@@ -134,6 +134,8 @@ package require msgcat
 ::msgcat::mcset xh {%{name} is not a secret these answers use — only the provider key, the bot token and the SASL password are stored here} {I-%{name} ayiyiyo imfihlo ezi mpendulo ezisebenzisayo — apha kugcinwa kuphela isitshixo somboneleli, ithokheni ye-bot nephaswedi ye-SASL}
 ::msgcat::mcset xh {%{open} open todo — /todos} {%{open} vula i-todo — /todos}
 ::msgcat::mcset xh {%{platform} is enabled with no [acl] section: until %{var} in .env names who may talk to the bot, anyone who reaches it is treated as owner, with every tool} {I-%{platform} ivuliwe ngaphandle kwecandelo le-[acl]: de i-%{var} ku-.env ibize ukuba ngubani onokuthetha nebhot, nabani na oyifikelelayo uthathwa njengomnini, enazo zonke izixhobo}
+::msgcat::mcset xh {%{whose} is a version %{version} vault from a veles older than 0.3.1, which this node no longer reads: upgrade that node to 0.3.1 or later (its vault migrates at its first start), then send again} {%{whose} sisisefo sohlobo %{version} esivela kwi-veles endala kuno-0.3.1, esingasafundwayo yile node: nyusa loo node ku-0.3.1 okanye kamva (isisefo sayo sitshintshele kwifomathi entsha xa iqala okokuqala), emva koko thumela kwakhona}
+::msgcat::mcset xh {%{whose} is a version %{version} vault, newer than this veles reads (version %{mine}): upgrade this node} {%{whose} sisisefo sohlobo %{version}, esitsha kunesi sifundwayo yi-veles (inguqulelo %{mine}): nyusa le node}
 ::msgcat::mcset xh (%{route}) (%{route})
 ::msgcat::mcset xh {(CLI redraws automatically)} {(i-CLI iyazizoba kwakhona)}
 ::msgcat::mcset xh {(binary; not publishable)} {(yibhinari; ayinakupapashwa)}
@@ -399,7 +401,7 @@ package require msgcat
 ::msgcat::mcset xh {Disk: %1$s free of %2$s at %3$s} {Idiski: %1$s ekhululekileyo kwi-%2$s ku-%3$s}
 ::msgcat::mcset xh Done Kwenziwe
 ::msgcat::mcset xh {Done — config written} {Kugqityiwe — iconfig ibhaliwe}
-::msgcat::mcset xh {Download and verify the release manifest and host archive before installing. All five identity fields are required. The gateway keeps the private staged archive; nothing is installed by this preview.} {Landa uze uqinisekise imanifesti yokukhutshwa kunye ne-archive yehosti phambi kokufaka. Zonke iintsimi ezihlanu zokuchonga ziyafuneka. I-gateway igcina i-archive eyimfihlo egciniweyo; akukho nto ifakiweyo ngalo mbono wangaphambili.}
+::msgcat::mcset xh {Download and verify the release manifest and host archive before installing. The gateway keeps the private staged archive; nothing is installed by this preview.} {Landa uze uqinisekise imanifesti yokukhutshwa kunye ne-archive yehosti phambi kokufaka. I-gateway igcina i-archive eyimfihlo egciniweyo; akukho nto ifakiweyo ngalo mbono wangaphambili.}
 ::msgcat::mcset xh {Downloading and verifying the signed release…} {Kulandwa kuze kuqinisekiswe ukukhutshwa okusayiniweyo…}
 ::msgcat::mcset xh {Draft this as an extension?} {Uyila oku njengolwandiso?}
 ::msgcat::mcset xh {Draft this change as an extension?} {Bhala olu tshintsho njengolwandiso?}
@@ -474,7 +476,6 @@ package require msgcat
 ::msgcat::mcset xh Fork {Yenza isebe}
 ::msgcat::mcset xh {Free space} {Isithuba esingenanto}
 ::msgcat::mcset xh {Full source commit SHA} {I-SHA epheleleyo ye-commit yemithombo}
-::msgcat::mcset xh {Full workflow commit SHA} {I-SHA epheleleyo ye-commit ye-workflow}
 ::msgcat::mcset xh {Gateway account} {I-akhawunti ye-gateway}
 ::msgcat::mcset xh {Gateway image sha256 digest} {I-digest ye-sha256 ye-image ye-gateway}
 ::msgcat::mcset xh {Gateway quadlet name} {Igama le-quadlet le-gateway}
@@ -1138,8 +1139,6 @@ package require msgcat
 ::msgcat::mcset xh Whois Whois
 ::msgcat::mcset xh {Wire protocol (chat_completions, responses or plugin)} {Iprotokholi ye-wire (chat_completions, responses okanye iiplagin)}
 ::msgcat::mcset xh {With a keyboard attached, every key works as on a laptop.} {Xa ikhibhodi iqhagamshelwe, sonke isitshixo sisebenza njengakwilaptop.}
-::msgcat::mcset xh {Workflow SHA} {I-SHA ye-workflow}
-::msgcat::mcset xh {Workflow commit} {Ikhomithi ye-workflow}
 ::msgcat::mcset xh Worktree I-worktree
 ::msgcat::mcset xh {Write cancelled.} {Ukubhala kurhoxisiwe.}
 ::msgcat::mcset xh {Write it} Yibhale
@@ -1566,6 +1565,7 @@ package require msgcat
 ::msgcat::mcset xh {irc: not sent — %s} {irc: akuthunyelwanga — %s}
 ::msgcat::mcset xh {irc: stream fell behind, refetching} {irc: isitrimi sibe semva, kulanda kwakhona}
 ::msgcat::mcset xh {irc:account · telegram:1234 · or nick!user@host masks — every line that matches this person resolves to the same role, on any network} {irc:account · telegram:1234 · okanye iimaski ze-nick!user@host — umgca ngamnye ohambelana nalo mntu uya kwindima enye, nakwinaliphe inethiwekhi}
+::msgcat::mcset xh {its keys are in the form a veles older than 0.3.1 made, which this node no longer takes: upgrade that node to 0.3.1 or later} {izitshixo zayo zikwimo eyenziwe yi-veles endala kuno-0.3.1, into leyo le node ingasayamkeli: nyusa loo node ku-0.3.1 okanye kamva}
 ::msgcat::mcset xh {job created} {umsebenzi wadalwa}
 ::msgcat::mcset xh {job updated} {umsebenzi wahlaziywa}
 ::msgcat::mcset xh {join cancelled; could not save its return state: %s} {Ukujoyina kurhoxisiwe; ayikwazanga ukugcina imeko yokubuyela: %s}
@@ -2257,11 +2257,16 @@ package require msgcat
 ::msgcat::mcset xh {user profile} {iprofayile yomsebenzisi}
 ::msgcat::mcset xh {user role} {indima yomsebenzisi}
 ::msgcat::mcset xh {value (TOML: 5, true, "text", ["a","b"])} {ixabiso (TOML: 5, true, "text", ["a","b"])}
+::msgcat::mcset xh {vault: making this node's two RSA-4096 keys; this takes a few seconds (longer on a phone)} {isisefo: kwakhiwa izitshixo ezibini ze-RSA-4096 zale node; oku kuthatha imizuzwana embalwa (ixesha elide kwifowuni)}
 ::msgcat::mcset xh veles veles
 ::msgcat::mcset xh {veles editor} {umhleli veles}
 ::msgcat::mcset xh {veles fleet: node %{node} is failing — %{detail}} {veles iqela: inode %{node} iyasilela — %{detail}}
 ::msgcat::mcset xh {veles fleet: node %{node} is stale — %{detail}} {veles iqela: inode %{node} iphelelwe lixesha — %{detail}}
 ::msgcat::mcset xh {veles fleet: node %{node} recovered (it was %{was})} {veles iqela: inode %{node} ibuyile (yayiyi-%{was})}
+::msgcat::mcset xh {veles reads web pages with only X25519 key exchange and RSA server certificates (`[tls] web_curves = "minimal"`), and a site that offers neither ends the handshake this way; if that is the cause, `[tls] web_curves = "all"` in the config allows the NIST curves for web pages, from the next start} {veles ifunda amaphepha ewebhu kuphela ngotshintshiselwano lwezitshixo lwe-X25519 nezatifikethi zeseva ze-RSA (`[tls] web_curves = "minimal"`), kwaye isayithi engazinikezeli zombini igqibezela i-handshake ngale ndlela; ukuba siso eso isizathu, `[tls] web_curves = "all"` kuqwalaselo ivumela iikhevu ze-NIST kumaphepha ewebhu, ukususela ekuqaliseni okulandelayo}
+::msgcat::mcset xh {veles reads web pages with only X25519 key exchange and RSA server certificates (`[tls] web_curves = "minimal"`), and this site offers neither; `[tls] web_curves = "all"` in the config allows the NIST curves for web pages, from the next start} {veles ifunda amaphepha ewebhu kuphela ngotshintshiselwano lwezitshixo lwe-X25519 nezatifikethi zeseva ze-RSA (`[tls] web_curves = "minimal"`), kwaye esi sayithi asizinikezeli zombini; `[tls] web_curves = "all"` kuqwalaselo ivumela iikhevu ze-NIST kumaphepha ewebhu, ukususela ekuqaliseni okulandelayo}
+::msgcat::mcset xh {veles takes only X25519 key exchange and RSA server certificates by default, and a server that offers neither ends the handshake this way; if that is the cause, `[tls] curves = "all"` in the config (or VELES_TLS_CURVES=all) allows the NIST curves, from the next start} {veles yamkela kuphela utshintshiselwano lwezitshixo lwe-X25519 nezatifikethi zeseva ze-RSA ngokomiselweyo, kwaye iseva engazinikezeli zombini igqibezela i-handshake ngale ndlela; ukuba siso eso isizathu, `[tls] curves = "all"` kuqwalaselo (okanye VELES_TLS_CURVES=all) ivumela iikhevu ze-NIST, ukususela ekuqaliseni okulandelayo}
+::msgcat::mcset xh {veles takes only X25519 key exchange and RSA server certificates by default, and this server offers neither; `[tls] curves = "all"` in the config (or VELES_TLS_CURVES=all) allows the NIST curves, from the next start} {veles yamkela kuphela utshintshiselwano lwezitshixo lwe-X25519 nezatifikethi zeseva ze-RSA ngokomiselweyo, kwaye esi seva asizinikezeli zombini; `[tls] curves = "all"` kuqwalaselo (okanye VELES_TLS_CURVES=all) ivumela iikhevu ze-NIST, ukususela ekuqaliseni okulandelayo}
 ::msgcat::mcset xh {veles · keyboard help (bindings: %s)} {veles · uncedo lwezitshixo (iibindings: %s)}
 ::msgcat::mcset xh {veles · touch help} {veles · uncedo lokuchukumisa}
 ::msgcat::mcset xh {veles — %s} {veles — %s}

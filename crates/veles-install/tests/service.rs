@@ -649,7 +649,9 @@ fn archive_install_requires_real_verification_not_a_source_flag() {
         &mut record,
     )
     .unwrap_err();
-    assert!(err.to_string().contains("signed-inventory"));
+    assert!(err
+        .to_string()
+        .contains("must pass release-signature verification"));
 }
 
 /// The portable Linux bundle is a Nix closure run under nix-user-chroot,

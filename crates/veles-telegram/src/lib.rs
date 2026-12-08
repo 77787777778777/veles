@@ -454,13 +454,27 @@ impl TelegramAdapter {
                 // 2026-10-21: the ops chat and the chat sessions split
                 // cleanly; a plain reply there answers, and is no turn).
                 let chat_key = format!("telegram:{}", chat.id.0);
-                if let Some(id) = ask::resolve_for_chat(
+                // A ticket too long for one message arrives in pieces
+                // (PLAN-pq.md D2): they are held, and none is a prompt.
+                match ask::reply_for_chat(
                     &chat_key,
                     &text,
                     Some(&format!("telegram:{}", user.id.0)),
                 ) {
-                    tracing::info!("telegram: typed reply answered ask {id}");
-                    return ResponseResult::Ok(());
+                    ask::ChatReply::Answered(id) => {
+                        tracing::info!("telegram: typed reply answered ask {id}");
+                        return ResponseResult::Ok(());
+                    }
+                    ask::ChatReply::TicketPart => return ResponseResult::Ok(()),
+                    ask::ChatReply::TicketUnclaimed => {
+                        let note = veles_core::i18n::lookup(
+                            "no call is waiting for this ticket — it may have timed out or been answered; ask the agent to try the call again",
+                            &[],
+                        );
+                        let _ = bot.send_message(chat.id, note).await;
+                        return ResponseResult::Ok(());
+                    }
+                    ask::ChatReply::NotAnAnswer => {}
                 }
 
                 // Group mention gate (hermes require_mention parity).
@@ -2027,7 +2041,7 @@ mod surface_tests {
         // the typed-answer check comes BEFORE the gate, for every chat.
         let body = fn_body("run_with_shutdown");
         let answer = body
-            .find("ask::resolve_for_chat(")
+            .find("ask::reply_for_chat(")
             .expect("the typed-answer check");
         let gate = body.find("crate::points::decide(").expect("the group gate");
         assert!(answer < gate, "the typed answer is checked after the gate");

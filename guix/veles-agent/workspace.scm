@@ -20,6 +20,8 @@
   #:use-module (gnu packages image)
   #:use-module (gnu packages linux)
   #:use-module (gnu packages llvm)
+  ;; Prefixed: make-veles-process-plugin calls its target triple musl.
+  #:use-module ((gnu packages musl) #:prefix libc:)
   #:use-module (gnu packages ncurses)
   #:use-module (gnu packages node)
   #:use-module (gnu packages nss)
@@ -141,10 +143,8 @@ the workspace, as a G-expression for an alist."
           ;; crates/veles-frontends/build.rs stamps both into the binary.
           (cons "VELES_SOURCE_REVISION" #$revision)
           (cons "VELES_SNAPSHOT_OF" #$snapshot-of)
-          ;; For the tests: the plugin .so tests fail instead of skipping,
-          ;; and the installer's rejection test has a real verifier.
-          (cons "VELES_REQUIRE_PLUGIN_SO" "1")
-          (cons "VELES_TEST_COSIGN" #$(file-append cosign "/bin/cosign"))))
+          ;; For the tests: the plugin .so tests fail instead of skipping.
+          (cons "VELES_REQUIRE_PLUGIN_SO" "1")))
 
 (define (tcllibpath)
   ;; TCLLIBPATH of the Nix flake's wrappers: TclCurl, Img and tcllib.
@@ -340,7 +340,7 @@ fi" (string-append #$output "/bin/veles"))))
                 `("VELES_TCL_LSP" = (,(string-append #$tcl-lsp "/bin/tcl-lsp")))
                 `("PATH" ":" prefix
                   ,(map (cut string-append <> "/bin")
-                        (list #$git #$openssh #$tcl-8.6.16 #$ripgrep #$cosign
+                        (list #$git #$openssh #$tcl-8.6.16 #$ripgrep
                               ;; The decoders lib/media.tcl shells out to.
                               #$libwebp-sans-gl #$resvg
                               #$libheif-sans-pixbuf))))))
@@ -379,7 +379,6 @@ fi" (string-append #$output "/bin/veles"))))
            libheif-sans-pixbuf
            openssh
            nss-certs
-           cosign
            veles-racket-runtime
            ecl))
     (supported-systems '("x86_64-linux"))
@@ -513,8 +512,15 @@ CRATE of the workspace in SOURCE, as one static musl executable installed as
 a bundle carries it: lib/veles/plugins/NAME/ with its plugin.toml (the Nix
 flake's staticPlugin).  It is built with the Rust release of the Nix flake's
 toolchain and the musl standard library from goonix-toolchains, and linked
-by that toolchain's rust-lld against the musl the standard library carries,
-so no musl C toolchain is needed; build scripts run on the host with gcc."
+by that toolchain's rust-lld against the musl the standard library carries.
+The C a plugin links (ring's, and since 0.3.1 AWS-LC's: veles-types' tls
+feature puts rustls' aws-lc-rs provider in veles-atproto, PLAN-pq.md D5) is
+compiled against musl's headers by musl's own gcc wrapper, musl-gcc, handed
+to the cc crate as CC_<target>: objects compiled against glibc's headers
+name symbols only glibc has (C23's __isoc23_strtol), which rust-lld cannot
+resolve against musl.  The kernel's headers still come from the search path
+the build's inputs set, after musl's.  Build scripts run on the host with
+gcc."
   (define manifest-name name)
   (define vendor (veles-cargo-vendor cargo-lock))
   (define configuration (cargo-vendor-configuration vendor cargo-lock))
@@ -524,6 +530,9 @@ so no musl C toolchain is needed; build scripts run on the host with gcc."
                    "-unknown-linux-musl"))
   (define toolchain
     (rust-toolchain "1.98.1" #:profile 'minimal #:targets (list musl)))
+  ;; The cc crate's name for the target: the triple with underscores.
+  (define musl-variable
+    (string-map (lambda (c) (if (char=? c #\-) #\_ c)) musl))
 
   (package
     (name crate)
@@ -557,7 +566,19 @@ so no musl C toolchain is needed; build scripts run on the host with gcc."
                                      #$(triple-environment-name musl)
                                      "_LINKER")
                       (string-append #$toolchain "/lib/rustlib/"
-                                     #$(rust-triple) "/bin/rust-lld"))))
+                                     #$(rust-triple) "/bin/rust-lld"))
+              ;; The plugin's own C, for musl: musl-gcc is gcc with musl's
+              ;; headers in place of glibc's.  CC stays gcc, for the build
+              ;; scripts.  aws-lc-sys then takes its cc builder and the
+              ;; bindings it ships for this target; "0" makes it fail
+              ;; rather than look for cmake, which this build has not.
+              ;; By file name, not as an input: an input would put musl's
+              ;; lib and include on the search paths, and the build scripts'
+              ;; -lc would then find musl's libc.
+              (setenv #$(string-append "CC_" musl-variable)
+                      #$(file-append libc:musl "/bin/musl-gcc"))
+              (setenv #$(string-append "AR_" musl-variable) "ar")
+              (setenv "AWS_LC_SYS_CMAKE_BUILDER" "0")))
           (replace 'build
             (lambda* (#:key parallel-build? #:allow-other-keys)
               (invoke "cargo" "build" "--offline" "--locked"
@@ -615,9 +636,12 @@ fi"
                                      "/" #$binary)
                       #$manifest-name))))))
     (native-inputs (list toolchain jq))
+
+
     (supported-systems (package-supported-systems toolchain))
     (home-page "https://github.com/77787777778777/veles")
     (synopsis (string-append "The " name " process plugin of Veles Agent"))
+
     (description
      (string-append "The " name " process plugin of Veles Agent, one static
 executable."))

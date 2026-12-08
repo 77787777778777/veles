@@ -17,6 +17,19 @@ cd "$(dirname "$0")/.."
 
 suite="${1:?usage: one_tcl_test.sh <suite.tcl>}"
 
+# A scratch home, as scripts/tcl_tests.sh gives the whole set (HANDOFF
+# pitfall 397): the suite never sees the home of whoever runs it.
+if [ -z "${VELES_TCL_TESTS_HOME:-}" ]; then
+    suite_home=$(mktemp -d "${TMPDIR:-/tmp}/veles-tcl-home.XXXXXX") || exit 1
+    env -u VELES_HOME -u VELES_VAULT_DIR -u VELES_PROFILE \
+        -u XDG_CONFIG_HOME -u XDG_DATA_HOME -u XDG_CACHE_HOME -u XDG_STATE_HOME \
+        VELES_TCL_TESTS_HOME="$suite_home" HOME="$suite_home" "$0" "$@"
+    rc=$?
+    rm -rf "$suite_home"
+    exit $rc
+fi
+
+
 if command -v xvfb-run >/dev/null 2>&1; then
     exec xvfb-run -a -s "-screen 0 1024x768x24" \
         env XVFB_RUNNING=1 wish "$suite"

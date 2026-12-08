@@ -59,20 +59,34 @@ pub use config::config_surface;
 /// session key. Single-instance, so it registers the default route.
 pub const PLATFORM: &str = "atproto";
 
-/// Pick this process's rustls crypto provider (ring) before anything
-/// builds a TLS config. The plugin links rustls through reqwest (the
-/// PDS client) and tokio-tungstenite (Jetstream); built ALONE (the
-/// static musl package) only `ring` is enabled, but built in one cargo
-/// invocation with the workspace — the gateway image's `bin/` copy —
-/// cargo unifies the `irc` crate's `aws-lc-rs` into the same rustls, and
-/// `ClientConfig::builder()` then panics with "Could not automatically
-/// determine the process-level CryptoProvider" on the first connect
-/// (2026-10-09: the Jetstream task died at start, the notification poll
-/// carried on). Installing explicitly makes the binary independent of
-/// what else was built beside it. Idempotent: a second install is a
-/// no-op `Err`, ignored.
+/// Install this process's rustls crypto provider before anything builds
+/// a TLS config: veles's own (`veles_types::tls`, PLAN-pq.md D5), `minimal`
+/// unless `VELES_TLS_CURVES` says otherwise. The gateway starts every
+/// process plugin with that variable set to its own `[tls] curves`
+/// (`pluginhost`), so the plugin refuses what the gateway refuses. The
+/// plugin links rustls through reqwest (the PDS client) and
+/// tokio-tungstenite (Jetstream), both of which take the process
+/// default. With ring and aws-lc-rs both in the build, rustls refuses
+/// to pick one, and `ClientConfig::builder()` panicked with "Could not
+/// automatically determine the process-level CryptoProvider" on the
+/// first connect (2026-10-09: the Jetstream task died at start, the
+/// notification poll carried on); the explicit install is what decides.
+/// Idempotent: a second install of the same mode is a no-op.
 pub fn install_crypto_provider() {
-    let _ = rustls::crypto::ring::default_provider().install_default();
+    use veles_types::tls::Curves;
+    // An unknown word fails closed, to `minimal`.
+    let mode = Curves::from_env().unwrap_or_else(|e| {
+        tracing::warn!("atproto: {e}; connecting with `minimal`");
+        None
+    });
+    let mode = mode.unwrap_or(Curves::Minimal);
+    if let Err(in_force) = veles_types::tls::install(mode) {
+        tracing::warn!(
+            "atproto: tls curves `{}` asked for, `{}` already installed",
+            mode.as_str(),
+            in_force.as_str()
+        );
+    }
 }
 
 /// The plugin's manifest (`--describe` prints it, the gateway reads it at
@@ -437,5 +451,13 @@ mod crypto_tests {
             Some(true),
             "a process-level provider is installed"
         );
+        // The test binary's environment does not set the override, so
+        // the plugin's default is `minimal` (PLAN-pq.md D5).
+        if veles_types::tls::Curves::from_env() == Ok(None) {
+            assert_eq!(
+                veles_types::tls::installed_mode(),
+                Some(veles_types::tls::Curves::Minimal)
+            );
+        }
     }
 }

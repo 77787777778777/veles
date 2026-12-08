@@ -1189,7 +1189,7 @@ mod tests {
         mine.update(|v| v.init()).unwrap();
         let t = tempfile::tempdir().unwrap();
         let phone = crate::vault::Vault::open_or_create(t.path(), "phone-node", "phone").unwrap();
-        let join = phone.join_request();
+        let join = phone.join_request().unwrap();
         let fp = join.fingerprint();
         let file = crate::vault::inbox_store(
             &crate::vault::inbox_dir(),
@@ -1244,7 +1244,7 @@ mod tests {
         let t = tempfile::tempdir().unwrap();
         let mut pool = crate::vault::Vault::open_or_create(t.path(), "vps-node", "vps").unwrap();
         pool.init().unwrap();
-        let join = here.join_request();
+        let join = here.join_request().unwrap();
         let fp = join.fingerprint();
         pool.admit(&join, &fp).unwrap();
         let root = pool.membership().root.unwrap();
@@ -1284,7 +1284,7 @@ mod tests {
             .unwrap();
         assert!(!file.exists());
         let v = crate::vault::Vault::open_local().unwrap();
-        assert!(v.is_initialized() && v.membership().is_member(&here.join_request().node));
+        assert!(v.is_initialized() && v.membership().is_member(&here.join_request().unwrap().node));
     }
 
     /// "take theirs" makes the incoming content the newest revision
@@ -1420,7 +1420,7 @@ mod tests {
         mine.update(|v| v.init()).unwrap();
         let t = tempfile::tempdir().unwrap();
         let phone = crate::vault::Vault::open_or_create(t.path(), "phone-node", "phone").unwrap();
-        let join = phone.join_request();
+        let join = phone.join_request().unwrap();
         let fp = join.fingerprint();
         let file = crate::vault::inbox_store(
             &crate::vault::inbox_dir(),

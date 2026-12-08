@@ -17,6 +17,7 @@ mod ownership;
 mod profile_service;
 pub mod profiles;
 mod record;
+pub mod release_sig;
 mod service;
 pub mod templates;
 #[cfg(any(test, feature = "test-support"))]

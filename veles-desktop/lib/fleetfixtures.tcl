@@ -189,9 +189,9 @@ proc ::fleetfix::_route {method path body} {
             }
             set gw(pending) [dict get $request request_id]
             set r $gw(release)
-            return [list 200 [format {{"action":"install-signed-bundle","confirm_required":true,"download":{"archive_sha256":"%s","manifest_sha256":"%s","repository":"%s","tag":"%s","commit":"%s","workflow_sha":"%s"},"plan_id":"%s","preview":true,"review_expires_seconds":3600,"verification":"fixture cosign verification"}} \
+            return [list 200 [format {{"action":"install-signed-bundle","confirm_required":true,"download":{"archive_sha256":"%s","manifest_sha256":"%s","repository":"%s","tag":"%s","commit":"%s"},"plan_id":"%s","preview":true,"review_expires_seconds":3600,"verification":"fixture signature verification"}} \
                 [string repeat e 64] [string repeat f 64] [dict get $r repository] [dict get $r tag] \
-                [dict get $r commit] [dict get $r workflow_sha] $gw(pending)]]
+                [dict get $r commit] $gw(pending)]]
         }
         "POST /api/install/download/confirm" {
             if {[dict get $request confirm] in {true 1}} {

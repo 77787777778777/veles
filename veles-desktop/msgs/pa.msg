@@ -134,6 +134,8 @@ package require msgcat
 ::msgcat::mcset pa {%{name} is not a secret these answers use — only the provider key, the bot token and the SASL password are stored here} {%{name} ਉਹ ਸੀਕ੍ਰੇਟ ਨਹੀਂ ਜੋ ਇਹ ਜਵਾਬ ਵਰਤਦੇ ਹਨ — ਇੱਥੇ ਸਿਰਫ਼ ਪ੍ਰੋਵਾਈਡਰ ਦੀ key, ਬੋਟ ਦਾ ਟੋਕਨ ਅਤੇ SASL ਪਾਸਵਰਡ ਰੱਖੇ ਜਾਂਦੇ ਹਨ}
 ::msgcat::mcset pa {%{open} open todo — /todos} {%{open} ਟੂਡੂ ਖੋਲ੍ਹੋ — /todos}
 ::msgcat::mcset pa {%{platform} is enabled with no [acl] section: until %{var} in .env names who may talk to the bot, anyone who reaches it is treated as owner, with every tool} {%{platform} [acl] ਭਾਗ ਤੋਂ ਬਿਨਾਂ ਚਾਲੂ ਹੈ: ਜਦੋਂ ਤੱਕ .env ਵਿੱਚ %{var} ਇਹ ਨਹੀਂ ਦੱਸਦਾ ਕਿ ਬੋਟ ਨਾਲ ਕੌਣ ਗੱਲ ਕਰ ਸਕਦਾ ਹੈ, ਉਸ ਤੱਕ ਪਹੁੰਚਣ ਵਾਲੇ ਹਰ ਵਿਅਕਤੀ ਨੂੰ ਮਾਲਕ ਮੰਨਿਆ ਜਾਂਦਾ ਹੈ, ਸਾਰੇ ਟੂਲਾਂ ਸਮੇਤ}
+::msgcat::mcset pa {%{whose} is a version %{version} vault from a veles older than 0.3.1, which this node no longer reads: upgrade that node to 0.3.1 or later (its vault migrates at its first start), then send again} {%{whose} 0.3.1 ਤੋਂ ਪੁਰਾਣੇ veles ਦੀ ਵਰਜਨ %{version} ਦੀ ਤਿਜੋਰੀ ਹੈ, ਜਿਸਨੂੰ ਇਹ ਨੋਡ ਹੁਣ ਨਹੀਂ ਪੜ੍ਹਦਾ: ਉਸ ਨੋਡ ਨੂੰ 0.3.1 ਜਾਂ ਬਾਅਦ ਵਾਲੇ ਵਰਜਨ 'ਤੇ ਅੱਪਗ੍ਰੇਡ ਕਰੋ (ਇਸਦੀ ਤਿਜੋਰੀ ਪਹਿਲੀ ਵਾਰ ਚਾਲੂ ਹੋਣ 'ਤੇ ਬਦਲ ਜਾਂਦੀ ਹੈ), ਫਿਰ ਦੁਬਾਰਾ ਭੇਜੋ}
+::msgcat::mcset pa {%{whose} is a version %{version} vault, newer than this veles reads (version %{mine}): upgrade this node} {%{whose} ਵਰਜਨ %{version} ਦੀ ਤਿਜੋਰੀ ਹੈ, ਜੋ ਇਹ veles ਪੜ੍ਹ ਸਕਦਾ ਹੈ (ਵਰਜਨ %{mine}) ਉਸ ਤੋਂ ਨਵੀਂ ਹੈ: ਇਸ ਨੋਡ ਨੂੰ ਅੱਪਗ੍ਰੇਡ ਕਰੋ}
 ::msgcat::mcset pa (%{route}) (%{route})
 ::msgcat::mcset pa {(CLI redraws automatically)} {(CLI ਆਪਣੇ-ਆਪ ਮੁੜ ਬਣਦਾ ਹੈ)}
 ::msgcat::mcset pa {(binary; not publishable)} {(ਬਾਈਨਰੀ; ਪ੍ਰਕਾਸ਼ਿਤ ਨਹੀਂ ਹੋ ਸਕਦਾ)}
@@ -399,7 +401,7 @@ package require msgcat
 ::msgcat::mcset pa {Disk: %1$s free of %2$s at %3$s} {ਡਿਸਕ: %3$s 'ਤੇ %2$s ਵਿੱਚੋਂ %1$s ਖ਼ਾਲੀ}
 ::msgcat::mcset pa Done {ਹੋ ਗਿਆ}
 ::msgcat::mcset pa {Done — config written} {ਹੋ ਗਿਆ — config ਲਿਖਿਆ ਗਿਆ}
-::msgcat::mcset pa {Download and verify the release manifest and host archive before installing. All five identity fields are required. The gateway keeps the private staged archive; nothing is installed by this preview.} {ਇੰਸਟਾਲ ਕਰਨ ਤੋਂ ਪਹਿਲਾਂ ਰਿਲੀਜ਼ ਮੈਨੀਫੈਸਟ ਅਤੇ ਹੋਸਟ ਆਰਕਾਈਵ ਡਾਊਨਲੋਡ ਕਰਕੇ ਪੜਤਾਲ ਕਰੋ। ਸਾਰੇ ਪੰਜ ਪਛਾਣ ਖੇਤਰ ਲਾਜ਼ਮੀ ਹਨ। ਗੇਟਵੇ ਨਿੱਜੀ ਸਟੇਜਡ ਆਰਕਾਈਵ ਰੱਖਦਾ ਹੈ; ਇਸ ਪ੍ਰੀਵਿਊ ਨਾਲ ਕੁਝ ਵੀ ਇੰਸਟਾਲ ਨਹੀਂ ਹੁੰਦਾ।}
+::msgcat::mcset pa {Download and verify the release manifest and host archive before installing. The gateway keeps the private staged archive; nothing is installed by this preview.} {ਇੰਸਟਾਲ ਕਰਨ ਤੋਂ ਪਹਿਲਾਂ ਰਿਲੀਜ਼ ਮੈਨੀਫੈਸਟ ਅਤੇ ਹੋਸਟ ਆਰਕਾਈਵ ਡਾਊਨਲੋਡ ਕਰਕੇ ਪੜਤਾਲ ਕਰੋ। ਗੇਟਵੇ ਨਿੱਜੀ ਸਟੇਜਡ ਆਰਕਾਈਵ ਰੱਖਦਾ ਹੈ; ਇਸ ਪ੍ਰੀਵਿਊ ਨਾਲ ਕੁਝ ਵੀ ਇੰਸਟਾਲ ਨਹੀਂ ਹੁੰਦਾ।}
 ::msgcat::mcset pa {Downloading and verifying the signed release…} {ਹਸਤਾਖਰਿਤ ਰਿਲੀਜ਼ ਡਾਊਨਲੋਡ ਕਰਕੇ ਪੜਤਾਲ ਕੀਤੀ ਜਾ ਰਹੀ ਹੈ…}
 ::msgcat::mcset pa {Draft this as an extension?} {ਇਸਨੂੰ ਐਕਸਟੈਂਸ਼ਨ ਵਜੋਂ ਡਰਾਫ਼ਟ ਕਰਨਾ ਹੈ?}
 ::msgcat::mcset pa {Draft this change as an extension?} {ਇਹ ਬਦਲਾਅ ਐਕਸਟੈਂਸ਼ਨ ਵਜੋਂ ਤਿਆਰ ਕਰਨਾ ਹੈ?}
@@ -474,7 +476,6 @@ package require msgcat
 ::msgcat::mcset pa Fork {ਸ਼ਾਖਾ ਬਣਾਓ}
 ::msgcat::mcset pa {Free space} {ਖ਼ਾਲੀ ਥਾਂ}
 ::msgcat::mcset pa {Full source commit SHA} {ਪੂਰਾ ਸੋਰਸ ਕਮਿਟ SHA}
-::msgcat::mcset pa {Full workflow commit SHA} {ਪੂਰਾ ਵਰਕਫਲੋ ਕਮਿਟ SHA}
 ::msgcat::mcset pa {Gateway account} {ਗੇਟਵੇ ਖਾਤਾ}
 ::msgcat::mcset pa {Gateway image sha256 digest} {ਗੇਟਵੇ ਇਮੇਜ sha256 ਡਾਇਜੈਸਟ}
 ::msgcat::mcset pa {Gateway quadlet name} {ਗੇਟਵੇ quadlet ਨਾਮ}
@@ -1138,8 +1139,6 @@ package require msgcat
 ::msgcat::mcset pa Whois Whois
 ::msgcat::mcset pa {Wire protocol (chat_completions, responses or plugin)} {ਵਾਇਰ ਪ੍ਰੋਟੋਕਾਲ (chat_completions, responses ਜਾਂ plugin)}
 ::msgcat::mcset pa {With a keyboard attached, every key works as on a laptop.} {ਕੀਬੋਰਡ ਲੱਗਾ ਹੋਵੇ ਤਾਂ ਹਰ ਕੁੰਜੀ ਲੈਪਟਾਪ ਵਾਂਗ ਕੰਮ ਕਰਦੀ ਹੈ।}
-::msgcat::mcset pa {Workflow SHA} {ਵਰਕਫਲੋ SHA}
-::msgcat::mcset pa {Workflow commit} {ਵਰਕਫਲੋ ਕਮਿਟ}
 ::msgcat::mcset pa Worktree ਵਰਕਟਰੀ
 ::msgcat::mcset pa {Write cancelled.} {ਲਿਖਣਾ ਰੱਦ ਕੀਤਾ।}
 ::msgcat::mcset pa {Write it} ਲਿਖੋ
@@ -1566,6 +1565,7 @@ package require msgcat
 ::msgcat::mcset pa {irc: not sent — %s} {irc: ਭੇਜਿਆ ਨਹੀਂ ਗਿਆ — %s}
 ::msgcat::mcset pa {irc: stream fell behind, refetching} {irc: ਸਟ੍ਰੀਮ ਪਿੱਛੇ ਰਹਿ ਗਿਆ, ਮੁੜ ਲਿਆ ਜਾ ਰਿਹਾ ਹੈ}
 ::msgcat::mcset pa {irc:account · telegram:1234 · or nick!user@host masks — every line that matches this person resolves to the same role, on any network} {irc:account · telegram:1234 · ਜਾਂ nick!user@host ਮਾਸਕ — ਜੋ ਵੀ ਲਾਈਨ ਇਸ ਵਿਅਕਤੀ ਨਾਲ ਮੇਲ ਖਾਂਦੀ ਹੈ ਉਹ ਕਿਸੇ ਵੀ ਨੈੱਟਵਰਕ ਤੇ ਉਸੇ ਭੂਮਿਕਾ ਨੂੰ ਮਿਲਦੀ ਹੈ}
+::msgcat::mcset pa {its keys are in the form a veles older than 0.3.1 made, which this node no longer takes: upgrade that node to 0.3.1 or later} {ਇਸਦੀਆਂ ਕੁੰਜੀਆਂ ਉਸ ਰੂਪ ਵਿੱਚ ਹਨ ਜੋ 0.3.1 ਤੋਂ ਪੁਰਾਣੇ veles ਨੇ ਬਣਾਇਆ ਸੀ, ਜਿਸਨੂੰ ਇਹ ਨੋਡ ਹੁਣ ਸਵੀਕਾਰ ਨਹੀਂ ਕਰਦਾ: ਉਸ ਨੋਡ ਨੂੰ 0.3.1 ਜਾਂ ਬਾਅਦ ਵਾਲੇ ਵਰਜਨ 'ਤੇ ਅੱਪਗ੍ਰੇਡ ਕਰੋ}
 ::msgcat::mcset pa {job created} {ਕੰਮ ਬਣਾਇਆ ਗਿਆ}
 ::msgcat::mcset pa {job updated} {ਕੰਮ ਅੱਪਡੇਟ ਹੋਇਆ}
 ::msgcat::mcset pa {join cancelled; could not save its return state: %s} {ਜੁੜਨਾ ਰੱਦ ਕੀਤਾ ਗਿਆ; ਇਸਦੀ ਵਾਪਸੀ ਅਵਸਥਾ ਸੰਭਾਲਿਆ ਨਹੀਂ ਗਈ: %s}
@@ -2257,11 +2257,16 @@ package require msgcat
 ::msgcat::mcset pa {user profile} {ਵਰਤੋਂਕਾਰ ਪ੍ਰੋਫਾਈਲ}
 ::msgcat::mcset pa {user role} {ਵਰਤੋਂਕਾਰ ਭੂਮਿਕਾ}
 ::msgcat::mcset pa {value (TOML: 5, true, "text", ["a","b"])} {ਮੁੱਲ (TOML: 5, true, "text", ["a","b"])}
+::msgcat::mcset pa {vault: making this node's two RSA-4096 keys; this takes a few seconds (longer on a phone)} {ਤਿਜੋਰੀ: ਇਸ ਨੋਡ ਦੀਆਂ ਦੋ RSA-4096 ਕੁੰਜੀਆਂ ਬਣ ਰਹੀਆਂ ਹਨ; ਇਸ ਵਿੱਚ ਕੁਝ ਸਕਿੰਟ ਲੱਗਦੇ ਹਨ (ਫ਼ੋਨ 'ਤੇ ਵੱਧ)}
 ::msgcat::mcset pa veles veles
 ::msgcat::mcset pa {veles editor} {veles ਐਡੀਟਰ}
 ::msgcat::mcset pa {veles fleet: node %{node} is failing — %{detail}} {veles ਫਲੀਟ: ਨੋਡ %{node} ਫੇਲ੍ਹ ਹੋ ਰਿਹਾ ਹੈ — %{detail}}
 ::msgcat::mcset pa {veles fleet: node %{node} is stale — %{detail}} {veles ਫਲੀਟ: ਨੋਡ %{node} ਪੁਰਾਣਾ ਹੈ — %{detail}}
 ::msgcat::mcset pa {veles fleet: node %{node} recovered (it was %{was})} {veles ਫਲੀਟ: ਨੋਡ %{node} ਠੀਕ ਹੋ ਗਿਆ (ਪਹਿਲਾਂ %{was} ਸੀ)}
+::msgcat::mcset pa {veles reads web pages with only X25519 key exchange and RSA server certificates (`[tls] web_curves = "minimal"`), and a site that offers neither ends the handshake this way; if that is the cause, `[tls] web_curves = "all"` in the config allows the NIST curves for web pages, from the next start} {veles ਵੈੱਬ ਪੰਨੇ ਸਿਰਫ਼ X25519 ਕੀ-ਐਕਸਚੇਂਜ ਅਤੇ RSA ਸਰਵਰ ਸਰਟੀਫਿਕੇਟ ਨਾਲ ਪੜ੍ਹਦਾ ਹੈ (`[tls] web_curves = "minimal"`), ਅਤੇ ਜੋ ਸਾਈਟ ਇਹਨਾਂ ਵਿੱਚੋਂ ਕੋਈ ਵੀ ਨਹੀਂ ਦਿੰਦੀ ਉਹ ਹੈਂਡਸ਼ੇਕ ਇਸ ਤਰ੍ਹਾਂ ਖ਼ਤਮ ਕਰਦੀ ਹੈ; ਜੇ ਇਹੀ ਕਾਰਨ ਹੈ ਤਾਂ ਕੌਂਫਿਗ ਵਿੱਚ `[tls] web_curves = "all"` ਵੈੱਬ ਪੰਨਿਆਂ ਲਈ NIST ਕਰਵਾਂ ਦੀ ਇਜਾਜ਼ਤ ਦਿੰਦਾ ਹੈ, ਅਗਲੀ ਵਾਰ ਚਾਲੂ ਹੋਣ ਤੋਂ}
+::msgcat::mcset pa {veles reads web pages with only X25519 key exchange and RSA server certificates (`[tls] web_curves = "minimal"`), and this site offers neither; `[tls] web_curves = "all"` in the config allows the NIST curves for web pages, from the next start} {veles ਵੈੱਬ ਪੰਨੇ ਸਿਰਫ਼ X25519 ਕੀ-ਐਕਸਚੇਂਜ ਅਤੇ RSA ਸਰਵਰ ਸਰਟੀਫਿਕੇਟ ਨਾਲ ਪੜ੍ਹਦਾ ਹੈ (`[tls] web_curves = "minimal"`), ਅਤੇ ਇਹ ਸਾਈਟ ਇਹਨਾਂ ਵਿੱਚੋਂ ਕੋਈ ਵੀ ਨਹੀਂ ਦਿੰਦੀ; ਕੌਂਫਿਗ ਵਿੱਚ `[tls] web_curves = "all"` ਵੈੱਬ ਪੰਨਿਆਂ ਲਈ NIST ਕਰਵਾਂ ਦੀ ਇਜਾਜ਼ਤ ਦਿੰਦਾ ਹੈ, ਅਗਲੀ ਵਾਰ ਚਾਲੂ ਹੋਣ ਤੋਂ}
+::msgcat::mcset pa {veles takes only X25519 key exchange and RSA server certificates by default, and a server that offers neither ends the handshake this way; if that is the cause, `[tls] curves = "all"` in the config (or VELES_TLS_CURVES=all) allows the NIST curves, from the next start} {veles ਮੂਲ ਰੂਪ ਵਿੱਚ ਸਿਰਫ਼ X25519 ਕੀ-ਐਕਸਚੇਂਜ ਅਤੇ RSA ਸਰਵਰ ਸਰਟੀਫਿਕੇਟ ਲੈਂਦਾ ਹੈ, ਅਤੇ ਜੋ ਸਰਵਰ ਇਹਨਾਂ ਵਿੱਚੋਂ ਕੋਈ ਵੀ ਨਹੀਂ ਦਿੰਦਾ ਉਹ ਹੈਂਡਸ਼ੇਕ ਇਸ ਤਰ੍ਹਾਂ ਖ਼ਤਮ ਕਰਦਾ ਹੈ; ਜੇ ਇਹੀ ਕਾਰਨ ਹੈ ਤਾਂ ਕੌਂਫਿਗ ਵਿੱਚ `[tls] curves = "all"` (ਜਾਂ VELES_TLS_CURVES=all) NIST ਕਰਵਾਂ ਦੀ ਇਜਾਜ਼ਤ ਦਿੰਦਾ ਹੈ, ਅਗਲੀ ਵਾਰ ਚਾਲੂ ਹੋਣ ਤੋਂ}
+::msgcat::mcset pa {veles takes only X25519 key exchange and RSA server certificates by default, and this server offers neither; `[tls] curves = "all"` in the config (or VELES_TLS_CURVES=all) allows the NIST curves, from the next start} {veles ਮੂਲ ਰੂਪ ਵਿੱਚ ਸਿਰਫ਼ X25519 ਕੀ-ਐਕਸਚੇਂਜ ਅਤੇ RSA ਸਰਵਰ ਸਰਟੀਫਿਕੇਟ ਲੈਂਦਾ ਹੈ, ਅਤੇ ਇਹ ਸਰਵਰ ਇਹਨਾਂ ਵਿੱਚੋਂ ਕੋਈ ਵੀ ਨਹੀਂ ਦਿੰਦਾ; ਕੌਂਫਿਗ ਵਿੱਚ `[tls] curves = "all"` (ਜਾਂ VELES_TLS_CURVES=all) NIST ਕਰਵਾਂ ਦੀ ਇਜਾਜ਼ਤ ਦਿੰਦਾ ਹੈ, ਅਗਲੀ ਵਾਰ ਚਾਲੂ ਹੋਣ ਤੋਂ}
 ::msgcat::mcset pa {veles · keyboard help (bindings: %s)} {veles · ਕੀਬੋਰਡ ਮਦਦ (ਬਾਈਂਡਿੰਗਾਂ: %s)}
 ::msgcat::mcset pa {veles · touch help} {veles · ਛੋਹ ਮਦਦ}
 ::msgcat::mcset pa {veles — %s} {veles — %s}

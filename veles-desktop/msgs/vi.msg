@@ -134,6 +134,8 @@ package require msgcat
 ::msgcat::mcset vi {%{name} is not a secret these answers use — only the provider key, the bot token and the SASL password are stored here} {%{name} không phải là bí mật mà các câu trả lời này dùng — ở đây chỉ lưu khóa của nhà cung cấp, token của bot và mật khẩu SASL}
 ::msgcat::mcset vi {%{open} open todo — /todos} {%{open} mở việc cần làm — /todos}
 ::msgcat::mcset vi {%{platform} is enabled with no [acl] section: until %{var} in .env names who may talk to the bot, anyone who reaches it is treated as owner, with every tool} {%{platform} đang bật mà không có mục [acl]: cho đến khi %{var} trong .env chỉ rõ ai được nói chuyện với bot, bất kỳ ai liên lạc được với nó đều được coi là chủ sở hữu, với mọi công cụ}
+::msgcat::mcset vi {%{whose} is a version %{version} vault from a veles older than 0.3.1, which this node no longer reads: upgrade that node to 0.3.1 or later (its vault migrates at its first start), then send again} {%{whose} là kho bí mật phiên bản %{version} của một veles cũ hơn 0.3.1, mà node này không còn đọc được: hãy nâng cấp node đó lên 0.3.1 trở lên (kho bí mật của nó được chuyển đổi ngay lần khởi động đầu tiên), rồi gửi lại}
+::msgcat::mcset vi {%{whose} is a version %{version} vault, newer than this veles reads (version %{mine}): upgrade this node} {%{whose} là kho bí mật phiên bản %{version}, mới hơn mức veles này đọc được (phiên bản %{mine}): hãy nâng cấp node này}
 ::msgcat::mcset vi (%{route}) (%{route})
 ::msgcat::mcset vi {(CLI redraws automatically)} {(CLI tự vẽ lại)}
 ::msgcat::mcset vi {(binary; not publishable)} {(tệp nhị phân; không thể công bố)}
@@ -399,7 +401,7 @@ package require msgcat
 ::msgcat::mcset vi {Disk: %1$s free of %2$s at %3$s} {Đĩa: còn trống %1$s trên %2$s tại %3$s}
 ::msgcat::mcset vi Done Xong
 ::msgcat::mcset vi {Done — config written} {Xong — đã ghi config}
-::msgcat::mcset vi {Download and verify the release manifest and host archive before installing. All five identity fields are required. The gateway keeps the private staged archive; nothing is installed by this preview.} {Tải xuống và xác minh manifest phát hành cùng bản lưu trữ máy chủ trước khi cài đặt. Cả năm trường danh tính đều bắt buộc. Gateway giữ bản lưu trữ trong vùng tạm riêng tư; bản xem trước này không cài đặt gì cả.}
+::msgcat::mcset vi {Download and verify the release manifest and host archive before installing. The gateway keeps the private staged archive; nothing is installed by this preview.} {Tải xuống và xác minh manifest phát hành cùng bản lưu trữ máy chủ trước khi cài đặt. Gateway giữ bản lưu trữ trong vùng tạm riêng tư; bản xem trước này không cài đặt gì cả.}
 ::msgcat::mcset vi {Downloading and verifying the signed release…} {Đang tải xuống và xác minh bản phát hành đã ký…}
 ::msgcat::mcset vi {Draft this as an extension?} {Soạn thay đổi này thành một tiện ích mở rộng?}
 ::msgcat::mcset vi {Draft this change as an extension?} {Đưa thay đổi này thành bản nháp tiện ích?}
@@ -474,7 +476,6 @@ package require msgcat
 ::msgcat::mcset vi Fork {Rẽ nhánh}
 ::msgcat::mcset vi {Free space} {Dung lượng trống}
 ::msgcat::mcset vi {Full source commit SHA} {SHA commit nguồn đầy đủ}
-::msgcat::mcset vi {Full workflow commit SHA} {SHA commit workflow đầy đủ}
 ::msgcat::mcset vi {Gateway account} {Tài khoản gateway}
 ::msgcat::mcset vi {Gateway image sha256 digest} {Bản băm sha256 của image gateway}
 ::msgcat::mcset vi {Gateway quadlet name} {Tên quadlet gateway}
@@ -1138,8 +1139,6 @@ package require msgcat
 ::msgcat::mcset vi Whois Whois
 ::msgcat::mcset vi {Wire protocol (chat_completions, responses or plugin)} {Giao thức wire (chat_completions, responses hoặc plugin)}
 ::msgcat::mcset vi {With a keyboard attached, every key works as on a laptop.} {Khi gắn bàn phím, mọi phím đều hoạt động như trên máy tính xách tay.}
-::msgcat::mcset vi {Workflow SHA} {SHA workflow}
-::msgcat::mcset vi {Workflow commit} {Commit của workflow}
 ::msgcat::mcset vi Worktree {Cây làm việc}
 ::msgcat::mcset vi {Write cancelled.} {Đã hủy ghi.}
 ::msgcat::mcset vi {Write it} Ghi
@@ -1566,6 +1565,7 @@ package require msgcat
 ::msgcat::mcset vi {irc: not sent — %s} {irc: chưa gửi — %s}
 ::msgcat::mcset vi {irc: stream fell behind, refetching} {irc: luồng bị tụt sau, đang tải lại}
 ::msgcat::mcset vi {irc:account · telegram:1234 · or nick!user@host masks — every line that matches this person resolves to the same role, on any network} {irc:account · telegram:1234 · hoặc mặt nạ nick!user@host — mọi dòng khớp người này đều quy về cùng một vai trò, trên mọi mạng}
+::msgcat::mcset vi {its keys are in the form a veles older than 0.3.1 made, which this node no longer takes: upgrade that node to 0.3.1 or later} {các khóa của nó ở dạng do một veles cũ hơn 0.3.1 tạo ra, mà node này không còn nhận: hãy nâng cấp node đó lên 0.3.1 trở lên}
 ::msgcat::mcset vi {job created} {đã tạo job}
 ::msgcat::mcset vi {job updated} {đã cập nhật job}
 ::msgcat::mcset vi {join cancelled; could not save its return state: %s} {hủy tham gia; không lưu được trạng thái trở về: %s}
@@ -2257,11 +2257,16 @@ package require msgcat
 ::msgcat::mcset vi {user profile} {hồ sơ người dùng}
 ::msgcat::mcset vi {user role} {vai trò người dùng}
 ::msgcat::mcset vi {value (TOML: 5, true, "text", ["a","b"])} {giá trị (TOML: 5, true, "text", ["a","b"])}
+::msgcat::mcset vi {vault: making this node's two RSA-4096 keys; this takes a few seconds (longer on a phone)} {kho bí mật: đang tạo hai khóa RSA-4096 cho node này; việc này mất vài giây (lâu hơn trên điện thoại)}
 ::msgcat::mcset vi veles veles
 ::msgcat::mcset vi {veles editor} {trình soạn thảo veles}
 ::msgcat::mcset vi {veles fleet: node %{node} is failing — %{detail}} {veles hạm đội: node %{node} đang lỗi — %{detail}}
 ::msgcat::mcset vi {veles fleet: node %{node} is stale — %{detail}} {veles hạm đội: node %{node} đã cũ — %{detail}}
 ::msgcat::mcset vi {veles fleet: node %{node} recovered (it was %{was})} {veles hạm đội: node %{node} đã hồi phục (trước đó là %{was})}
+::msgcat::mcset vi {veles reads web pages with only X25519 key exchange and RSA server certificates (`[tls] web_curves = "minimal"`), and a site that offers neither ends the handshake this way; if that is the cause, `[tls] web_curves = "all"` in the config allows the NIST curves for web pages, from the next start} {veles đọc trang web chỉ với trao đổi khóa X25519 và chứng chỉ máy chủ RSA (`[tls] web_curves = "minimal"`), và một trang không cung cấp cả hai sẽ kết thúc bắt tay TLS theo cách này; nếu đó là nguyên nhân, `[tls] web_curves = "all"` trong config sẽ cho phép các đường cong NIST cho trang web, từ lần khởi động sau}
+::msgcat::mcset vi {veles reads web pages with only X25519 key exchange and RSA server certificates (`[tls] web_curves = "minimal"`), and this site offers neither; `[tls] web_curves = "all"` in the config allows the NIST curves for web pages, from the next start} {veles đọc trang web chỉ với trao đổi khóa X25519 và chứng chỉ máy chủ RSA (`[tls] web_curves = "minimal"`), và trang này không cung cấp cả hai; `[tls] web_curves = "all"` trong config sẽ cho phép các đường cong NIST cho trang web, từ lần khởi động sau}
+::msgcat::mcset vi {veles takes only X25519 key exchange and RSA server certificates by default, and a server that offers neither ends the handshake this way; if that is the cause, `[tls] curves = "all"` in the config (or VELES_TLS_CURVES=all) allows the NIST curves, from the next start} {veles mặc định chỉ chấp nhận trao đổi khóa X25519 và chứng chỉ máy chủ RSA, và một máy chủ không cung cấp cả hai sẽ kết thúc bắt tay theo cách này; nếu đó là nguyên nhân, `[tls] curves = "all"` trong config (hoặc VELES_TLS_CURVES=all) sẽ cho phép các đường cong NIST, từ lần khởi động sau}
+::msgcat::mcset vi {veles takes only X25519 key exchange and RSA server certificates by default, and this server offers neither; `[tls] curves = "all"` in the config (or VELES_TLS_CURVES=all) allows the NIST curves, from the next start} {veles mặc định chỉ chấp nhận trao đổi khóa X25519 và chứng chỉ máy chủ RSA, và máy chủ này không cung cấp cả hai; `[tls] curves = "all"` trong config (hoặc VELES_TLS_CURVES=all) sẽ cho phép các đường cong NIST, từ lần khởi động sau}
 ::msgcat::mcset vi {veles · keyboard help (bindings: %s)} {veles · trợ giúp bàn phím (phím: %s)}
 ::msgcat::mcset vi {veles · touch help} {veles · trợ giúp cảm ứng}
 ::msgcat::mcset vi {veles — %s} {veles — %s}

@@ -48,7 +48,10 @@ fn announce_lines(code: &str, req: &veles_core::ticket::TicketRequest) -> Vec<St
 
 /// Run the leg until the process ends, reconnecting after a drop.
 pub async fn run(cfg: IrcConfig, password: Option<String>, desk: Arc<Desk>) -> Result<()> {
-    let _ = rustls::crypto::ring::default_provider().install_default();
+    // `veles signer` installed veles's TLS provider at start (PLAN-pq.md
+    // D5); the irc crate takes the process default. Installed here when
+    // the leg runs without `main` (a test).
+    veles_core::tls::ensure_installed();
     if cfg.owner_account.is_none() {
         tracing::warn!(
             "signer: [irc] has no owner_account — a reply from whoever holds the nick {} counts",
@@ -57,7 +60,10 @@ pub async fn run(cfg: IrcConfig, password: Option<String>, desk: Arc<Desk>) -> R
     }
     loop {
         if let Err(e) = session(&cfg, password.as_deref(), &desk).await {
-            tracing::warn!("signer: irc session ended: {e:#}");
+            tracing::warn!(
+                "signer: irc session ended: {}",
+                veles_core::tls::with_hint(format!("{e:#}"))
+            );
         }
         tokio::time::sleep(Duration::from_secs(10)).await;
     }

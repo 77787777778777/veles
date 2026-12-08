@@ -12,7 +12,9 @@ description = "veles atproto/Bluesky process plugin + shared event filter (vlpds
 # the protocol (config.get, secret.get, pairing.grant_scoped, …).
 [dependencies]
 veles-plugin-sdk = { path = "../veles-plugin-sdk" }
-veles-types = { path = "../veles-types" }
+# `tls`: the outbound TLS policy (PLAN-pq.md D5) this process installs
+# before its first connection (`install_crypto_provider`).
+veles-types = { path = "../veles-types", features = ["tls"] }
 
 async-trait = "0.1"
 tokio = { version = "1", features = ["full"] }
@@ -31,9 +33,11 @@ reqwest = { version = "0.12", default-features = false, features = ["json", "rus
 # (com.atproto.sync.subscribeRepos on the co-located vlpds) are both
 # websockets. Already in the lockfile via the realtime-TTS path.
 tokio-tungstenite = { version = "0.24", features = ["rustls-tls-webpki-roots"] }
-# Named only to install the process-level provider explicitly
-# (`install_crypto_provider`): a workspace build unifies a second
-# provider into rustls and the implicit pick panics at the first connect.
+# Named for the provider test in lib.rs. The provider this process
+# connects with is veles-types' (aws-lc-rs, no NIST curve by default),
+# installed explicitly by `install_crypto_provider`: with ring (the
+# `ring` crate below, reqwest) and aws-lc-rs both in the build, rustls
+# refuses to pick one, and the implicit pick panics at the first connect.
 rustls = { version = "0.23", default-features = false, features = ["ring", "std"] }
 
 # URL joining for the XRPC endpoints (relative onto the PDS public URL).

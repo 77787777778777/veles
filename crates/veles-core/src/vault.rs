@@ -6,28 +6,35 @@
 //!
 //! `vault_dir()` (`<config_dir>/vault`, or `VELES_VAULT_DIR`) holds:
 //!
-//! - `identity.txt` — this node's age X25519 identity, in the file
-//!   format `age-keygen` writes, so `age -d -i identity.txt` opens any
-//!   record by hand. Never leaves the machine.
-//! - `signing.key` — this node's Ed25519 signing key (PKCS#8, base64).
-//!   Never leaves the machine either.
-//! - `vault.json` — the replicated part. Every value in it is an age
-//!   ciphertext; names and policies are cleartext (names were already
-//!   in the system prompt), and every row is signed by its writer.
+//! - `identity.pem` — this node's RSA-4096 key for decrypting (PKCS#8
+//!   PEM), so `age -d -i identity.pem` opens any record by hand. Never
+//!   leaves the machine.
+//! - `signing.pem` — this node's RSA-4096 key for signing rows (PKCS#8
+//!   PEM). Never leaves the machine either.
+//! - `vault.json` — the replicated part, version 2. Every value in it is
+//!   an age ciphertext; names and policies are cleartext (names were
+//!   already in the system prompt), and every row is signed by its
+//!   writer.
 //!
 //! All three are 0600 in a 0700 directory. The replicated file lives
 //! beside the keys, not in `state.db`, because the resolver runs on
 //! every provider request from code that holds no store handle, and
 //! `state.db` is the gateway's busiest file.
 //!
+//! A directory holding `identity.txt` and `signing.key` is a vault from
+//! before 0.3.1 (version 1). It is migrated where every entry point
+//! opens the vault ([`open_dir`]) by `vault_v1.rs`, the only code left
+//! that reads version 1 (PLAN-pq.md P2).
+//!
 //! ## Why each piece exists
 //!
 //! - **One age file per value, encrypted to every member.** age wraps
 //!   the file key once per recipient, so there is no separate data key
-//!   to rotate or lose.
+//!   to rotate or lose. The recipient stanza is age's own `ssh-rsa`
+//!   (`rsa4096.rs`), so stock `age` still opens a record.
 //! - **Signatures.** Recipients are public keys; anyone who can put a
 //!   row in the inbox could encrypt a forged value to them. A row only
-//!   counts when a member signed it.
+//!   counts when a member signed it (RSA-4096, PSS, SHA-512).
 //! - **Membership is rows too.** `init` makes the first node the root;
 //!   every later admit or revoke is signed by a member. A node syncing
 //!   for the first time adopts a vault only by its root's fingerprint
@@ -45,18 +52,21 @@
 //! No recovery key (USER, 2026-09-27): losing every node loses the
 //! vault, and the keys are entered again.
 
+use crate::rsa4096;
 use anyhow::{bail, Context, Result};
-use ring::signature::{Ed25519KeyPair, KeyPair, UnparsedPublicKey, ED25519};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 
-const IDENTITY_FILE: &str = "identity.txt";
-const SIGNING_FILE: &str = "signing.key";
-const VAULT_FILE: &str = "vault.json";
+pub(crate) const IDENTITY_FILE: &str = "identity.pem";
+pub(crate) const SIGNING_FILE: &str = "signing.pem";
+pub(crate) const VAULT_FILE: &str = "vault.json";
 const LOCK_FILE: &str = "vault.lock";
-const SIG_DOMAIN: &str = "veles-vault-v1";
+const SIG_DOMAIN: &str = "veles-vault-v2";
+/// The `vault.json` version this code reads and writes. Version 1 (the
+/// vault before 0.3.1) is read only by the migration, `vault_v1.rs`.
+pub const VERSION: u32 = 2;
 
 /// Where the vault lives: `VELES_VAULT_DIR` when it names an absolute
 /// path (the NixOS module's `vault.identityDir`), else
@@ -160,9 +170,10 @@ pub enum MemberOp {
 pub struct Member {
     pub node: String,
     pub name: String,
-    /// age recipient (`age1…`).
+    /// The node's RSA-4096 decrypting key as an OpenSSH public key line
+    /// (`ssh-rsa AAAA…`, no comment): what age encrypts to.
     pub recipient: String,
-    /// Ed25519 public key, base64.
+    /// The node's RSA-4096 signing key, `rsa4096:<base64url DER>`.
     pub sign_pk: String,
     pub op: MemberOp,
     /// On a revoke: the revoked node's rows the revoker vouches for.
@@ -216,8 +227,9 @@ pub struct Rekey {
     pub sig: String,
 }
 
-/// The replicated file.
-#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+/// The replicated file. A file without a `version` reads as version 1,
+/// which this code refuses (only the migration reads it).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct VaultFile {
     #[serde(default = "one")]
     pub version: u32,
@@ -233,21 +245,106 @@ fn one() -> u32 {
     1
 }
 
+impl Default for VaultFile {
+    fn default() -> Self {
+        Self {
+            version: VERSION,
+            members: Vec::new(),
+            records: Vec::new(),
+            rekeys: Vec::new(),
+        }
+    }
+}
+
+impl VaultFile {
+    /// Refuse a file of another version than this code's. `whose` names
+    /// where it came from, for the message. (A row of this version whose
+    /// keys are not the RSA forms is refused row by row, in
+    /// [`verified`].)
+    pub fn check_version(&self, whose: &str) -> Result<()> {
+        if self.version != VERSION {
+            bail!(other_version_message(whose, self.version));
+        }
+        Ok(())
+    }
+
+    /// [`VaultFile::check_version`], and every member row's keys in the
+    /// RSA forms: what this node's own file must be. It wrote it, so
+    /// anything else is a file put there by hand.
+    fn check_local(&self, whose: &str) -> Result<()> {
+        self.check_version(whose)?;
+        for m in &self.members {
+            if let Err(e) = check_member_keys(&m.recipient, &m.sign_pk) {
+                bail!(
+                    "{whose}: member row {}#{} for {}: {e:#}",
+                    m.by,
+                    m.seq,
+                    m.node
+                );
+            }
+        }
+        Ok(())
+    }
+}
+
+/// The refusal for a vault or an offer in another version than this
+/// code's: it comes from another veles, and which one is older says
+/// which node to upgrade.
+fn other_version_message(whose: &str, version: u32) -> String {
+    if version < VERSION {
+        crate::i18n::lookup(
+            "%{whose} is a version %{version} vault from a veles older than 0.3.1, which this node no longer reads: upgrade that node to 0.3.1 or later (its vault migrates at its first start), then send again",
+            &[
+                ("whose", whose.to_string()),
+                ("version", version.to_string()),
+            ],
+        )
+    } else {
+        crate::i18n::lookup(
+            "%{whose} is a version %{version} vault, newer than this veles reads (version %{mine}): upgrade this node",
+            &[
+                ("whose", whose.to_string()),
+                ("version", version.to_string()),
+                ("mine", VERSION.to_string()),
+            ],
+        )
+    }
+}
+
+/// Are these a node's public keys in the forms version 2 takes: an
+/// `ssh-rsa` line and an `rsa4096:` key, both RSA-4096 with exponent
+/// 65537? An `age1…` recipient or a signing key without the tag is what
+/// a veles before 0.3.1 sends, and the refusal says so.
+fn check_member_keys(recipient: &str, sign_pk: &str) -> Result<()> {
+    if recipient.starts_with("age1") || !sign_pk.starts_with(rsa4096::TAGGED_PREFIX) {
+        bail!(crate::i18n::lookup(
+            "its keys are in the form a veles older than 0.3.1 made, which this node no longer takes: upgrade that node to 0.3.1 or later",
+            &[],
+        ));
+    }
+    rsa4096::PublicKey::from_ssh(recipient).context("its recipient")?;
+    rsa4096::PublicKey::from_tagged(sign_pk).context("its signing key")?;
+    Ok(())
+}
+
 impl Member {
     /// The fingerprint of the keys this row admits.
     pub fn fingerprint(&self) -> String {
         fingerprint(&self.recipient, &self.sign_pk)
     }
-    fn id(&self) -> RowId {
+    pub(crate) fn id(&self) -> RowId {
         RowId {
             node: self.by.clone(),
             seq: self.seq,
         }
     }
-    fn signed_bytes(&self) -> Vec<u8> {
+    pub(crate) fn signed_bytes_in(&self, domain: &str) -> Vec<u8> {
         let mut c = self.clone();
         c.sig.clear();
-        signed_bytes("member", &c)
+        signed_bytes(domain, "member", &c)
+    }
+    fn signed_bytes(&self) -> Vec<u8> {
+        self.signed_bytes_in(SIG_DOMAIN)
     }
 }
 
@@ -261,47 +358,71 @@ impl Record {
     pub fn is_tombstone(&self) -> bool {
         self.cipher.is_empty()
     }
-    fn signed_bytes(&self) -> Vec<u8> {
+    pub(crate) fn signed_bytes_in(&self, domain: &str) -> Vec<u8> {
         let mut c = self.clone();
         c.sig.clear();
-        signed_bytes("record", &c)
+        signed_bytes(domain, "record", &c)
+    }
+    fn signed_bytes(&self) -> Vec<u8> {
+        self.signed_bytes_in(SIG_DOMAIN)
     }
 }
 
 impl Rekey {
-    fn id(&self) -> RowId {
+    pub(crate) fn id(&self) -> RowId {
         RowId {
             node: self.by.clone(),
             seq: self.seq,
         }
     }
-    fn signed_bytes(&self) -> Vec<u8> {
+    pub(crate) fn signed_bytes_in(&self, domain: &str) -> Vec<u8> {
         let mut c = self.clone();
         c.sig.clear();
-        signed_bytes("rekey", &c)
+        signed_bytes(domain, "rekey", &c)
+    }
+    fn signed_bytes(&self) -> Vec<u8> {
+        self.signed_bytes_in(SIG_DOMAIN)
     }
 }
 
-/// The exact bytes a signature covers: a domain tag, the row kind, and
-/// the row's JSON with `sig` empty. Struct field order is fixed, so the
-/// JSON is canonical for rows this code wrote.
-fn signed_bytes<T: Serialize>(kind: &str, row: &T) -> Vec<u8> {
+/// The exact bytes a signature covers: a domain tag (the version's), the
+/// row kind, and the row's JSON with `sig` empty. Struct field order is
+/// fixed, so the JSON is canonical for rows this code wrote.
+fn signed_bytes<T: Serialize>(domain: &str, kind: &str, row: &T) -> Vec<u8> {
     let json = serde_json::to_string(row).unwrap_or_default();
-    format!("{SIG_DOMAIN}\n{kind}\n{json}").into_bytes()
+    format!("{domain}\n{kind}\n{json}").into_bytes()
 }
 
 fn b64() -> base64::engine::GeneralPurpose {
     base64::engine::general_purpose::STANDARD
 }
 
-fn verify(sign_pk_b64: &str, msg: &[u8], sig_b64: &str) -> bool {
+/// How the rows of one `vault.json` version are signed: the domain their
+/// signed bytes start with, and the check of one signature by a public
+/// key as a member row carries it. Version 2's is [`V2`]; the migration
+/// verifies a version 1 file through the same replay with its own.
+pub(crate) struct Scheme {
+    pub domain: &'static str,
+    pub verify: fn(sign_pk: &str, msg: &[u8], sig: &str) -> bool,
+    /// Are a member row's keys in this version's forms?
+    pub keys_ok: fn(recipient: &str, sign_pk: &str) -> bool,
+}
+
+pub(crate) static V2: Scheme = Scheme {
+    domain: SIG_DOMAIN,
+    verify: verify_v2,
+    keys_ok: |r, s| check_member_keys(r, s).is_ok(),
+};
+
+/// A version 2 signature: base64 of RSA-4096 PSS (SHA-512) under an
+/// `rsa4096:` key. A signature that is not 512 bytes is refused before
+/// verifying (`rsa4096::PublicKey::verify`).
+fn verify_v2(sign_pk: &str, msg: &[u8], sig_b64: &str) -> bool {
     use base64::Engine as _;
-    let (Ok(pk), Ok(sig)) = (b64().decode(sign_pk_b64), b64().decode(sig_b64)) else {
+    let Ok(sig) = b64().decode(sig_b64) else {
         return false;
     };
-    UnparsedPublicKey::new(&ED25519, pk)
-        .verify(msg, &sig)
-        .is_ok()
+    rsa4096::PublicKey::from_tagged(sign_pk).is_ok_and(|pk| pk.verify(msg, &sig))
 }
 
 /// A short, speakable fingerprint of a node's two public keys — what
@@ -335,115 +456,103 @@ pub fn same_fingerprint(a: &str, b: &str) -> bool {
 // This node's keys
 // ─────────────────────────────────────────────────────────────────
 
-/// This node's private keys and the public halves derived from them.
+/// This node's private keys: one RSA-4096 key decrypts what is encrypted
+/// to it, the other signs its rows.
 pub struct NodeKeys {
     pub node: String,
     pub name: String,
-    identity: age::x25519::Identity,
-    signing: Ed25519KeyPair,
+    identity: rsa4096::PrivateKey,
+    signing: rsa4096::PrivateKey,
 }
 
 impl std::fmt::Debug for NodeKeys {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.debug_struct("NodeKeys")
             .field("node", &self.node)
-            .field("recipient", &self.recipient())
+            .field("fingerprint", &self.fingerprint())
             .finish_non_exhaustive()
     }
+}
+
+/// Read one PEM key file of this node's.
+fn load_key(path: &Path) -> Result<rsa4096::PrivateKey> {
+    let raw = std::fs::read_to_string(path).with_context(|| format!("read {}", path.display()))?;
+    rsa4096::PrivateKey::from_pem(&raw).with_context(|| format!("{}", path.display()))
 }
 
 impl NodeKeys {
     /// Load this node's keys from `dir`, or `None` when it has none.
     pub fn load(dir: &Path, node: &str, name: &str) -> Result<Option<Self>> {
-        use age::secrecy::ExposeSecret as _;
-        use base64::Engine as _;
         let id_path = dir.join(IDENTITY_FILE);
         let sk_path = dir.join(SIGNING_FILE);
         if !id_path.exists() && !sk_path.exists() {
             return Ok(None);
         }
-        let id_raw = std::fs::read_to_string(&id_path)
-            .with_context(|| format!("read {}", id_path.display()))?;
-        let line = id_raw
-            .lines()
-            .map(str::trim)
-            .find(|l| l.starts_with("AGE-SECRET-KEY-"))
-            .with_context(|| format!("{}: no AGE-SECRET-KEY line", id_path.display()))?;
-        let identity: age::x25519::Identity = line
-            .parse()
-            .map_err(|e: &str| anyhow::anyhow!("{}: {e}", id_path.display()))?;
-        // Round-trip guard: what parsed is what is on disk.
-        debug_assert_eq!(identity.to_string().expose_secret(), line);
-        let sk_raw = std::fs::read_to_string(&sk_path)
-            .with_context(|| format!("read {}", sk_path.display()))?;
-        let pkcs8 = b64()
-            .decode(sk_raw.trim())
-            .with_context(|| format!("{}: not base64", sk_path.display()))?;
-        let signing = Ed25519KeyPair::from_pkcs8(&pkcs8)
-            .map_err(|e| anyhow::anyhow!("{}: {e}", sk_path.display()))?;
         Ok(Some(Self {
             node: node.to_string(),
             name: name.to_string(),
-            identity,
-            signing,
+            identity: load_key(&id_path)?,
+            signing: load_key(&sk_path)?,
         }))
     }
 
-    /// Load the keys, minting both on first use.
+    /// Load the keys, minting both on first use. Making two RSA-4096 keys
+    /// takes seconds (longer on a phone), and the log says so first.
     pub fn load_or_create(dir: &Path, node: &str, name: &str) -> Result<Self> {
         if let Some(k) = Self::load(dir, node, name)? {
             return Ok(k);
         }
-        use age::secrecy::ExposeSecret as _;
-        use base64::Engine as _;
         ensure_private_dir(dir)?;
-        let identity = age::x25519::Identity::generate();
-        let rng = ring::rand::SystemRandom::new();
-        let pkcs8 = Ed25519KeyPair::generate_pkcs8(&rng)
-            .map_err(|_| anyhow::anyhow!("could not generate a signing key"))?;
-        let signing = Ed25519KeyPair::from_pkcs8(pkcs8.as_ref())
-            .map_err(|e| anyhow::anyhow!("signing key: {e}"))?;
-        let id_text = format!(
-            "# veles vault identity for node {node} — never copy this file off the machine\n\
-             # created: {}\n# public key: {}\n{}\n",
-            now_stamp(),
-            identity.to_public(),
-            identity.to_string().expose_secret()
-        );
-        write_private_atomic(&dir.join(IDENTITY_FILE), id_text.as_bytes())?;
+        let (id_pkcs8, sk_pkcs8) = new_key_pair()?;
+        let keys = Self::from_pkcs8(node, name, &id_pkcs8, &sk_pkcs8)?;
+        // The signing key first: the identity file is what says "this
+        // node has keys", so it is written last.
         write_private_atomic(
             &dir.join(SIGNING_FILE),
-            format!("{}\n", b64().encode(pkcs8.as_ref())).as_bytes(),
+            rsa4096::pem_encode(&sk_pkcs8).as_bytes(),
         )?;
+        write_private_atomic(
+            &dir.join(IDENTITY_FILE),
+            rsa4096::pem_encode(&id_pkcs8).as_bytes(),
+        )?;
+        Ok(keys)
+    }
+
+    pub(crate) fn from_pkcs8(
+        node: &str,
+        name: &str,
+        identity: &[u8],
+        signing: &[u8],
+    ) -> Result<Self> {
         Ok(Self {
             node: node.to_string(),
             name: name.to_string(),
-            identity,
-            signing,
+            identity: rsa4096::PrivateKey::from_pkcs8(identity).context("the identity key")?,
+            signing: rsa4096::PrivateKey::from_pkcs8(signing).context("the signing key")?,
         })
     }
 
+    /// The decrypting key's OpenSSH public key line: what `age -r` takes.
     pub fn recipient(&self) -> String {
-        self.identity.to_public().to_string()
+        self.identity.public().to_ssh()
     }
 
+    /// The signing key's public form, `rsa4096:<base64url DER>`.
     pub fn sign_pk(&self) -> String {
-        use base64::Engine as _;
-        b64().encode(self.signing.public_key().as_ref())
+        self.signing.public().to_tagged()
     }
 
     pub fn fingerprint(&self) -> String {
         fingerprint(&self.recipient(), &self.sign_pk())
     }
 
-    fn sign(&self, msg: &[u8]) -> String {
+    fn sign(&self, msg: &[u8]) -> Result<String> {
         use base64::Engine as _;
-        b64().encode(self.signing.sign(msg).as_ref())
+        Ok(b64().encode(self.signing.sign(msg)?))
     }
 
     fn decrypt(&self, cipher: &str) -> Result<String> {
-        let bytes = age::decrypt(&self.identity, cipher.as_bytes())
-            .map_err(|e| anyhow::anyhow!("decrypt: {e}"))?;
+        let bytes = rsa4096::age_decrypt(&self.identity, cipher.as_bytes())?;
         String::from_utf8(bytes).context("decrypted value is not UTF-8")
     }
 
@@ -464,26 +573,50 @@ impl NodeKeys {
     }
 }
 
+/// Two fresh RSA-4096 keys (decrypting, signing) as PKCS#8, after
+/// saying in the log that it takes a while.
+pub(crate) fn new_key_pair() -> Result<(Vec<u8>, Vec<u8>)> {
+    tracing::warn!(
+        "{}",
+        crate::i18n::lookup(
+            "vault: making this node's two RSA-4096 keys; this takes a few seconds (longer on a phone)",
+            &[],
+        )
+    );
+    Ok((rsa4096::generate_pkcs8()?, rsa4096::generate_pkcs8()?))
+}
+
+/// Put the test key pair `i` in `dir` (from the process's shared pool,
+/// `rsa4096::test_pkcs8`), unless it has keys: a vault opened there
+/// afterwards uses them instead of making its own, which takes seconds
+/// per key in a debug build. Pair `i` is the same in every call and
+/// differs from pair `j`. For other crates' tests; nothing else calls
+/// it.
+#[doc(hidden)]
+pub fn test_seed_keys(dir: &Path, i: usize) -> Result<()> {
+    if dir.join(IDENTITY_FILE).exists() {
+        return Ok(());
+    }
+    ensure_private_dir(dir)?;
+    let (id, sk) = (rsa4096::test_pkcs8(2 * i), rsa4096::test_pkcs8(2 * i + 1));
+    write_private_atomic(&dir.join(SIGNING_FILE), rsa4096::pem_encode(&sk).as_bytes())?;
+    write_private_atomic(
+        &dir.join(IDENTITY_FILE),
+        rsa4096::pem_encode(&id).as_bytes(),
+    )
+}
+
+/// `value` as one armored age file encrypted to every recipient
+/// (`ssh-rsa` lines from member rows).
 fn encrypt_to(value: &str, recipients: &[String]) -> Result<String> {
-    use std::io::Write as _;
-    let parsed: Vec<age::x25519::Recipient> = recipients
+    let parsed: Vec<rsa4096::PublicKey> = recipients
         .iter()
         .map(|r| {
-            r.parse()
-                .map_err(|e: &str| anyhow::anyhow!("recipient {r}: {e}"))
+            rsa4096::PublicKey::from_ssh(r)
+                .with_context(|| format!("recipient {}", r.chars().take(24).collect::<String>()))
         })
         .collect::<Result<_>>()?;
-    if parsed.is_empty() {
-        bail!("no recipients to encrypt to");
-    }
-    let enc = age::Encryptor::with_recipients(parsed.iter().map(|r| r as &dyn age::Recipient))
-        .map_err(|e| anyhow::anyhow!("encrypt: {e}"))?;
-    let mut out = Vec::new();
-    let armor = age::armor::ArmoredWriter::wrap_output(&mut out, age::armor::Format::AsciiArmor)?;
-    let mut w = enc.wrap_output(armor)?;
-    w.write_all(value.as_bytes())?;
-    w.finish()?.finish()?;
-    String::from_utf8(out).context("armored output is not UTF-8")
+    rsa4096::age_encrypt(value.as_bytes(), &parsed)
 }
 
 // ─────────────────────────────────────────────────────────────────
@@ -530,10 +663,10 @@ impl Membership {
         self.revoked.get(by).is_some_and(|v| v.contains(id))
     }
 
-    fn sig_ok(&self, by: &str, msg: &[u8], sig: &str) -> bool {
+    fn sig_ok(&self, by: &str, msg: &[u8], sig: &str, scheme: &Scheme) -> bool {
         self.keys
             .get(by)
-            .is_some_and(|ks| ks.iter().any(|k| verify(k, msg, sig)))
+            .is_some_and(|ks| ks.iter().any(|k| (scheme.verify)(k, msg, sig)))
     }
 }
 
@@ -553,13 +686,16 @@ fn row_order(at: &str, by: &str, seq: i64) -> (chrono::DateTime<chrono::Utc>, St
 /// A node admitted again after a revoke is trusted again, rows and all;
 /// re-admitting is the operator saying so.
 pub fn membership(members: &[Member]) -> Membership {
-    membership_and_accepted(members).0
+    membership_and_accepted(members, &V2).0
 }
 
-fn membership_and_accepted(members: &[Member]) -> (Membership, BTreeSet<RowId>) {
+pub(crate) fn membership_and_accepted(
+    members: &[Member],
+    scheme: &Scheme,
+) -> (Membership, BTreeSet<RowId>) {
     let mut excluded: BTreeSet<RowId> = BTreeSet::new();
     loop {
-        let (m, accepted) = replay(members, &excluded);
+        let (m, accepted) = replay(members, &excluded, scheme);
         let newly: BTreeSet<RowId> = members
             .iter()
             .map(Member::id)
@@ -576,7 +712,14 @@ fn membership_and_accepted(members: &[Member]) -> (Membership, BTreeSet<RowId>) 
     }
 }
 
-fn replay(members: &[Member], excluded: &BTreeSet<RowId>) -> (Membership, BTreeSet<RowId>) {
+/// An admit row counts only with keys of the version's own forms (for
+/// version 2, RSA-4096: a member with other keys could neither be
+/// encrypted to nor sign anything that verifies).
+fn replay(
+    members: &[Member],
+    excluded: &BTreeSet<RowId>,
+    scheme: &Scheme,
+) -> (Membership, BTreeSet<RowId>) {
     let mut rows: Vec<&Member> = members
         .iter()
         .filter(|r| !excluded.contains(&r.id()))
@@ -585,12 +728,15 @@ fn replay(members: &[Member], excluded: &BTreeSet<RowId>) -> (Membership, BTreeS
     let mut m = Membership::default();
     let mut accepted = BTreeSet::new();
     for row in rows {
-        let msg = row.signed_bytes();
+        let msg = row.signed_bytes_in(scheme.domain);
+        if row.op == MemberOp::Admit && !(scheme.keys_ok)(&row.recipient, &row.sign_pk) {
+            continue;
+        }
         if m.root.is_none() {
             // The root: a self-admit, verified against its own key.
             if row.op == MemberOp::Admit
                 && row.by == row.node
-                && verify(&row.sign_pk, &msg, &row.sig)
+                && (scheme.verify)(&row.sign_pk, &msg, &row.sig)
             {
                 m.root = Some(row.clone());
                 m.keys
@@ -605,7 +751,7 @@ fn replay(members: &[Member], excluded: &BTreeSet<RowId>) -> (Membership, BTreeS
         let Some(signer) = m.current.get(&row.by) else {
             continue;
         };
-        if !verify(&signer.sign_pk, &msg, &row.sig) {
+        if !(scheme.verify)(&signer.sign_pk, &msg, &row.sig) {
             continue;
         }
         accepted.insert(row.id());
@@ -666,10 +812,16 @@ impl MergeReport {
 /// load of an incoming file and after every merge, so a local file
 /// holds nothing that would not verify from scratch.
 fn verified(file: &VaultFile) -> (VaultFile, Vec<String>) {
-    let (m, accepted) = membership_and_accepted(&file.members);
+    verified_in(file, &V2)
+}
+
+/// [`verified`] under a version's signing scheme; the result carries the
+/// input's version.
+pub(crate) fn verified_in(file: &VaultFile, scheme: &Scheme) -> (VaultFile, Vec<String>) {
+    let (m, accepted) = membership_and_accepted(&file.members, scheme);
     let mut refused = Vec::new();
     let mut out = VaultFile {
-        version: 1,
+        version: file.version,
         ..Default::default()
     };
     // Member rows: keep what the replay accepted (root, and rows signed
@@ -677,6 +829,12 @@ fn verified(file: &VaultFile) -> (VaultFile, Vec<String>) {
     for row in &file.members {
         if accepted.contains(&row.id()) {
             out.members.push(row.clone());
+        } else if row.op == MemberOp::Admit && !(scheme.keys_ok)(&row.recipient, &row.sign_pk) {
+            refused.push(format!(
+                "member row {}#{} ({:?} {}): its keys are not in this vault version's form (a \
+                 veles older than 0.3.1 made them)",
+                row.by, row.seq, row.op, row.node
+            ));
         } else {
             refused.push(format!(
                 "member row {}#{} ({:?} {}): not signed by a member",
@@ -685,7 +843,9 @@ fn verified(file: &VaultFile) -> (VaultFile, Vec<String>) {
         }
     }
     for r in &file.records {
-        if m.signer_ok(&r.by, &r.id()) && m.sig_ok(&r.by, &r.signed_bytes(), &r.sig) {
+        if m.signer_ok(&r.by, &r.id())
+            && m.sig_ok(&r.by, &r.signed_bytes_in(scheme.domain), &r.sig, scheme)
+        {
             out.records.push(r.clone());
         } else {
             refused.push(format!(
@@ -695,7 +855,9 @@ fn verified(file: &VaultFile) -> (VaultFile, Vec<String>) {
         }
     }
     for k in &file.rekeys {
-        if m.signer_ok(&k.by, &k.id()) && m.sig_ok(&k.by, &k.signed_bytes(), &k.sig) {
+        if m.signer_ok(&k.by, &k.id())
+            && m.sig_ok(&k.by, &k.signed_bytes_in(scheme.domain), &k.sig, scheme)
+        {
             out.rekeys.push(k.clone());
         } else {
             refused.push(format!("rekey {}#{}: not signed by a member", k.by, k.seq));
@@ -713,6 +875,8 @@ pub fn merge(
     incoming: &VaultFile,
     trust: Option<&str>,
 ) -> Result<(VaultFile, MergeReport)> {
+    local.check_version("this node's vault")?;
+    incoming.check_version("the offer")?;
     let local_root = membership(&local.members).root;
     let incoming_root = membership(&incoming.members).root;
     match (&local_root, &incoming_root) {
@@ -824,9 +988,9 @@ pub fn current_writes(file: &VaultFile) -> BTreeMap<String, Record> {
 }
 
 /// One encoding of a write: its ciphertext and who it is addressed to.
-struct Encoding<'a> {
-    cipher: &'a str,
-    to: &'a [String],
+pub(crate) struct Encoding<'a> {
+    pub(crate) cipher: &'a str,
+    pub(crate) to: &'a [String],
     to_fp: &'a [String],
     at: &'a str,
 }
@@ -848,7 +1012,7 @@ impl Encoding<'_> {
 
 /// The encodings of one write, newest first: its own cipher and every
 /// rekey of it.
-fn ciphers_of<'a>(file: &'a VaultFile, w: &'a Record) -> Vec<Encoding<'a>> {
+pub(crate) fn ciphers_of<'a>(file: &'a VaultFile, w: &'a Record) -> Vec<Encoding<'a>> {
     let mut v = vec![Encoding {
         cipher: &w.cipher,
         to: &w.to,
@@ -873,6 +1037,16 @@ fn ciphers_of<'a>(file: &'a VaultFile, w: &'a Record) -> Vec<Encoding<'a>> {
 // ─────────────────────────────────────────────────────────────────
 // The local vault: file, lock, writes
 // ─────────────────────────────────────────────────────────────────
+
+/// An open vault crosses threads (`spawn_blocking` in the gateway and
+/// fleet_ops): a key type that is not `Send` (aws-lc's
+/// `PrivateDecryptingKey` is not) fails the build here, in veles-core,
+/// rather than in veles-frontends.
+#[doc(hidden)]
+pub const VAULT_IS_SEND: () = {
+    const fn send_sync<T: Send + Sync>() {}
+    send_sync::<Vault>();
+};
 
 /// An open vault directory: this node's keys and the replicated file.
 pub struct Vault {
@@ -959,13 +1133,13 @@ impl IdentityStatus {
                 "MISMATCH — the vault admitted this node ({node}) with fingerprint \
                  {recorded_fp}, but its keys in {} are {local_fp}: the key files were \
                  replaced, and nothing encrypted to the old key opens here. Restore the old \
-                 identity.txt + signing.key from a backup, or send `veles vault join` and have \
+                 identity.pem + signing.pem from a backup, or send `veles vault join` and have \
                  a member run `veles vault admit {node} --fingerprint {local_fp}`",
                 dir.display()
             ),
             IdentityStatus::MissingKeys => format!(
-                "LOST — the vault has a member row for this node ({node}) but identity.txt / \
-                 signing.key are gone from {}. Restore them from a backup (`veles restore`), \
+                "LOST — the vault has a member row for this node ({node}) but identity.pem / \
+                 signing.pem are gone from {}. Restore them from a backup (`veles restore`), \
                  or run `veles vault reidentify` for new keys and have a member admit the \
                  new fingerprint",
                 dir.display()
@@ -985,7 +1159,7 @@ fn lost_identity_error(dir: &Path, node: &str, file: &VaultFile) -> anyhow::Erro
         .unwrap_or_default();
     anyhow::anyhow!(
         "this node's vault identity is lost: the vault admitted {node} with fingerprint \
-         {recorded}, but identity.txt / signing.key are missing from {}. Restore them from a \
+         {recorded}, but identity.pem / signing.pem are missing from {}. Restore them from a \
          backup (`veles backup` keeps `vault/`), or run `veles vault reidentify` to mint new \
          keys and have a member admit the new fingerprint — no keys were created",
         dir.display()
@@ -1017,8 +1191,8 @@ impl Vault {
     /// with no keys is told how it gets some, and one whose keys are
     /// gone while the vault names it is told it lost them.
     pub fn open(dir: &Path, node: &str, name: &str) -> Result<Self> {
-        let file = read_file(dir)?;
-        let Some(keys) = NodeKeys::load(dir, node, name)? else {
+        let (file, keys) = open_dir(dir, node, name)?;
+        let Some(keys) = keys else {
             if membership(&file.members).is_member(node) {
                 return Err(lost_identity_error(dir, node, &file));
             }
@@ -1039,8 +1213,8 @@ impl Vault {
     /// holds a member row for this node: new keys then would REPLACE an
     /// identity, which only `veles vault reidentify` does.
     pub fn open_or_create(dir: &Path, node: &str, name: &str) -> Result<Self> {
-        let file = read_file(dir)?;
-        let keys = match NodeKeys::load(dir, node, name)? {
+        let (file, keys) = open_dir(dir, node, name)?;
+        let keys = match keys {
             Some(k) => k,
             None if membership(&file.members).is_member(node) => {
                 return Err(lost_identity_error(dir, node, &file));
@@ -1086,17 +1260,18 @@ impl Vault {
     }
 
     /// This machine's vault only if it already has keys — for read-only
-    /// questions (`veles vault status`), which must not mint anything.
+    /// questions (`veles vault status`), which must not mint anything in
+    /// a vault of this version. A vault from before 0.3.1 is still
+    /// migrated first, as at every open ([`prepare`]): that makes two
+    /// keys and moves the old files, unless another gateway is running
+    /// on this state (then it is an error and nothing changes).
     pub fn open_local_if_any() -> Result<Option<Self>> {
         let Some(id) = crate::node::NodeIdentity::load(&crate::config::config_dir())? else {
             return Ok(None);
         };
         let dir = vault_dir();
-        let Some(keys) = NodeKeys::load(&dir, &id.id, &id.name)? else {
-            return Ok(None);
-        };
-        let file = read_file(&dir)?;
-        Ok(Some(Self { dir, keys, file }))
+        let (file, keys) = open_dir(&dir, &id.id, &id.name)?;
+        Ok(keys.map(|keys| Self { dir, keys, file }))
     }
 
     pub fn membership(&self) -> Membership {
@@ -1161,13 +1336,25 @@ impl Vault {
         row.by = self.keys.node.clone();
         row.seq = self.next_seq();
         row.at = now_stamp();
-        row.sig = self.keys.sign(&row.signed_bytes());
+        row.sig = self.keys.sign(&row.signed_bytes())?;
         self.file.members.push(row);
         Ok(())
     }
 
     /// Store `value` under `name`, encrypted to every current member.
     pub fn set(&mut self, name: &str, value: &str, policy: Policy) -> Result<()> {
+        self.set_written_at(name, value, policy, None)
+    }
+
+    /// [`Vault::set`], the write dated `at` when given (the migration
+    /// keeps each value's time of writing) instead of now.
+    pub(crate) fn set_written_at(
+        &mut self,
+        name: &str,
+        value: &str,
+        policy: Policy,
+        at: Option<&str>,
+    ) -> Result<()> {
         if crate::secrets::is_node_secret(name) {
             anyhow::bail!(
                 "${name} is this node's own credential (every node has its own), so it \
@@ -1183,8 +1370,7 @@ impl Vault {
         let m = self.require_member()?;
         let (to, recips) = m.recipients();
         let cipher = encrypt_to(value, &recips)?;
-        self.push_record(name, policy, cipher, (to, m.fingerprints()));
-        Ok(())
+        self.push_record(name, policy, cipher, (to, m.fingerprints()), at)
     }
 
     /// Change a name's policy, keeping its value.
@@ -1204,8 +1390,7 @@ impl Vault {
             bail!("{name} is not in the vault");
         };
         let policy = w.policy.clone();
-        self.push_record(name, policy, String::new(), (Vec::new(), Vec::new()));
-        Ok(())
+        self.push_record(name, policy, String::new(), (Vec::new(), Vec::new()), None)
     }
 
     fn push_record(
@@ -1214,7 +1399,8 @@ impl Vault {
         policy: Policy,
         cipher: String,
         (to, to_fp): (Vec<String>, Vec<String>),
-    ) {
+        at: Option<&str>,
+    ) -> Result<()> {
         let mut r = Record {
             name: name.to_string(),
             policy,
@@ -1223,7 +1409,7 @@ impl Vault {
             to_fp,
             by: self.keys.node.clone(),
             seq: self.next_seq(),
-            at: now_stamp(),
+            at: at.map(str::to_string).unwrap_or_else(now_stamp),
             sig: String::new(),
         };
         // Two writes in the same nanosecond from one node must still
@@ -1235,8 +1421,9 @@ impl Vault {
                 r.at = bumped.to_rfc3339_opts(chrono::SecondsFormat::Nanos, true);
             }
         }
-        r.sig = self.keys.sign(&r.signed_bytes());
+        r.sig = self.keys.sign(&r.signed_bytes())?;
         self.file.records.push(r);
+        Ok(())
     }
 
     /// Decrypt one name's current value, if this node can.
@@ -1376,7 +1563,7 @@ impl Vault {
                 at: now_stamp(),
                 sig: String::new(),
             };
-            k.sig = self.keys.sign(&k.signed_bytes());
+            k.sig = self.keys.sign(&k.signed_bytes())?;
             self.file.rekeys.push(k);
             done.push(w.name.clone());
         }
@@ -1426,7 +1613,7 @@ impl Vault {
             at: now_stamp(),
             sig: String::new(),
         };
-        row.sig = self.keys.sign(&row.signed_bytes());
+        row.sig = self.keys.sign(&row.signed_bytes())?;
         self.file.members.push(row);
         let (rekeyed, _) = self.rekey()?;
         Ok(AdmitOutcome { rekeyed, replaced })
@@ -1484,7 +1671,7 @@ impl Vault {
             sig: String::new(),
             ..target
         };
-        row.sig = self.keys.sign(&row.signed_bytes());
+        row.sig = self.keys.sign(&row.signed_bytes())?;
         self.file.members.push(row);
         self.rekey()?;
         Ok(could_read)
@@ -1546,12 +1733,14 @@ impl Vault {
     /// report says so rather than overwriting a shared key with a local
     /// one. Refused until the pool has admitted this node — adopting a
     /// vault it cannot write to would drop the local values.
+    ///
+    /// The nodes of a pool that each migrated to 0.3.1 on their own hold
+    /// the same names with the same values: the report says so for each
+    /// name (no second write is made), so re-forming that pool leaves one
+    /// write per name.
     pub fn adopt(&mut self, incoming: &VaultFile, trust: &str) -> Result<MergeReport> {
         let (mine, _) = self.values();
-        let empty = VaultFile {
-            version: 1,
-            ..Default::default()
-        };
+        let empty = VaultFile::default();
         let (pool, mut report) = merge(&empty, incoming, Some(trust))?;
         if !membership(&pool.members).is_member(&self.keys.node) {
             bail!(
@@ -1567,10 +1756,21 @@ impl Vault {
             .collect();
         for s in mine {
             if have.contains(&s.name) {
-                report.notes.push(format!(
-                    "{}: the pool already has one; kept the pool's, dropped this node's",
-                    s.name
-                ));
+                let note = match self.get(&s.name) {
+                    Ok(Some(p)) if p.value == s.value && p.policy == s.policy => {
+                        format!("{}: the pool has the same value", s.name)
+                    }
+                    Ok(Some(_)) => format!(
+                        "{}: the pool already has one; kept the pool's, dropped this node's",
+                        s.name
+                    ),
+                    _ => format!(
+                        "{}: the pool has one this node cannot read yet (a member must run \
+                         `veles vault rekey`); kept the pool's, dropped this node's",
+                        s.name
+                    ),
+                };
+                report.notes.push(note);
             } else {
                 self.set(&s.name, &s.value, s.policy)?;
                 report
@@ -1601,7 +1801,7 @@ impl Vault {
     }
 
     /// A join request for this node, to hand to a member.
-    pub fn join_request(&self) -> JoinRequest {
+    pub fn join_request(&self) -> Result<JoinRequest> {
         let mut r = JoinRequest {
             node: self.keys.node.clone(),
             name: self.keys.name.clone(),
@@ -1610,8 +1810,8 @@ impl Vault {
             at: now_stamp(),
             sig: String::new(),
         };
-        r.sig = self.keys.sign(&r.signed_bytes());
-        r
+        r.sig = self.keys.sign(&r.signed_bytes())?;
+        Ok(r)
     }
 }
 
@@ -1632,19 +1832,21 @@ impl JoinRequest {
     fn signed_bytes(&self) -> Vec<u8> {
         let mut c = self.clone();
         c.sig.clear();
-        signed_bytes("join", &c)
+        signed_bytes(SIG_DOMAIN, "join", &c)
     }
 
+    /// Its keys are RSA-4096 in the version 2 forms (a request from a
+    /// veles before 0.3.1 is refused, naming it), and it is signed by
+    /// the signing key it carries.
     pub fn verify(&self) -> Result<()> {
-        if !verify(&self.sign_pk, &self.signed_bytes(), &self.sig) {
+        check_member_keys(&self.recipient, &self.sign_pk)
+            .with_context(|| format!("join request from {}", self.name))?;
+        if !verify_v2(&self.sign_pk, &self.signed_bytes(), &self.sig) {
             bail!(
                 "join request from {} is not signed by the key it carries",
                 self.name
             );
         }
-        self.recipient
-            .parse::<age::x25519::Recipient>()
-            .map_err(|e| anyhow::anyhow!("join request recipient: {e}"))?;
         Ok(())
     }
 
@@ -1678,8 +1880,8 @@ pub fn unset_local(name: &str) -> Result<()> {
 /// [`Vault::identity_status`] for `dir`, including the state a `Vault`
 /// cannot be opened in: key files gone while the vault names this node.
 pub fn identity_status_in(dir: &Path, node: &str, name: &str) -> Result<IdentityStatus> {
-    let file = read_file(dir)?;
-    Ok(match NodeKeys::load(dir, node, name)? {
+    let (file, keys) = open_dir(dir, node, name)?;
+    Ok(match keys {
         Some(keys) => Vault {
             dir: dir.to_path_buf(),
             keys,
@@ -1692,27 +1894,26 @@ pub fn identity_status_in(dir: &Path, node: &str, name: &str) -> Result<Identity
 }
 
 /// Mint this node new vault keys, setting the old key files aside
-/// (`identity.txt.bak-<stamp>`, `signing.key.bak-<stamp>`, still 0600)
+/// (`identity.pem.bak-<stamp>`, `signing.pem.bak-<stamp>`, still 0600)
 /// rather than deleting them: a key believed lost and then found is
 /// still the cheaper way back. The new keys belong to nobody's member
 /// row until a member admits their fingerprint; the caller sends the
 /// join request (`veles vault reidentify`).
 pub fn reidentify(dir: &Path, node: &str, name: &str) -> Result<Reidentified> {
+    // A vault from before 0.3.1 is migrated first, so the values this
+    // node could read are kept; reidentifying then replaces the new keys.
+    prepare(dir, node, name)?;
     let _lock = lock(dir)?;
     let file = read_file(dir)?;
     let old_fp = NodeKeys::load(dir, node, name)
         .ok()
         .flatten()
         .map(|k| k.fingerprint());
-    let stamp = chrono::Utc::now().format("%Y%m%dT%H%M%S%.fZ").to_string();
+    let stamp = aside_stamp();
     let mut backed_up = Vec::new();
     for f in [IDENTITY_FILE, SIGNING_FILE] {
-        let p = dir.join(f);
-        if p.exists() {
-            let bak = dir.join(format!("{f}.bak-{stamp}"));
-            std::fs::rename(&p, &bak)
-                .with_context(|| format!("set {} aside as {}", p.display(), bak.display()))?;
-            backed_up.push(bak);
+        if dir.join(f).exists() {
+            backed_up.push(set_aside(dir, f, &stamp)?);
         }
     }
     let keys = NodeKeys::load_or_create(dir, node, name)?;
@@ -1800,13 +2001,13 @@ impl Health {
 
 /// [`Health`] for `dir`.
 pub fn health_in(dir: &Path, node: &str, name: &str) -> Result<Health> {
-    let file = read_file(dir)?;
+    let (file, keys) = open_dir(dir, node, name)?;
     let initialized = membership(&file.members).root.is_some();
     let total = current_writes(&file)
         .values()
         .filter(|w| !w.is_tombstone())
         .count();
-    let (identity, fingerprint, unreadable) = match NodeKeys::load(dir, node, name)? {
+    let (identity, fingerprint, unreadable) = match keys {
         Some(keys) => {
             let v = Vault {
                 dir: dir.to_path_buf(),
@@ -1858,7 +2059,7 @@ pub fn local_health() -> Result<Option<Health>> {
 /// AND, for this node, the one its keys really have), and what this
 /// node cannot read. Never a value.
 pub fn status_lines(dir: &Path, node: &str, name: &str) -> Result<Vec<String>> {
-    let file = read_file(dir)?;
+    let (file, _) = open_dir(dir, node, name)?;
     let m = membership(&file.members);
     let Some(root) = &m.root else {
         return Ok(vec![
@@ -1904,16 +2105,76 @@ pub fn status_lines(dir: &Path, node: &str, name: &str) -> Result<Vec<String>> {
     Ok(out)
 }
 
+/// The one place every entry point opens this node's vault directory:
+/// a vault from before 0.3.1 is migrated first ([`prepare`]), then the
+/// replicated file is read and this node's keys loaded (`None`: it has
+/// none).
+pub(crate) fn open_dir(
+    dir: &Path,
+    node: &str,
+    name: &str,
+) -> Result<(VaultFile, Option<NodeKeys>)> {
+    prepare(dir, node, name)?;
+    let file = read_file(dir)?;
+    let keys = NodeKeys::load(dir, node, name)?;
+    Ok((file, keys))
+}
+
+/// Migrate a vault from before 0.3.1 (version 1) in `dir`, once, under
+/// the vault's lock, and say so loudly in the log (`vault_v1.rs`). A
+/// directory with nothing to migrate costs a few `stat`s.
+fn prepare(dir: &Path, node: &str, name: &str) -> Result<()> {
+    if !crate::vault_v1::pending(dir) {
+        return Ok(());
+    }
+    match crate::vault_v1::migrate(dir, node, name) {
+        Ok(Some(done)) => {
+            for line in done.lines() {
+                tracing::warn!("vault: {line}");
+            }
+            Ok(())
+        }
+        Ok(None) => Ok(()),
+        Err(e) => {
+            // Most callers ask whether a secret is there and take an
+            // error for "no": say once why this process has no vault.
+            static SAID: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+            if !SAID.swap(true, std::sync::atomic::Ordering::Relaxed) {
+                tracing::warn!("vault: not opened: {e:#}");
+            }
+            Err(e)
+        }
+    }
+}
+
 fn read_file(dir: &Path) -> Result<VaultFile> {
     let path = dir.join(VAULT_FILE);
-    match std::fs::read_to_string(&path) {
-        Ok(raw) => serde_json::from_str(&raw).with_context(|| format!("parse {}", path.display())),
-        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(VaultFile {
-            version: 1,
-            ..Default::default()
-        }),
-        Err(e) => Err(e).with_context(|| format!("read {}", path.display())),
-    }
+    let file: VaultFile = match std::fs::read_to_string(&path) {
+        Ok(raw) => {
+            serde_json::from_str(&raw).with_context(|| format!("parse {}", path.display()))?
+        }
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(VaultFile::default()),
+        Err(e) => return Err(e).with_context(|| format!("read {}", path.display())),
+    };
+    file.check_local(&path.display().to_string())?;
+    Ok(file)
+}
+
+/// A time stamp for set-aside files: `<name>.bak-<stamp>`.
+pub(crate) fn aside_stamp() -> String {
+    chrono::Utc::now().format("%Y%m%dT%H%M%S%.fZ").to_string()
+}
+
+/// Set `dir/<file>` aside as `<file>.bak-<stamp>`, 0600, never deleting
+/// it: a key believed lost and then found, or a file from before a
+/// migration, is still the cheaper way back.
+pub(crate) fn set_aside(dir: &Path, file: &str, stamp: &str) -> Result<PathBuf> {
+    let p = dir.join(file);
+    let bak = dir.join(format!("{file}.bak-{stamp}"));
+    std::fs::rename(&p, &bak)
+        .with_context(|| format!("set {} aside as {}", p.display(), bak.display()))?;
+    crate::platform::restrict_file(&bak).with_context(|| format!("restrict {}", bak.display()))?;
+    Ok(bak)
 }
 
 fn write_file(dir: &Path, file: &VaultFile) -> Result<()> {
@@ -1922,7 +2183,7 @@ fn write_file(dir: &Path, file: &VaultFile) -> Result<()> {
     write_private_atomic(&dir.join(VAULT_FILE), &json)
 }
 
-fn ensure_private_dir(dir: &Path) -> Result<()> {
+pub(crate) fn ensure_private_dir(dir: &Path) -> Result<()> {
     crate::platform::private_dir(dir)
         .with_context(|| format!("create {} (owner-only)", dir.display()))
 }
@@ -1930,7 +2191,7 @@ fn ensure_private_dir(dir: &Path) -> Result<()> {
 /// Write via a temp file created 0600 and renamed over the target, so
 /// a crash never leaves a truncated key or vault and the bytes are
 /// never readable at the umask for an instant.
-fn write_private_atomic(path: &Path, bytes: &[u8]) -> Result<()> {
+pub(crate) fn write_private_atomic(path: &Path, bytes: &[u8]) -> Result<()> {
     use std::io::Write as _;
     let tmp = path.with_extension(format!("tmp{}", std::process::id()));
     {
@@ -1949,9 +2210,9 @@ fn write_private_atomic(path: &Path, bytes: &[u8]) -> Result<()> {
 }
 
 /// An exclusive advisory lock on the vault directory, held until drop.
-struct Lock(#[allow(dead_code)] std::fs::File);
+pub(crate) struct Lock(#[allow(dead_code)] std::fs::File);
 
-fn lock(dir: &Path) -> Result<Lock> {
+pub(crate) fn lock(dir: &Path) -> Result<Lock> {
     ensure_private_dir(dir)?;
     let mut opts = std::fs::OpenOptions::new();
     opts.create(true).truncate(false).write(true);
@@ -2041,8 +2302,8 @@ fn load_values(dir: &Path) -> Result<Loaded> {
     let Some(id) = crate::node::NodeIdentity::load(&crate::config::config_dir())? else {
         return Ok(Loaded::default());
     };
-    let file = read_file(dir)?;
-    let Some(keys) = NodeKeys::load(dir, &id.id, &id.name)? else {
+    let (file, keys) = open_dir(dir, &id.id, &id.name)?;
+    let Some(keys) = keys else {
         // Keys gone while the vault names this node: nothing opens, and
         // every name is one the resolver must not pretend is unset.
         let unreadable = if membership(&file.members).is_member(&id.id) {
@@ -2117,6 +2378,22 @@ pub enum Message {
     Join(JoinRequest),
 }
 
+impl Message {
+    /// Refuse what a veles of another vault version sent: an offer of
+    /// another `vault.json` version, or a join request whose keys are
+    /// not the RSA-4096 forms. The refusal names the older (or newer)
+    /// veles, and it is what the sender is told and logs.
+    pub fn check_version(&self) -> Result<()> {
+        match self {
+            Message::Offer {
+                from_name, file, ..
+            } => file.check_version(&format!("the offer from {from_name}")),
+            Message::Join(r) => check_member_keys(&r.recipient, &r.sign_pk)
+                .with_context(|| format!("the join request from {}", r.name)),
+        }
+    }
+}
+
 pub fn is_vault_message(text: &str) -> bool {
     let t = text.trim_start();
     (t.starts_with(OFFER_MARKER) || t.starts_with(JOIN_MARKER)) && text.contains(FENCE)
@@ -2160,7 +2437,10 @@ pub fn decode_message(raw: &str) -> Result<Message> {
     use base64::Engine as _;
     let Some(start) = raw.find(FENCE) else {
         // A bare JSON file (`veles vault offer --out`).
-        return serde_json::from_str(raw.trim()).context("vault message: not a vault message");
+        let msg: Message =
+            serde_json::from_str(raw.trim()).context("vault message: not a vault message")?;
+        msg.check_version()?;
+        return Ok(msg);
     };
     let body = &raw[start + FENCE.len()..];
     let body = &body[..body.find("```").unwrap_or(body.len())];
@@ -2178,7 +2458,10 @@ pub fn decode_message(raw: &str) -> Result<Message> {
     if crate::memory::MemoryStore::content_sha(&json) != sha {
         bail!("vault message: checksum mismatch — the payload changed in transit");
     }
-    serde_json::from_str(&json).context("vault message: payload is not a vault message")
+    let msg: Message =
+        serde_json::from_str(&json).context("vault message: payload is not a vault message")?;
+    msg.check_version()?;
+    Ok(msg)
 }
 
 /// Where received vault messages wait: `<veles_home>/vault/inbox/`.
@@ -2362,7 +2645,7 @@ pub fn apply_inbox_auto() -> Result<Vec<AutoApplied>> {
 }
 
 /// A join is finished only when the current member row carries the
-/// request's exact age recipient AND Ed25519 public key. Same node id
+/// request's exact recipient AND signing key. Same node id
 /// with different keys is a re-identification, still owner-reviewed.
 pub fn join_is_current(vault: &Vault, req: &JoinRequest) -> bool {
     vault
@@ -2457,7 +2740,8 @@ mod tests {
         let mut a = node(t.path(), "a");
         let mut b = node(t.path(), "b");
         a.init().unwrap();
-        a.admit(&b.join_request(), &b.keys.fingerprint()).unwrap();
+        a.admit(&b.join_request().unwrap(), &b.keys.fingerprint())
+            .unwrap();
         let root_fp = a.keys.fingerprint();
         b.apply(&a.file, Some(&root_fp)).unwrap();
         (t, a, b)
@@ -2485,11 +2769,27 @@ mod tests {
             let mode = std::fs::metadata(&dir).unwrap().permissions().mode() & 0o777;
             assert_eq!(mode, 0o700, "the vault dir");
         }
-        // The identity file is what `age -d -i` reads.
+        // The identity file is what `age -d -i` reads: a PKCS#8 PEM file
+        // and nothing before it (age reads a file as a PEM key only when
+        // it starts with one).
         let raw = std::fs::read_to_string(dir.join(IDENTITY_FILE)).unwrap();
         assert!(
-            raw.contains(&format!("# public key: {}", k1.recipient())),
-            "{raw}"
+            raw.starts_with("-----BEGIN "),
+            "pitfall 394: {}",
+            raw.lines().next().unwrap_or("")
+        );
+        assert_eq!(
+            rsa4096::pem_encode(&rsa4096::pem_decode(&raw).unwrap()),
+            raw
+        );
+        assert!(k1.recipient().starts_with("ssh-rsa "), "{}", k1.recipient());
+        assert!(k1.sign_pk().starts_with("rsa4096:"), "{}", k1.sign_pk());
+        // Two keys, not one key in two forms.
+        assert_ne!(
+            rsa4096::PublicKey::from_ssh(&k1.recipient()).unwrap().der(),
+            rsa4096::PublicKey::from_tagged(&k1.sign_pk())
+                .unwrap()
+                .der()
         );
     }
 
@@ -2550,7 +2850,7 @@ mod tests {
             at: now_stamp(),
             sig: String::new(),
         };
-        forged.sig = mallory.keys.sign(&forged.signed_bytes());
+        forged.sig = mallory.keys.sign(&forged.signed_bytes()).unwrap();
         let mut incoming = a.file.clone();
         incoming.records.push(forged.clone());
         let report = b.apply(&incoming, None).unwrap();
@@ -2590,7 +2890,8 @@ mod tests {
         let mut a = node(t.path(), "a");
         a.init().unwrap();
         let mut b = node(t.path(), "b");
-        a.admit(&b.join_request(), &b.keys.fingerprint()).unwrap();
+        a.admit(&b.join_request().unwrap(), &b.keys.fingerprint())
+            .unwrap();
         let err = b.apply(&a.file, None).unwrap_err().to_string();
         assert!(err.contains("--trust"), "{err}");
         let err = b
@@ -2640,14 +2941,14 @@ mod tests {
         a.init().unwrap();
         let b = node(t.path(), "b");
         let err = a
-            .admit(&b.join_request(), "dead-beef-dead-beef")
+            .admit(&b.join_request().unwrap(), "dead-beef-dead-beef")
             .unwrap_err()
             .to_string();
         assert!(err.contains("fingerprint mismatch"), "{err}");
         assert!(!a.membership().is_member("b"));
         // A request whose signature does not match its key is refused
         // whatever fingerprint is typed.
-        let mut forged = b.join_request();
+        let mut forged = b.join_request().unwrap();
         forged.recipient = a.keys.recipient();
         let fp = forged.fingerprint();
         assert!(a.admit(&forged, &fp).is_err());
@@ -2660,11 +2961,15 @@ mod tests {
     fn readmitting_the_same_keys_is_a_fingerprint_checked_noop() {
         let (_t, mut a, b) = pair();
         let before = a.file.clone();
-        let out = a.admit(&b.join_request(), &b.keys.fingerprint()).unwrap();
+        let out = a
+            .admit(&b.join_request().unwrap(), &b.keys.fingerprint())
+            .unwrap();
         assert!(out.rekeyed.is_empty() && out.replaced.is_none());
         assert_eq!(a.file, before, "no new member or rekey rows");
-        assert!(join_is_current(&a, &b.join_request()));
-        assert!(a.admit(&b.join_request(), "dead-beef-dead-beef").is_err());
+        assert!(join_is_current(&a, &b.join_request().unwrap()));
+        assert!(a
+            .admit(&b.join_request().unwrap(), "dead-beef-dead-beef")
+            .is_err());
     }
 
     /// The receiving drain retires the already-decided request so the
@@ -2677,7 +2982,7 @@ mod tests {
             inbox.path(),
             "b",
             "already-joined",
-            Message::Join(b.join_request()),
+            Message::Join(b.join_request().unwrap()),
         )
         .unwrap();
         apply_inbox_into(Some(&mut a), inbox.path()).unwrap();
@@ -2694,10 +2999,10 @@ mod tests {
             inbox.path(),
             "b",
             "new-keys",
-            Message::Join(b2.join_request()),
+            Message::Join(b2.join_request().unwrap()),
         )
         .unwrap();
-        assert!(!join_is_current(&a, &b2.join_request()));
+        assert!(!join_is_current(&a, &b2.join_request().unwrap()));
         apply_inbox_into(Some(&mut a), inbox.path()).unwrap();
         assert!(path2.exists(), "the new identity still needs its owner");
     }
@@ -2731,7 +3036,9 @@ mod tests {
         assert_eq!(b.get("K1").unwrap().unwrap().value, "value-one");
         let mut b2 = with_new_keys(&b);
         assert!(b2.get("K1").is_err(), "the new key opened an old value");
-        let out = a.admit(&b2.join_request(), &b2.keys.fingerprint()).unwrap();
+        let out = a
+            .admit(&b2.join_request().unwrap(), &b2.keys.fingerprint())
+            .unwrap();
         let mut rekeyed = out.rekeyed.clone();
         rekeyed.sort();
         assert_eq!(rekeyed, vec!["K1".to_string(), "K2".to_string()]);
@@ -2759,14 +3066,16 @@ mod tests {
     fn a_peer_that_learns_of_a_new_key_rekeys_on_apply() {
         let (t, mut a, mut b) = pair();
         let mut c = node(t.path(), "c");
-        a.admit(&c.join_request(), &c.keys.fingerprint()).unwrap();
+        a.admit(&c.join_request().unwrap(), &c.keys.fingerprint())
+            .unwrap();
         c.apply(&a.file, Some(&a.keys.fingerprint())).unwrap();
         a.set("K", "for-everyone", user()).unwrap();
         b.apply(&a.file, None).unwrap();
         c.apply(&a.file, None).unwrap();
         let b2 = with_new_keys(&b);
         let before: BTreeSet<RowId> = a.file.rekeys.iter().map(Rekey::id).collect();
-        a.admit(&b2.join_request(), &b2.keys.fingerprint()).unwrap();
+        a.admit(&b2.join_request().unwrap(), &b2.keys.fingerprint())
+            .unwrap();
         let mut incoming = a.file.clone();
         incoming.rekeys.retain(|k| before.contains(&k.id()));
         let report = c.apply(&incoming, None).unwrap();
@@ -2880,7 +3189,7 @@ mod tests {
         let r = a.file.records.last_mut().unwrap();
         assert!(!r.to_fp.is_empty(), "new rows carry fingerprints");
         r.to_fp.clear();
-        r.sig = a.keys.sign(&r.signed_bytes());
+        r.sig = a.keys.sign(&r.signed_bytes()).unwrap();
         let json = serde_json::to_string_pretty(&a.file).unwrap();
         assert!(!json.contains("to_fp"), "{json}");
         let old: VaultFile = serde_json::from_str(&json).unwrap();
@@ -2919,7 +3228,7 @@ mod tests {
             b2.identity_status(),
             IdentityStatus::Mismatch { .. }
         ));
-        let out = a.admit(&b2.join_request(), &new_fp).unwrap();
+        let out = a.admit(&b2.join_request().unwrap(), &new_fp).unwrap();
         assert_eq!(out.replaced, Some((old_fp, new_fp)));
         b2.apply(&a.file, None).unwrap();
         assert_eq!(b2.get("K").unwrap().unwrap().value, "after-reidentify");
@@ -3018,7 +3327,8 @@ mod tests {
         // the OLD value later than B's write).
         b.set("K", "new-from-b", user()).unwrap();
         let c = node(t.path(), "c");
-        a.admit(&c.join_request(), &c.keys.fingerprint()).unwrap();
+        a.admit(&c.join_request().unwrap(), &c.keys.fingerprint())
+            .unwrap();
         a.apply(&b.file, None).unwrap();
         assert_eq!(a.get("K").unwrap().unwrap().value, "new-from-b");
         b.apply(&a.file, None).unwrap();
@@ -3030,7 +3340,8 @@ mod tests {
         let (t, mut a, _b) = pair();
         a.set("K", "written-before-c", user()).unwrap();
         let mut c = node(t.path(), "c");
-        a.admit(&c.join_request(), &c.keys.fingerprint()).unwrap();
+        a.admit(&c.join_request().unwrap(), &c.keys.fingerprint())
+            .unwrap();
         c.apply(&a.file, Some(&a.keys.fingerprint())).unwrap();
         assert_eq!(c.get("K").unwrap().unwrap().value, "written-before-c");
     }
@@ -3061,7 +3372,7 @@ mod tests {
         b.set("FORGED", "after-revoke", user()).unwrap();
         let last = b.file.records.last_mut().unwrap();
         last.at = "2000-01-01T00:00:00.000000000Z".into();
-        last.sig = b.keys.sign(&last.signed_bytes());
+        last.sig = b.keys.sign(&last.signed_bytes()).unwrap();
         a.apply(&b.file, None).unwrap();
         assert!(
             a.get("FORGED").unwrap().is_none(),
@@ -3089,7 +3400,8 @@ mod tests {
         // Not yet admitted: refused, nothing lost.
         assert!(b.apply(&a.file, Some(&a.keys.fingerprint())).is_err());
         assert_eq!(b.get("ONLY_B").unwrap().unwrap().value, "b-only-value");
-        a.admit(&b.join_request(), &b.keys.fingerprint()).unwrap();
+        a.admit(&b.join_request().unwrap(), &b.keys.fingerprint())
+            .unwrap();
         let report = b.apply(&a.file, Some(&a.keys.fingerprint())).unwrap();
         assert!(
             report.summarize().contains("adopted"),
@@ -3219,7 +3531,13 @@ mod tests {
         inbox_store(&inbox, "vps", "t1", offer_of(&a)).unwrap();
         a.set("K", "v", user()).unwrap();
         inbox_store(&inbox, "vps", "t2", offer_of(&a)).unwrap();
-        inbox_store(&inbox, "vps", "t3", Message::Join(a.join_request())).unwrap();
+        inbox_store(
+            &inbox,
+            "vps",
+            "t3",
+            Message::Join(a.join_request().unwrap()),
+        )
+        .unwrap();
         inbox_store(&inbox, "laptop", "t4", offer_of(&a)).unwrap();
         let pending = inbox_pending(&inbox).unwrap();
         assert_eq!(pending.len(), 3, "newest vps offer, the join, laptop's");
@@ -3267,5 +3585,178 @@ mod tests {
         assert_eq!(rows_digest(&shuffled), d);
         a.set("K3", "v3", user()).unwrap();
         assert_ne!(rows_digest(&a.file), d);
+    }
+
+    // ── version 2: RSA-4096 (PLAN-pq.md P2) ─────────────────────────
+
+    /// This node's own file in another version, or with a member row
+    /// whose keys are not the RSA forms, is refused by the ordinary path
+    /// and the refusal names the older veles.
+    #[test]
+    fn a_local_file_of_another_version_or_with_old_form_keys_is_refused() {
+        let t = tempfile::tempdir().unwrap();
+        let mut a = node(t.path(), "a");
+        a.update(|v| v.init()).unwrap();
+        let mut file = a.file.clone();
+        file.members[0].recipient =
+            "age1qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq".into();
+        write_file(&a.dir, &file).unwrap();
+        let e = format!("{:#}", Vault::open(&a.dir, "a", "a").err().unwrap());
+        assert!(e.contains("older than 0.3.1"), "{e}");
+        let mut file = a.file.clone();
+        file.version = 1;
+        write_file(&a.dir, &file).unwrap();
+        let e = format!("{:#}", Vault::open(&a.dir, "a", "a").err().unwrap());
+        assert!(
+            e.contains("version 1") && e.contains("older than 0.3.1"),
+            "{e}"
+        );
+        file.version = 3;
+        write_file(&a.dir, &file).unwrap();
+        let e = format!("{:#}", Vault::open(&a.dir, "a", "a").err().unwrap());
+        assert!(e.contains("newer"), "{e}");
+    }
+
+    /// A member signing an admit of keys in the old forms (an `age1…`
+    /// recipient, an untagged signing key) does not make that node a
+    /// member: nothing could be encrypted to it, and nothing it signed
+    /// would verify. The refusal says why.
+    #[test]
+    fn an_admit_of_old_form_keys_is_refused_even_signed_by_a_member() {
+        let (_t, a, mut b) = pair();
+        let mut row = Member {
+            node: "old".into(),
+            name: "oldnode".into(),
+            recipient: "age1qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq".into(),
+            sign_pk: "AAAAC3NzaC1lZDI1NTE5AAAAIGb3dWxkLWJlLWEta2V5LWZyb20tYW4tb2xk".into(),
+            op: MemberOp::Admit,
+            vouched: vec![],
+            by: "a".into(),
+            seq: 99,
+            at: now_stamp(),
+            sig: String::new(),
+        };
+        row.sig = a.keys.sign(&row.signed_bytes()).unwrap();
+        let mut incoming = a.file.clone();
+        incoming.members.push(row);
+        let report = b.apply(&incoming, None).unwrap();
+        assert!(!b.membership().is_member("old"));
+        assert!(
+            report
+                .refused
+                .iter()
+                .any(|r| r.contains("older than 0.3.1") && r.contains("old")),
+            "{}",
+            report.summarize()
+        );
+        // The member set did not grow, so values still encrypt.
+        let (to, _) = b.membership().recipients();
+        assert_eq!(to, vec!["a".to_string(), "b".to_string()]);
+        b.set("AFTER", "still-encrypts", user()).unwrap();
+    }
+
+    /// A row of version 2 with a signature cut short is refused before
+    /// verifying, like any row its signer did not sign.
+    #[test]
+    fn a_row_whose_signature_is_not_512_bytes_is_refused() {
+        use base64::Engine as _;
+        let (_t, mut a, mut b) = pair();
+        a.set("K", "whole", user()).unwrap();
+        let mut incoming = a.file.clone();
+        let r = incoming.records.last_mut().unwrap();
+        let sig = b64().decode(&r.sig).unwrap();
+        assert_eq!(sig.len(), 512);
+        r.sig = b64().encode(&sig[..511]);
+        let report = b.apply(&incoming, None).unwrap();
+        assert!(b.get("K").unwrap().is_none());
+        assert!(
+            report.refused.iter().any(|s| s.contains("write of K")),
+            "{report:?}"
+        );
+    }
+
+    /// Stock age opens a value the vault wrote, with the vault's own
+    /// `identity.pem` (tests/fixtures/vault-age-interop/README.md).
+    #[test]
+    #[ignore = "needs stock age (AGE_BIN), which neither the dev shell nor the Nix sandbox has; run by hand"]
+    fn stock_age_opens_what_the_vault_writes() {
+        let age_bin = std::env::var("AGE_BIN").unwrap_or_else(|_| "age".into());
+        let t = tempfile::tempdir().unwrap();
+        let (_u, mut a, _b) = pair();
+        a.set("FOR_STOCK_AGE", "written-by-veles-read-by-age", user())
+            .unwrap();
+        let cipher = current_writes(&a.file)["FOR_STOCK_AGE"].cipher.clone();
+        // Encrypted to both members: two `ssh-rsa` stanzas.
+        assert!(cipher.lines().count() > 20);
+        let path = t.path().join("value.age");
+        std::fs::write(&path, &cipher).unwrap();
+        let out = std::process::Command::new(&age_bin)
+            .arg("-d")
+            .arg("-i")
+            .arg(a.dir.join(IDENTITY_FILE))
+            .arg(&path)
+            .output()
+            .expect("run stock age");
+        eprintln!(
+            "{age_bin} -d -i {}/{IDENTITY_FILE} value.age\n  status: {}\n  stdout: {}\n  stderr: {}",
+            a.dir.display(),
+            out.status,
+            String::from_utf8_lossy(&out.stdout),
+            String::from_utf8_lossy(&out.stderr)
+        );
+        assert!(out.status.success());
+        assert_eq!(out.stdout, b"written-by-veles-read-by-age");
+    }
+
+    /// What `vault.json` weighs with RSA-4096: 6 members admitted one by
+    /// one (each admit re-encrypts every value), then 80 values. Prints
+    /// the file and the offer that carries it; run by hand.
+    #[test]
+    #[ignore = "prints sizes for the report; slow (hundreds of RSA-4096 signatures)"]
+    fn size_of_a_vault_with_6_members_and_80_values() {
+        let t = tempfile::tempdir().unwrap();
+        let mut root = node(t.path(), "n0");
+        root.init().unwrap();
+        for i in 0..40 {
+            root.set(
+                &format!("KEY_{i:02}"),
+                &format!("sk-{i:02}-{}", "x".repeat(60)),
+                user(),
+            )
+            .unwrap();
+        }
+        for i in 1..6 {
+            let n = node(t.path(), &format!("n{i}"));
+            root.admit(&n.join_request().unwrap(), &n.keys.fingerprint())
+                .unwrap();
+        }
+        for i in 40..80 {
+            root.set(
+                &format!("KEY_{i:02}"),
+                &format!("sk-{i:02}-{}", "x".repeat(60)),
+                user(),
+            )
+            .unwrap();
+        }
+        let json = serde_json::to_vec_pretty(&root.file).unwrap();
+        let offer = encode_message(&Message::Offer {
+            from_node: "n0".into(),
+            from_name: "n0".into(),
+            file: root.file.clone(),
+        })
+        .unwrap();
+        let row = serde_json::to_string(&root.file.members[1]).unwrap();
+        eprintln!(
+            "members {} records {} rekeys {}\nvault.json {} bytes\noffer {} bytes\none member row {} bytes\none record (6 recipients) {} bytes",
+            root.file.members.len(),
+            root.file.records.len(),
+            root.file.rekeys.len(),
+            json.len(),
+            offer.len(),
+            row.len(),
+            serde_json::to_string(root.file.records.last().unwrap()).unwrap().len()
+        );
+        // The A2A endpoint reads at most 32 MiB (a2a_server::A2A_BODY_LIMIT).
+        assert!(offer.len() < 32 * 1024 * 1024);
     }
 }

@@ -132,8 +132,10 @@ impl Tool for WebSearchTool {
     }
 }
 
+/// The search scrapers' client: web reading (crate::tls, `[tls]
+/// web_curves`), no credential.
 fn web_client(timeout_secs: u64) -> Result<reqwest::Client, String> {
-    reqwest::Client::builder()
+    crate::tls::web_client_builder()
         .user_agent("Mozilla/5.0 (X11; Linux x86_64; rv:128.0) Gecko/20100101 Firefox/128.0")
         .timeout(std::time::Duration::from_secs(timeout_secs))
         .build()
@@ -252,7 +254,7 @@ async fn brave_search(
         .query(&[("q", query)])
         .send()
         .await
-        .map_err(|e| e.to_string())?;
+        .map_err(|e| crate::tls::explain_in(crate::tls::Scope::Web, &e))?;
     if !resp.status().is_success() {
         return Err(format!("HTTP {}", resp.status()));
     }
@@ -308,7 +310,7 @@ async fn ddg_search(
         .query(&[("q", query)])
         .send()
         .await
-        .map_err(|e| e.to_string())?;
+        .map_err(|e| crate::tls::explain_in(crate::tls::Scope::Web, &e))?;
 
     if !resp.status().is_success() {
         return Err(format!("HTTP {}", resp.status()));
@@ -333,7 +335,7 @@ async fn ddg_lite_search(
         .query(&[("q", query)])
         .send()
         .await
-        .map_err(|e| e.to_string())?;
+        .map_err(|e| crate::tls::explain_in(crate::tls::Scope::Web, &e))?;
 
     if !resp.status().is_success() {
         return Err(format!("HTTP {}", resp.status()));

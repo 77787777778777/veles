@@ -134,6 +134,8 @@ package require msgcat
 ::msgcat::mcset ne {%{name} is not a secret these answers use — only the provider key, the bot token and the SASL password are stored here} {%{name} यी जवाफहरूले प्रयोग गर्ने गोप्य कुरा होइन — यहाँ प्रोभाइडरको key, बटको टोकन र SASL पासवर्ड मात्र राखिन्छन्}
 ::msgcat::mcset ne {%{open} open todo — /todos} {%{open} todo खोल्नुहोस् — /todos}
 ::msgcat::mcset ne {%{platform} is enabled with no [acl] section: until %{var} in .env names who may talk to the bot, anyone who reaches it is treated as owner, with every tool} {%{platform} [acl] खण्डबिना सक्रिय छ: .env मा %{var} ले बटसँग कसले कुरा गर्न पाउँछ भनेर नतोकेसम्म, त्यहाँ पुग्ने जो कोही पनि मालिक मानिन्छ, सबै उपकरणसहित}
+::msgcat::mcset ne {%{whose} is a version %{version} vault from a veles older than 0.3.1, which this node no longer reads: upgrade that node to 0.3.1 or later (its vault migrates at its first start), then send again} {%{whose} 0.3.1 भन्दा पुरानो veles ले बनाएको संस्करण %{version} को तिजोरी हो, जुन यो नोडले अब पढ्दैन: त्यो नोडलाई 0.3.1 वा नयाँमा अपग्रेड गर्नुहोस् (यसको तिजोरी पहिलो पटक सुरु हुँदा स्थानान्तरण हुन्छ), अनि फेरि पठाउनुहोस्}
+::msgcat::mcset ne {%{whose} is a version %{version} vault, newer than this veles reads (version %{mine}): upgrade this node} {%{whose} संस्करण %{version} को तिजोरी हो, यस veles ले पढ्ने (संस्करण %{mine}) भन्दा नयाँ: यो नोड अपग्रेड गर्नुहोस्}
 ::msgcat::mcset ne (%{route}) (%{route})
 ::msgcat::mcset ne {(CLI redraws automatically)} {(CLI आफैं पुनः कोर्छ)}
 ::msgcat::mcset ne {(binary; not publishable)} {(बाइनरी; प्रकाशित गर्न मिल्दैन)}
@@ -399,7 +401,7 @@ package require msgcat
 ::msgcat::mcset ne {Disk: %1$s free of %2$s at %3$s} {डिस्क: %3$s मा %2$s मध्ये %1$s खाली}
 ::msgcat::mcset ne Done सकियो
 ::msgcat::mcset ne {Done — config written} {सकियो — config लेखियो}
-::msgcat::mcset ne {Download and verify the release manifest and host archive before installing. All five identity fields are required. The gateway keeps the private staged archive; nothing is installed by this preview.} {स्थापना गर्नुअघि रिलिज म्यानिफेस्ट र होस्ट आर्काइभ डाउनलोड गरी प्रमाणित गर्नुहोस्। पाँचै पहिचान फाँटहरू आवश्यक छन्। गेटवेले निजी स्टेज गरिएको आर्काइभ राख्छ; यो पूर्वावलोकनले केही पनि स्थापना गर्दैन।}
+::msgcat::mcset ne {Download and verify the release manifest and host archive before installing. The gateway keeps the private staged archive; nothing is installed by this preview.} {स्थापना गर्नुअघि रिलिज म्यानिफेस्ट र होस्ट आर्काइभ डाउनलोड गरी प्रमाणित गर्नुहोस्। गेटवेले निजी स्टेज गरिएको आर्काइभ राख्छ; यो पूर्वावलोकनले केही पनि स्थापना गर्दैन।}
 ::msgcat::mcset ne {Downloading and verifying the signed release…} {हस्ताक्षरित रिलिज डाउनलोड र प्रमाणित गर्दै…}
 ::msgcat::mcset ne {Draft this as an extension?} {यसलाई एक्सटेन्सनका रूपमा मस्यौदा गर्ने हो?}
 ::msgcat::mcset ne {Draft this change as an extension?} {यो परिवर्तनलाई एक्सटेन्सनका रूपमा मस्यौदा बनाउने?}
@@ -474,7 +476,6 @@ package require msgcat
 ::msgcat::mcset ne Fork {शाखा बनाउनुहोस्}
 ::msgcat::mcset ne {Free space} {खाली ठाउँ}
 ::msgcat::mcset ne {Full source commit SHA} {पूरा स्रोत कमिट SHA}
-::msgcat::mcset ne {Full workflow commit SHA} {पूरा वर्कफ्लो कमिट SHA}
 ::msgcat::mcset ne {Gateway account} {Gateway खाता}
 ::msgcat::mcset ne {Gateway image sha256 digest} {Gateway इमेजको sha256 डाइजेस्ट}
 ::msgcat::mcset ne {Gateway quadlet name} {Gateway quadlet नाम}
@@ -1138,8 +1139,6 @@ package require msgcat
 ::msgcat::mcset ne Whois Whois
 ::msgcat::mcset ne {Wire protocol (chat_completions, responses or plugin)} {Wire प्रोटोकल (chat_completions, responses वा plugin)}
 ::msgcat::mcset ne {With a keyboard attached, every key works as on a laptop.} {किबोर्ड जोडिएको बेला हरेक कुञ्जी ल्यापटपमा जस्तै काम गर्छ।}
-::msgcat::mcset ne {Workflow SHA} {वर्कफ्लो SHA}
-::msgcat::mcset ne {Workflow commit} {वर्कफ्लो कमिट}
 ::msgcat::mcset ne Worktree वर्कट्री
 ::msgcat::mcset ne {Write cancelled.} {लेखाइ रद्द गरियो।}
 ::msgcat::mcset ne {Write it} लेख्नुहोस्
@@ -1566,6 +1565,7 @@ package require msgcat
 ::msgcat::mcset ne {irc: not sent — %s} {irc: पठाइएन — %s}
 ::msgcat::mcset ne {irc: stream fell behind, refetching} {irc: स्ट्रिम पछाडि पर्यो, फेरि लिँदै}
 ::msgcat::mcset ne {irc:account · telegram:1234 · or nick!user@host masks — every line that matches this person resolves to the same role, on any network} {irc:account · telegram:1234 · वा nick!user@host मास्कहरू — यो व्यक्तिसँग मिल्ने हरेक पङ्क्ति कुनै पनि नेटवर्कमा उही भूमिकामा जान्छ}
+::msgcat::mcset ne {its keys are in the form a veles older than 0.3.1 made, which this node no longer takes: upgrade that node to 0.3.1 or later} {यसका कुञ्जीहरू 0.3.1 भन्दा पुरानो veles ले बनाएको ढाँचामा छन्, जुन यो नोडले अब लिँदैन: त्यो नोडलाई 0.3.1 वा नयाँमा अपग्रेड गर्नुहोस्}
 ::msgcat::mcset ne {job created} {कार्य सिर्जना भयो}
 ::msgcat::mcset ne {job updated} {कार्य अद्यावधिक भयो}
 ::msgcat::mcset ne {join cancelled; could not save its return state: %s} {जोइन रद्द भयो; यसको फिर्ती स्थिति सुरक्षित गर्न सकिएन: %s}
@@ -2257,11 +2257,16 @@ package require msgcat
 ::msgcat::mcset ne {user profile} {प्रयोगकर्ता प्रोफाइल}
 ::msgcat::mcset ne {user role} {प्रयोगकर्ता भूमिका}
 ::msgcat::mcset ne {value (TOML: 5, true, "text", ["a","b"])} {मान (TOML: 5, true, "text", ["a","b"])}
+::msgcat::mcset ne {vault: making this node's two RSA-4096 keys; this takes a few seconds (longer on a phone)} {तिजोरी: यो नोडका दुई RSA-4096 कुञ्जी बन्दैछन्; यसलाई केही सेकेन्ड लाग्छ (फोनमा अझ बढी)}
 ::msgcat::mcset ne veles veles
 ::msgcat::mcset ne {veles editor} {veles सम्पादक}
 ::msgcat::mcset ne {veles fleet: node %{node} is failing — %{detail}} {veles फ्लीट: नोड %{node} असफल हुँदैछ — %{detail}}
 ::msgcat::mcset ne {veles fleet: node %{node} is stale — %{detail}} {veles फ्लीट: नोड %{node} पुरानो छ — %{detail}}
 ::msgcat::mcset ne {veles fleet: node %{node} recovered (it was %{was})} {veles फ्लीट: नोड %{node} पुनः स्वस्थ भयो (पहिले %{was} थियो)}
+::msgcat::mcset ne {veles reads web pages with only X25519 key exchange and RSA server certificates (`[tls] web_curves = "minimal"`), and a site that offers neither ends the handshake this way; if that is the cause, `[tls] web_curves = "all"` in the config allows the NIST curves for web pages, from the next start} {veles ले वेब पृष्ठहरू X25519 कुञ्जी आदानप्रदान र RSA सर्भर प्रमाणपत्र मात्रसहित पढ्छ (`[tls] web_curves = "minimal"`), र यी दुवै नदिने साइटले यसरी नै ह्यान्डशेक अन्त्य गर्छ; यदि त्यही कारण हो भने, कन्फिगमा `[tls] web_curves = "all"` ले वेब पृष्ठका लागि NIST curves अनुमति दिन्छ, अर्को पटक सुरु भएदेखि}
+::msgcat::mcset ne {veles reads web pages with only X25519 key exchange and RSA server certificates (`[tls] web_curves = "minimal"`), and this site offers neither; `[tls] web_curves = "all"` in the config allows the NIST curves for web pages, from the next start} {veles ले वेब पृष्ठहरू X25519 कुञ्जी आदानप्रदान र RSA सर्भर प्रमाणपत्र मात्रसहित पढ्छ (`[tls] web_curves = "minimal"`), र यो साइटले यी दुईमध्ये कुनै पनि दिँदैन; कन्फिगमा `[tls] web_curves = "all"` ले वेब पृष्ठका लागि NIST curves अनुमति दिन्छ, अर्को पटक सुरु भएदेखि}
+::msgcat::mcset ne {veles takes only X25519 key exchange and RSA server certificates by default, and a server that offers neither ends the handshake this way; if that is the cause, `[tls] curves = "all"` in the config (or VELES_TLS_CURVES=all) allows the NIST curves, from the next start} {veles ले पूर्वनिर्धारित रूपमा X25519 कुञ्जी आदानप्रदान र RSA सर्भर प्रमाणपत्र मात्र लिन्छ, र यी दुवै नदिने सर्भरले यसरी नै ह्यान्डशेक अन्त्य गर्छ; यदि त्यही कारण हो भने, कन्फिगमा `[tls] curves = "all"` (वा VELES_TLS_CURVES=all) ले NIST curves अनुमति दिन्छ, अर्को पटक सुरु भएदेखि}
+::msgcat::mcset ne {veles takes only X25519 key exchange and RSA server certificates by default, and this server offers neither; `[tls] curves = "all"` in the config (or VELES_TLS_CURVES=all) allows the NIST curves, from the next start} {veles ले पूर्वनिर्धारित रूपमा X25519 कुञ्जी आदानप्रदान र RSA सर्भर प्रमाणपत्र मात्र लिन्छ, र यो सर्भरले यी दुईमध्ये कुनै पनि दिँदैन; कन्फिगमा `[tls] curves = "all"` (वा VELES_TLS_CURVES=all) ले NIST curves अनुमति दिन्छ, अर्को पटक सुरु भएदेखि}
 ::msgcat::mcset ne {veles · keyboard help (bindings: %s)} {veles · किबोर्ड सहायता (बाइन्डिङहरू: %s)}
 ::msgcat::mcset ne {veles · touch help} {veles · स्पर्श मद्दत}
 ::msgcat::mcset ne {veles — %s} {veles — %s}

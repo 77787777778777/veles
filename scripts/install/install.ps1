@@ -3,11 +3,11 @@
   Install the prebuilt veles release on Windows 10/11 (x64).
 
 .DESCRIPTION
-  Downloads the portable Windows zip of a GitHub release, checks it
-  against the release's SHA256SUMS (always), verifies SHA256SUMS' keyless
-  Sigstore signature when cosign is on PATH (otherwise prints the exact
-  command and continues, unless -RequireSignature), and installs it under
-  %LOCALAPPDATA%\Programs\veles:
+  Downloads the portable Windows zip of a GitHub release, verifies the
+  release's SHA256SUMS against its signature SHA256SUMS.rsa4096.sig
+  (RSASSA-PSS, SHA-512, by the RSA-4096 veles release key embedded below;
+  always, with .NET, nothing to install), checks the zip against
+  SHA256SUMS, and installs it under %LOCALAPPDATA%\Programs\veles:
 
     releases\<version>-<revision>\   one directory per installed release
     current\                         a junction to the active release
@@ -19,14 +19,16 @@
 
   From the web (parameters through the environment):
     irm https://raw.githubusercontent.com/77787777778777/veles/master/scripts/install/install.ps1 | iex
-    $env:VELES_VERSION = 'v0.1.0'; irm .../install.ps1 | iex
+    $env:VELES_VERSION = 'v0.3.1'; irm .../install.ps1 | iex
 
   For a source build use scripts\install\windows.ps1 instead.
 
 .PARAMETER Version
-  The release to install, e.g. v0.1.0. Default: $env:VELES_VERSION, else the latest release.
+  The release to install, e.g. v0.3.1. Default: $env:VELES_VERSION, else the latest release.
 .PARAMETER RequireSignature
-  Refuse to install unless cosign verifies SHA256SUMS. Also $env:VELES_REQUIRE_SIGNATURE=1.
+  Refuse to install unless the signature of SHA256SUMS verifies. That is
+  always so now (the check needs nothing but .NET); the switch and
+  $env:VELES_REQUIRE_SIGNATURE=1 are still accepted.
 .PARAMETER InstallRoot
   Default: %LOCALAPPDATA%\Programs\veles (or $env:VELES_INSTALL_ROOT).
 #>
@@ -42,6 +44,42 @@ $ProgressPreference = 'SilentlyContinue'
 
 # The one place the repository slug lives on Windows (install.sh has its twin).
 $DefaultRepository = '77787777778777/veles'
+
+# The release keys this script trusts, one today: the modulus and the
+# exponent of each, base64 (Windows PowerShell 5.1 has no import for a
+# SubjectPublicKeyInfo). They are scripts/release/release-key-rsa4096.pub.pem
+# (sha256 of its DER: dd6fe65c21cb2d24727e1ec7a35bd6d87c53f4cdc0ecf6fbcbc2835aeef9e4d7),
+# and a test holds them to that file. A later key is added here before the
+# release first signed with it; nothing at run time adds to them.
+$ReleaseKeys = @(
+    @{
+        Modulus = 'z0OafspWP4ZNVBgqEIxNaPv0e4Y2i7WBczNeFLhb6RavM3rv5Urk4MY3MW1fMym7Az6oy78ctb0XZfIgzys4uNxSJTQDp8NLik8kC4TM0RyekeMuytDtoLMoCGv8HUiW6LQ5U2yEmtwLmRT0RyTSD/zLOPyn028WwROxkuHRUtmnCi7oz5mcVF2gZ1y6ti/eGLXr5MWvsTKst0LdWhCs+CLvOcI/lc0yjOqN1U4qNxmdDFYHxYCIGgmIyWhkf4QNX5DFn8QIZg+OjX2cgNvaZbjm1QpWclVpvS98pJvxuigfzsBvd2LjjsKWCOSDBC97jMMoH2hCYhjxFinu281Vt3djSBIuG8vMphL6hGgJ25wY/oNagyZP/1sh8sVEGletBYA78nzFHQwK2jljqCJVIfSU0s6Hcaf5Lzy3QpPWpc4fdqfeVfCRl15l4Xumlw40smklcwjBjNBKqqBj6onqLbXbu2o65yGPSujmF2jkhVHyrTTy0DyWKMzmWTJplL7MeePPrQFQ/B+3PNHKIIPz0PCNIYnJKToB462W5g/CrRXBfilSfr7cA2+fDLsw45QTBPNtDIY+Nw4RvW7FTwQNK9YmaNcsbA2Ajm3Fj0/vf9mKx9pdztboVwJmdJcQVa5uOF3v07MZBnofXgVp/oeNW73rHc4JIZFQ3dop1YUWyPc='
+        Exponent = 'AQAB'
+    }
+)
+
+# Does $signature sign $data (RSASSA-PSS, SHA-512, MGF1-SHA-512, 64-byte
+# salt) under one of $ReleaseKeys? Returns $null when it does, else why not.
+function Test-ReleaseSignature([byte[]]$data, [byte[]]$signature) {
+    if ($signature.Length -ne 512) { return "it is $($signature.Length) bytes; an RSA-4096 signature is 512" }
+    foreach ($key in $ReleaseKeys) {
+        $p = New-Object System.Security.Cryptography.RSAParameters
+        $p.Modulus = [Convert]::FromBase64String($key.Modulus)
+        $p.Exponent = [Convert]::FromBase64String($key.Exponent)
+        if ($p.Modulus.Length -ne 512) { return 'a trusted key is not RSA-4096; this installer is broken' }
+        # .NET Framework's RSA.Create() is the CryptoAPI provider, which has
+        # no PSS; RSACng (.NET 4.6+) has. PowerShell 7's RSA.Create() has it
+        # on every platform.
+        if ($PSVersionTable.PSEdition -eq 'Core') { $rsa = [System.Security.Cryptography.RSA]::Create() }
+        else { Add-Type -AssemblyName System.Core; $rsa = New-Object System.Security.Cryptography.RSACng }
+        try {
+            $rsa.ImportParameters($p)
+            if ($rsa.VerifyData($data, $signature, [System.Security.Cryptography.HashAlgorithmName]::SHA512,
+                    [System.Security.Cryptography.RSASignaturePadding]::Pss)) { return $null }
+        } finally { $rsa.Dispose() }
+    }
+    return 'it does not verify under the veles release key'
+}
 
 function Say($m)  { Write-Host ''; Write-Host "> $m" -ForegroundColor White }
 function Note($m) { Write-Host "  $m" }
@@ -77,22 +115,13 @@ Say "veles $tag for windows-x86_64 from $repo"
 $stage = Join-Path ([IO.Path]::GetTempPath()) ('veles-install-' + [guid]::NewGuid().ToString('N').Substring(0, 12))
 New-Item -ItemType Directory -Force $stage | Out-Null
 try {
-    # 1. SHA256SUMS and, when it can be checked, its signature.
+    # 1. SHA256SUMS and its signature, always.
     if (-not (Fetch "$rel/SHA256SUMS" "$stage\SHA256SUMS")) { Die "could not download $rel/SHA256SUMS - is $tag a published release of $repo?" }
-    $identity = "https://github.com/$repo/.github/workflows/release.yml@refs/tags/$tag"
-    $issuer = 'https://token.actions.githubusercontent.com'
-    $cosign = Get-Command cosign -ErrorAction SilentlyContinue
-    if ($cosign) {
-        if (-not (Fetch "$rel/SHA256SUMS.sigstore.json" "$stage\SHA256SUMS.sigstore.json")) { Die 'the release has no SHA256SUMS.sigstore.json, so cosign cannot verify it; refusing' }
-        $out = & $cosign.Source verify-blob --bundle "$stage\SHA256SUMS.sigstore.json" --certificate-identity $identity --certificate-oidc-issuer $issuer "$stage\SHA256SUMS" 2>&1 | Out-String
-        if ($LASTEXITCODE -ne 0) { Write-Host $out; Die "cosign rejected SHA256SUMS for $repo $tag; nothing was installed" }
-        Note "signature: SHA256SUMS is signed by $repo's release workflow at $tag (cosign)"
-    } elseif ($RequireSignature) {
-        Die '-RequireSignature: cosign is not on PATH (winget install sigstore.cosign); nothing was installed'
-    } else {
-        Note 'signature: not checked (cosign is not installed). To check it yourself:'
-        Note "  cosign verify-blob --bundle SHA256SUMS.sigstore.json --certificate-identity $identity --certificate-oidc-issuer $issuer SHA256SUMS"
-    }
+    $sig = 'SHA256SUMS.rsa4096.sig'
+    if (-not (Fetch "$rel/$sig" "$stage\$sig")) { Die "$tag has no $sig, so its signature cannot be checked (releases before 0.3.1 do not carry one); refusing" }
+    $why = Test-ReleaseSignature ([IO.File]::ReadAllBytes("$stage\SHA256SUMS")) ([IO.File]::ReadAllBytes("$stage\$sig"))
+    if ($why) { Die "SHA256SUMS of $tag is refused: $sig $why; nothing was installed" }
+    Note 'signature: SHA256SUMS is signed by the veles release key (RSA-4096)'
 
     # 2. The one Windows zip SHA256SUMS names for this version.
     $pkgver = ($tag.TrimStart('v') -split '-')[0]

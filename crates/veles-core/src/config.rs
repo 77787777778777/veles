@@ -436,6 +436,63 @@ pub struct VelesConfig {
     /// first user (PLAN-delve-town.md §4.6, T6). See `SurfaceRoute`.
     #[serde(default)]
     pub surfaces: std::collections::HashMap<String, SurfaceRoute>,
+    /// `[tls]` — which key exchange and server certificates veles's own
+    /// outbound TLS accepts. Node-local. See `TlsSection`.
+    #[serde(default)]
+    pub tls: TlsSection,
+}
+
+/// `[tls]` — veles's outbound TLS (PLAN-pq.md D5): the connections the
+/// veles process and its process plugins make through rustls.
+///
+/// Two words for each setting: `"minimal"` offers only X25519 key
+/// exchange (inside the X25519MLKEM768 hybrid where the server has it)
+/// and takes only RSA server certificates, the chain verified with RSA
+/// signatures too, so no NIST curve (P-256, P-384) and no Ed25519;
+/// `"all"` is rustls's aws-lc-rs defaults, the hybrid still offered
+/// first. RSA only, because the big endpoints pick their certificate by
+/// "does the client do ECDSA": a client that refuses only P-256 is sent
+/// the P-256 certificate anyway and fails (HANDOFF pitfall 393). A
+/// refused server gets an error that says so and names the setting.
+///
+/// Both are read once at start: a change takes effect when veles next
+/// starts. Not governed by either: git's and curl's own TLS (Android's
+/// bundled git, the desktop's tclcurl, `install.sh`) and the headless
+/// browser (Chromium), which keep their own.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct TlsSection {
+    /// Every connection that is not web reading: model providers, MCP
+    /// servers, pool peers, Telegram, IRC, Bluesky, the installer, plugin
+    /// downloads, native plugins' sockets. `"minimal"` (default) or
+    /// `"all"`. `VELES_TLS_CURVES` (the same two words) overrides it,
+    /// and is how a command run before any config exists (`veles
+    /// install`) says the same.
+    #[serde(default)]
+    pub curves: crate::tls::Curves,
+    /// Web reading only: fetching pages and files at URLs the model, a
+    /// message or a search names (web_extract, web_search's result
+    /// pages, an image URL for vision_analyze, a `MEDIA:` URL). `"all"`
+    /// (default) or `"minimal"`. Measured 2026-12-07 with `"minimal"`:
+    /// 9 of 40 well-known sites have no RSA certificate at all
+    /// (en.wikipedia.org, news.ycombinator.com, nixos.org,
+    /// letsencrypt.org, lwn.net, codeberg.org, sqlite.org,
+    /// wiki.archlinux.org, lobste.rs), so web reading keeps the NIST
+    /// curves by default rather than push anyone to loosen `curves`.
+    #[serde(default = "default_web_curves")]
+    pub web_curves: crate::tls::Curves,
+}
+
+fn default_web_curves() -> crate::tls::Curves {
+    crate::tls::Curves::All
+}
+
+impl Default for TlsSection {
+    fn default() -> Self {
+        TlsSection {
+            curves: crate::tls::Curves::Minimal,
+            web_curves: default_web_curves(),
+        }
+    }
 }
 
 /// One `[surfaces.<platform>]` table: the route for that platform's
@@ -848,8 +905,9 @@ impl PoolWireguard {
 /// One `[cluster.ticket_signers.<name>]` entry.
 #[derive(Debug, Clone, Default, Serialize, Deserialize, PartialEq)]
 pub struct TicketSignerEntry {
-    /// `ed25519:<base64url public key>` — what `veles ticket keygen`
-    /// prints.
+    /// `rsa4096:<base64url public key DER>` — what `veles ticket keygen`
+    /// prints. The tag names the algorithm; an `ed25519:` key from an
+    /// older release is skipped with a warning (ticket.rs, PLAN-pq.md D3).
     pub key: String,
 }
 

@@ -134,6 +134,8 @@ package require msgcat
 ::msgcat::mcset pcm {%{name} is not a secret these answers use — only the provider key, the bot token and the SASL password are stored here} {%{name} no be secret wey dis answers dey use — for here na only di provider key, di bot token and di SASL password dem dey keep}
 ::msgcat::mcset pcm {%{open} open todo — /todos} {%{open} open todo — /todos}
 ::msgcat::mcset pcm {%{platform} is enabled with no [acl] section: until %{var} in .env names who may talk to the bot, anyone who reaches it is treated as owner, with every tool} {%{platform} dey on without [acl] section: until %{var} for .env name who fit talk to di bot, anybody wey reach am go be owner, wit every tool}
+::msgcat::mcset pcm {%{whose} is a version %{version} vault from a veles older than 0.3.1, which this node no longer reads: upgrade that node to 0.3.1 or later (its vault migrates at its first start), then send again} {%{whose} na vault version %{version} from veles wey old pass 0.3.1, and dis node no dey read am again: upgrade dat node to 0.3.1 or later (im vault go migrate for im first start), then send am again}
+::msgcat::mcset pcm {%{whose} is a version %{version} vault, newer than this veles reads (version %{mine}): upgrade this node} {%{whose} na vault version %{version}, wey new pass di one dis veles dey read (version %{mine}): upgrade dis node}
 ::msgcat::mcset pcm (%{route}) (%{route})
 ::msgcat::mcset pcm {(CLI redraws automatically)} {(CLI dey redraw by itself)}
 ::msgcat::mcset pcm {(binary; not publishable)} {(binary; dem no fit publish am)}
@@ -399,7 +401,7 @@ package require msgcat
 ::msgcat::mcset pcm {Disk: %1$s free of %2$s at %3$s} {Disk: %1$s free out of %2$s for %3$s}
 ::msgcat::mcset pcm Done {E don finish}
 ::msgcat::mcset pcm {Done — config written} {Done — config don write}
-::msgcat::mcset pcm {Download and verify the release manifest and host archive before installing. All five identity fields are required. The gateway keeps the private staged archive; nothing is installed by this preview.} {Download and verify the release manifest and host archive before you install. All five identity fields gatz dey. The gateway go keep the private staged archive; this preview no dey install anything.}
+::msgcat::mcset pcm {Download and verify the release manifest and host archive before installing. The gateway keeps the private staged archive; nothing is installed by this preview.} {Download and verify the release manifest and host archive before you install. The gateway go keep the private staged archive; this preview no dey install anything.}
 ::msgcat::mcset pcm {Downloading and verifying the signed release…} {Dey download and verify the signed release…}
 ::msgcat::mcset pcm {Draft this as an extension?} {You wan draft dis one as extension?}
 ::msgcat::mcset pcm {Draft this change as an extension?} {You wan draft dis change as extension?}
@@ -474,7 +476,6 @@ package require msgcat
 ::msgcat::mcset pcm Fork {Branch am}
 ::msgcat::mcset pcm {Free space} {Space wey remain}
 ::msgcat::mcset pcm {Full source commit SHA} {Full source commit SHA}
-::msgcat::mcset pcm {Full workflow commit SHA} {Full workflow commit SHA}
 ::msgcat::mcset pcm {Gateway account} {Gateway account}
 ::msgcat::mcset pcm {Gateway image sha256 digest} {Gateway image sha256 digest}
 ::msgcat::mcset pcm {Gateway quadlet name} {Gateway quadlet name}
@@ -1138,8 +1139,6 @@ package require msgcat
 ::msgcat::mcset pcm Whois Whois
 ::msgcat::mcset pcm {Wire protocol (chat_completions, responses or plugin)} {Wire protocol (chat_completions, responses or plugin)}
 ::msgcat::mcset pcm {With a keyboard attached, every key works as on a laptop.} {If keyboard dey connect, every key go work like for laptop.}
-::msgcat::mcset pcm {Workflow SHA} {Workflow SHA}
-::msgcat::mcset pcm {Workflow commit} {Workflow commit}
 ::msgcat::mcset pcm Worktree Worktree
 ::msgcat::mcset pcm {Write cancelled.} {Dem cancel di write.}
 ::msgcat::mcset pcm {Write it} {Write am}
@@ -1566,6 +1565,7 @@ package require msgcat
 ::msgcat::mcset pcm {irc: not sent — %s} {irc: no send — %s}
 ::msgcat::mcset pcm {irc: stream fell behind, refetching} {irc: stream don fall behind, dey refetch}
 ::msgcat::mcset pcm {irc:account · telegram:1234 · or nick!user@host masks — every line that matches this person resolves to the same role, on any network} {irc:account · telegram:1234 · or nick!user@host masks — any line wey match dis person dey resolve to di same role, for any network}
+::msgcat::mcset pcm {its keys are in the form a veles older than 0.3.1 made, which this node no longer takes: upgrade that node to 0.3.1 or later} {im keys dey for di form wey veles wey old pass 0.3.1 make, wey dis node no dey take again: upgrade dat node to 0.3.1 or later}
 ::msgcat::mcset pcm {job created} {dem don create job}
 ::msgcat::mcset pcm {job updated} {dem don update job}
 ::msgcat::mcset pcm {join cancelled; could not save its return state: %s} {join don cancel; no fit save im return state: %s}
@@ -2257,11 +2257,16 @@ package require msgcat
 ::msgcat::mcset pcm {user profile} {user profile}
 ::msgcat::mcset pcm {user role} {user role}
 ::msgcat::mcset pcm {value (TOML: 5, true, "text", ["a","b"])} {value (TOML: 5, true, "text", ["a","b"])}
+::msgcat::mcset pcm {vault: making this node's two RSA-4096 keys; this takes a few seconds (longer on a phone)} {vault: e dey make dis node im two RSA-4096 keys; dis one go take few seconds (e dey longer for phone)}
 ::msgcat::mcset pcm veles veles
 ::msgcat::mcset pcm {veles editor} {veles editor}
 ::msgcat::mcset pcm {veles fleet: node %{node} is failing — %{detail}} {veles fleet: node %{node} dey fail — %{detail}}
 ::msgcat::mcset pcm {veles fleet: node %{node} is stale — %{detail}} {veles fleet: node %{node} don old — %{detail}}
 ::msgcat::mcset pcm {veles fleet: node %{node} recovered (it was %{was})} {veles fleet: node %{node} don come back (e bin be %{was})}
+::msgcat::mcset pcm {veles reads web pages with only X25519 key exchange and RSA server certificates (`[tls] web_curves = "minimal"`), and a site that offers neither ends the handshake this way; if that is the cause, `[tls] web_curves = "all"` in the config allows the NIST curves for web pages, from the next start} {veles dey read web pages wit only X25519 key exchange and RSA server certificates (`[tls] web_curves = "minimal"`), and site wey no get any of di two dey end di handshake dis way; if na dat cause am, `[tls] web_curves = "all"` inside di config go allow di NIST curves for web pages, from di next start}
+::msgcat::mcset pcm {veles reads web pages with only X25519 key exchange and RSA server certificates (`[tls] web_curves = "minimal"`), and this site offers neither; `[tls] web_curves = "all"` in the config allows the NIST curves for web pages, from the next start} {veles dey read web pages wit only X25519 key exchange and RSA server certificates (`[tls] web_curves = "minimal"`), and dis site no get any of di two; `[tls] web_curves = "all"` inside di config go allow di NIST curves for web pages, from di next start}
+::msgcat::mcset pcm {veles takes only X25519 key exchange and RSA server certificates by default, and a server that offers neither ends the handshake this way; if that is the cause, `[tls] curves = "all"` in the config (or VELES_TLS_CURVES=all) allows the NIST curves, from the next start} {veles dey take only X25519 key exchange and RSA server certificates by default, and server wey no get any of di two dey end di handshake dis way; if na dat cause am, `[tls] curves = "all"` inside di config (or VELES_TLS_CURVES=all) go allow di NIST curves, from di next start}
+::msgcat::mcset pcm {veles takes only X25519 key exchange and RSA server certificates by default, and this server offers neither; `[tls] curves = "all"` in the config (or VELES_TLS_CURVES=all) allows the NIST curves, from the next start} {veles dey take only X25519 key exchange and RSA server certificates by default, and dis server no get any of di two; `[tls] curves = "all"` inside di config (or VELES_TLS_CURVES=all) go allow di NIST curves, from di next start}
 ::msgcat::mcset pcm {veles · keyboard help (bindings: %s)} {veles · keyboard help (the bindings: %s)}
 ::msgcat::mcset pcm {veles · touch help} {veles · help for touch}
 ::msgcat::mcset pcm {veles — %s} {veles — %s}

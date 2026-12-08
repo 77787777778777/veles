@@ -134,6 +134,8 @@ package require msgcat
 ::msgcat::mcset ml {%{name} is not a secret these answers use — only the provider key, the bot token and the SASL password are stored here} {%{name} ഈ ഉത്തരങ്ങൾ ഉപയോഗിക്കുന്ന രഹസ്യമല്ല — ഇവിടെ പ്രൊവൈഡറുടെ key, ബോട്ടിന്റെ ടോക്കൺ, SASL പാസ്‌വേഡ് എന്നിവ മാത്രമേ സൂക്ഷിക്കൂ}
 ::msgcat::mcset ml {%{open} open todo — /todos} {%{open} ടുഡോ തുറക്കുക — /todos}
 ::msgcat::mcset ml {%{platform} is enabled with no [acl] section: until %{var} in .env names who may talk to the bot, anyone who reaches it is treated as owner, with every tool} {%{platform} [acl] വിഭാഗമില്ലാതെ സജീവമാണ്: .env-ലെ %{var} ബോട്ടുമായി ആർക്ക് സംസാരിക്കാമെന്ന് പറയുന്നതുവരെ, അതിലേക്ക് എത്തുന്ന ആരെയും ഉടമയായി കണക്കാക്കും, എല്ലാ ടൂളുകളോടും കൂടി}
+::msgcat::mcset ml {%{whose} is a version %{version} vault from a veles older than 0.3.1, which this node no longer reads: upgrade that node to 0.3.1 or later (its vault migrates at its first start), then send again} {%{whose} 0.3.1-നേക്കാൾ പഴയ veles-ൽ നിന്നുള്ള പതിപ്പ് %{version} ലോക്കർ ആണ്, ഇനി ഈ നോഡ് അത് വായിക്കുന്നില്ല: ആ നോഡ് 0.3.1 അല്ലെങ്കിൽ അതിനുശേഷമുള്ള പതിപ്പിലേക്ക് അപ്ഗ്രേഡ് ചെയ്യുക (അതിന്റെ ലോക്കർ ആദ്യമായി തുടങ്ങുമ്പോൾ പരിവർത്തനം ചെയ്യും), തുടർന്ന് വീണ്ടും അയയ്ക്കുക}
+::msgcat::mcset ml {%{whose} is a version %{version} vault, newer than this veles reads (version %{mine}): upgrade this node} {%{whose} പതിപ്പ് %{version} ലോക്കർ ആണ്, ഈ veles വായിക്കുന്നതിനേക്കാൾ പുതിയത് (പതിപ്പ് %{mine}): ഈ നോഡ് അപ്ഗ്രേഡ് ചെയ്യുക}
 ::msgcat::mcset ml (%{route}) (%{route})
 ::msgcat::mcset ml {(CLI redraws automatically)} {(CLI സ്വയം വീണ്ടും വരയ്ക്കുന്നു)}
 ::msgcat::mcset ml {(binary; not publishable)} {(ബൈനറി; പ്രസിദ്ധീകരിക്കാനാവില്ല)}
@@ -399,7 +401,7 @@ package require msgcat
 ::msgcat::mcset ml {Disk: %1$s free of %2$s at %3$s} {ഡിസ്ക്: %3$s-ൽ ആകെ %2$s-ൽ %1$s ഒഴിവ്}
 ::msgcat::mcset ml Done കഴിഞ്ഞു
 ::msgcat::mcset ml {Done — config written} {പൂർത്തിയായി — കോൺഫിഗ് എഴുതി}
-::msgcat::mcset ml {Download and verify the release manifest and host archive before installing. All five identity fields are required. The gateway keeps the private staged archive; nothing is installed by this preview.} {ഇൻസ്റ്റാൾ ചെയ്യുന്നതിന് മുമ്പ് റിലീസ് മാനിഫെസ്റ്റും ഹോസ്റ്റ് ആർക്കൈവും ഡൗൺലോഡ് ചെയ്ത് പരിശോധിക്കുക. അഞ്ച് ഐഡന്റിറ്റി ഫീൽഡുകളും ആവശ്യമാണ്. സ്വകാര്യ സ്റ്റേജ് ചെയ്ത ആർക്കൈവ് ഗേറ്റ്വേ സൂക്ഷിക്കുന്നു; ഈ പ്രിവ്യൂ ഒന്നും ഇൻസ്റ്റാൾ ചെയ്യുന്നില്ല.}
+::msgcat::mcset ml {Download and verify the release manifest and host archive before installing. The gateway keeps the private staged archive; nothing is installed by this preview.} {ഇൻസ്റ്റാൾ ചെയ്യുന്നതിന് മുമ്പ് റിലീസ് മാനിഫെസ്റ്റും ഹോസ്റ്റ് ആർക്കൈവും ഡൗൺലോഡ് ചെയ്ത് പരിശോധിക്കുക. സ്വകാര്യ സ്റ്റേജ് ചെയ്ത ആർക്കൈവ് ഗേറ്റ്വേ സൂക്ഷിക്കുന്നു; ഈ പ്രിവ്യൂ ഒന്നും ഇൻസ്റ്റാൾ ചെയ്യുന്നില്ല.}
 ::msgcat::mcset ml {Downloading and verifying the signed release…} {ഒപ്പിട്ട റിലീസ് ഡൗൺലോഡ് ചെയ്ത് പരിശോധിക്കുന്നു…}
 ::msgcat::mcset ml {Draft this as an extension?} {ഇത് ഒരു എക്സ്റ്റൻഷനായി തയ്യാറാക്കണോ?}
 ::msgcat::mcset ml {Draft this change as an extension?} {ഈ മാറ്റം ഒരു എക്സ്റ്റൻഷനായി കരടാക്കണോ?}
@@ -474,7 +476,6 @@ package require msgcat
 ::msgcat::mcset ml Fork ശാഖയാക്കുക
 ::msgcat::mcset ml {Free space} {ഒഴിവുള്ള ഇടം}
 ::msgcat::mcset ml {Full source commit SHA} {പൂർണ്ണ സോഴ്സ് കമ്മിറ്റ് SHA}
-::msgcat::mcset ml {Full workflow commit SHA} {പൂർണ്ണ വർക്ക്ഫ്ലോ കമ്മിറ്റ് SHA}
 ::msgcat::mcset ml {Gateway account} {ഗേറ്റ്വേ അക്കൗണ്ട്}
 ::msgcat::mcset ml {Gateway image sha256 digest} {ഗേറ്റ്വേ ഇമേജ് sha256 ഡൈജസ്റ്റ്}
 ::msgcat::mcset ml {Gateway quadlet name} {ഗേറ്റ്വേ ക്വാഡ്ലറ്റ് പേര്}
@@ -1138,8 +1139,6 @@ package require msgcat
 ::msgcat::mcset ml Whois Whois
 ::msgcat::mcset ml {Wire protocol (chat_completions, responses or plugin)} {വയർ പ്രോട്ടോക്കോൾ (chat_completions, responses അല്ലെങ്കിൽ plugin)}
 ::msgcat::mcset ml {With a keyboard attached, every key works as on a laptop.} {കീബോർഡ് ഘടിപ്പിച്ചാൽ എല്ലാ കീയും ലാപ്ടോപ്പിലെന്നപോലെ പ്രവർത്തിക്കും.}
-::msgcat::mcset ml {Workflow SHA} {വർക്ക്ഫ്ലോ SHA}
-::msgcat::mcset ml {Workflow commit} {വർക്ക്ഫ്ലോ കമ്മിറ്റ്}
 ::msgcat::mcset ml Worktree വർക്ട്രീ
 ::msgcat::mcset ml {Write cancelled.} {എഴുത്ത് റദ്ദാക്കി.}
 ::msgcat::mcset ml {Write it} എഴുതുക
@@ -1566,6 +1565,7 @@ package require msgcat
 ::msgcat::mcset ml {irc: not sent — %s} {irc: അയച്ചില്ല — %s}
 ::msgcat::mcset ml {irc: stream fell behind, refetching} {irc: സ്ട്രീം പിന്നിലായി, വീണ്ടും എടുക്കുന്നു}
 ::msgcat::mcset ml {irc:account · telegram:1234 · or nick!user@host masks — every line that matches this person resolves to the same role, on any network} {irc:account · telegram:1234 · അല്ലെങ്കിൽ nick!user@host മാസ്കുകൾ — ഈ വ്യക്തിയുമായി പൊരുത്തപ്പെടുന്ന ഓരോ വരിയും ഏത് നെറ്റ്വർക്കിലും ഒരേ റോളിലേക്ക് പരിഹരിക്കപ്പെടും}
+::msgcat::mcset ml {its keys are in the form a veles older than 0.3.1 made, which this node no longer takes: upgrade that node to 0.3.1 or later} {അതിന്റെ കീകൾ 0.3.1-നേക്കാൾ പഴയ veles നിർമ്മിച്ച രൂപത്തിലാണ്, ഇനി ഈ നോഡ് അത് സ്വീകരിക്കുന്നില്ല: ആ നോഡ് 0.3.1 അല്ലെങ്കിൽ അതിനുശേഷമുള്ള പതിപ്പിലേക്ക് അപ്ഗ്രേഡ് ചെയ്യുക}
 ::msgcat::mcset ml {job created} {ജോബ് സൃഷ്ടിച്ചു}
 ::msgcat::mcset ml {job updated} {ജോബ് അപ്ഡേറ്റ് ചെയ്തു}
 ::msgcat::mcset ml {join cancelled; could not save its return state: %s} {ചേരൽ റദ്ദാക്കി; അതിന്റെ മടക്ക അവസ്ഥ സേവ് ചെയ്യാനായില്ല: %s}
@@ -2257,11 +2257,16 @@ package require msgcat
 ::msgcat::mcset ml {user profile} {ഉപയോക്തൃ പ്രൊഫൈൽ}
 ::msgcat::mcset ml {user role} {ഉപയോക്തൃ റോൾ}
 ::msgcat::mcset ml {value (TOML: 5, true, "text", ["a","b"])} {മൂല്യം (TOML: 5, true, "text", ["a","b"])}
+::msgcat::mcset ml {vault: making this node's two RSA-4096 keys; this takes a few seconds (longer on a phone)} {ലോക്കർ: ഈ നോഡിന്റെ രണ്ട് RSA-4096 കീകൾ നിർമ്മിക്കുന്നു; ഇതിന് കുറച്ച് സെക്കൻഡുകൾ എടുക്കും (ഫോണിൽ കൂടുതൽ)}
 ::msgcat::mcset ml veles veles
 ::msgcat::mcset ml {veles editor} {veles എഡിറ്റർ}
 ::msgcat::mcset ml {veles fleet: node %{node} is failing — %{detail}} {veles ഫ്ലീറ്റ്: നോഡ് %{node} പരാജയപ്പെടുന്നു — %{detail}}
 ::msgcat::mcset ml {veles fleet: node %{node} is stale — %{detail}} {veles ഫ്ലീറ്റ്: നോഡ് %{node} കാലഹരണപ്പെട്ടതാണ് — %{detail}}
 ::msgcat::mcset ml {veles fleet: node %{node} recovered (it was %{was})} {veles ഫ്ലീറ്റ്: നോഡ് %{node} വീണ്ടെടുത്തു (മുമ്പ് %{was} ആയിരുന്നു)}
+::msgcat::mcset ml {veles reads web pages with only X25519 key exchange and RSA server certificates (`[tls] web_curves = "minimal"`), and a site that offers neither ends the handshake this way; if that is the cause, `[tls] web_curves = "all"` in the config allows the NIST curves for web pages, from the next start} {veles വെബ് പേജുകൾ വായിക്കുന്നത് X25519 കീ എക്സ്ചേഞ്ചും RSA സെർവർ സർട്ടിഫിക്കറ്റുകളും മാത്രം ഉപയോഗിച്ചാണ് (`[tls] web_curves = "minimal"`), രണ്ടും വാഗ്ദാനം ചെയ്യാത്ത സൈറ്റ് ഈ രീതിയിൽ ഹാൻഡ്ഷേക്ക് അവസാനിപ്പിക്കും; അതാണ് കാരണമെങ്കിൽ, കോൺഫിഗിലെ `[tls] web_curves = "all"` അടുത്ത തവണ മുതൽ വെബ് പേജുകൾക്ക് NIST കർവുകൾ അനുവദിക്കും}
+::msgcat::mcset ml {veles reads web pages with only X25519 key exchange and RSA server certificates (`[tls] web_curves = "minimal"`), and this site offers neither; `[tls] web_curves = "all"` in the config allows the NIST curves for web pages, from the next start} {veles വെബ് പേജുകൾ വായിക്കുന്നത് X25519 കീ എക്സ്ചേഞ്ചും RSA സെർവർ സർട്ടിഫിക്കറ്റുകളും മാത്രം ഉപയോഗിച്ചാണ് (`[tls] web_curves = "minimal"`), ഈ സൈറ്റ് രണ്ടും വാഗ്ദാനം ചെയ്യുന്നില്ല; കോൺഫിഗിലെ `[tls] web_curves = "all"` അടുത്ത തവണ മുതൽ വെബ് പേജുകൾക്ക് NIST കർവുകൾ അനുവദിക്കും}
+::msgcat::mcset ml {veles takes only X25519 key exchange and RSA server certificates by default, and a server that offers neither ends the handshake this way; if that is the cause, `[tls] curves = "all"` in the config (or VELES_TLS_CURVES=all) allows the NIST curves, from the next start} {veles സ്വതവേ X25519 കീ എക്സ്ചേഞ്ചും RSA സെർവർ സർട്ടിഫിക്കറ്റുകളും മാത്രമാണ് സ്വീകരിക്കുന്നത്, രണ്ടും വാഗ്ദാനം ചെയ്യാത്ത സെർവർ ഈ രീതിയിൽ ഹാൻഡ്ഷേക്ക് അവസാനിപ്പിക്കും; അതാണ് കാരണമെങ്കിൽ, കോൺഫിഗിലെ `[tls] curves = "all"` (അല്ലെങ്കിൽ VELES_TLS_CURVES=all) അടുത്ത തവണ മുതൽ NIST കർവുകൾ അനുവദിക്കും}
+::msgcat::mcset ml {veles takes only X25519 key exchange and RSA server certificates by default, and this server offers neither; `[tls] curves = "all"` in the config (or VELES_TLS_CURVES=all) allows the NIST curves, from the next start} {veles സ്വതവേ X25519 കീ എക്സ്ചേഞ്ചും RSA സെർവർ സർട്ടിഫിക്കറ്റുകളും മാത്രമാണ് സ്വീകരിക്കുന്നത്, ഈ സെർവർ രണ്ടും വാഗ്ദാനം ചെയ്യുന്നില്ല; കോൺഫിഗിലെ `[tls] curves = "all"` (അല്ലെങ്കിൽ VELES_TLS_CURVES=all) അടുത്ത തവണ മുതൽ NIST കർവുകൾ അനുവദിക്കും}
 ::msgcat::mcset ml {veles · keyboard help (bindings: %s)} {veles · കീബോർഡ് സഹായം (ബൈൻഡിംഗുകൾ: %s)}
 ::msgcat::mcset ml {veles · touch help} {veles · സ്പർശ സഹായം}
 ::msgcat::mcset ml {veles — %s} {veles — %s}

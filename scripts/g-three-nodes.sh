@@ -167,7 +167,7 @@ wait_for 15 test -S "$SOCK" || failfast "the podman socket never appeared"
 
 # The headless signer's key, in its own directory (the VPS's signer).
 KEYOUT=$(printf 'g3-passphrase\ng3-passphrase\n' | VELES_HOME="$S/home" HOME="$S" "$BIN" ticket keygen vps-signer 2>&1)
-PUB=$(printf '%s' "$KEYOUT" | grep -o 'ed25519:[A-Za-z0-9_-]*' | head -1 || true)
+PUB=$(printf '%s' "$KEYOUT" | grep -o 'rsa4096:[A-Za-z0-9_-]*' | head -1 || true)
 [ -n "$PUB" ] || failfast "keygen printed no public key: $KEYOUT"
 KEYDIR="$S/veles-signer"
 cat > "$KEYDIR/signer.toml" <<EOF

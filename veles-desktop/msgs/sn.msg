@@ -134,6 +134,8 @@ package require msgcat
 ::msgcat::mcset sn {%{name} is not a secret these answers use — only the provider key, the bot token and the SASL password are stored here} {%{name} haisi chakavanzika chinoshandiswa nemhinduro idzi — pano panochengetwa chete kiyi yemupi, token yebot nepassword yeSASL}
 ::msgcat::mcset sn {%{open} open todo — /todos} {%{open} vhura todo — /todos}
 ::msgcat::mcset sn {%{platform} is enabled with no [acl] section: until %{var} in .env names who may talk to the bot, anyone who reaches it is treated as owner, with every tool} {%{platform} yakavhurwa pasina chikamu che [acl]: kusvikira %{var} mu .env yataura kuti ndiani anogona kutaura nebot, chero munhu anosvika kwairi anotorwa semuridzi, aine maturusi ese}
+::msgcat::mcset sn {%{whose} is a version %{version} vault from a veles older than 0.3.1, which this node no longer reads: upgrade that node to 0.3.1 or later (its vault migrates at its first start), then send again} {%{whose} ndiro dura revhezheni %{version} rinobva kuveles rekare kupfuura 0.3.1, iro node iyi isingachiverenge: simudzira node iyo ku 0.3.1 kana kupfuura (dura rayo rinotamira paunotanga kwayo kekutanga), wozotumira zvakare}
+::msgcat::mcset sn {%{whose} is a version %{version} vault, newer than this veles reads (version %{mine}): upgrade this node} {%{whose} ndiro dura revhezheni %{version}, idzva kupfuura iro veles iyi inoverenga (vhezheni %{mine}): simudzira node iyi}
 ::msgcat::mcset sn (%{route}) (%{route})
 ::msgcat::mcset sn {(CLI redraws automatically)} {(CLI inozvidhirowa zvakare yega)}
 ::msgcat::mcset sn {(binary; not publishable)} {(binary; haigone kuburitswa)}
@@ -399,7 +401,7 @@ package require msgcat
 ::msgcat::mcset sn {Disk: %1$s free of %2$s at %3$s} {Disk: %1$s yakasununguka pa%2$s pa%3$s}
 ::msgcat::mcset sn Done Zvapera
 ::msgcat::mcset sn {Done — config written} {Zvaita — config yanyorwa}
-::msgcat::mcset sn {Download and verify the release manifest and host archive before installing. All five identity fields are required. The gateway keeps the private staged archive; nothing is installed by this preview.} {Dauniroda uye usimbise manifesiti yechiburitswa nechachengetwa chemudunhu usati waisa. Minda yese mashanu yeidentity zvinodiwa. Gateway inochengeta chachengetwa chakavanzika chakagadzirira; hapana chakaiswa neongororo iyi.}
+::msgcat::mcset sn {Download and verify the release manifest and host archive before installing. The gateway keeps the private staged archive; nothing is installed by this preview.} {Dauniroda uye usimbise manifesiti yechiburitswa nechachengetwa chemudunhu usati waisa. Gateway inochengeta chachengetwa chakavanzika chakagadzirira; hapana chakaiswa neongororo iyi.}
 ::msgcat::mcset sn {Downloading and verifying the signed release…} {Kudauniroda uye kusimbisa chiburitswa chakasayini…}
 ::msgcat::mcset sn {Draft this as an extension?} {Nyora izvi sechikamu chekuwedzera?}
 ::msgcat::mcset sn {Draft this change as an extension?} {Unoda kunyora shanduko iyi se extension?}
@@ -474,7 +476,6 @@ package require msgcat
 ::msgcat::mcset sn Fork {Gadzira bazi}
 ::msgcat::mcset sn {Free space} {Nzvimbo isina chinhu}
 ::msgcat::mcset sn {Full source commit SHA} {SHA yekubatana kwetsvaka kose}
-::msgcat::mcset sn {Full workflow commit SHA} {SHA yekubatana kwemamiriro emabasa kose}
 ::msgcat::mcset sn {Gateway account} {Akaunti yegateway}
 ::msgcat::mcset sn {Gateway image sha256 digest} {Digest yemufananidzo wegateway sha256}
 ::msgcat::mcset sn {Gateway quadlet name} {Zita requadlet regateway}
@@ -1138,8 +1139,6 @@ package require msgcat
 ::msgcat::mcset sn Whois Whois
 ::msgcat::mcset sn {Wire protocol (chat_completions, responses or plugin)} {Protocol yewire (chat_completions, responses kana plugin)}
 ::msgcat::mcset sn {With a keyboard attached, every key works as on a laptop.} {Kana kiibhodhi yakabatanidzwa, kiyi yega yega inoshanda sepalaptop.}
-::msgcat::mcset sn {Workflow SHA} {SHA yemamiriro emabasa}
-::msgcat::mcset sn {Workflow commit} {Commit yeworkflow}
 ::msgcat::mcset sn Worktree Worktree
 ::msgcat::mcset sn {Write cancelled.} {Kunyora kwakanzurwa.}
 ::msgcat::mcset sn {Write it} Nyora
@@ -1566,6 +1565,7 @@ package require msgcat
 ::msgcat::mcset sn {irc: not sent — %s} {irc: haisina kutumirwa — %s}
 ::msgcat::mcset sn {irc: stream fell behind, refetching} {irc: stream yakasara kumashure, tichitorazve}
 ::msgcat::mcset sn {irc:account · telegram:1234 · or nick!user@host masks — every line that matches this person resolves to the same role, on any network} {irc:account · telegram:1234 · kana masks enick!user@host — mutsara wese unosangana nemunhu uyu unopinda murole rimwe chete, pane network ipi zvayo}
+::msgcat::mcset sn {its keys are in the form a veles older than 0.3.1 made, which this node no longer takes: upgrade that node to 0.3.1 or later} {makiyi aro ari muchimiro chakagadzirwa neveles rekare kupfuura 0.3.1, icho node iyi isingachitore: simudzira node iyo ku 0.3.1 kana kupfuura}
 ::msgcat::mcset sn {job created} {basa rakagadzirwa}
 ::msgcat::mcset sn {job updated} {basa rakavandudzwa}
 ::msgcat::mcset sn {join cancelled; could not save its return state: %s} {kujoinha kwakanzurwa; hazvina kukwanisika kuchengeta mamiriro ekudzoka: %s}
@@ -2257,11 +2257,16 @@ package require msgcat
 ::msgcat::mcset sn {user profile} {purofaira yemushandisi}
 ::msgcat::mcset sn {user role} {chinzvimbo chemushandisi}
 ::msgcat::mcset sn {value (TOML: 5, true, "text", ["a","b"])} {value (TOML: 5, true, "text", ["a","b"])}
+::msgcat::mcset sn {vault: making this node's two RSA-4096 keys; this takes a few seconds (longer on a phone)} {dura: kugadzira makiyi maviri e RSA-4096 enode iyi; izvi zvinotora masekondi mashoma (zvakareba pafoni)}
 ::msgcat::mcset sn veles veles
 ::msgcat::mcset sn {veles editor} {mupepeti veles}
 ::msgcat::mcset sn {veles fleet: node %{node} is failing — %{detail}} {veles fleet: node %{node} iri kukundikana — %{detail}}
 ::msgcat::mcset sn {veles fleet: node %{node} is stale — %{detail}} {veles fleet: node %{node} yakapera nguva — %{detail}}
 ::msgcat::mcset sn {veles fleet: node %{node} recovered (it was %{was})} {veles fleet: node %{node} yapora (yakanga iri %{was})}
+::msgcat::mcset sn {veles reads web pages with only X25519 key exchange and RSA server certificates (`[tls] web_curves = "minimal"`), and a site that offers neither ends the handshake this way; if that is the cause, `[tls] web_curves = "all"` in the config allows the NIST curves for web pages, from the next start} {veles inoverenga mapeji ewebhu ne X25519 key exchange chete nemasatifiketi e RSA esevha (`[tls] web_curves = "minimal"`), uye saiti isingapi chimwe kana chimwe inopedzisa handshake nenzira iyi; kana chiri icho chikonzero, `[tls] web_curves = "all"` mu config inobvumira NIST curves pamapeji ewebhu, kubva pakutanga kunotevera}
+::msgcat::mcset sn {veles reads web pages with only X25519 key exchange and RSA server certificates (`[tls] web_curves = "minimal"`), and this site offers neither; `[tls] web_curves = "all"` in the config allows the NIST curves for web pages, from the next start} {veles inoverenga mapeji ewebhu ne X25519 key exchange chete nemasatifiketi e RSA esevha (`[tls] web_curves = "minimal"`), uye saiti iyi haipi chimwe kana chimwe; `[tls] web_curves = "all"` mu config inobvumira NIST curves pamapeji ewebhu, kubva pakutanga kunotevera}
+::msgcat::mcset sn {veles takes only X25519 key exchange and RSA server certificates by default, and a server that offers neither ends the handshake this way; if that is the cause, `[tls] curves = "all"` in the config (or VELES_TLS_CURVES=all) allows the NIST curves, from the next start} {veles inotora X25519 key exchange nemasatifiketi e RSA esevha chete nguva dzose, uye sevha isingapi chimwe kana chimwe inopedzisa handshake nenzira iyi; kana chiri icho chikonzero, `[tls] curves = "all"` mu config (kana VELES_TLS_CURVES=all) inobvumira NIST curves, kubva pakutanga kunotevera}
+::msgcat::mcset sn {veles takes only X25519 key exchange and RSA server certificates by default, and this server offers neither; `[tls] curves = "all"` in the config (or VELES_TLS_CURVES=all) allows the NIST curves, from the next start} {veles inotora X25519 key exchange nemasatifiketi e RSA esevha chete nguva dzose, uye sevha iyi haipi chimwe kana chimwe; `[tls] curves = "all"` mu config (kana VELES_TLS_CURVES=all) inobvumira NIST curves, kubva pakutanga kunotevera}
 ::msgcat::mcset sn {veles · keyboard help (bindings: %s)} {veles · rubatsiro rwekhibhodi (bindings: %s)}
 ::msgcat::mcset sn {veles · touch help} {veles · rubatsiro rwekubata}
 ::msgcat::mcset sn {veles — %s} {veles — %s}

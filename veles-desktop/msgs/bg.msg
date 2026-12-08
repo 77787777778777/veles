@@ -134,6 +134,8 @@ package require msgcat
 ::msgcat::mcset bg {%{name} is not a secret these answers use — only the provider key, the bot token and the SASL password are stored here} {%{name} не е тайна, която тези отговори използват — тук се пазят само ключът на доставчика, токенът на бота и паролата за SASL}
 ::msgcat::mcset bg {%{open} open todo — /todos} {%{open} отваряне на todo — /todos}
 ::msgcat::mcset bg {%{platform} is enabled with no [acl] section: until %{var} in .env names who may talk to the bot, anyone who reaches it is treated as owner, with every tool} {%{platform} е включен без раздел [acl]: докато %{var} в .env не посочи кой може да пише на бота, всеки, който го достигне, се смята за собственик — с всички инструменти}
+::msgcat::mcset bg {%{whose} is a version %{version} vault from a veles older than 0.3.1, which this node no longer reads: upgrade that node to 0.3.1 or later (its vault migrates at its first start), then send again} {%{whose} е трезор с версия %{version} от veles по-стар от 0.3.1, който този възел вече не чете: обновете този възел до 0.3.1 или по-нова версия (трезорът му се мигрира при първото му стартиране), после изпратете отново}
+::msgcat::mcset bg {%{whose} is a version %{version} vault, newer than this veles reads (version %{mine}): upgrade this node} {%{whose} е трезор с версия %{version}, по-нов от този, който този veles чете (версия %{mine}): обновете този възел}
 ::msgcat::mcset bg (%{route}) (%{route})
 ::msgcat::mcset bg {(CLI redraws automatically)} {(CLI се прерисува автоматично)}
 ::msgcat::mcset bg {(binary; not publishable)} {(двоичен; не може да се публикува)}
@@ -399,7 +401,7 @@ package require msgcat
 ::msgcat::mcset bg {Disk: %1$s free of %2$s at %3$s} {Диск: %1$s свободни от %2$s в %3$s}
 ::msgcat::mcset bg Done Готово
 ::msgcat::mcset bg {Done — config written} {Готово — config-ът е записан}
-::msgcat::mcset bg {Download and verify the release manifest and host archive before installing. All five identity fields are required. The gateway keeps the private staged archive; nothing is installed by this preview.} {Изтеглете и проверете манифеста на изданието и архива за хоста преди инсталиране. Всички пет полета за самоличност са задължителни. Gateway-ът пази частния подготвен архив; този преглед не инсталира нищо.}
+::msgcat::mcset bg {Download and verify the release manifest and host archive before installing. The gateway keeps the private staged archive; nothing is installed by this preview.} {Изтеглете и проверете манифеста на изданието и архива за хоста преди инсталиране. Gateway-ът пази частния подготвен архив; този преглед не инсталира нищо.}
 ::msgcat::mcset bg {Downloading and verifying the signed release…} {Изтегляне и проверка на подписаното издание…}
 ::msgcat::mcset bg {Draft this as an extension?} {Да се оформи ли това като разширение?}
 ::msgcat::mcset bg {Draft this change as an extension?} {Да се оформи ли тази промяна като разширение?}
@@ -474,7 +476,6 @@ package require msgcat
 ::msgcat::mcset bg Fork Разклоняване
 ::msgcat::mcset bg {Free space} {Свободно място}
 ::msgcat::mcset bg {Full source commit SHA} {Пълен SHA на изходния комит}
-::msgcat::mcset bg {Full workflow commit SHA} {Пълен SHA на workflow комита}
 ::msgcat::mcset bg {Gateway account} {Акаунт на gateway-а}
 ::msgcat::mcset bg {Gateway image sha256 digest} {sha256 дайджест на образа на gateway-а}
 ::msgcat::mcset bg {Gateway quadlet name} {Име на gateway quadlet}
@@ -1138,8 +1139,6 @@ package require msgcat
 ::msgcat::mcset bg Whois Whois
 ::msgcat::mcset bg {Wire protocol (chat_completions, responses or plugin)} {Wire протокол (chat_completions, responses или plugin)}
 ::msgcat::mcset bg {With a keyboard attached, every key works as on a laptop.} {С включена клавиатура всеки клавиш работи като на лаптоп.}
-::msgcat::mcset bg {Workflow SHA} {SHA на workflow}
-::msgcat::mcset bg {Workflow commit} {Комит на workflow}
 ::msgcat::mcset bg Worktree {Работно дърво}
 ::msgcat::mcset bg {Write cancelled.} {Записът е отменен.}
 ::msgcat::mcset bg {Write it} {Запиши го}
@@ -1566,6 +1565,7 @@ package require msgcat
 ::msgcat::mcset bg {irc: not sent — %s} {irc: не е изпратено — %s}
 ::msgcat::mcset bg {irc: stream fell behind, refetching} {irc: потокът изостана — презареждам}
 ::msgcat::mcset bg {irc:account · telegram:1234 · or nick!user@host masks — every line that matches this person resolves to the same role, on any network} {irc:account · telegram:1234 · или nick!user@host маски — всяко съвпадение с този човек води до същата роля, на всяка мрежа}
+::msgcat::mcset bg {its keys are in the form a veles older than 0.3.1 made, which this node no longer takes: upgrade that node to 0.3.1 or later} {ключовете му са във формата, която правеше veles по-стар от 0.3.1, а този възел вече не я приема: обновете този възел до 0.3.1 или по-нова версия}
 ::msgcat::mcset bg {job created} {задачата е създадена}
 ::msgcat::mcset bg {job updated} {задачата е обновена}
 ::msgcat::mcset bg {join cancelled; could not save its return state: %s} {присъединяването е отменено; състоянието за връщане не можа да бъде запазено: %s}
@@ -2257,11 +2257,16 @@ package require msgcat
 ::msgcat::mcset bg {user profile} {потребителски профил}
 ::msgcat::mcset bg {user role} {потребителска роля}
 ::msgcat::mcset bg {value (TOML: 5, true, "text", ["a","b"])} {стойност (TOML: 5, true, "text", ["a","b"])}
+::msgcat::mcset bg {vault: making this node's two RSA-4096 keys; this takes a few seconds (longer on a phone)} {трезор: генерират се двата RSA-4096 ключа на този възел; това отнема няколко секунди (по-дълго на телефон)}
 ::msgcat::mcset bg veles veles
 ::msgcat::mcset bg {veles editor} {veles редактор}
 ::msgcat::mcset bg {veles fleet: node %{node} is failing — %{detail}} {veles fleet: възел %{node} се проваля — %{detail}}
 ::msgcat::mcset bg {veles fleet: node %{node} is stale — %{detail}} {veles fleet: възел %{node} е застоял — %{detail}}
 ::msgcat::mcset bg {veles fleet: node %{node} recovered (it was %{was})} {veles fleet: възел %{node} се възстанови (беше %{was})}
+::msgcat::mcset bg {veles reads web pages with only X25519 key exchange and RSA server certificates (`[tls] web_curves = "minimal"`), and a site that offers neither ends the handshake this way; if that is the cause, `[tls] web_curves = "all"` in the config allows the NIST curves for web pages, from the next start} {veles чете уеб страници само с размяна на ключове X25519 и RSA сертификати на сървъра (`[tls] web_curves = "minimal"`), а сайт, който не предлага нито едно от двете, прекратява ръкостискането по този начин; ако причината е това, `[tls] web_curves = "all"` в конфигурацията разрешава NIST кривите за уеб страници, от следващото стартиране}
+::msgcat::mcset bg {veles reads web pages with only X25519 key exchange and RSA server certificates (`[tls] web_curves = "minimal"`), and this site offers neither; `[tls] web_curves = "all"` in the config allows the NIST curves for web pages, from the next start} {veles чете уеб страници само с размяна на ключове X25519 и RSA сертификати на сървъра (`[tls] web_curves = "minimal"`), а този сайт не предлага нито едно от двете; `[tls] web_curves = "all"` в конфигурацията разрешава NIST кривите за уеб страници, от следващото стартиране}
+::msgcat::mcset bg {veles takes only X25519 key exchange and RSA server certificates by default, and a server that offers neither ends the handshake this way; if that is the cause, `[tls] curves = "all"` in the config (or VELES_TLS_CURVES=all) allows the NIST curves, from the next start} {veles приема по подразбиране само размяна на ключове X25519 и RSA сертификати на сървъра, а сървър, който не предлага нито едно от двете, прекратява ръкостискането по този начин; ако причината е това, `[tls] curves = "all"` в конфигурацията (или VELES_TLS_CURVES=all) разрешава NIST кривите, от следващото стартиране}
+::msgcat::mcset bg {veles takes only X25519 key exchange and RSA server certificates by default, and this server offers neither; `[tls] curves = "all"` in the config (or VELES_TLS_CURVES=all) allows the NIST curves, from the next start} {veles приема по подразбиране само размяна на ключове X25519 и RSA сертификати на сървъра, а този сървър не предлага нито едно от двете; `[tls] curves = "all"` в конфигурацията (или VELES_TLS_CURVES=all) разрешава NIST кривите, от следващото стартиране}
 ::msgcat::mcset bg {veles · keyboard help (bindings: %s)} {veles · помощ за клавиатурата (клавиши: %s)}
 ::msgcat::mcset bg {veles · touch help} {veles · помощ за докосване}
 ::msgcat::mcset bg {veles — %s} {veles — %s}

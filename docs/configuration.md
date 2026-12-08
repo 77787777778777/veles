@@ -46,3 +46,48 @@ notes (`delve_notes`), read-only `web_extract`. `delve_groups` stays off
 (join/feed/invites are not in D11). Everything else — terminal, files,
 config, cron, sessions, delegation, memory writes — is refused by name at
 the same gate every tool call passes.
+
+## `[tls]` — which curves veles's TLS takes (PLAN-pq.md D5)
+
+```toml
+[tls]
+curves = "minimal"   # every connection that is not web reading (default)
+web_curves = "all"   # web reading only (default)
+```
+
+Each takes one of two words:
+
+| word | key exchange | server certificates |
+|---|---|---|
+| `"minimal"` | X25519MLKEM768 (the ML-KEM hybrid), then X25519 | RSA only, the chain signed with RSA too |
+| `"all"` | the same first, then P-256 and P-384 | RSA, ECDSA (P-256, P-384, P-521), Ed25519 |
+
+`curves` governs model providers, MCP servers, pool peers, Telegram, IRC,
+Bluesky, `veles install`, plugin downloads and native plugins' sockets.
+`"minimal"` takes no NIST curve, because P-256 may be broken. It is RSA
+only, not "everything but P-256", because the big endpoints choose their
+certificate by "does the client do ECDSA": a client that refuses only
+P-256 is still sent the P-256 certificate, and the handshake fails
+(HANDOFF pitfall 393). Every endpoint veles itself needs serves an RSA
+chain when asked for one (measured 2026-12-07).
+
+`web_curves` governs only fetching pages and files at a URL the model, a
+message or a search names: web_extract, web_search's result pages, an
+image URL for vision_analyze, a `MEDIA:` URL. It defaults to `"all"`
+because, measured 2026-12-07, 9 of 40 well-known sites have no RSA
+certificate at all (en.wikipedia.org, news.ycombinator.com, nixos.org,
+letsencrypt.org, lwn.net, codeberg.org, sqlite.org, wiki.archlinux.org,
+lobste.rs).
+
+A server that offers only what `"minimal"` refuses fails with an error
+that says so and names the setting to change. Both are read once at
+start: a change takes effect when veles next starts. Before any config
+exists (`veles install`, a bootstrap), `VELES_TLS_CURVES=minimal|all`
+says the same as `curves`; the gateway passes its `curves` to the process
+plugins it starts the same way. Any other word in the config is a config
+error that names the two; in the variable it is logged with the two and
+means `"minimal"`.
+
+Not governed by `[tls]`: git's and curl's own TLS (Android's bundled git,
+the desktop's tclcurl, `install.sh`), and the headless browser (Chromium)
+behind the browser tools. They keep their own.

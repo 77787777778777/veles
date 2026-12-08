@@ -134,6 +134,8 @@ package require msgcat
 ::msgcat::mcset ja {%{name} is not a secret these answers use — only the provider key, the bot token and the SASL password are stored here} {%{name} はこれらの回答で使うシークレットではありません — ここに保存されるのはプロバイダーのキー、ボットのトークン、SASL パスワードだけです}
 ::msgcat::mcset ja {%{open} open todo — /todos} {%{open} todo を開く — /todos}
 ::msgcat::mcset ja {%{platform} is enabled with no [acl] section: until %{var} in .env names who may talk to the bot, anyone who reaches it is treated as owner, with every tool} {%{platform} が [acl] セクションなしで有効です: .env の %{var} でボットと話せる相手を指定するまで、ボットに届いた誰もがオーナーとして扱われ、すべてのツールを使えます}
+::msgcat::mcset ja {%{whose} is a version %{version} vault from a veles older than 0.3.1, which this node no longer reads: upgrade that node to 0.3.1 or later (its vault migrates at its first start), then send again} {%{whose} は 0.3.1 より前の veles が作ったバージョン %{version} の保管庫で、このノードはもう読み込めません: そのノードを 0.3.1 以降にアップグレードして（保管庫はそのノードの初回起動時に移行されます）、もう一度送信してください}
+::msgcat::mcset ja {%{whose} is a version %{version} vault, newer than this veles reads (version %{mine}): upgrade this node} {%{whose} はバージョン %{version} の保管庫で、この veles が読めるバージョン (%{mine}) より新しいものです: このノードをアップグレードしてください}
 ::msgcat::mcset ja (%{route}) (%{route})
 ::msgcat::mcset ja {(CLI redraws automatically)} {（CLI は自動で再描画されます）}
 ::msgcat::mcset ja {(binary; not publishable)} (バイナリ。公開できません)
@@ -399,7 +401,7 @@ package require msgcat
 ::msgcat::mcset ja {Disk: %1$s free of %2$s at %3$s} {ディスク: 空き %1$s / %2$s (%3$s)}
 ::msgcat::mcset ja Done 完了
 ::msgcat::mcset ja {Done — config written} {完了 — 設定を書き込みました}
-::msgcat::mcset ja {Download and verify the release manifest and host archive before installing. All five identity fields are required. The gateway keeps the private staged archive; nothing is installed by this preview.} {インストール前にリリースマニフェストとホストアーカイブをダウンロードして検証してください。5 つのアイデンティティ項目はすべて必須です。ゲートウェイはプライベートなステージングアーカイブを保持します。このプレビューでは何もインストールされません。}
+::msgcat::mcset ja {Download and verify the release manifest and host archive before installing. The gateway keeps the private staged archive; nothing is installed by this preview.} インストール前にリリースマニフェストとホストアーカイブをダウンロードして検証してください。ゲートウェイはプライベートなステージングアーカイブを保持します。このプレビューでは何もインストールされません。
 ::msgcat::mcset ja {Downloading and verifying the signed release…} 署名付きリリースをダウンロードして検証中…
 ::msgcat::mcset ja {Draft this as an extension?} これを拡張機能として下書きしますか？
 ::msgcat::mcset ja {Draft this change as an extension?} この変更を拡張機能として下書きしますか？
@@ -474,7 +476,6 @@ package require msgcat
 ::msgcat::mcset ja Fork 分岐
 ::msgcat::mcset ja {Free space} 空き容量
 ::msgcat::mcset ja {Full source commit SHA} {ソースコミット SHA（完全）}
-::msgcat::mcset ja {Full workflow commit SHA} {ワークフローコミット SHA（完全）}
 ::msgcat::mcset ja {Gateway account} ゲートウェイアカウント
 ::msgcat::mcset ja {Gateway image sha256 digest} ゲートウェイイメージのsha256ダイジェスト
 ::msgcat::mcset ja {Gateway quadlet name} ゲートウェイquadlet名
@@ -1138,8 +1139,6 @@ package require msgcat
 ::msgcat::mcset ja Whois Whois
 ::msgcat::mcset ja {Wire protocol (chat_completions, responses or plugin)} ワイヤープロトコル（chat_completions、responses、plugin）
 ::msgcat::mcset ja {With a keyboard attached, every key works as on a laptop.} キーボードを接続すると、すべてのキーがノートPCと同じように動作します。
-::msgcat::mcset ja {Workflow SHA} {ワークフロー SHA}
-::msgcat::mcset ja {Workflow commit} ワークフローコミット
 ::msgcat::mcset ja Worktree ワークツリー
 ::msgcat::mcset ja {Write cancelled.} 書き込みを中止しました。
 ::msgcat::mcset ja {Write it} 書き込む
@@ -1566,6 +1565,7 @@ package require msgcat
 ::msgcat::mcset ja {irc: not sent — %s} {irc: 未送信 — %s}
 ::msgcat::mcset ja {irc: stream fell behind, refetching} {irc: ストリームが遅延、再取得中}
 ::msgcat::mcset ja {irc:account · telegram:1234 · or nick!user@host masks — every line that matches this person resolves to the same role, on any network} {irc:account · telegram:1234 · または nick!user@host マスク — この人に一致する行はすべて、どのネットワークでも同じロールに解決されます}
+::msgcat::mcset ja {its keys are in the form a veles older than 0.3.1 made, which this node no longer takes: upgrade that node to 0.3.1 or later} {その鍵は 0.3.1 より前の veles が作った形式で、このノードはもう受け付けません: そのノードを 0.3.1 以降にアップグレードしてください}
 ::msgcat::mcset ja {job created} ジョブを作成しました
 ::msgcat::mcset ja {job updated} ジョブを更新しました
 ::msgcat::mcset ja {join cancelled; could not save its return state: %s} {参加をキャンセルしました; 復帰状態を保存できませんでした: %s}
@@ -2257,11 +2257,16 @@ package require msgcat
 ::msgcat::mcset ja {user profile} ユーザープロフィール
 ::msgcat::mcset ja {user role} ユーザーロール
 ::msgcat::mcset ja {value (TOML: 5, true, "text", ["a","b"])} {値 (TOML: 5, true, "text", ["a","b"])}
+::msgcat::mcset ja {vault: making this node's two RSA-4096 keys; this takes a few seconds (longer on a phone)} {保管庫: このノードの RSA-4096 鍵を 2 つ生成しています。数秒かかります（スマートフォンではさらに長くかかります）}
 ::msgcat::mcset ja veles veles
 ::msgcat::mcset ja {veles editor} {veles エディタ}
 ::msgcat::mcset ja {veles fleet: node %{node} is failing — %{detail}} {veles フリート: ノード %{node} が障害中 — %{detail}}
 ::msgcat::mcset ja {veles fleet: node %{node} is stale — %{detail}} {veles フリート: ノード %{node} が古い — %{detail}}
 ::msgcat::mcset ja {veles fleet: node %{node} recovered (it was %{was})} {veles フリート: ノード %{node} が復旧しました (以前は %{was})}
+::msgcat::mcset ja {veles reads web pages with only X25519 key exchange and RSA server certificates (`[tls] web_curves = "minimal"`), and a site that offers neither ends the handshake this way; if that is the cause, `[tls] web_curves = "all"` in the config allows the NIST curves for web pages, from the next start} {veles は X25519 鍵交換と RSA サーバー証明書だけで Web ページを読み込みます（`[tls] web_curves = "minimal"`）。どちらも提供しないサイトはこの方法でハンドシェイクを終了させます。それが原因であれば、設定の `[tls] web_curves = "all"` で Web ページ用に NIST 曲線を許可できます（次回起動時から）}
+::msgcat::mcset ja {veles reads web pages with only X25519 key exchange and RSA server certificates (`[tls] web_curves = "minimal"`), and this site offers neither; `[tls] web_curves = "all"` in the config allows the NIST curves for web pages, from the next start} {veles は X25519 鍵交換と RSA サーバー証明書だけで Web ページを読み込みます（`[tls] web_curves = "minimal"`）。このサイトはどちらも提供していません。設定の `[tls] web_curves = "all"` で Web ページ用に NIST 曲線を許可できます（次回起動時から）}
+::msgcat::mcset ja {veles takes only X25519 key exchange and RSA server certificates by default, and a server that offers neither ends the handshake this way; if that is the cause, `[tls] curves = "all"` in the config (or VELES_TLS_CURVES=all) allows the NIST curves, from the next start} {veles は既定では X25519 鍵交換と RSA サーバー証明書だけを受け付けます。どちらも提供しないサーバーはこの方法でハンドシェイクを終了させます。それが原因であれば、設定の `[tls] curves = "all"`（または VELES_TLS_CURVES=all）で NIST 曲線を許可できます（次回起動時から）}
+::msgcat::mcset ja {veles takes only X25519 key exchange and RSA server certificates by default, and this server offers neither; `[tls] curves = "all"` in the config (or VELES_TLS_CURVES=all) allows the NIST curves, from the next start} {veles は既定では X25519 鍵交換と RSA サーバー証明書だけを受け付けます。このサーバーはどちらも提供していません。設定の `[tls] curves = "all"`（または VELES_TLS_CURVES=all）で NIST 曲線を許可できます（次回起動時から）}
 ::msgcat::mcset ja {veles · keyboard help (bindings: %s)} {veles · キーボードヘルプ (キーバインド: %s)}
 ::msgcat::mcset ja {veles · touch help} {veles · タッチ操作のヘルプ}
 ::msgcat::mcset ja {veles — %s} {veles — %s}

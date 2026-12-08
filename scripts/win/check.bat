@@ -60,7 +60,26 @@ set "PRC=%ERRORLEVEL%"
 echo RC=%PRC% test-plugin-build & echo RC=%PRC% test-plugin-build >> C:\veles\check.log
 if not "%PRC%"=="0" set "FAIL=%PRC%"
 set VELES_REQUIRE_PLUGIN_SO=1
+rem HANDOFF pitfall 397: the tests never see the veles node that lives on this host. On Windows veles finds its directories through APPDATA and LOCALAPPDATA (config.rs windows_root), and what a test leaves running after its fixture falls back to them: on 2026-12-08 that was 0.3.1's one-way vault migration, on the laptop's real vault. So the test binaries are BUILT with the real two (the compiler and the linker keep their own state under them) and RUN with a scratch pair, emptied at each run. The XDG and veles variables that would win over them are cleared.
+cargo test --no-run --profile windev -p veles-core -p veles-frontends -p veles-install -p veles-cli -p veles-plugin-sdk -p veles-types < nul >> C:\veles\check.log 2>&1
+set "TBRC=%ERRORLEVEL%"
+echo RC=%TBRC% test-build & echo RC=%TBRC% test-build >> C:\veles\check.log
+if not "%TBRC%"=="0" set "FAIL=%TBRC%"
+if exist C:\veles\test-home rmdir /s /q C:\veles\test-home
+mkdir C:\veles\test-home\AppData\Roaming
+mkdir C:\veles\test-home\AppData\Local
+set "APPDATA=C:\veles\test-home\AppData\Roaming"
+set "LOCALAPPDATA=C:\veles\test-home\AppData\Local"
+set "VELES_HOME="
+set "VELES_VAULT_DIR="
+set "VELES_PROFILE="
+set "XDG_CONFIG_HOME="
+set "XDG_DATA_HOME="
+set "XDG_CACHE_HOME="
+set "XDG_STATE_HOME="
+echo TEST-HOME APPDATA=%APPDATA% LOCALAPPDATA=%LOCALAPPDATA% >> C:\veles\check.log
 cargo test --no-fail-fast --profile windev -p veles-core -p veles-frontends -p veles-install -p veles-cli -p veles-plugin-sdk -p veles-types < nul >> C:\veles\check.log 2>&1
+
 set "RC=%ERRORLEVEL%" & echo RC=%ERRORLEVEL% test & echo RC=%ERRORLEVEL% test >> C:\veles\check.log
 if not "%RC%"=="0" set "FAIL=%RC%"
 :done

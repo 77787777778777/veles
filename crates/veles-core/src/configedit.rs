@@ -160,8 +160,9 @@ pub fn effect_for(path: &str) -> Effect {
         // `sandbox` too: SandboxSection::current() caches the section in
         // a process-wide OnceLock, so a live process keeps the value it
         // first saw — new sessions do NOT re-read it (restart_gateway,
-        // not the default new_sessions).
-        "platforms" | "security" | "display" | "sandbox" => Effect::RestartGateway,
+        // not the default new_sessions). `tls` is read once into the
+        // process-default rustls provider, which cannot be replaced.
+        "platforms" | "security" | "display" | "sandbox" | "tls" => Effect::RestartGateway,
         _ => Effect::NewSessions,
     }
 }
@@ -870,6 +871,8 @@ memory_char_limit = 44000
         // so it moves with the section it lives in.
         assert_eq!(effect_for("approvals.screen_provider"), Effect::NewSessions);
         assert_eq!(effect_for("mechanisms.platforms"), Effect::NewSessions);
+        // The TLS provider is installed once per process (crate::tls).
+        assert_eq!(effect_for("tls.curves"), Effect::RestartGateway);
         // `[vision]` has exactly two readers — `vision::vision_route`
         // through `call_vision_model`, and `/defaults`' own listing —
         // and BOTH do a fresh `config::load()` per call. So the route is

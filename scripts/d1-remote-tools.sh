@@ -286,7 +286,7 @@ echo "PASS 3: an elevated call needs a ticket, and B minted the request"
 KEYOUT="$(printf 'd1-passphrase\nd1-passphrase\n' \
     | VELES_HOME="$B" HOME="$B" "$BIN" ticket keygen phone 2>&1)" \
     || fail "keygen failed: $KEYOUT"
-PUB=$(printf '%s' "$KEYOUT" | grep -o 'ed25519:[A-Za-z0-9_-]*' | head -1)
+PUB=$(printf '%s' "$KEYOUT" | grep -o 'rsa4096:[A-Za-z0-9_-]*' | head -1)
 [ -n "$PUB" ] || fail "keygen printed no public key: $KEYOUT"
 # B must TRUST that key before it can verify a ticket signed by it.
 cat >> "$B/config.toml" <<EOF
@@ -306,8 +306,8 @@ done
 TICKET="$(printf 'd1-passphrase\n' \
     | VELES_HOME="$B" HOME="$B" "$BIN" ticket sign "$REQ" --yes --key phone 2>/dev/null)" \
     || fail "signing failed"
-case "$TICKET" in *veles-ticket:1.*) ;; *) fail "sign printed no ticket: $TICKET";; esac
-TICKET=$(printf '%s' "$TICKET" | grep -o 'veles-ticket:1\.[A-Za-z0-9_.-]*' | head -1)
+case "$TICKET" in *veles-ticket:2.*) ;; *) fail "sign printed no ticket: $TICKET";; esac
+TICKET=$(printf '%s' "$TICKET" | grep -o 'veles-ticket:2\.[A-Za-z0-9_.-]*' | head -1)
 
 ASK="$(ask_json skill_manage "$SKILL_ARGS" "$OWNER" "$TICKET")"
 R="$(reply_json "$(send_ask tok-a "$ASK")")"
@@ -335,7 +335,7 @@ REQ2="$(VELES_HOME="$B" HOME="$B" "$BIN" ticket request --origin "$A_ID" \
 # Sign the OTHER request, then present it for the FIRST call's args.
 T2="$(printf 'd1-passphrase\n' \
     | VELES_HOME="$B" HOME="$B" "$BIN" ticket sign "$REQ2" --yes --key phone 2>/dev/null \
-    | grep -o 'veles-ticket:1\.[A-Za-z0-9_.-]*' | head -1)"
+    | grep -o 'veles-ticket:2\.[A-Za-z0-9_.-]*' | head -1)"
 [ -n "$T2" ] || fail "could not sign the second request"
 R="$(reply_json "$(send_ask tok-a "$(ask_json skill_manage "$SKILL_ARGS" "$OWNER" "$T2")")")"
 echo "$R" | grep -q '"status":"ok"' && fail "a ticket for other args ran the call: $R"

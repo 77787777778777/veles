@@ -131,16 +131,13 @@ proc ::vfleetdeploy::verify_identity {target} {
 }
 
 proc ::vfleetdeploy::_validate_release {release} {
-    foreach key {repository tag commit workflow_sha} {
+    foreach key {repository tag commit} {
         if {[dict get $release $key] eq ""} {
-            return -code error "release requires repository, tag, source commit and workflow SHA"
+            return -code error "release requires repository, tag and source commit"
         }
     }
     if {![regexp {^[a-f0-9]{40}$} [dict get $release commit]]} {
         return -code error "source commit must be a full lowercase Git SHA"
-    }
-    if {![regexp {^[a-f0-9]{40}$} [dict get $release workflow_sha]]} {
-        return -code error "workflow SHA must be a full lowercase Git SHA"
     }
     if {![regexp {^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$} [dict get $release repository]]} {
         return -code error "release repository must be owner/repository"
@@ -188,8 +185,7 @@ proc ::vfleetdeploy::manifest {selected release service_model} {
         release [dict create \
             repository [dict get $release repository] \
             tag [dict get $release tag] \
-            commit [dict get $release commit] \
-            workflow_sha [dict get $release workflow_sha]] \
+            commit [dict get $release commit]] \
         targets $targets]
     dict set m plan_sig [_sha256 [::json::dict2json $m]]
     return $m
@@ -399,7 +395,7 @@ proc ::vfleetdeploy::_transport {action target payload} {
             return [::vapi::with_instance $instance { ::vapi::get_json /api/install/state 15000 }]
         }
         download-preview {
-            # The gateway downloads and cosign-verifies the release before
+            # The gateway downloads the release and checks its signature before
             # it answers; post_json's 10 s default would abandon that.
             return [_post_json $instance /api/install/download $payload 300000]
         }
@@ -502,7 +498,6 @@ proc ::vfleetdeploy::_signed_review {target release request_id} {
         repository [::vapi::json_string [dict get $release repository]] \
         tag [::vapi::json_string [dict get $release tag]] \
         commit [::vapi::json_string [dict get $release commit]] \
-        workflow_sha [::vapi::json_string [dict get $release workflow_sha]] \
         confirm [::vapi::json_bool 0]]
     set review [_call download-preview $target $body]
     if {![_true [_field $review preview]] ||
@@ -512,7 +507,7 @@ proc ::vfleetdeploy::_signed_review {target release request_id} {
         return -code error "signed release preview is malformed"
     }
     set download [_field $review download]
-    foreach key {archive_sha256 manifest_sha256 repository tag commit workflow_sha} {
+    foreach key {archive_sha256 manifest_sha256 repository tag commit} {
         if {[_field $download $key] eq ""} {
             return -code error "signed release preview lacks $key"
         }
@@ -526,7 +521,7 @@ proc ::vfleetdeploy::_signed_review {target release request_id} {
         [string trim [_field $review review_expires_seconds]] eq ""} {
         return -code error "signed release preview lacks verification evidence or its review expiry"
     }
-    foreach key {repository tag commit workflow_sha} {
+    foreach key {repository tag commit} {
         if {[dict get $download $key] ne [dict get $release $key]} {
             return -code error "signed release preview does not match the reviewed $key"
         }

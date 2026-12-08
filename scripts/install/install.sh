@@ -2,15 +2,17 @@
 # veles installer for Linux: download a prebuilt release, verify it, install it.
 #
 #   curl -fsSL https://raw.githubusercontent.com/77787777778777/veles/master/scripts/install/install.sh | sh
-#   curl -fsSL .../install.sh | sh -s -- --version v0.1.0 --require-signature
+#   curl -fsSL .../install.sh | sh -s -- --version v0.3.1 --require-signature
 #   sh scripts/install/install.sh [--version vX.Y.Z]          # from a checkout
 #   sh scripts/install/install.sh --from-source [debian|ubuntu|arch|gentoo|freebsd]
 #
 # Verification: the release's SHA256SUMS is always checked against the
-# downloaded archive. When `cosign` is on PATH, SHA256SUMS' keyless
-# Sigstore signature is verified against this repository's release
-# workflow first; without cosign the exact verify command is printed and
-# the install continues on the checksum alone, unless --require-signature.
+# downloaded archive. When `openssl` is on PATH, SHA256SUMS.rsa4096.sig
+# is verified first: RSASSA-PSS (SHA-512, MGF1-SHA-512, 64-byte salt) by
+# the RSA-4096 release key embedded below (PLAN-pq.md D8; the same key as
+# scripts/release/release-key-rsa4096.pub.pem, which a test holds it to).
+# Without openssl the commands to check it by hand are printed and the
+# install continues on the checksum alone, unless --require-signature.
 #
 # Self-contained POSIX sh on purpose: piped through `sh` there is no
 # checkout beside it. Only --from-source sources the checkout's common.sh.
@@ -19,6 +21,30 @@ set -eu
 # The one place the repository slug lives (scripts/install/install.ps1
 # has its twin). VELES_REPOSITORY overrides it.
 DEFAULT_REPOSITORY=77787777778777/veles
+
+# The release keys this script trusts (SubjectPublicKeyInfo PEM), one
+# today. A later key is added here before the release first signed with
+# it. Nothing at run time adds to them or replaces them.
+release_keys() {
+    cat <<'VELES_RELEASE_KEYS'
+-----BEGIN PUBLIC KEY-----
+MIICIjANBgkqhkiG9w0BAQEFAAOCAg8AMIICCgKCAgEAz0OafspWP4ZNVBgqEIxN
+aPv0e4Y2i7WBczNeFLhb6RavM3rv5Urk4MY3MW1fMym7Az6oy78ctb0XZfIgzys4
+uNxSJTQDp8NLik8kC4TM0RyekeMuytDtoLMoCGv8HUiW6LQ5U2yEmtwLmRT0RyTS
+D/zLOPyn028WwROxkuHRUtmnCi7oz5mcVF2gZ1y6ti/eGLXr5MWvsTKst0LdWhCs
++CLvOcI/lc0yjOqN1U4qNxmdDFYHxYCIGgmIyWhkf4QNX5DFn8QIZg+OjX2cgNva
+Zbjm1QpWclVpvS98pJvxuigfzsBvd2LjjsKWCOSDBC97jMMoH2hCYhjxFinu281V
+t3djSBIuG8vMphL6hGgJ25wY/oNagyZP/1sh8sVEGletBYA78nzFHQwK2jljqCJV
+IfSU0s6Hcaf5Lzy3QpPWpc4fdqfeVfCRl15l4Xumlw40smklcwjBjNBKqqBj6onq
+LbXbu2o65yGPSujmF2jkhVHyrTTy0DyWKMzmWTJplL7MeePPrQFQ/B+3PNHKIIPz
+0PCNIYnJKToB462W5g/CrRXBfilSfr7cA2+fDLsw45QTBPNtDIY+Nw4RvW7FTwQN
+K9YmaNcsbA2Ajm3Fj0/vf9mKx9pdztboVwJmdJcQVa5uOF3v07MZBnofXgVp/oeN
+W73rHc4JIZFQ3dop1YUWyPcCAwEAAQ==
+-----END PUBLIC KEY-----
+VELES_RELEASE_KEYS
+}
+# sha256 of the key's DER, for checking a downloaded copy by hand.
+RELEASE_KEY_SHA256=dd6fe65c21cb2d24727e1ec7a35bd6d87c53f4cdc0ecf6fbcbc2835aeef9e4d7
 
 say()  { printf '\n\033[1m> %s\033[0m\n' "$*"; }
 note() { printf '  %s\n' "$*"; }
@@ -38,7 +64,7 @@ touched. No compiler, Tcl or root is needed (missing curl/tar/zstd can be
 installed through the package manager with sudo).
 
   --version V           install release V (default: the latest release)
-  --require-signature   refuse to install unless cosign verifies SHA256SUMS
+  --require-signature   refuse to install unless openssl verifies SHA256SUMS
   --prefix DIR          put the launcher in DIR/bin (default: ~/.local)
   --from-source         build this checkout instead (development install)
 
@@ -235,24 +261,37 @@ fi
 
 # 1. SHA256SUMS, and its signature when it can be checked.
 fetch "$rel/SHA256SUMS" "$stage/SHA256SUMS" || die "could not download $rel/SHA256SUMS - is $tag a published release of $repo?"
-identity="https://github.com/$repo/.github/workflows/release.yml@refs/tags/$tag"
-issuer=https://token.actions.githubusercontent.com
-if have cosign; then
-    fetch "$rel/SHA256SUMS.sigstore.json" "$stage/SHA256SUMS.sigstore.json" || \
-        die "the release has no SHA256SUMS.sigstore.json, so cosign cannot verify it; refusing"
-    cosign verify-blob --bundle "$stage/SHA256SUMS.sigstore.json" \
-        --certificate-identity "$identity" --certificate-oidc-issuer "$issuer" \
-        "$stage/SHA256SUMS" >"$stage/cosign.log" 2>&1 || {
-            cat "$stage/cosign.log" >&2
-            die "cosign rejected SHA256SUMS for $repo $tag; nothing was installed"
-        }
-    note "signature: SHA256SUMS is signed by $repo's release workflow at $tag (cosign)"
+sig=SHA256SUMS.rsa4096.sig
+# OpenSSL 1.1 and 3 and LibreSSL all take these options; the salt length
+# is a number, not "digest", for the older ones.
+pss="-sigopt rsa_padding_mode:pss -sigopt rsa_pss_saltlen:64 -sigopt rsa_mgf1_md:sha512"
+if have openssl; then
+    fetch "$rel/$sig" "$stage/$sig" || \
+        die "$tag has no $sig, so its signature cannot be checked (releases before 0.3.1 do not carry one); refusing"
+    release_keys >"$stage/release-keys.pem"
+    awk -v dir="$stage" '/-----BEGIN PUBLIC KEY-----/ { n++; f = dir "/release-key-" n ".pem" } n { print > f }' \
+        "$stage/release-keys.pem"
+    verified=0
+    for key in "$stage"/release-key-*.pem; do
+        # shellcheck disable=SC2086
+        if openssl dgst -sha512 -verify "$key" $pss -signature "$stage/$sig" "$stage/SHA256SUMS" \
+            >"$stage/openssl.log" 2>&1; then
+            verified=1; break
+        fi
+    done
+    [ "$verified" = 1 ] || {
+        cat "$stage/openssl.log" >&2
+        die "SHA256SUMS of $tag does not verify under the veles release key; nothing was installed"
+    }
+    note "signature: SHA256SUMS is signed by the veles release key (RSA-4096, checked with openssl)"
 elif [ "$require_sig" = 1 ]; then
-    die "--require-signature: cosign is not on PATH (https://docs.sigstore.dev/cosign/system_config/installation/); nothing was installed"
+    die "--require-signature: openssl is not on PATH, so the signature cannot be checked; nothing was installed"
 else
-    note "signature: not checked (cosign is not installed). To check it yourself:"
-    note "  curl -fsSLO $rel/SHA256SUMS -fsSLO $rel/SHA256SUMS.sigstore.json"
-    note "  cosign verify-blob --bundle SHA256SUMS.sigstore.json --certificate-identity $identity --certificate-oidc-issuer $issuer SHA256SUMS"
+    note "signature: not checked (openssl is not installed). To check it yourself:"
+    note "  curl -fsSLO $rel/SHA256SUMS -fsSLO $rel/$sig"
+    note "  curl -fsSLO https://raw.githubusercontent.com/$DEFAULT_REPOSITORY/$tag/scripts/release/release-key-rsa4096.pub.pem"
+    note "  openssl pkey -pubin -in release-key-rsa4096.pub.pem -outform DER | sha256sum   # $RELEASE_KEY_SHA256"
+    note "  openssl dgst -sha512 -verify release-key-rsa4096.pub.pem $pss -signature $sig SHA256SUMS"
 fi
 
 # 2. The archive SHA256SUMS names for this machine: exactly one.

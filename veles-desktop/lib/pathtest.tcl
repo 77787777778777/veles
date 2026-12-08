@@ -45,6 +45,23 @@ proc ok {name cond} {
 
 source [file join $_dir paths.tcl]
 
+# ── the runner gave this suite a scratch home (HANDOFF pitfall 397) ──
+#
+# Before the fixture below takes HOME over: the home this process STARTED
+# with must not be the login home of whoever ran the suites. A suite that
+# forgets its fixture, or code that runs after one, then lands in scratch
+# (a decoy home on 2026-12-08 collected ~/.cache/veles/media from a run of
+# these suites). scripts/tcl_tests.sh and scripts/one_tcl_test.sh set it,
+# and so does the flake's check: the build user's passwd home is the build
+# directory itself, so the check makes a home beside the tree. Where the
+# user has no passwd entry, `~user` fails and there is nothing to compare.
+
+set login_home ""
+catch { set login_home [file normalize ~$::tcl_platform(user)] }
+ok "the suites do not run in the login home of whoever started them" \
+    {$login_home eq "" || ![info exists ::env(HOME)] || [file normalize $::env(HOME)] ne $login_home}
+
+
 # ── the environment IS the fixture ───────────────────────────────────
 #
 # Every assertion here is about a path computation, so the test owns HOME,

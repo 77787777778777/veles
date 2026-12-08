@@ -163,6 +163,9 @@ fn child_command(exe: &Path) -> tokio::process::Command {
             c.env(k, v);
         }
     }
+    // The plugin connects with the gateway's TLS policy (PLAN-pq.md D5):
+    // it cannot read `[tls]` itself, so it is told, always, either way.
+    c.env(crate::tls::CURVES_ENV, crate::tls::active_mode().as_str());
     c
 }
 

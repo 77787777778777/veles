@@ -134,6 +134,8 @@ package require msgcat
 ::msgcat::mcset sr_cyrl {%{name} is not a secret these answers use — only the provider key, the bot token and the SASL password are stored here} {%{name} није тајна коју ови одговори користе — овде се чувају само кључ провајдера, токен бота и SASL лозинка}
 ::msgcat::mcset sr_cyrl {%{open} open todo — /todos} {%{open} отвори обавезе — /todos}
 ::msgcat::mcset sr_cyrl {%{platform} is enabled with no [acl] section: until %{var} in .env names who may talk to the bot, anyone who reaches it is treated as owner, with every tool} {%{platform} је укључен без одељка [acl]: док %{var} у .env не наведе ко сме да пише боту, свако ко до њега стигне сматра се власником — са свим алатима}
+::msgcat::mcset sr_cyrl {%{whose} is a version %{version} vault from a veles older than 0.3.1, which this node no longer reads: upgrade that node to 0.3.1 or later (its vault migrates at its first start), then send again} {%{whose} је трезор верзије %{version} од veles-а старијег од 0.3.1, који овај чвор више не чита: надоградите тај чвор на 0.3.1 или новији (његов трезор се пресељава при првом покретању), па пошаљите поново}
+::msgcat::mcset sr_cyrl {%{whose} is a version %{version} vault, newer than this veles reads (version %{mine}): upgrade this node} {%{whose} је трезор верзије %{version}, новији од оног који овај veles чита (верзија %{mine}): надоградите овај чвор}
 ::msgcat::mcset sr_cyrl (%{route}) (%{route})
 ::msgcat::mcset sr_cyrl {(CLI redraws automatically)} {(CLI се сам исцртава)}
 ::msgcat::mcset sr_cyrl {(binary; not publishable)} {(бинарно; не може се објавити)}
@@ -399,7 +401,7 @@ package require msgcat
 ::msgcat::mcset sr_cyrl {Disk: %1$s free of %2$s at %3$s} {Диск: %1$s слободно од %2$s на %3$s}
 ::msgcat::mcset sr_cyrl Done Готово
 ::msgcat::mcset sr_cyrl {Done — config written} {Готово — конфигурација уписана}
-::msgcat::mcset sr_cyrl {Download and verify the release manifest and host archive before installing. All five identity fields are required. The gateway keeps the private staged archive; nothing is installed by this preview.} {Пре инсталирања преузми и провери манифест издања и архиву домаћина. Свих пет поља идентитета је обавезно. Гејтвеј задржава приватну припремљену архиву; овим прегледом ништа се не инсталира.}
+::msgcat::mcset sr_cyrl {Download and verify the release manifest and host archive before installing. The gateway keeps the private staged archive; nothing is installed by this preview.} {Пре инсталирања преузми и провери манифест издања и архиву домаћина. Гејтвеј задржава приватну припремљену архиву; овим прегледом ништа се не инсталира.}
 ::msgcat::mcset sr_cyrl {Downloading and verifying the signed release…} {Преузимање и провера потписаног издања…}
 ::msgcat::mcset sr_cyrl {Draft this as an extension?} {Да ли да се ово осмисли као екстензија?}
 ::msgcat::mcset sr_cyrl {Draft this change as an extension?} {Нацртати ову измену као екстезију?}
@@ -474,7 +476,6 @@ package require msgcat
 ::msgcat::mcset sr_cyrl Fork Разгранај
 ::msgcat::mcset sr_cyrl {Free space} {Слободан простор}
 ::msgcat::mcset sr_cyrl {Full source commit SHA} {Пун SHA изворног commit-а}
-::msgcat::mcset sr_cyrl {Full workflow commit SHA} {Пун SHA commit-а тока рада}
 ::msgcat::mcset sr_cyrl {Gateway account} {Налог гејтвеја}
 ::msgcat::mcset sr_cyrl {Gateway image sha256 digest} {sha256 дигест слике гејтвеја}
 ::msgcat::mcset sr_cyrl {Gateway quadlet name} {Назив quadlet-а гејтвеја}
@@ -1138,8 +1139,6 @@ package require msgcat
 ::msgcat::mcset sr_cyrl Whois Whois
 ::msgcat::mcset sr_cyrl {Wire protocol (chat_completions, responses or plugin)} {Преносни протокол (chat_completions, responses или plugin)}
 ::msgcat::mcset sr_cyrl {With a keyboard attached, every key works as on a laptop.} {Са прикљученом тастатуром сваки тастер ради као на лаптопу.}
-::msgcat::mcset sr_cyrl {Workflow SHA} {SHA тока рада}
-::msgcat::mcset sr_cyrl {Workflow commit} {Комит радног тока}
 ::msgcat::mcset sr_cyrl Worktree {Радно стабло}
 ::msgcat::mcset sr_cyrl {Write cancelled.} {Упис је отказан.}
 ::msgcat::mcset sr_cyrl {Write it} Запиши
@@ -1566,6 +1565,7 @@ package require msgcat
 ::msgcat::mcset sr_cyrl {irc: not sent — %s} {irc: није послато — %s}
 ::msgcat::mcset sr_cyrl {irc: stream fell behind, refetching} {irc: ток је заостао, поново преузимам}
 ::msgcat::mcset sr_cyrl {irc:account · telegram:1234 · or nick!user@host masks — every line that matches this person resolves to the same role, on any network} {irc:account · telegram:1234 · или nick!user@host маске — свака линија која одговара овој особи води на исту улогу, на било којој мрежи}
+::msgcat::mcset sr_cyrl {its keys are in the form a veles older than 0.3.1 made, which this node no longer takes: upgrade that node to 0.3.1 or later} {његови кључеви су у облику који је направио veles старији од 0.3.1, а који овај чвор више не прихвата: надоградите тај чвор на 0.3.1 или новији}
 ::msgcat::mcset sr_cyrl {job created} {задатак креиран}
 ::msgcat::mcset sr_cyrl {job updated} {задатак ажуриран}
 ::msgcat::mcset sr_cyrl {join cancelled; could not save its return state: %s} {придруживање је отказано; није могуће сачувати његово повратно стање: %s}
@@ -2257,11 +2257,16 @@ package require msgcat
 ::msgcat::mcset sr_cyrl {user profile} {кориснички профил}
 ::msgcat::mcset sr_cyrl {user role} {корисничка улога}
 ::msgcat::mcset sr_cyrl {value (TOML: 5, true, "text", ["a","b"])} {вредност (TOML: 5, true, "text", ["a","b"])}
+::msgcat::mcset sr_cyrl {vault: making this node's two RSA-4096 keys; this takes a few seconds (longer on a phone)} {трезор: правим два RSA-4096 кључа овог чвора; то траје неколико секунди (дуже на телефону)}
 ::msgcat::mcset sr_cyrl veles veles
 ::msgcat::mcset sr_cyrl {veles editor} {veles едитор}
 ::msgcat::mcset sr_cyrl {veles fleet: node %{node} is failing — %{detail}} {veles флота: чвор %{node} не ради — %{detail}}
 ::msgcat::mcset sr_cyrl {veles fleet: node %{node} is stale — %{detail}} {veles флота: чвор %{node} је застарео — %{detail}}
 ::msgcat::mcset sr_cyrl {veles fleet: node %{node} recovered (it was %{was})} {veles флота: чвор %{node} се опоравио (био је %{was})}
+::msgcat::mcset sr_cyrl {veles reads web pages with only X25519 key exchange and RSA server certificates (`[tls] web_curves = "minimal"`), and a site that offers neither ends the handshake this way; if that is the cause, `[tls] web_curves = "all"` in the config allows the NIST curves for web pages, from the next start} {veles чита веб-странице само са X25519 разменом кључева и RSA серверским сертификатима (`[tls] web_curves = "minimal"`), а сајт који не нуди ни једно ни друго завршава руковање на овај начин; ако је то узрок, `[tls] web_curves = "all"` у конфигурацији дозвољава NIST криве за веб-странице, од следећег покретања}
+::msgcat::mcset sr_cyrl {veles reads web pages with only X25519 key exchange and RSA server certificates (`[tls] web_curves = "minimal"`), and this site offers neither; `[tls] web_curves = "all"` in the config allows the NIST curves for web pages, from the next start} {veles чита веб-странице само са X25519 разменом кључева и RSA серверским сертификатима (`[tls] web_curves = "minimal"`), а овај сајт не нуди ни једно ни друго; `[tls] web_curves = "all"` у конфигурацији дозвољава NIST криве за веб-странице, од следећег покретања}
+::msgcat::mcset sr_cyrl {veles takes only X25519 key exchange and RSA server certificates by default, and a server that offers neither ends the handshake this way; if that is the cause, `[tls] curves = "all"` in the config (or VELES_TLS_CURVES=all) allows the NIST curves, from the next start} {veles подразумевано прихвата само X25519 размену кључева и RSA серверске сертификате, а сервер који не нуди ни једно ни друго завршава руковање на овај начин; ако је то узрок, `[tls] curves = "all"` у конфигурацији (или VELES_TLS_CURVES=all) дозвољава NIST криве, од следећег покретања}
+::msgcat::mcset sr_cyrl {veles takes only X25519 key exchange and RSA server certificates by default, and this server offers neither; `[tls] curves = "all"` in the config (or VELES_TLS_CURVES=all) allows the NIST curves, from the next start} {veles подразумевано прихвата само X25519 размену кључева и RSA серверске сертификате, а овај сервер не нуди ни једно ни друго; `[tls] curves = "all"` у конфигурацији (или VELES_TLS_CURVES=all) дозвољава NIST криве, од следећег покретања}
 ::msgcat::mcset sr_cyrl {veles · keyboard help (bindings: %s)} {veles · помоћ за тастатуру (пречице: %s)}
 ::msgcat::mcset sr_cyrl {veles · touch help} {veles · помоћ за додир}
 ::msgcat::mcset sr_cyrl {veles — %s} {veles — %s}

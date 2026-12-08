@@ -12289,7 +12289,7 @@ models = ["second-model"]
             cfg_from_file: false,
             hooks: HookBus::new(None),
         });
-        let (key, _) = veles_core::ticket::SignerKey::generate().unwrap();
+        let (key, _) = veles_core::ticket::SignerKey::test_key(0);
         std::fs::write(
             veles_core::config::config_dir().join("node.toml"),
             "id = \"sudonode00000001\"\nname = \"sudonode\"\n",

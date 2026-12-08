@@ -16,7 +16,7 @@ proc ok {name condition} {
     if {[uplevel 1 [list expr $condition]]} { incr ::pass; puts "  ok $name" } else { incr ::fail; puts "  FAIL $name" }
 }
 proc release {} {
-    return [dict create repository 77787777778777/veles tag v0.1.6 commit [string repeat a 40] workflow_sha [string repeat b 40]]
+    return [dict create repository 77787777778777/veles tag v0.1.6 commit [string repeat a 40]]
 }
 set root [file join /tmp veles-worker-test-[pid]-[clock clicks]]
 ::vfleetjournal::configure $root

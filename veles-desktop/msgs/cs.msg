@@ -134,6 +134,8 @@ package require msgcat
 ::msgcat::mcset cs {%{name} is not a secret these answers use — only the provider key, the bot token and the SASL password are stored here} {%{name} není tajemství, které tyto odpovědi používají — ukládá se zde jen klíč poskytovatele, token bota a heslo SASL}
 ::msgcat::mcset cs {%{open} open todo — /todos} {%{open} otevřít úkoly — /todos}
 ::msgcat::mcset cs {%{platform} is enabled with no [acl] section: until %{var} in .env names who may talk to the bot, anyone who reaches it is treated as owner, with every tool} {%{platform} je zapnutý bez oddílu [acl]: dokud %{var} v .env neurčí, kdo smí botovi psát, každý, kdo se k němu dostane, platí za vlastníka — se všemi nástroji}
+::msgcat::mcset cs {%{whose} is a version %{version} vault from a veles older than 0.3.1, which this node no longer reads: upgrade that node to 0.3.1 or later (its vault migrates at its first start), then send again} {%{whose} je trezor verze %{version} ze staršího veles než 0.3.1, který tento uzel už nečte: upgradujte ten uzel na 0.3.1 nebo novější (jeho trezor se převede při prvním spuštění), pak pošlete znovu}
+::msgcat::mcset cs {%{whose} is a version %{version} vault, newer than this veles reads (version %{mine}): upgrade this node} {%{whose} je trezor verze %{version}, novější, než tento veles umí číst (verze %{mine}): upgradujte tento uzel}
 ::msgcat::mcset cs (%{route}) (%{route})
 ::msgcat::mcset cs {(CLI redraws automatically)} {(CLI se překresluje automaticky)}
 ::msgcat::mcset cs {(binary; not publishable)} {(binární; nelze publikovat)}
@@ -399,7 +401,7 @@ package require msgcat
 ::msgcat::mcset cs {Disk: %1$s free of %2$s at %3$s} {Disk: %1$s volných z %2$s v %3$s}
 ::msgcat::mcset cs Done Hotovo
 ::msgcat::mcset cs {Done — config written} {Hotovo — config zapsán}
-::msgcat::mcset cs {Download and verify the release manifest and host archive before installing. All five identity fields are required. The gateway keeps the private staged archive; nothing is installed by this preview.} {Před instalací stáhněte a ověřte manifest vydání a archiv pro tento hostitel. Je nutné vyplnit všech pět polí identity. Gateway uchovává soukromý připravený archiv; tímto náhledem se nic neinstaluje.}
+::msgcat::mcset cs {Download and verify the release manifest and host archive before installing. The gateway keeps the private staged archive; nothing is installed by this preview.} {Před instalací stáhněte a ověřte manifest vydání a archiv pro tento hostitel. Gateway uchovává soukromý připravený archiv; tímto náhledem se nic neinstaluje.}
 ::msgcat::mcset cs {Downloading and verifying the signed release…} {Stahování a ověřování podepsaného vydání…}
 ::msgcat::mcset cs {Draft this as an extension?} {Navrhnout to jako rozšíření?}
 ::msgcat::mcset cs {Draft this change as an extension?} {Navrhnout tuto změnu jako rozšíření?}
@@ -474,7 +476,6 @@ package require msgcat
 ::msgcat::mcset cs Fork Rozvětvit
 ::msgcat::mcset cs {Free space} {Volné místo}
 ::msgcat::mcset cs {Full source commit SHA} {Úplný SHA commitu zdroje}
-::msgcat::mcset cs {Full workflow commit SHA} {Úplný SHA commitu workflow}
 ::msgcat::mcset cs {Gateway account} {Účet gateway}
 ::msgcat::mcset cs {Gateway image sha256 digest} {Otisk sha256 image gateway}
 ::msgcat::mcset cs {Gateway quadlet name} {Název quadletu gateway}
@@ -1138,8 +1139,6 @@ package require msgcat
 ::msgcat::mcset cs Whois Whois
 ::msgcat::mcset cs {Wire protocol (chat_completions, responses or plugin)} {Protokol komunikace (chat_completions, responses nebo plugin)}
 ::msgcat::mcset cs {With a keyboard attached, every key works as on a laptop.} {S připojenou klávesnicí funguje každá klávesa jako na notebooku.}
-::msgcat::mcset cs {Workflow SHA} {SHA workflow}
-::msgcat::mcset cs {Workflow commit} {Commit workflow}
 ::msgcat::mcset cs Worktree Worktree
 ::msgcat::mcset cs {Write cancelled.} {Zápis zrušen.}
 ::msgcat::mcset cs {Write it} Zapsat
@@ -1566,6 +1565,7 @@ package require msgcat
 ::msgcat::mcset cs {irc: not sent — %s} {irc: neodesláno — %s}
 ::msgcat::mcset cs {irc: stream fell behind, refetching} {irc: proud zaostal, znovu načítám}
 ::msgcat::mcset cs {irc:account · telegram:1234 · or nick!user@host masks — every line that matches this person resolves to the same role, on any network} {irc:account · telegram:1234 · nebo masky nick!user@host — každý řádek odpovídající této osobě se vyhodnotí na stejnou roli na jakékoli síti}
+::msgcat::mcset cs {its keys are in the form a veles older than 0.3.1 made, which this node no longer takes: upgrade that node to 0.3.1 or later} {jeho klíče jsou ve formátu, jaký vytvořil veles starší než 0.3.1, a tento uzel je už nepřijímá: upgradujte ten uzel na 0.3.1 nebo novější}
 ::msgcat::mcset cs {job created} {úloha vytvořena}
 ::msgcat::mcset cs {job updated} {úloha aktualizována}
 ::msgcat::mcset cs {join cancelled; could not save its return state: %s} {připojení zrušeno; návratový stav se nepodařilo uložit: %s}
@@ -2257,11 +2257,16 @@ package require msgcat
 ::msgcat::mcset cs {user profile} {profil uživatele}
 ::msgcat::mcset cs {user role} {role uživatele}
 ::msgcat::mcset cs {value (TOML: 5, true, "text", ["a","b"])} {hodnota (TOML: 5, true, "text", ["a","b"])}
+::msgcat::mcset cs {vault: making this node's two RSA-4096 keys; this takes a few seconds (longer on a phone)} {trezor: vytvářím dva klíče RSA-4096 tohoto uzlu; trvá to pár sekund (na telefonu déle)}
 ::msgcat::mcset cs veles veles
 ::msgcat::mcset cs {veles editor} {veles editor}
 ::msgcat::mcset cs {veles fleet: node %{node} is failing — %{detail}} {veles flotila: uzel %{node} selhává — %{detail}}
 ::msgcat::mcset cs {veles fleet: node %{node} is stale — %{detail}} {veles flotila: uzel %{node} je zastaralý — %{detail}}
 ::msgcat::mcset cs {veles fleet: node %{node} recovered (it was %{was})} {veles flotila: uzel %{node} se zotavil (byl %{was})}
+::msgcat::mcset cs {veles reads web pages with only X25519 key exchange and RSA server certificates (`[tls] web_curves = "minimal"`), and a site that offers neither ends the handshake this way; if that is the cause, `[tls] web_curves = "all"` in the config allows the NIST curves for web pages, from the next start} {veles načítá webové stránky jen s výměnou klíčů X25519 a serverovými certifikáty RSA (`[tls] web_curves = "minimal"`), a server, který nenabízí ani jedno, ukončí handshake právě takto; pokud je to příčina, `[tls] web_curves = "all"` v konfiguraci povolí pro webové stránky křivky NIST, a to od příštího spuštění}
+::msgcat::mcset cs {veles reads web pages with only X25519 key exchange and RSA server certificates (`[tls] web_curves = "minimal"`), and this site offers neither; `[tls] web_curves = "all"` in the config allows the NIST curves for web pages, from the next start} {veles načítá webové stránky jen s výměnou klíčů X25519 a serverovými certifikáty RSA (`[tls] web_curves = "minimal"`), a tento server nenabízí ani jedno; `[tls] web_curves = "all"` v konfiguraci povolí pro webové stránky křivky NIST, a to od příštího spuštění}
+::msgcat::mcset cs {veles takes only X25519 key exchange and RSA server certificates by default, and a server that offers neither ends the handshake this way; if that is the cause, `[tls] curves = "all"` in the config (or VELES_TLS_CURVES=all) allows the NIST curves, from the next start} {veles ve výchozím nastavení přijímá jen výměnu klíčů X25519 a serverové certifikáty RSA, a server, který nenabízí ani jedno, ukončí handshake právě takto; pokud je to příčina, `[tls] curves = "all"` v konfiguraci (nebo VELES_TLS_CURVES=all) povolí křivky NIST, a to od příštího spuštění}
+::msgcat::mcset cs {veles takes only X25519 key exchange and RSA server certificates by default, and this server offers neither; `[tls] curves = "all"` in the config (or VELES_TLS_CURVES=all) allows the NIST curves, from the next start} {veles ve výchozím nastavení přijímá jen výměnu klíčů X25519 a serverové certifikáty RSA, a tento server nenabízí ani jedno; `[tls] curves = "all"` v konfiguraci (nebo VELES_TLS_CURVES=all) povolí křivky NIST, a to od příštího spuštění}
 ::msgcat::mcset cs {veles · keyboard help (bindings: %s)} {veles · nápověda klávesnice (vazby: %s)}
 ::msgcat::mcset cs {veles · touch help} {veles · nápověda k dotykům}
 ::msgcat::mcset cs {veles — %s} {veles — %s}

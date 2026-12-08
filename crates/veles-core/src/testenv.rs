@@ -66,6 +66,54 @@ pub fn process_plugin_echo() -> PathBuf {
     exe
 }
 
+/// What can point veles at the directories of whoever runs the tests.
+const AMBIENT_VARS: &[&str] = &[
+    "VELES_HOME",
+    "VELES_VAULT_DIR",
+    "VELES_PROFILE",
+    "XDG_CONFIG_HOME",
+    "XDG_DATA_HOME",
+    "XDG_CACHE_HOME",
+    "XDG_STATE_HOME",
+];
+
+/// The floor under every fixture (pitfall 397): once per test process,
+/// before the first fixture snapshots the environment, the process stops
+/// knowing the home of whoever runs the tests.
+///
+/// A fixture's scratch home ends with the fixture. What still runs then
+/// (a thread the test left behind, a late store open, the session
+/// heartbeat) resolves its directories from the process environment,
+/// and that used to be the developer's own `~/.config/veles`: read by
+/// accident for months, and on 2026-12-08 migrated, when 0.3.1's vault
+/// code first met a version 1 vault there. With the floor such a reader
+/// lands in a scratch directory that lives as long as the process.
+///
+/// What it changes: the variables that name a home are removed, and the
+/// lowest fallback (`HOME`; on Windows `APPDATA` and `LOCALAPPDATA`,
+/// which `config::xdg` asks there) is a scratch directory. A test that
+/// sets any of them for itself still gets what it set.
+fn floor() {
+    static FLOOR: std::sync::Once = std::sync::Once::new();
+    FLOOR.call_once(|| {
+        let home = tempfile::Builder::new()
+            .prefix("veles-test-home.")
+            .tempdir()
+            .expect("a scratch home for the test process")
+            .keep();
+        register_scratch(&home);
+        for k in AMBIENT_VARS {
+            std::env::remove_var(k);
+        }
+        if cfg!(windows) {
+            std::env::set_var("APPDATA", home.join("AppData").join("Roaming"));
+            std::env::set_var("LOCALAPPDATA", home.join("AppData").join("Local"));
+        } else {
+            std::env::set_var("HOME", &home);
+        }
+    });
+}
+
 static ENV_LOCK: Mutex<()> = Mutex::new(());
 
 /// Serialize a test that mutates VELES_HOME or the working directory.
@@ -77,7 +125,11 @@ static ENV_LOCK: Mutex<()> = Mutex::new(());
 /// keyed to it would outlive the test on the developer's real podman.
 pub fn lock() -> MutexGuard<'static, ()> {
     crate::user_envs::set_test_offline();
-    ENV_LOCK.lock().unwrap_or_else(|e| e.into_inner())
+    let lock = ENV_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+    // Under the lock, and before any fixture reads the environment to
+    // restore it later: what a fixture puts back is then the floor.
+    floor();
+    lock
 }
 
 /// The lock PLUS automatic restoration of the working directory.
@@ -442,6 +494,75 @@ pub fn stalling_provider() -> (String, std::sync::mpsc::Sender<()>) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Pitfall 397. A reader that runs after its fixture is gone (a
+    /// thread the test left behind, a late store open) falls back to the
+    /// process environment. That must never be the home of whoever runs
+    /// the tests: on 2026-12-08 such a reader opened the laptop's real
+    /// vault and migrated it. Run in a child, so "the caller's home" is
+    /// a directory this test made, whatever started the tests.
+    #[test]
+    fn a_reader_that_outlives_its_fixture_never_sees_the_callers_home() {
+        let callers = tempfile::tempdir().unwrap();
+        let mut child = std::process::Command::new(std::env::current_exe().unwrap());
+        child.args([
+            "--exact",
+            "testenv::tests::what_a_thread_sees_after_the_fixture",
+            "--ignored",
+            "--nocapture",
+        ]);
+        for k in AMBIENT_VARS {
+            child.env_remove(k);
+        }
+        // Each way veles finds its directories names the caller's.
+        child
+            .env("HOME", callers.path())
+            .env("APPDATA", callers.path().join("AppData").join("Roaming"))
+            .env("LOCALAPPDATA", callers.path().join("AppData").join("Local"))
+            .env("XDG_DATA_HOME", callers.path().join("xdg-data"))
+            .env("VELES_VAULT_DIR", callers.path().join("vault"));
+        let out = child.output().unwrap();
+        let text = format!(
+            "{}{}",
+            String::from_utf8_lossy(&out.stdout),
+            String::from_utf8_lossy(&out.stderr)
+        );
+        assert!(out.status.success(), "{text}");
+        let seen: Vec<&str> = text
+            .lines()
+            .filter_map(|l| l.split_once("AFTER-THE-FIXTURE ").map(|(_, p)| p))
+            .collect();
+        assert_eq!(seen.len(), 4, "{text}");
+        for path in seen {
+            assert!(
+                !std::path::Path::new(path).starts_with(callers.path()),
+                "a thread without a fixture resolved {path}, under the caller's home {}",
+                callers.path().display()
+            );
+        }
+    }
+
+    /// The child half of the test above: not a test of its own.
+    #[test]
+    #[ignore = "run by a_reader_that_outlives_its_fixture_never_sees_the_callers_home"]
+    fn what_a_thread_sees_after_the_fixture() {
+        {
+            let (_home, _g) = scratch_home();
+        }
+        let seen = std::thread::spawn(|| {
+            [
+                crate::config::config_dir(),
+                crate::config::data_dir(),
+                crate::config::cache_dir(),
+                crate::vault::vault_dir(),
+            ]
+        })
+        .join()
+        .unwrap();
+        for path in seen {
+            println!("AFTER-THE-FIXTURE {}", path.display());
+        }
+    }
 
     /// The guard must put the working directory back, even though the
     /// directory it was pointed at has been deleted in the meantime —

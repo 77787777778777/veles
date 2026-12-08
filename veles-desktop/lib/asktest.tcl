@@ -871,7 +871,7 @@ set fp [open [file join $tdir bin veles] w]
 puts $fp "#!/bin/sh
 printf '%s\\n' \"\$*\" > [file join $tdir argv]
 read pass
-if \[ \"\$pass\" = right-pass \]; then echo veles-ticket:1.KID.PAYLOAD.SIG; exit 0; fi
+if \[ \"\$pass\" = right-pass \]; then echo veles-ticket:2.KID.PAYLOAD.SIG; exit 0; fi
 echo 'error: the passphrase does not open this key' >&2; exit 1"
 close $fp
 file attributes [file join $tdir bin veles] -permissions 0755
@@ -905,7 +905,7 @@ set ::vask::ticket_pass "right-pass"
 update
 set db [::json::json2dict [lindex [::_posts_to /api/approvals/ask-t1/decide] end]]
 ok "the signed ticket answers the ask" \
-    {[dict get $db text] eq "veles-ticket:1.KID.PAYLOAD.SIG" && [dict get $db choice] eq ""}
+    {[dict get $db text] eq "veles-ticket:2.KID.PAYLOAD.SIG" && [dict get $db choice] eq ""}
 set fp [open [file join $tdir argv]]; set av [read $fp]; close $fp
 ok "…the child was asked for exactly this request, by key" \
     {[string match "ticket sign $REQ --yes --key phone*" $av]}
@@ -921,10 +921,21 @@ set ::vask::ticket_paste "just some words"
 ok "pasting something that is not a ticket is refused in the dialog" \
     {[winfo exists .ask] && [.ask.err cget -text] eq "That is not a ticket." \
      && [llength $::posted] == 0}
-set ::vask::ticket_paste "  here: veles-ticket:1.K.P.S  "
+# A real ticket is some 830 characters (RSA-4096): the entry takes it whole.
+set long "veles-ticket:2.0011223344556677.[string repeat eyJp 30].[string repeat Q_-z 171]"
+set ::vask::ticket_paste "  here: $long  "
 ::vask::_ticket_use ask-t2
 set db [::json::json2dict [lindex [::_posts_to /api/approvals/ask-t2/decide] end]]
-ok "a pasted ticket answers the ask, cut from what surrounds it" \
+ok "a pasted ticket answers the ask whole, cut from what surrounds it" \
+    {[string length $long] > 800 && [dict get $db text] eq $long}
+# One from an older release goes on as it is: the engine refuses it and
+# says what to do (PLAN-pq.md D3), which "not a ticket" here would not.
+catch { ::vask::show [dict create id "ask-t2b" kind ticket prompt "p" detail ""] }
+update
+set ::vask::ticket_paste "veles-ticket:1.K.P.S"
+::vask::_ticket_use ask-t2b
+set db [::json::json2dict [lindex [::_posts_to /api/approvals/ask-t2b/decide] end]]
+ok "an older release's ticket is passed on for the engine to refuse" \
     {[dict get $db text] eq "veles-ticket:1.K.P.S"}
 catch { ::vask::show [dict create id "ask-t3" kind ticket prompt "p" detail ""] }
 update
@@ -939,7 +950,7 @@ file mkdir [file join $tdir own]
 set fp [open [file join $tdir own veles] w]
 puts $fp "#!/bin/sh
 read pass
-echo veles-ticket:1.OWN.PAYLOAD.SIG"
+echo veles-ticket:2.OWN.PAYLOAD.SIG"
 close $fp
 file attributes [file join $tdir own veles] -permissions 0755
 set ::env(VELES_EXE) [file join $tdir own veles]
@@ -952,7 +963,7 @@ set ::vask::ticket_pass "any-pass"
 set posts [::_posts_to /api/approvals/ask-t4/decide]
 ok "the window's own binary signs, not the first veles on PATH" \
     {[llength $posts] > 0
-     && [dict get [::json::json2dict [lindex $posts end]] text] eq "veles-ticket:1.OWN.PAYLOAD.SIG"}
+     && [dict get [::json::json2dict [lindex $posts end]] text] eq "veles-ticket:2.OWN.PAYLOAD.SIG"}
 unset -nocomplain ::env(VELES_EXE)
 file delete -force $tdir
 

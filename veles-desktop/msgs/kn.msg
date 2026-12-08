@@ -134,6 +134,8 @@ package require msgcat
 ::msgcat::mcset kn {%{name} is not a secret these answers use — only the provider key, the bot token and the SASL password are stored here} {%{name} ಈ ಉತ್ತರಗಳು ಬಳಸುವ ರಹಸ್ಯವಲ್ಲ — ಇಲ್ಲಿ ಪ್ರೊವೈಡರ್‌ನ key, ಬಾಟ್‌ನ ಟೋಕನ್ ಮತ್ತು SASL ಪಾಸ್‌ವರ್ಡ್ ಮಾತ್ರ ಇರಿಸಲಾಗುತ್ತದೆ}
 ::msgcat::mcset kn {%{open} open todo — /todos} {%{open} todo ತೆರೆಯಿರಿ — /todos}
 ::msgcat::mcset kn {%{platform} is enabled with no [acl] section: until %{var} in .env names who may talk to the bot, anyone who reaches it is treated as owner, with every tool} {%{platform} [acl] ವಿಭಾಗವಿಲ್ಲದೆ ಸಕ್ರಿಯವಾಗಿದೆ: .env ನಲ್ಲಿ %{var} ಬಾಟ್ ಜೊತೆ ಯಾರು ಮಾತಾಡಬಹುದು ಎಂದು ಹೇಳುವವರೆಗೆ, ಅದನ್ನು ತಲುಪುವ ಯಾರನ್ನಾದರೂ ಮಾಲೀಕರೆಂದು ಪರಿಗಣಿಸಲಾಗುತ್ತದೆ, ಎಲ್ಲಾ ಟೂಲ್‌ಗಳೊಂದಿಗೆ}
+::msgcat::mcset kn {%{whose} is a version %{version} vault from a veles older than 0.3.1, which this node no longer reads: upgrade that node to 0.3.1 or later (its vault migrates at its first start), then send again} {%{whose} 0.3.1 ಗಿಂತ ಹಳೆಯ veles ನಿಂದ ಬಂದ %{version} ಆವೃತ್ತಿಯ ಲಾಕರ್ ಆಗಿದೆ, ಇದನ್ನು ಈ ನೋಡ್ ಇನ್ನು ಓದುವುದಿಲ್ಲ: ಆ ನೋಡ್ ಅನ್ನು 0.3.1 ಅಥವಾ ನಂತರದ್ದಕ್ಕೆ ಅಪ್‌ಗ್ರೇಡ್ ಮಾಡಿ (ಅದರ ಲಾಕರ್ ಮೊದಲ ಪ್ರಾರಂಭದಲ್ಲೇ ವರ್ಗಾವಣೆಯಾಗುತ್ತದೆ), ನಂತರ ಮತ್ತೆ ಕಳುಹಿಸಿ}
+::msgcat::mcset kn {%{whose} is a version %{version} vault, newer than this veles reads (version %{mine}): upgrade this node} {%{whose} %{version} ಆವೃತ್ತಿಯ ಲಾಕರ್ ಆಗಿದೆ, ಇದು ಈ veles ಓದುವ ಆವೃತ್ತಿಗಿಂತ (%{mine}) ಹೊಸದು: ಈ ನೋಡ್ ಅನ್ನು ಅಪ್‌ಗ್ರೇಡ್ ಮಾಡಿ}
 ::msgcat::mcset kn (%{route}) (%{route})
 ::msgcat::mcset kn {(CLI redraws automatically)} {(CLI ತಾನಾಗಿ ಮರುಚಿತ್ರಿಸುತ್ತದೆ)}
 ::msgcat::mcset kn {(binary; not publishable)} {(ಬೈನರಿ; ಪ್ರಕಟಿಸಲಾಗದು)}
@@ -399,7 +401,7 @@ package require msgcat
 ::msgcat::mcset kn {Disk: %1$s free of %2$s at %3$s} {ಡಿಸ್ಕ್: %3$s ನಲ್ಲಿ %2$s ರಲ್ಲಿ %1$s ಖಾಲಿ}
 ::msgcat::mcset kn Done ಮುಗಿದಿದೆ
 ::msgcat::mcset kn {Done — config written} {ಮುಗಿದಿದೆ — config ಬರೆಯಲಾಗಿದೆ}
-::msgcat::mcset kn {Download and verify the release manifest and host archive before installing. All five identity fields are required. The gateway keeps the private staged archive; nothing is installed by this preview.} {ಇನ್‌ಸ್ಟಾಲ್ ಮಾಡುವ ಮೊದಲು ಬಿಡುಗಡೆಯ ಮ್ಯಾನಿಫೆಸ್ಟ್ ಮತ್ತು ಹೋಸ್ಟ್ ಆರ್ಕೈವ್ ಅನ್ನು ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ ಪರಿಶೀಲಿಸಿ. ಐದೂ ಗುರುತು ಕ್ಷೇತ್ರಗಳು ಕಡ್ಡಾಯ. ಖಾಸಗಿ ಸ್ಟೇಜ್ ಮಾಡಿದ ಆರ್ಕೈವ್ ಅನ್ನು ಗೇಟ್‌ವೇ ತನ್ನಲ್ಲೇ ಇಟ್ಟುಕೊಳ್ಳುತ್ತದೆ; ಈ ಮುನ್ನೋಟದಿಂದ ಏನನ್ನೂ ಇನ್‌ಸ್ಟಾಲ್ ಮಾಡುವುದಿಲ್ಲ.}
+::msgcat::mcset kn {Download and verify the release manifest and host archive before installing. The gateway keeps the private staged archive; nothing is installed by this preview.} {ಇನ್‌ಸ್ಟಾಲ್ ಮಾಡುವ ಮೊದಲು ಬಿಡುಗಡೆಯ ಮ್ಯಾನಿಫೆಸ್ಟ್ ಮತ್ತು ಹೋಸ್ಟ್ ಆರ್ಕೈವ್ ಅನ್ನು ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ ಪರಿಶೀಲಿಸಿ. ಖಾಸಗಿ ಸ್ಟೇಜ್ ಮಾಡಿದ ಆರ್ಕೈವ್ ಅನ್ನು ಗೇಟ್‌ವೇ ತನ್ನಲ್ಲೇ ಇಟ್ಟುಕೊಳ್ಳುತ್ತದೆ; ಈ ಮುನ್ನೋಟದಿಂದ ಏನನ್ನೂ ಇನ್‌ಸ್ಟಾಲ್ ಮಾಡುವುದಿಲ್ಲ.}
 ::msgcat::mcset kn {Downloading and verifying the signed release…} {ಸಹಿ ಮಾಡಿದ ಬಿಡುಗಡೆಯನ್ನು ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ ಪರಿಶೀಲಿಸಲಾಗುತ್ತಿದೆ…}
 ::msgcat::mcset kn {Draft this as an extension?} {ಇದನ್ನು ಎಕ್ಸ್ಟೆನ್ಷನ್ ಆಗಿ ಕರಡು ಮಾಡುವುದೇ?}
 ::msgcat::mcset kn {Draft this change as an extension?} {ಈ ಬದಲಾವಣೆಯನ್ನು ಎಕ್ಸ್ಟೆನ್ಷನ್ ಆಗಿ ಕರಡು ಮಾಡುವುದೇ?}
@@ -474,7 +476,6 @@ package require msgcat
 ::msgcat::mcset kn Fork {ಶಾಖೆ ಮಾಡಿ}
 ::msgcat::mcset kn {Free space} {ಖಾಲಿ ಸ್ಥಳಾವಕಾಶ}
 ::msgcat::mcset kn {Full source commit SHA} {ಪೂರ್ಣ ಸೋರ್ಸ್ ಕಮಿಟ್ SHA}
-::msgcat::mcset kn {Full workflow commit SHA} {ಪೂರ್ಣ ವರ್ಕ್‌ಫ್ಲೋ ಕಮಿಟ್ SHA}
 ::msgcat::mcset kn {Gateway account} {ಗೇಟ್‌ವೇ ಖಾತೆ}
 ::msgcat::mcset kn {Gateway image sha256 digest} {ಗೇಟ್‌ವೇ ಇಮೇಜ್ sha256 ಡೈಜೆಸ್ಟ್}
 ::msgcat::mcset kn {Gateway quadlet name} {ಗೇಟ್‌ವೇ quadlet ಹೆಸರು}
@@ -1138,8 +1139,6 @@ package require msgcat
 ::msgcat::mcset kn Whois Whois
 ::msgcat::mcset kn {Wire protocol (chat_completions, responses or plugin)} {ವೈರ್ ಪ್ರೋಟೋಕಾಲ್ (chat_completions, responses ಅಥವಾ plugin)}
 ::msgcat::mcset kn {With a keyboard attached, every key works as on a laptop.} {ಕೀಬೋರ್ಡ್ ಜೋಡಿಸಿದಾಗ ಪ್ರತಿಯೊಂದು ಕೀ ಲ್ಯಾಪ್‌ಟಾಪ್‌ನಲ್ಲಿರುವಂತೆ ಕೆಲಸ ಮಾಡುತ್ತದೆ.}
-::msgcat::mcset kn {Workflow SHA} {ವರ್ಕ್‌ಫ್ಲೋ SHA}
-::msgcat::mcset kn {Workflow commit} {ವರ್ಕ್ಫ್ಲೋ ಕಮಿಟ್}
 ::msgcat::mcset kn Worktree ವರ್ಕ್‌ಟ್ರೀ
 ::msgcat::mcset kn {Write cancelled.} {ಬರವಣಿಗೆ ರದ್ದುಪಡಿಸಲಾಗಿದೆ.}
 ::msgcat::mcset kn {Write it} ಬರೆ
@@ -1566,6 +1565,7 @@ package require msgcat
 ::msgcat::mcset kn {irc: not sent — %s} {irc: ಕಳುಹಿಸಲಾಗಿಲ್ಲ — %s}
 ::msgcat::mcset kn {irc: stream fell behind, refetching} {irc: ಸ್ಟ್ರೀಮ್ ಹಿಂದೆ ಬಿದ್ದಿದೆ, ಮತ್ತೆ ಪಡೆಯಲಾಗುತ್ತಿದೆ}
 ::msgcat::mcset kn {irc:account · telegram:1234 · or nick!user@host masks — every line that matches this person resolves to the same role, on any network} {irc:account · telegram:1234 · ಅಥವಾ nick!user@host ಮಾಸ್ಕ್ಗಳು — ಈ ವ್ಯಕ್ತಿಗೆ ಹೊಂದಿಕೆಯಾಗುವ ಪ್ರತಿ ಸಾಲು, ಯಾವುದೇ ನೆಟ್ವರ್ಕ್ನಲ್ಲಿ, ಒಂದೇ ಪಾತ್ರಕ್ಕೆ ಸೇರುತ್ತದೆ}
+::msgcat::mcset kn {its keys are in the form a veles older than 0.3.1 made, which this node no longer takes: upgrade that node to 0.3.1 or later} {ಅದರ ಕೀಲಿಗಳು 0.3.1 ಗಿಂತ ಹಳೆಯ veles ಮಾಡಿದ ರೂಪದಲ್ಲಿವೆ, ಇದನ್ನು ಈ ನೋಡ್ ಇನ್ನು ಸ್ವೀಕರಿಸುವುದಿಲ್ಲ: ಆ ನೋಡ್ ಅನ್ನು 0.3.1 ಅಥವಾ ನಂತರದ್ದಕ್ಕೆ ಅಪ್‌ಗ್ರೇಡ್ ಮಾಡಿ}
 ::msgcat::mcset kn {job created} {ಜಾಬ್ ರಚಿಸಲಾಗಿದೆ}
 ::msgcat::mcset kn {job updated} {ಜಾಬ್ ನವೀಕರಿಸಲಾಗಿದೆ}
 ::msgcat::mcset kn {join cancelled; could not save its return state: %s} {ಸೇರುವಿಕೆ ರದ್ದಾಯಿತು; ಅದರ ಮರಳುವ ಸ್ಥಿತಿಯನ್ನು ಉಳಿಸಲಾಗಲಿಲ್ಲ: %s}
@@ -2257,11 +2257,16 @@ package require msgcat
 ::msgcat::mcset kn {user profile} {ಬಳಕೆದಾರರ ಪ್ರೊಫೈಲ್}
 ::msgcat::mcset kn {user role} {ಬಳಕೆದಾರ ಪಾತ್ರ}
 ::msgcat::mcset kn {value (TOML: 5, true, "text", ["a","b"])} {ಮೌಲ್ಯ (TOML: 5, true, "text", ["a","b"])}
+::msgcat::mcset kn {vault: making this node's two RSA-4096 keys; this takes a few seconds (longer on a phone)} {ಲಾಕರ್: ಈ ನೋಡ್‌ನ ಎರಡು RSA-4096 ಕೀಲಿಗಳನ್ನು ತಯಾರಿಸಲಾಗುತ್ತಿದೆ; ಇದಕ್ಕೆ ಕೆಲವು ಸೆಕೆಂಡುಗಳು ಬೇಕು (ಫೋನ್‌ನಲ್ಲಿ ಹೆಚ್ಚು ಸಮಯ)}
 ::msgcat::mcset kn veles veles
 ::msgcat::mcset kn {veles editor} {veles ಸಂಪಾದಕ}
 ::msgcat::mcset kn {veles fleet: node %{node} is failing — %{detail}} {veles ಫ್ಲೀಟ್: ನೋಡ್ %{node} ವಿಫಲವಾಗುತ್ತಿದೆ — %{detail}}
 ::msgcat::mcset kn {veles fleet: node %{node} is stale — %{detail}} {veles ಫ್ಲೀಟ್: ನೋಡ್ %{node} ಹಳೆಯದಾಗಿದೆ — %{detail}}
 ::msgcat::mcset kn {veles fleet: node %{node} recovered (it was %{was})} {veles ಫ್ಲೀಟ್: ನೋಡ್ %{node} ಚೇತರಿಸಿಕೊಂಡಿದೆ (ಮೊದಲು %{was})}
+::msgcat::mcset kn {veles reads web pages with only X25519 key exchange and RSA server certificates (`[tls] web_curves = "minimal"`), and a site that offers neither ends the handshake this way; if that is the cause, `[tls] web_curves = "all"` in the config allows the NIST curves for web pages, from the next start} {veles ವೆಬ್ ಪುಟಗಳನ್ನು ಬರೀ X25519 ಕೀ ವಿನಿಮಯ ಮತ್ತು RSA ಸರ್ವರ್ ಪ್ರಮಾಣಪತ್ರಗಳಿಂದ ಓದುತ್ತದೆ (`[tls] web_curves = "minimal"`), ಮತ್ತು ಎರಡನ್ನೂ ಒದಗಿಸದ ಸೈಟ್ ಹ್ಯಾಂಡ್‌ಶೇಕ್ ಅನ್ನು ಈ ರೀತಿಯಲ್ಲೇ ಮುಗಿಸುತ್ತದೆ; ಅದೇ ಕಾರಣವಾದರೆ, ಕಾನ್ಫಿಗ್‌ನಲ್ಲಿ `[tls] web_curves = "all"` ವೆಬ್ ಪುಟಗಳಿಗೆ NIST ಕರ್ವ್‌ಗಳನ್ನು ಅನುಮತಿಸುತ್ತದೆ, ಮುಂದಿನ ಪ್ರಾರಂಭದಿಂದ}
+::msgcat::mcset kn {veles reads web pages with only X25519 key exchange and RSA server certificates (`[tls] web_curves = "minimal"`), and this site offers neither; `[tls] web_curves = "all"` in the config allows the NIST curves for web pages, from the next start} {veles ವೆಬ್ ಪುಟಗಳನ್ನು ಬರೀ X25519 ಕೀ ವಿನಿಮಯ ಮತ್ತು RSA ಸರ್ವರ್ ಪ್ರಮಾಣಪತ್ರಗಳಿಂದ ಓದುತ್ತದೆ (`[tls] web_curves = "minimal"`), ಮತ್ತು ಈ ಸೈಟ್ ಎರಡನ್ನೂ ಒದಗಿಸುವುದಿಲ್ಲ; ಕಾನ್ಫಿಗ್‌ನಲ್ಲಿ `[tls] web_curves = "all"` ವೆಬ್ ಪುಟಗಳಿಗೆ NIST ಕರ್ವ್‌ಗಳನ್ನು ಅನುಮತಿಸುತ್ತದೆ, ಮುಂದಿನ ಪ್ರಾರಂಭದಿಂದ}
+::msgcat::mcset kn {veles takes only X25519 key exchange and RSA server certificates by default, and a server that offers neither ends the handshake this way; if that is the cause, `[tls] curves = "all"` in the config (or VELES_TLS_CURVES=all) allows the NIST curves, from the next start} {veles ಡೀಫಾಲ್ಟ್ ಆಗಿ ಬರೀ X25519 ಕೀ ವಿನಿಮಯ ಮತ್ತು RSA ಸರ್ವರ್ ಪ್ರಮಾಣಪತ್ರಗಳನ್ನೇ ಸ್ವೀಕರಿಸುತ್ತದೆ, ಮತ್ತು ಎರಡನ್ನೂ ಒದಗಿಸದ ಸರ್ವರ್ ಹ್ಯಾಂಡ್‌ಶೇಕ್ ಅನ್ನು ಈ ರೀತಿಯಲ್ಲೇ ಮುಗಿಸುತ್ತದೆ; ಅದೇ ಕಾರಣವಾದರೆ, ಕಾನ್ಫಿಗ್‌ನಲ್ಲಿ `[tls] curves = "all"` (ಅಥವಾ VELES_TLS_CURVES=all) NIST ಕರ್ವ್‌ಗಳನ್ನು ಅನುಮತಿಸುತ್ತದೆ, ಮುಂದಿನ ಪ್ರಾರಂಭದಿಂದ}
+::msgcat::mcset kn {veles takes only X25519 key exchange and RSA server certificates by default, and this server offers neither; `[tls] curves = "all"` in the config (or VELES_TLS_CURVES=all) allows the NIST curves, from the next start} {veles ಡೀಫಾಲ್ಟ್ ಆಗಿ ಬರೀ X25519 ಕೀ ವಿನಿಮಯ ಮತ್ತು RSA ಸರ್ವರ್ ಪ್ರಮಾಣಪತ್ರಗಳನ್ನೇ ಸ್ವೀಕರಿಸುತ್ತದೆ, ಮತ್ತು ಈ ಸರ್ವರ್ ಎರಡನ್ನೂ ಒದಗಿಸುವುದಿಲ್ಲ; ಕಾನ್ಫಿಗ್‌ನಲ್ಲಿ `[tls] curves = "all"` (ಅಥವಾ VELES_TLS_CURVES=all) NIST ಕರ್ವ್‌ಗಳನ್ನು ಅನುಮತಿಸುತ್ತದೆ, ಮುಂದಿನ ಪ್ರಾರಂಭದಿಂದ}
 ::msgcat::mcset kn {veles · keyboard help (bindings: %s)} {veles · ಕೀಬೋರ್ಡ್ ಸಹಾಯ (ಬೈಂಡಿಂಗ್ಗಳು: %s)}
 ::msgcat::mcset kn {veles · touch help} {veles · ಸ್ಪರ್ಶ ಸಹಾಯ}
 ::msgcat::mcset kn {veles — %s} {veles — %s}

@@ -2196,11 +2196,13 @@ async fn run_connection_inner(
     pending_out: &mut std::collections::VecDeque<OutboundMessage>,
     pending_cmd: &mut std::collections::VecDeque<IrcCommand>,
 ) -> Result<ConnEnd> {
-    // rustls 0.23 refuses to guess the crypto provider when both ring
-    // and aws-lc-rs features are in the graph (feature unification) —
-    // pick ring explicitly. Idempotent (Err when already installed).
+    // The irc crate's rustls takes the process default provider (its
+    // accept-invalid verifier too), and rustls refuses to guess one with
+    // both ring and aws-lc-rs in the build. `main` installed veles's own
+    // (PLAN-pq.md D5); a connection made without `main` (a test, a module
+    // host) installs it here.
     if cfg.use_tls {
-        let _ = rustls::crypto::ring::default_provider().install_default();
+        veles_core::tls::ensure_installed();
     }
 
     // Build the irc-crate config. QUIRK (documented): the crate's
@@ -2241,7 +2243,7 @@ async fn run_connection_inner(
 
     let client = Client::from_config(irc_cfg)
         .await
-        .map_err(|e| anyhow::anyhow!("irc connect: {e}"))?;
+        .map_err(|e| anyhow::anyhow!("irc connect: {}", veles_core::tls::describe(&e)))?;
 
     let mut conn = Conn {
         cfg: cfg.clone(),
@@ -4544,7 +4546,17 @@ async fn handle_privmsg(
     // authorizes anything, and the ask still decides who may answer it.
     // The line goes on only as far as the ask below: with none waiting
     // for it, it starts nothing.
-    let ticket_paste = is_channel && !address && veles_core::ticket::Ticket::is_pasted(&text);
+    //
+    // A ticket takes more than one IRC line (PLAN-pq.md D2): the client
+    // cuts the paste, and every line after the first is bare base64url
+    // with no prefix to know it by. While a paste is held in this chat
+    // such a line is let past this gate and the rate limit below as a
+    // possible piece; `ask::reply_for_chat` decides whose it is.
+    let chat_key = format!("irc:{chat}");
+    let ticket_piece = veles_core::ticket::continues_ticket(&text)
+        && veles_core::ask::holds_ticket_part(&chat_key);
+    let ticket_paste =
+        is_channel && !address && (veles_core::ticket::Ticket::is_pasted(&text) || ticket_piece);
     if is_channel && !address && !ticket_paste {
         // The trigger hook: the UNADDRESSED line is exactly what
         // channel triggers exist for (link titles, timtom, image
@@ -4606,9 +4618,16 @@ async fn handle_privmsg(
     // HERE, not at the top of the function: past the mention gate, so
     // ordinary conversation does not spend it, and past authorization,
     // so a banned sender never occupies a slot in the limiter's map.
-    // Keyed by `throttle_key` rather than the nick — see there.
+    // Keyed by `throttle_key` rather than the nick — see there. A piece
+    // of a held ticket paste is not counted: it reaches no model, and a
+    // paste of several lines from a client that sends them back to back
+    // must not lose one to the window.
     let tkey = throttle_key(&conn.network, account.as_deref(), msg, sender);
-    match conn.inbound_limiter.allow(&tkey) {
+    match if ticket_piece {
+        crate::ratelimit::Verdict::Allow
+    } else {
+        conn.inbound_limiter.allow(&tkey)
+    } {
         crate::ratelimit::Verdict::Allow => {}
         crate::ratelimit::Verdict::Throttle { notify } => {
             warn!("irc: rate-limited inbound from {sender} (key {tkey})");
@@ -4674,7 +4693,8 @@ async fn handle_privmsg(
     // it HERE and swallow the message: sending it through the inbound
     // bus would queue it behind the very turn that is waiting for it
     // (the gateway serializes per chat).
-    let chat_key = format!("irc:{chat}");
+    // (`chat_key` is the one the ticket-piece check above used.)
+    //
     // The responder is the SUBJECT — who they are for keying, which on
     // a services-less network is their wire mask rather than nothing at
     // all. An ask is bound to the subject that opened it; passing an
@@ -4689,14 +4709,29 @@ async fn handle_privmsg(
         &veles_core::acl::live_config(),
     )
     .subject;
-    if let Some(id) = veles_core::ask::resolve_for_chat(&chat_key, &text, Some(responder.as_str()))
+    let unclaimed = match veles_core::ask::reply_for_chat(&chat_key, &text, Some(&responder)) {
+        veles_core::ask::ChatReply::Answered(id) => {
+            debug!("irc: reply from {sender} answered ask {id}");
+            conn.notice(sender, &format!("decision recorded ({id})"))
+                .await?;
+            return Ok(());
+        }
+        // A piece of a ticket pasted over several lines: held, quietly.
+        veles_core::ask::ChatReply::TicketPart => return Ok(()),
+        veles_core::ask::ChatReply::TicketUnclaimed => true,
+        veles_core::ask::ChatReply::NotAnAnswer => false,
+    };
+    // Let past the mention gate only as a possible piece of somebody
+    // else's paste, and not one: the line was not for the bot.
+    if ticket_piece
+        && !unclaimed
+        && is_channel
+        && !address
+        && !veles_core::ticket::Ticket::is_pasted(&text)
     {
-        debug!("irc: reply from {sender} answered ask {id}");
-        conn.notice(sender, &format!("decision recorded ({id})"))
-            .await?;
         return Ok(());
     }
-    if ticket_paste {
+    if ticket_paste || unclaimed {
         // It came past the mention gate only as a possible answer, and
         // it starts nothing. The person who pasted it is told, or they
         // would wait for a call that is not going to run.
@@ -9444,7 +9479,7 @@ mod stub_server {
         let id = req.id.clone();
         let _rx = veles_core::ask::register(&req, Some("irc:#tk"), None);
         let ticket = "veles-ticket:1.key.payload.signature";
-        let (key, _) = veles_core::ticket::SignerKey::generate().unwrap();
+        let (key, _) = veles_core::ticket::SignerKey::test_key(0);
         let signed = key
             .sign(
                 &veles_core::ticket::TicketRequest::new(
@@ -9526,6 +9561,109 @@ mod stub_server {
             "the ask has its answer"
         );
         veles_core::ask::cancel(&id);
+    }
+
+    /// A ticket ask open in `chat`, and a ticket cut the way a client cuts
+    /// a long paste: `n` characters a line, the first with a few words.
+    fn ticket_in_pieces(chat: &str, n: usize) -> (String, Vec<String>) {
+        use veles_core::ask::{AskChoice, AskKind, AskRequest, CHOICE_TICKET_DECLINE};
+        let req = AskRequest::new(
+            "s-ticket-pieces",
+            AskKind::Ticket,
+            "tcl_eval on node n needs a ticket",
+            vec![AskChoice::new(CHOICE_TICKET_DECLINE, "decline")],
+        );
+        let id = req.id.clone();
+        std::mem::forget(veles_core::ask::register(&req, Some(chat), None));
+        let (key, _) = veles_core::ticket::SignerKey::test_key(0);
+        let signed = key
+            .sign(
+                &veles_core::ticket::TicketRequest::new(
+                    "node-a",
+                    "node-a",
+                    "s-ticket-pieces",
+                    "tcl_eval",
+                    serde_json::json!({"code": "expr 6*7"}),
+                    "owner",
+                    600,
+                )
+                .unwrap(),
+            )
+            .unwrap();
+        let mut pieces: Vec<String> = signed
+            .as_bytes()
+            .chunks(n)
+            .map(|c| String::from_utf8(c.to_vec()).unwrap())
+            .collect();
+        assert!(pieces.len() >= 3, "{} pieces", pieces.len());
+        pieces[0] = format!("signed: {}", pieces[0]);
+        (id, pieces)
+    }
+
+    /// PLAN-pq.md D2: a ticket is more than one IRC line. Pasted on a
+    /// channel that requires a mention, every line after the first is
+    /// bare base64url, and still reaches the ask: once whole, the ticket
+    /// answers it, and only then is anything said. A bystander's line
+    /// that looks like a piece is nobody's piece and gets no answer.
+    #[tokio::test]
+    async fn a_ticket_pasted_over_several_lines_answers_the_ask() {
+        let (id, pieces) = ticket_in_pieces("irc:#tp", 300);
+        let mut script = vec![":velestest!u@h JOIN :#tp".to_string()];
+        for (i, p) in pieces.iter().enumerate() {
+            script.push(format!(":orla!u@h PRIVMSG #tp :{p}"));
+            if i == 0 {
+                script.push(":milo!u@h PRIVMSG #tp :lol".into());
+            }
+        }
+        let sent = drive(
+            |cfg| {
+                cfg.allowed_users.clear();
+                cfg.channels = crate::parse_channels("#tp", cfg.default_format);
+                cfg.require_mention = true;
+            },
+            script,
+        )
+        .await;
+        let notices: Vec<&String> = sent.iter().filter(|l| l.starts_with("NOTICE")).collect();
+        assert_eq!(notices.len(), 1, "one answer, at the end: {sent:?}");
+        assert!(
+            notices[0].starts_with("NOTICE orla") && notices[0].contains(&id),
+            "{notices:?}"
+        );
+        assert!(
+            veles_core::ask::open_for_chat("irc:#tp").is_empty(),
+            "the ask has its answer"
+        );
+    }
+
+    /// The pieces of a paste come back to back, and a client sends them
+    /// as fast as its own flood control lets it: the inbound rate limit
+    /// must not drop one of them, or the ticket never becomes whole.
+    #[tokio::test]
+    async fn the_pieces_of_a_ticket_do_not_spend_the_rate_limit() {
+        let (id, pieces) = ticket_in_pieces("irc:ashpaste", 200);
+        assert!(pieces.len() > 2);
+        let sent = drive(
+            |cfg| {
+                cfg.allowed_users.clear();
+                cfg.inbound_max_per_window = 1;
+                cfg.inbound_window_secs = 60;
+            },
+            pieces
+                .iter()
+                .map(|p| format!(":ashpaste!u@h PRIVMSG velestest :{p}"))
+                .collect(),
+        )
+        .await;
+        assert!(
+            sent.iter()
+                .any(|l| l.starts_with("NOTICE ashpaste") && l.contains(&id)),
+            "{sent:?}"
+        );
+        assert!(
+            !sent.iter().any(|l| l.contains("faster than I answer")),
+            "{sent:?}"
+        );
     }
 
     /// Under lockdown the adapter answers nothing it would otherwise

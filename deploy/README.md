@@ -181,6 +181,34 @@ gateway is where modules run.
   image's layers once.) Its `[cluster.ticket_signers.vps-signer]` lines go
   into every gateway's config.
 
+  **A new key under the passphrase already stored** (0.3.1 takes
+  RSA-4096 keys only, so a signer set up before it needs one): `keygen`
+  reads the passphrase from the file `SIGNER_PASSPHRASE_FILE` names, the
+  same file `signer run` unlocks the key with, so nobody types it and it
+  never leaves the secret. Stop the signer, set the old key aside
+  (`keygen` refuses to write over a key), make the new one, start it:
+
+  ```sh
+  ssh user@vps.example.org 'cd / && sudo systemctl --user -M veles-signer@ stop veles-signer \
+    && sudo mv /srv/pool/veles-signer/signer/vps-signer.key \
+               /srv/pool/veles-signer/signer/vps-signer.key.before-0.3.1 \
+    && sudo runuser -u veles-signer -- env \
+      XDG_RUNTIME_DIR=/run/user/$(id -u veles-signer) podman run --rm \
+      --userns=keep-id:uid=1000,gid=1000 -e VELES_HOME=/tmp/home \
+      --secret veles-signer-passphrase,type=mount,target=/run/secrets/passphrase,uid=1000,mode=0400 \
+      -e SIGNER_PASSPHRASE_FILE=/run/secrets/passphrase \
+      -v /srv/pool/veles-signer/signer:/tmp/veles-signer \
+      localhost/veles-signer:current ticket keygen vps-signer \
+    && sudo systemctl --user -M veles-signer@ start veles-signer'
+  ```
+
+  It prints the new `[cluster.ticket_signers.vps-signer]` lines
+  (`key = "rsa4096:…"`); they replace the old ones in every gateway's
+  config (a restart makes sure a gateway has read them). Until a gateway
+  has the new lines it refuses that signer's tickets.
+
+
+
 ## Running
 
 The units are rootless quadlets under each user's

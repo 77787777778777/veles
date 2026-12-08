@@ -347,7 +347,7 @@ proc ::vfleetjournal::staged {op node review running_revision} {
             return -code error "signed release review lacks a valid $key"
         }
     }
-    foreach key {repository tag commit workflow_sha} {
+    foreach key {repository tag commit} {
         if {[_field $download $key] ne [_field [dict get $op manifest release] $key]} {
             return -code error "signed release review does not match the manifest $key"
         }
@@ -367,8 +367,7 @@ proc ::vfleetjournal::staged {op node review running_revision} {
             manifest_sha256 [_field $download manifest_sha256] \
             repository [_field $download repository] \
             tag [_field $download tag] \
-            commit [_field $download commit] \
-            workflow_sha [_field $download workflow_sha]]]
+            commit [_field $download commit]]]
     if {![regexp {^[a-f0-9]{64}$} [_field $review previous_artifact_sha256]]} {
         return -code error "signed release review lacks the original rollback artifact digest"
     }

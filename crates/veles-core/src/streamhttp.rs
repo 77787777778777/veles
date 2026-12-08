@@ -348,7 +348,7 @@ async fn pump(
     let resp = match req.send().await {
         Ok(r) => r,
         Err(e) => {
-            let _ = status_tx.send(Err(format!("http: {e}")));
+            let _ = status_tx.send(Err(format!("http: {}", crate::tls::explain(&e))));
             return;
         }
     };

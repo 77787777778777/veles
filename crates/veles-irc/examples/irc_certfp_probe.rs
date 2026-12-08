@@ -45,11 +45,10 @@ fn tls_config(use_client_cert: bool) -> Config {
 
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
-    // Pick rustls' crypto provider explicitly (both ring and aws-lc-rs
-    // are in the unified feature graph).
-    rustls::crypto::ring::default_provider()
-        .install_default()
-        .map_err(|_| anyhow::anyhow!("rustls provider already installed"))?;
+    // veles's own TLS provider (PLAN-pq.md D5), installed as the gateway
+    // installs it: the irc crate takes the process default, and with ring
+    // and aws-lc-rs both in the build rustls will not pick one itself.
+    veles_core::tls::install_from_config();
 
     // ── Phase 1: ensure the cert is bound to the account ──
     println!("phase 1: bind certificate fingerprint (PLAIN + NickServ CERT ADD)");

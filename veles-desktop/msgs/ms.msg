@@ -134,6 +134,8 @@ package require msgcat
 ::msgcat::mcset ms {%{name} is not a secret these answers use — only the provider key, the bot token and the SASL password are stored here} {%{name} bukan rahsia yang digunakan oleh jawapan-jawapan ini — di sini hanya kunci penyedia, token bot dan kata laluan SASL disimpan}
 ::msgcat::mcset ms {%{open} open todo — /todos} {%{open} buka todo — /todos}
 ::msgcat::mcset ms {%{platform} is enabled with no [acl] section: until %{var} in .env names who may talk to the bot, anyone who reaches it is treated as owner, with every tool} {%{platform} didayakan tanpa bahagian [acl]: sehingga %{var} dalam .env menamakan siapa yang boleh bercakap dengan bot, sesiapa yang sampai kepadanya dianggap pemilik, dengan semua alat}
+::msgcat::mcset ms {%{whose} is a version %{version} vault from a veles older than 0.3.1, which this node no longer reads: upgrade that node to 0.3.1 or later (its vault migrates at its first start), then send again} {%{whose} ialah peti besi versi %{version} daripada veles yang lebih lama daripada 0.3.1, yang tidak lagi dibaca oleh nod ini: naik taraf nod itu ke 0.3.1 atau lebih baharu (peti besinya berpindah ke format baharu pada permulaan pertamanya), kemudian hantar semula}
+::msgcat::mcset ms {%{whose} is a version %{version} vault, newer than this veles reads (version %{mine}): upgrade this node} {%{whose} ialah peti besi versi %{version}, lebih baharu daripada yang dibaca oleh veles ini (versi %{mine}): naik taraf nod ini}
 ::msgcat::mcset ms (%{route}) (%{route})
 ::msgcat::mcset ms {(CLI redraws automatically)} {(CLI melukis semula secara automatik)}
 ::msgcat::mcset ms {(binary; not publishable)} {(binari; tidak boleh diterbitkan)}
@@ -399,7 +401,7 @@ package require msgcat
 ::msgcat::mcset ms {Disk: %1$s free of %2$s at %3$s} {Cakera: %1$s kosong daripada %2$s pada %3$s}
 ::msgcat::mcset ms Done Selesai
 ::msgcat::mcset ms {Done — config written} {Siap — config ditulis}
-::msgcat::mcset ms {Download and verify the release manifest and host archive before installing. All five identity fields are required. The gateway keeps the private staged archive; nothing is installed by this preview.} {Muat turun dan sahkan manifes keluaran serta arkib hos sebelum memasang. Kelima-lima medan identiti diperlukan. Get laluan menyimpan arkib peribadi yang disediakan; tiada apa dipasang oleh pratonton ini.}
+::msgcat::mcset ms {Download and verify the release manifest and host archive before installing. The gateway keeps the private staged archive; nothing is installed by this preview.} {Muat turun dan sahkan manifes keluaran serta arkib hos sebelum memasang. Get laluan menyimpan arkib peribadi yang disediakan; tiada apa dipasang oleh pratonton ini.}
 ::msgcat::mcset ms {Downloading and verifying the signed release…} {Memuat turun dan mengesahkan keluaran bertandatangan…}
 ::msgcat::mcset ms {Draft this as an extension?} {Draf ini sebagai ekstensi?}
 ::msgcat::mcset ms {Draft this change as an extension?} {Draf perubahan ini sebagai sambungan?}
@@ -474,7 +476,6 @@ package require msgcat
 ::msgcat::mcset ms Fork Cabangkan
 ::msgcat::mcset ms {Free space} {Ruang kosong}
 ::msgcat::mcset ms {Full source commit SHA} {SHA commit sumber penuh}
-::msgcat::mcset ms {Full workflow commit SHA} {SHA commit aliran kerja penuh}
 ::msgcat::mcset ms {Gateway account} {Akaun Gateway}
 ::msgcat::mcset ms {Gateway image sha256 digest} {Digest imej sha256 Gateway}
 ::msgcat::mcset ms {Gateway quadlet name} {Nama quadlet Gateway}
@@ -1138,8 +1139,6 @@ package require msgcat
 ::msgcat::mcset ms Whois Whois
 ::msgcat::mcset ms {Wire protocol (chat_completions, responses or plugin)} {Protokol wayar (chat_completions, responses atau plugin)}
 ::msgcat::mcset ms {With a keyboard attached, every key works as on a laptop.} {Dengan papan kekunci disambungkan, setiap kekunci berfungsi seperti pada komputer riba.}
-::msgcat::mcset ms {Workflow SHA} {SHA aliran kerja}
-::msgcat::mcset ms {Workflow commit} {Komit aliran kerja}
 ::msgcat::mcset ms Worktree Worktree
 ::msgcat::mcset ms {Write cancelled.} {Penulisan dibatalkan.}
 ::msgcat::mcset ms {Write it} Tulis
@@ -1566,6 +1565,7 @@ package require msgcat
 ::msgcat::mcset ms {irc: not sent — %s} {irc: tidak dihantar — %s}
 ::msgcat::mcset ms {irc: stream fell behind, refetching} {irc: strim ketinggalan, mengambil semula}
 ::msgcat::mcset ms {irc:account · telegram:1234 · or nick!user@host masks — every line that matches this person resolves to the same role, on any network} {irc:account · telegram:1234 · atau topeng nick!user@host — setiap baris yang sepadan dengan orang ini dikaitkan dengan peranan yang sama, pada mana-mana rangkaian}
+::msgcat::mcset ms {its keys are in the form a veles older than 0.3.1 made, which this node no longer takes: upgrade that node to 0.3.1 or later} {kuncinya dalam bentuk yang dibuat oleh veles yang lebih lama daripada 0.3.1, yang tidak lagi diterima oleh nod ini: naik taraf nod itu ke 0.3.1 atau lebih baharu}
 ::msgcat::mcset ms {job created} {tugasan dicipta}
 ::msgcat::mcset ms {job updated} {tugasan dikemas kini}
 ::msgcat::mcset ms {join cancelled; could not save its return state: %s} {menyertai dibatalkan; tidak dapat menyimpan keadaan kembali: %s}
@@ -2257,11 +2257,16 @@ package require msgcat
 ::msgcat::mcset ms {user profile} {profil pengguna}
 ::msgcat::mcset ms {user role} {peranan pengguna}
 ::msgcat::mcset ms {value (TOML: 5, true, "text", ["a","b"])} {nilai (TOML: 5, true, "text", ["a","b"])}
+::msgcat::mcset ms {vault: making this node's two RSA-4096 keys; this takes a few seconds (longer on a phone)} {peti besi: menjana dua kunci RSA-4096 nod ini; ini mengambil beberapa saat (lebih lama pada telefon)}
 ::msgcat::mcset ms veles veles
 ::msgcat::mcset ms {veles editor} {penyunting veles}
 ::msgcat::mcset ms {veles fleet: node %{node} is failing — %{detail}} {veles armada: nod %{node} gagal — %{detail}}
 ::msgcat::mcset ms {veles fleet: node %{node} is stale — %{detail}} {veles armada: nod %{node} basi — %{detail}}
 ::msgcat::mcset ms {veles fleet: node %{node} recovered (it was %{was})} {veles armada: nod %{node} pulih (sebelum ini %{was})}
+::msgcat::mcset ms {veles reads web pages with only X25519 key exchange and RSA server certificates (`[tls] web_curves = "minimal"`), and a site that offers neither ends the handshake this way; if that is the cause, `[tls] web_curves = "all"` in the config allows the NIST curves for web pages, from the next start} {veles membaca halaman web dengan hanya pertukaran kunci X25519 dan sijil pelayan RSA (`[tls] web_curves = "minimal"`), dan tapak yang tidak menawarkan kedua-duanya menamatkan jabat tangan dengan cara ini; jika itu puncanya, `[tls] web_curves = "all"` dalam konfigurasi membenarkan lengkung NIST untuk halaman web, mulai permulaan seterusnya}
+::msgcat::mcset ms {veles reads web pages with only X25519 key exchange and RSA server certificates (`[tls] web_curves = "minimal"`), and this site offers neither; `[tls] web_curves = "all"` in the config allows the NIST curves for web pages, from the next start} {veles membaca halaman web dengan hanya pertukaran kunci X25519 dan sijil pelayan RSA (`[tls] web_curves = "minimal"`), dan tapak ini tidak menawarkan kedua-duanya; `[tls] web_curves = "all"` dalam konfigurasi membenarkan lengkung NIST untuk halaman web, mulai permulaan seterusnya}
+::msgcat::mcset ms {veles takes only X25519 key exchange and RSA server certificates by default, and a server that offers neither ends the handshake this way; if that is the cause, `[tls] curves = "all"` in the config (or VELES_TLS_CURVES=all) allows the NIST curves, from the next start} {veles hanya menerima pertukaran kunci X25519 dan sijil pelayan RSA secara lalai, dan pelayan yang tidak menawarkan kedua-duanya menamatkan jabat tangan dengan cara ini; jika itu puncanya, `[tls] curves = "all"` dalam konfigurasi (atau VELES_TLS_CURVES=all) membenarkan lengkung NIST, mulai permulaan seterusnya}
+::msgcat::mcset ms {veles takes only X25519 key exchange and RSA server certificates by default, and this server offers neither; `[tls] curves = "all"` in the config (or VELES_TLS_CURVES=all) allows the NIST curves, from the next start} {veles hanya menerima pertukaran kunci X25519 dan sijil pelayan RSA secara lalai, dan pelayan ini tidak menawarkan kedua-duanya; `[tls] curves = "all"` dalam konfigurasi (atau VELES_TLS_CURVES=all) membenarkan lengkung NIST, mulai permulaan seterusnya}
 ::msgcat::mcset ms {veles · keyboard help (bindings: %s)} {veles · bantuan papan kekunci (bind: %s)}
 ::msgcat::mcset ms {veles · touch help} {veles · bantuan sentuhan}
 ::msgcat::mcset ms {veles — %s} {veles — %s}

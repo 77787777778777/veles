@@ -170,7 +170,7 @@ for _ in $(seq 1 30); do [ -z "$(engine_pid)" ] && break; sleep 1; done
 
 echo "== the laptop's signer key (before the phone's config is written)"
 KEYOUT=$(printf 'pf-passphrase\npf-passphrase\n' | VELES_HOME="$L" HOME="$L" "$VELES_BIN" ticket keygen laptop 2>&1)
-PUB=$(printf '%s' "$KEYOUT" | grep -o 'ed25519:[A-Za-z0-9_-]*' | head -1 || true)
+PUB=$(printf '%s' "$KEYOUT" | grep -o 'rsa4096:[A-Za-z0-9_-]*' | head -1 || true)
 [ -n "$PUB" ] || failfast "keygen printed no public key: $KEYOUT"
 
 echo "== push the phone's config pair"
@@ -435,7 +435,7 @@ echo "$R" | grep -q '"status":"needs_ticket"' || failfast "the phone ran an elev
 REQ=$(printf '%s' "$R" | jq -r '.request')
 case "$REQ" in veles-ticket-request:1.*) ;; *) failfast "no request token in the refusal: $R";; esac
 TICKET=$(printf 'pf-passphrase\n' | VELES_HOME="$L" HOME="$L" "$VELES_BIN" ticket sign "$REQ" --yes --key laptop 2>/dev/null \
-    | grep -o 'veles-ticket:1\.[A-Za-z0-9_.-]*' | head -1 || true)
+    | grep -o 'veles-ticket:2\.[A-Za-z0-9_.-]*' | head -1 || true)
 [ -n "$TICKET" ] || failfast "signing the phone's request failed"
 ASK=$(ask_json skill_manage "$SKILL_ARGS" "$OWNER" "$TICKET")
 R=$(reply_json "$(send_ask tok-l "$ASK")")

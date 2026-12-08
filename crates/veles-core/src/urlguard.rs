@@ -274,7 +274,9 @@ pub async fn get_guarded(
     let mut current = raw.to_string();
     for hop in 0..=MAX_REDIRECTS {
         let t = check(&current).await.map_err(GetError::Refused)?;
-        let mut b = reqwest::Client::builder().timeout(timeout);
+        // Web reading (crate::tls, `[tls] web_curves`): a URL someone
+        // else named, fetched with no credential.
+        let mut b = crate::tls::web_client_builder().timeout(timeout);
         if let Some(ua) = user_agent {
             b = b.user_agent(ua);
         }
@@ -291,11 +293,10 @@ pub async fn get_guarded(
             .redirect(reqwest::redirect::Policy::none())
             .build()
             .map_err(|e| GetError::Refused(e.to_string()))?;
-        let resp = client
-            .get(t.url.clone())
-            .send()
-            .await
-            .map_err(|e| GetError::Network(e.to_string()))?;
+        let resp =
+            client.get(t.url.clone()).send().await.map_err(|e| {
+                GetError::Network(crate::tls::explain_in(crate::tls::Scope::Web, &e))
+            })?;
         if !resp.status().is_redirection() {
             return Ok(resp);
         }

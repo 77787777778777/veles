@@ -134,6 +134,8 @@ package require msgcat
 ::msgcat::mcset yo {%{name} is not a secret these answers use — only the provider key, the bot token and the SASL password are stored here} {%{name} kì í ṣe àṣírí tí àwọn ìdáhùn wọ̀nyí ń lò — kọ́kọ́rọ́ olùpèsè, tókìnì bot àti ọ̀rọ̀ aṣínà SASL nìkan ni a ń fi pamọ́ síbí}
 ::msgcat::mcset yo {%{open} open todo — /todos} {%{open} ṣí todo — /todos}
 ::msgcat::mcset yo {%{platform} is enabled with no [acl] section: until %{var} in .env names who may talk to the bot, anyone who reaches it is treated as owner, with every tool} {A ti tan %{platform} láìsí abala [acl]: títí %{var} nínú .env yóò fi dárúkọ ẹni tí ó lè bá bot sọ̀rọ̀, ẹnikẹ́ni tí ó bá dé ọ̀dọ̀ rẹ̀ ni a ó kà sí olówó, pẹ̀lú gbogbo irinṣẹ́}
+::msgcat::mcset yo {%{whose} is a version %{version} vault from a veles older than 0.3.1, which this node no longer reads: upgrade that node to 0.3.1 or later (its vault migrates at its first start), then send again} {%{whose} jẹ́ àpótí ààbò ẹ̀yà %{version} láti veles tó dàgbà ju 0.3.1, tí node yìí kò kà mọ́: gbé node yẹn sókè sí 0.3.1 tàbí èyí tó tẹ̀lé e (àpótí ààbò rẹ̀ yóò yí padà ní ìgbà àkọ́kọ́ tí ó bá bẹ̀rẹ̀), lẹ́yìn náà tún fi ránṣẹ́}
+::msgcat::mcset yo {%{whose} is a version %{version} vault, newer than this veles reads (version %{mine}): upgrade this node} {%{whose} jẹ́ àpótí ààbò ẹ̀yà %{version}, tí ó tuntun ju èyí tí veles yìí ń kà (ẹ̀yà %{mine}): gbé node yìí sókè}
 ::msgcat::mcset yo (%{route}) (%{route})
 ::msgcat::mcset yo {(CLI redraws automatically)} {(CLI ń tún ara rẹ̀ yà fúnra rẹ̀)}
 ::msgcat::mcset yo {(binary; not publishable)} {(binary; kò ṣeé tẹ̀ jáde)}
@@ -399,7 +401,7 @@ package require msgcat
 ::msgcat::mcset yo {Disk: %1$s free of %2$s at %3$s} {Disk: %1$s ṣófo nínú %2$s ní %3$s}
 ::msgcat::mcset yo Done {Ó ti parí}
 ::msgcat::mcset yo {Done — config written} {Ó parí — a ti kọ config}
-::msgcat::mcset yo {Download and verify the release manifest and host archive before installing. All five identity fields are required. The gateway keeps the private staged archive; nothing is installed by this preview.} {Gbà kí o sì jẹ́rìí àkójó àti àkójọpọ̀ agbalejo kí o tó fi síbẹ̀. Gbogbo pápá ìdánimọ̀ márùn-ún ni a nílò. Gateway ni ó fi àkójọpọ̀ àdáni pamọ́; kò sí ohun tí àwòrán yìí fi síbẹ̀.}
+::msgcat::mcset yo {Download and verify the release manifest and host archive before installing. The gateway keeps the private staged archive; nothing is installed by this preview.} {Gbà kí o sì jẹ́rìí àkójó àti àkójọpọ̀ agbalejo kí o tó fi síbẹ̀. Gateway ni ó fi àkójọpọ̀ àdáni pamọ́; kò sí ohun tí àwòrán yìí fi síbẹ̀.}
 ::msgcat::mcset yo {Downloading and verifying the signed release…} {À ń gbà, à ń sì jẹ́rìí release tí a fọwọ́ sí…}
 ::msgcat::mcset yo {Draft this as an extension?} {Ṣe kí a kọ èyí gẹ́gẹ́ bí extension?}
 ::msgcat::mcset yo {Draft this change as an extension?} {Ṣe àyípadà yìí ní extension?}
@@ -474,7 +476,6 @@ package require msgcat
 ::msgcat::mcset yo Fork {Ṣẹ̀dá ẹ̀ka}
 ::msgcat::mcset yo {Free space} {Àyè tó ṣófo}
 ::msgcat::mcset yo {Full source commit SHA} {SHA commit orísun kíkún}
-::msgcat::mcset yo {Full workflow commit SHA} {SHA commit workflow kíkún}
 ::msgcat::mcset yo {Gateway account} {Àkọọ́lẹ̀ gateway}
 ::msgcat::mcset yo {Gateway image sha256 digest} {Digest sha256 àwòrán gateway}
 ::msgcat::mcset yo {Gateway quadlet name} {Orúkọ quadlet gateway}
@@ -1138,8 +1139,6 @@ package require msgcat
 ::msgcat::mcset yo Whois Whois
 ::msgcat::mcset yo {Wire protocol (chat_completions, responses or plugin)} {Eledè-okun (chat_completions, responses tàbí plugin)}
 ::msgcat::mcset yo {With a keyboard attached, every key works as on a laptop.} {Nígbà tí a bá so pátákó ìtẹ̀wé mọ́, gbogbo bọ́tìnnì ń ṣiṣẹ́ bí ti orí kọ̀ǹpútà alágbèéká.}
-::msgcat::mcset yo {Workflow SHA} {SHA Workflow}
-::msgcat::mcset yo {Workflow commit} {Commit workflow}
 ::msgcat::mcset yo Worktree {Igi iṣẹ́}
 ::msgcat::mcset yo {Write cancelled.} {A fagilé kíkọ.}
 ::msgcat::mcset yo {Write it} {Kọ ọ́}
@@ -1566,6 +1565,7 @@ package require msgcat
 ::msgcat::mcset yo {irc: not sent — %s} {irc: kò rán — %s}
 ::msgcat::mcset yo {irc: stream fell behind, refetching} {irc: stream ṣẹ́yìn, ń tún gbé wọ}
 ::msgcat::mcset yo {irc:account · telegram:1234 · or nick!user@host masks — every line that matches this person resolves to the same role, on any network} {irc:account · telegram:1234 · tàbí àwọn mask nick!user@host — gbogbo ìlà tó bá ṣàfihàn ẹni yìí yóò túmọ̀ sí ipò kan náà, ní gbogbo nẹ́tíwọ́ọ̀kì}
+::msgcat::mcset yo {its keys are in the form a veles older than 0.3.1 made, which this node no longer takes: upgrade that node to 0.3.1 or later} {àwọn kọ́kọ́rọ́ rẹ̀ wà ní ìrísí tí veles tó dàgbà ju 0.3.1 ṣe, tí node yìí kò gbà mọ́: gbé node yẹn sókè sí 0.3.1 tàbí èyí tó tẹ̀lé e}
 ::msgcat::mcset yo {job created} {ti ṣẹ̀dá iṣẹ́}
 ::msgcat::mcset yo {job updated} {ti ṣàtúnṣe iṣẹ́}
 ::msgcat::mcset yo {join cancelled; could not save its return state: %s} {a fagilé join; a kò lè fi ipò ìpadà rẹ̀ pamọ́: %s}
@@ -2257,11 +2257,16 @@ package require msgcat
 ::msgcat::mcset yo {user profile} {àkọsílẹ̀ oníṣe}
 ::msgcat::mcset yo {user role} {ipò-ṣiṣẹ́ olùṣàmúlò}
 ::msgcat::mcset yo {value (TOML: 5, true, "text", ["a","b"])} {iye (TOML: 5, true, "text", ["a","b"])}
+::msgcat::mcset yo {vault: making this node's two RSA-4096 keys; this takes a few seconds (longer on a phone)} {àpótí ààbò: a ń ṣe àwọn kọ́kọ́rọ́ RSA-4096 méjì ti node yìí; èyí gba ìṣẹ́jú àáyá mélòó kan (ó pẹ́ jù bẹ́ẹ̀ lórí fọ́nù)}
 ::msgcat::mcset yo veles veles
 ::msgcat::mcset yo {veles editor} {òṣèré veles}
 ::msgcat::mcset yo {veles fleet: node %{node} is failing — %{detail}} {veles àkójọ ẹ̀rọ: node %{node} ń kùnà — %{detail}}
 ::msgcat::mcset yo {veles fleet: node %{node} is stale — %{detail}} {veles àkójọ ẹ̀rọ: node %{node} ti pẹ́ — %{detail}}
 ::msgcat::mcset yo {veles fleet: node %{node} recovered (it was %{was})} {veles àkójọ ẹ̀rọ: node %{node} ti gbà padà (ó ti jẹ́ %{was})}
+::msgcat::mcset yo {veles reads web pages with only X25519 key exchange and RSA server certificates (`[tls] web_curves = "minimal"`), and a site that offers neither ends the handshake this way; if that is the cause, `[tls] web_curves = "all"` in the config allows the NIST curves for web pages, from the next start} {veles ń ka àwọn ojú-ìwé wẹ́ẹ̀bù pẹ̀lú ìparọ́rọ́ kọ́kọ́rọ́ X25519 àti àwọn ẹ̀rí sérfà RSA nìkan (`[tls] web_curves = "minimal"`), a sì ń parí ìfọwọ́sọ̀rọ̀ náà lọ́nà yìí nígbà tí ojú-ìwé kan kò bá fi èyíkéyìí nínú wọn fún wa; tí ìyẹn bá jẹ́ ìdí rẹ̀, `[tls] web_curves = "all"` nínú ìṣètò ń gbà àwọn ìlà NIST fún àwọn ojú-ìwé wẹ́ẹ̀bù, láti ìgbà tí ó bá tún bẹ̀rẹ̀}
+::msgcat::mcset yo {veles reads web pages with only X25519 key exchange and RSA server certificates (`[tls] web_curves = "minimal"`), and this site offers neither; `[tls] web_curves = "all"` in the config allows the NIST curves for web pages, from the next start} {veles ń ka àwọn ojú-ìwé wẹ́ẹ̀bù pẹ̀lú ìparọ́rọ́ kọ́kọ́rọ́ X25519 àti àwọn ẹ̀rí sérfà RSA nìkan (`[tls] web_curves = "minimal"`), ojú-ìwé yìí kò sì fi èyíkéyìí nínú wọn fún wa; `[tls] web_curves = "all"` nínú ìṣètò ń gbà àwọn ìlà NIST fún àwọn ojú-ìwé wẹ́ẹ̀bù, láti ìgbà tí ó bá tún bẹ̀rẹ̀}
+::msgcat::mcset yo {veles takes only X25519 key exchange and RSA server certificates by default, and a server that offers neither ends the handshake this way; if that is the cause, `[tls] curves = "all"` in the config (or VELES_TLS_CURVES=all) allows the NIST curves, from the next start} {veles ń gba ìparọ́rọ́ kọ́kọ́rọ́ X25519 àti àwọn ẹ̀rí sérfà RSA nìkan ní àṣàyàn, a sì ń parí ìfọwọ́sọ̀rọ̀ náà lọ́nà yìí nígbà tí sérfà kan kò bá fi èyíkéyìí nínú wọn fún wa; tí ìyẹn bá jẹ́ ìdí rẹ̀, `[tls] curves = "all"` nínú ìṣètò (tàbí VELES_TLS_CURVES=all) ń gbà àwọn ìlà NIST, láti ìgbà tí ó bá tún bẹ̀rẹ̀}
+::msgcat::mcset yo {veles takes only X25519 key exchange and RSA server certificates by default, and this server offers neither; `[tls] curves = "all"` in the config (or VELES_TLS_CURVES=all) allows the NIST curves, from the next start} {veles ń gba ìparọ́rọ́ kọ́kọ́rọ́ X25519 àti àwọn ẹ̀rí sérfà RSA nìkan ní àṣàyàn, sérfà yìí kò sì fi èyíkéyìí nínú wọn fún wa; `[tls] curves = "all"` nínú ìṣètò (tàbí VELES_TLS_CURVES=all) ń gbà àwọn ìlà NIST, láti ìgbà tí ó bá tún bẹ̀rẹ̀}
 ::msgcat::mcset yo {veles · keyboard help (bindings: %s)} {veles · ìrànwọ́ àwọn bọ̀tà (àwọn ìdè bọ̀tà: %s)}
 ::msgcat::mcset yo {veles · touch help} {veles · ìrànlọ́wọ́ ìfọwọ́kàn}
 ::msgcat::mcset yo {veles — %s} {veles — %s}

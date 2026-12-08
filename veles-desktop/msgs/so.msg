@@ -134,6 +134,8 @@ package require msgcat
 ::msgcat::mcset so {%{name} is not a secret these answers use — only the provider key, the bot token and the SASL password are stored here} {%{name} ma aha sir ay jawaabahani isticmaalaan — halkan waxaa lagu kaydiyaa oo keliya furaha bixiyaha, tokenka bot-ka iyo furaha sirta ah ee SASL}
 ::msgcat::mcset so {%{open} open todo — /todos} {%{open} fur todo — /todos}
 ::msgcat::mcset so {%{platform} is enabled with no [acl] section: until %{var} in .env names who may talk to the bot, anyone who reaches it is treated as owner, with every tool} {%{platform} waa la shiday iyada oo aan lahayn qayb [acl]: ilaa %{var} ee .env uu magacaabo cidda la hadli karta bot-ka, qof kasta oo gaara waxaa loo tixgeliyaa mulkiile, oo leh qalab kasta}
+::msgcat::mcset so {%{whose} is a version %{version} vault from a veles older than 0.3.1, which this node no longer reads: upgrade that node to 0.3.1 or later (its vault migrates at its first start), then send again} {%{whose} waa khasnad nooca %{version} ah oo ka timid veles nooc hore oo 0.3.1 ka horreeyay, oo node-kanu aanu mar dambe akhrin: node-kaas u cusboonaysii 0.3.1 ama wixii ka dambeeya (khasnaddiisu waxay u wareegaysaa qaabka cusub marka ugu horreysa ee la bilaabo), kadibna mar kale dir}
+::msgcat::mcset so {%{whose} is a version %{version} vault, newer than this veles reads (version %{mine}): upgrade this node} {%{whose} waa khasnad nooca %{version} ah, oo ka cusub inta veles-kanu akhriyo (nooca %{mine}): node-kan u cusboonaysii}
 ::msgcat::mcset so (%{route}) (%{route})
 ::msgcat::mcset so {(CLI redraws automatically)} {(CLI si toos ah ayuu dib isu sawiraa)}
 ::msgcat::mcset so {(binary; not publishable)} {(binary; lama daabici karo)}
@@ -399,7 +401,7 @@ package require msgcat
 ::msgcat::mcset so {Disk: %1$s free of %2$s at %3$s} {Disk: %1$s bannaan oo ka mid ah %2$s ee %3$s}
 ::msgcat::mcset so Done {Waa la dhammeeyay}
 ::msgcat::mcset so {Done — config written} {La dhameeyay — config waa la qoray}
-::msgcat::mcset so {Download and verify the release manifest and host archive before installing. All five identity fields are required. The gateway keeps the private staged archive; nothing is installed by this preview.} {Soo deji oo xaqiiji manifest-ka sii-deynta iyo kaydka kombiyuutarka ka hor inta aanad rakibin. Dhammaan shanta goobood ee aqoonsiga waa loo baahan yahay. Gateway-gu wuxuu hayaa kaydka gaarka ah ee la diyaariyay; horudhac-kan waxba lama rakibin.}
+::msgcat::mcset so {Download and verify the release manifest and host archive before installing. The gateway keeps the private staged archive; nothing is installed by this preview.} {Soo deji oo xaqiiji manifest-ka sii-deynta iyo kaydka kombiyuutarka ka hor inta aanad rakibin. Gateway-gu wuxuu hayaa kaydka gaarka ah ee la diyaariyay; horudhac-kan waxba lama rakibin.}
 ::msgcat::mcset so {Downloading and verifying the signed release…} {Waa la soo dejisanayaa oo la xaqiijinayaa sii-deynta saxeexan…}
 ::msgcat::mcset so {Draft this as an extension?} {Tan u qor sidii extension?}
 ::msgcat::mcset so {Draft this change as an extension?} {Isbeddelkan ma ka dhignaa extension?}
@@ -474,7 +476,6 @@ package require msgcat
 ::msgcat::mcset so Fork {Laan ka samee}
 ::msgcat::mcset so {Free space} {Meel bannaan}
 ::msgcat::mcset so {Full source commit SHA} {SHA buuxda ee commit-ka isha}
-::msgcat::mcset so {Full workflow commit SHA} {SHA buuxda ee commit-ka socodka shaqada}
 ::msgcat::mcset so {Gateway account} {Akoonka gateway-ga}
 ::msgcat::mcset so {Gateway image sha256 digest} {Digest-ka sha256 ee image-ga gateway-ga}
 ::msgcat::mcset so {Gateway quadlet name} {Magaca quadlet-ka gateway-ga}
@@ -1138,8 +1139,6 @@ package require msgcat
 ::msgcat::mcset so Whois Whois
 ::msgcat::mcset so {Wire protocol (chat_completions, responses or plugin)} {Borotokoolka wire (chat_completions, responses ama plugin)}
 ::msgcat::mcset so {With a keyboard attached, every key works as on a laptop.} {Marka kiiboord lagu xiro, fure kastaa wuxuu u shaqeeyaa sida laptop-ka.}
-::msgcat::mcset so {Workflow SHA} {SHA ee socodka shaqada}
-::msgcat::mcset so {Workflow commit} {Commit-ka workflow}
 ::msgcat::mcset so Worktree Worktree
 ::msgcat::mcset so {Write cancelled.} {Qoraalkii waa la joojiyay.}
 ::msgcat::mcset so {Write it} Qor
@@ -1566,6 +1565,7 @@ package require msgcat
 ::msgcat::mcset so {irc: not sent — %s} {irc: lama dirin — %s}
 ::msgcat::mcset so {irc: stream fell behind, refetching} {irc: qulqulku gadaal buu maray, dib baa loo soo qaadayaa}
 ::msgcat::mcset so {irc:account · telegram:1234 · or nick!user@host masks — every line that matches this person resolves to the same role, on any network} {irc:account · telegram:1234 · ama mask-yada nick!user@host — xariiq kasta oo u dhigma qofkan isla door baa loo xallinayaa, network kastaba}
+::msgcat::mcset so {its keys are in the form a veles older than 0.3.1 made, which this node no longer takes: upgrade that node to 0.3.1 or later} {furaheeda waxay ku jiraan qaab uu sameeyay veles nooc hore oo 0.3.1 ka horreeyay, oo node-kanu aanu mar dambe qaadan: node-kaas u cusboonaysii 0.3.1 ama wixii ka dambeeya}
 ::msgcat::mcset so {job created} {hawsha waa la abuuray}
 ::msgcat::mcset so {job updated} {hawsha waa la cusboonaysiiyay}
 ::msgcat::mcset so {join cancelled; could not save its return state: %s} {ku-biirista waa la joojiyay; lama kaydin karin xaaladda soo-noqodkeeda: %s}
@@ -2257,11 +2257,16 @@ package require msgcat
 ::msgcat::mcset so {user profile} {astaanta isticmaalaha}
 ::msgcat::mcset so {user role} {doorka isticmaalaha}
 ::msgcat::mcset so {value (TOML: 5, true, "text", ["a","b"])} {qiime (TOML: 5, true, "text", ["a","b"])}
+::msgcat::mcset so {vault: making this node's two RSA-4096 keys; this takes a few seconds (longer on a phone)} {khasnad: waa la sameynayaa labada fure ee RSA-4096 ee node-kan; tani waxay qaadataa dhowr ilbiriqsi (waqti dheer taleefanka)}
 ::msgcat::mcset so veles veles
 ::msgcat::mcset so {veles editor} {veles editor}
 ::msgcat::mcset so {veles fleet: node %{node} is failing — %{detail}} {veles fleet: node %{node} wuu fashilmayaa — %{detail}}
 ::msgcat::mcset so {veles fleet: node %{node} is stale — %{detail}} {veles fleet: node %{node} wuu duugoobay — %{detail}}
 ::msgcat::mcset so {veles fleet: node %{node} recovered (it was %{was})} {veles fleet: node %{node} wuu soo kabsaday (wuxuu ahaa %{was})}
+::msgcat::mcset so {veles reads web pages with only X25519 key exchange and RSA server certificates (`[tls] web_curves = "minimal"`), and a site that offers neither ends the handshake this way; if that is the cause, `[tls] web_curves = "all"` in the config allows the NIST curves for web pages, from the next start} {veles wuxuu bogagga web ku akhriyaa oo keliya is-dhaafsiga furaha X25519 iyo shahaadooyinka server-ka RSA (`[tls] web_curves = "minimal"`), boggana bixiya midkoodna wuxuu handshake-ka ku dhammaystiraa sidan; haddii taasi sababta tahay, `[tls] web_curves = "all"` ee habaynta wuxuu u oggolaanayaa NIST curves bogagga web, laga bilaabo bilowga xiga}
+::msgcat::mcset so {veles reads web pages with only X25519 key exchange and RSA server certificates (`[tls] web_curves = "minimal"`), and this site offers neither; `[tls] web_curves = "all"` in the config allows the NIST curves for web pages, from the next start} {veles wuxuu bogagga web ku akhriyaa oo keliya is-dhaafsiga furaha X25519 iyo shahaadooyinka server-ka RSA (`[tls] web_curves = "minimal"`), bogganina midkoodna ma bixiyo; `[tls] web_curves = "all"` ee habaynta wuxuu u oggolaanayaa NIST curves bogagga web, laga bilaabo bilowga xiga}
+::msgcat::mcset so {veles takes only X25519 key exchange and RSA server certificates by default, and a server that offers neither ends the handshake this way; if that is the cause, `[tls] curves = "all"` in the config (or VELES_TLS_CURVES=all) allows the NIST curves, from the next start} {veles wuxuu caadi ahaan qaataa oo keliya is-dhaafsiga furaha X25519 iyo shahaadooyinka server-ka RSA, serverkana bixiya midkoodna wuxuu handshake-ka ku dhammaystiraa sidan; haddii taasi sababta tahay, `[tls] curves = "all"` ee habaynta (ama VELES_TLS_CURVES=all) wuxuu u oggolaanayaa NIST curves, laga bilaabo bilowga xiga}
+::msgcat::mcset so {veles takes only X25519 key exchange and RSA server certificates by default, and this server offers neither; `[tls] curves = "all"` in the config (or VELES_TLS_CURVES=all) allows the NIST curves, from the next start} {veles wuxuu caadi ahaan qaataa oo keliya is-dhaafsiga furaha X25519 iyo shahaadooyinka server-ka RSA, serverkanina midkoodna ma bixiyo; `[tls] curves = "all"` ee habaynta (ama VELES_TLS_CURVES=all) wuxuu u oggolaanayaa NIST curves, laga bilaabo bilowga xiga}
 ::msgcat::mcset so {veles · keyboard help (bindings: %s)} {veles · caawinta kiiboodhka (bindings: %s)}
 ::msgcat::mcset so {veles · touch help} {veles · caawimaad taabasho}
 ::msgcat::mcset so {veles — %s} {veles — %s}

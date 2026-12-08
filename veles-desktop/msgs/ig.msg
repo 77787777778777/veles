@@ -134,6 +134,8 @@ package require msgcat
 ::msgcat::mcset ig {%{name} is not a secret these answers use — only the provider key, the bot token and the SASL password are stored here} {%{name} abụghị nzuzo azịza ndị a na-eji — ebe a, naanị key onye na-eweta ọrụ, tokin bot na paswọọdụ SASL ka a na-edebe}
 ::msgcat::mcset ig {%{open} open todo — /todos} {%{open} mepee todo — /todos}
 ::msgcat::mcset ig {%{platform} is enabled with no [acl] section: until %{var} in .env names who may talk to the bot, anyone who reaches it is treated as owner, with every tool} {Agbanyela %{platform} n'enweghị ngalaba [acl]: ruo mgbe %{var} dị na .env kpọrọ onye nwere ike ịgwa bot okwu, onye ọ bụla ruru ya ka a na-ewere dị ka onye nwe, ya na ngwaọrụ niile}
+::msgcat::mcset ig {%{whose} is a version %{version} vault from a veles older than 0.3.1, which this node no longer reads: upgrade that node to 0.3.1 or later (its vault migrates at its first start), then send again} {%{whose} bụ igbe nchekwa ụdị %{version} sitere na veles ochie karịa 0.3.1, nke node a na-agụghịzi: kwalite node ahụ na 0.3.1 ma ọ bụ karịa (igbe nchekwa ya na-agbanwe n'ụdị ọhụrụ na mmalite mbụ ya), wee zipụ ọzọ}
+::msgcat::mcset ig {%{whose} is a version %{version} vault, newer than this veles reads (version %{mine}): upgrade this node} {%{whose} bụ igbe nchekwa ụdị %{version}, nke ọhụrụ karịa nke veles a na-agụ (ụdị %{mine}): kwalite node a}
 ::msgcat::mcset ig (%{route}) (%{route})
 ::msgcat::mcset ig {(CLI redraws automatically)} {(CLI na-esere onwe ya ọzọ)}
 ::msgcat::mcset ig {(binary; not publishable)} {(binary; enweghị ike ibipụta ya)}
@@ -399,7 +401,7 @@ package require msgcat
 ::msgcat::mcset ig {Disk: %1$s free of %2$s at %3$s} {Diski: %1$s efu n'ime %2$s na %3$s}
 ::msgcat::mcset ig Done Emechaala
 ::msgcat::mcset ig {Done — config written} {Emechara — edeela config}
-::msgcat::mcset ig {Download and verify the release manifest and host archive before installing. All five identity fields are required. The gateway keeps the private staged archive; nothing is installed by this preview.} {Budata ma kwadobe manifest mbipute na ngwugwu host tupu iwube. A chọrọ ubi njirimara ise niile. Gateway na-echekwa ngwugwu echekwara nke onwe; nlele a a wụnyebeghị ihe.}
+::msgcat::mcset ig {Download and verify the release manifest and host archive before installing. The gateway keeps the private staged archive; nothing is installed by this preview.} {Budata ma kwadobe manifest mbipute na ngwugwu host tupu iwube. Gateway na-echekwa ngwugwu echekwara nke onwe; nlele a a wụnyebeghị ihe.}
 ::msgcat::mcset ig {Downloading and verifying the signed release…} {Na-ebudata ma na-ekwadobe mbipute e sonyere aka…}
 ::msgcat::mcset ig {Draft this as an extension?} {Mepụta nke a dị ka mgbasawanye?}
 ::msgcat::mcset ig {Draft this change as an extension?} {Depụta mgbanwe a dị ka ndọtị?}
@@ -474,7 +476,6 @@ package require msgcat
 ::msgcat::mcset ig Fork {Mee alaka}
 ::msgcat::mcset ig {Free space} {Ohere efu}
 ::msgcat::mcset ig {Full source commit SHA} {SHA nke commit isi zuru ezu}
-::msgcat::mcset ig {Full workflow commit SHA} {SHA nke commit workflow zuru ezu}
 ::msgcat::mcset ig {Gateway account} {Akaụntụ Gateway}
 ::msgcat::mcset ig {Gateway image sha256 digest} {Digest sha256 nke image Gateway}
 ::msgcat::mcset ig {Gateway quadlet name} {Aha quadlet Gateway}
@@ -1138,8 +1139,6 @@ package require msgcat
 ::msgcat::mcset ig Whois Whois
 ::msgcat::mcset ig {Wire protocol (chat_completions, responses or plugin)} {Usoro wire (chat_completions, responses ma ọ bụ plugin)}
 ::msgcat::mcset ig {With a keyboard attached, every key works as on a laptop.} {Mgbe ejikọrọ keyboard, igodo ọ bụla na-arụ ọrụ dị ka na laptọọpụ.}
-::msgcat::mcset ig {Workflow SHA} {SHA nke workflow}
-::msgcat::mcset ig {Workflow commit} {Commit workflow}
 ::msgcat::mcset ig Worktree Worktree
 ::msgcat::mcset ig {Write cancelled.} {Kagburu ide.}
 ::msgcat::mcset ig {Write it} {Dee ya}
@@ -1566,6 +1565,7 @@ package require msgcat
 ::msgcat::mcset ig {irc: not sent — %s} {irc: eziteghị — %s}
 ::msgcat::mcset ig {irc: stream fell behind, refetching} {irc: iyi dara azụ, na-eweghachi}
 ::msgcat::mcset ig {irc:account · telegram:1234 · or nick!user@host masks — every line that matches this person resolves to the same role, on any network} {irc:account · telegram:1234 · ma ọ bụ maska nick!user@host — ahịrị ọ bụla dabara onye a na-enye otu ọkwa ahụ, na netwọk ọ bụla}
+::msgcat::mcset ig {its keys are in the form a veles older than 0.3.1 made, which this node no longer takes: upgrade that node to 0.3.1 or later} {igodo ya dị n'ụdị nke veles ochie karịa 0.3.1 mere, nke node a na-anakwaghịzi: kwalite node ahụ na 0.3.1 ma ọ bụ karịa}
 ::msgcat::mcset ig {job created} {E kere ọrụ}
 ::msgcat::mcset ig {job updated} {Emelitere ọrụ}
 ::msgcat::mcset ig {join cancelled; could not save its return state: %s} {e kagburu ijikọ; enweghị ike ichekwa ọnwụnwa ndọghachi ya: %s}
@@ -2257,11 +2257,16 @@ package require msgcat
 ::msgcat::mcset ig {user profile} {profaịlụ onye ọrụ}
 ::msgcat::mcset ig {user role} {ọrụ onye ọrụ}
 ::msgcat::mcset ig {value (TOML: 5, true, "text", ["a","b"])} {value (TOML: 5, true, "text", ["a","b"])}
+::msgcat::mcset ig {vault: making this node's two RSA-4096 keys; this takes a few seconds (longer on a phone)} {igbe nchekwa: na-emepụta igodo RSA-4096 abụọ nke node a; nke a na-ewe sekọnd ole na ole (ogologo oge karị na ekwentị)}
 ::msgcat::mcset ig veles veles
 ::msgcat::mcset ig {veles editor} {onye nchịkọta veles}
 ::msgcat::mcset ig {veles fleet: node %{node} is failing — %{detail}} {veles fleet: node %{node} na-ada — %{detail}}
 ::msgcat::mcset ig {veles fleet: node %{node} is stale — %{detail}} {veles fleet: node %{node} dị ochie — %{detail}}
 ::msgcat::mcset ig {veles fleet: node %{node} recovered (it was %{was})} {veles fleet: node %{node} gbakere (ọ bụ %{was})}
+::msgcat::mcset ig {veles reads web pages with only X25519 key exchange and RSA server certificates (`[tls] web_curves = "minimal"`), and a site that offers neither ends the handshake this way; if that is the cause, `[tls] web_curves = "all"` in the config allows the NIST curves for web pages, from the next start} {veles na-agụ ibe weebụ naanị site na mgbanwe igodo X25519 na asambodo nkesa RSA (`[tls] web_curves = "minimal"`), ebe saịtị na-enyeghị nke ọ bụla na-emechi nkwekọrịta aka n'ụzọ a; ọ bụrụ na nke ahụ bụ ihe kpatara ya, `[tls] web_curves = "all"` na nhazi na-ekwe ka curves NIST maka ibe weebụ, site na mmalite na-esote}
+::msgcat::mcset ig {veles reads web pages with only X25519 key exchange and RSA server certificates (`[tls] web_curves = "minimal"`), and this site offers neither; `[tls] web_curves = "all"` in the config allows the NIST curves for web pages, from the next start} {veles na-agụ ibe weebụ naanị site na mgbanwe igodo X25519 na asambodo nkesa RSA (`[tls] web_curves = "minimal"`), ebe saịtị a na-enyeghị nke ọ bụla; `[tls] web_curves = "all"` na nhazi na-ekwe ka curves NIST maka ibe weebụ, site na mmalite na-esote}
+::msgcat::mcset ig {veles takes only X25519 key exchange and RSA server certificates by default, and a server that offers neither ends the handshake this way; if that is the cause, `[tls] curves = "all"` in the config (or VELES_TLS_CURVES=all) allows the NIST curves, from the next start} {veles na-anabata naanị mgbanwe igodo X25519 na asambodo nkesa RSA na ndabara, ebe ihe nkesa na-enyeghị nke ọ bụla na-emechi nkwekọrịta aka n'ụzọ a; ọ bụrụ na nke ahụ bụ ihe kpatara ya, `[tls] curves = "all"` na nhazi (ma ọ bụ VELES_TLS_CURVES=all) na-ekwe ka curves NIST, site na mmalite na-esote}
+::msgcat::mcset ig {veles takes only X25519 key exchange and RSA server certificates by default, and this server offers neither; `[tls] curves = "all"` in the config (or VELES_TLS_CURVES=all) allows the NIST curves, from the next start} {veles na-anabata naanị mgbanwe igodo X25519 na asambodo nkesa RSA na ndabara, ebe ihe nkesa a na-enyeghị nke ọ bụla; `[tls] curves = "all"` na nhazi (ma ọ bụ VELES_TLS_CURVES=all) na-ekwe ka curves NIST, site na mmalite na-esote}
 ::msgcat::mcset ig {veles · keyboard help (bindings: %s)} {veles · enyemaka keyboard (bindings: %s)}
 ::msgcat::mcset ig {veles · touch help} {veles · enyemaka mmetụ}
 ::msgcat::mcset ig {veles — %s} {veles — %s}

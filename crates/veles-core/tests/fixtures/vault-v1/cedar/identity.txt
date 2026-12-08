@@ -1,0 +1,4 @@
+# veles vault identity for node cedar — never copy this file off the machine
+# created: 2026-12-07T22:45:25.874612057Z
+# public key: age1wgsy3qh63ts67myupkcj4gu9qusemphlykf3c09l5eurj6jq6qlqgsk0rk
+AGE-SECRET-KEY-1V8SHP80Z5TSRPK9K8WD3442TRCDE94L6ZKHSHRCKSDL8JTAUZVRQCACU0G

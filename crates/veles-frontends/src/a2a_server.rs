@@ -908,7 +908,12 @@ impl A2AServer {
             )
         } else {
             match veles_core::vault::decode_message(raw) {
-                Err(e) => (STATE_REJECTED, format!("not stored: {e:#}")),
+                Err(e) => {
+                    // The sender is told (its log shows the reply); so is
+                    // this node's, which is where an older peer shows up.
+                    tracing::warn!("vault: refused a vault message from {peer}: {e:#}");
+                    (STATE_REJECTED, format!("not stored: {e:#}"))
+                }
                 Ok(msg) => {
                     // Read like memsync_peers above: from the file, so
                     // turning it off needs no restart.
@@ -2701,10 +2706,12 @@ mod tests {
         .unwrap();
         // The peer's vault (root), and this node admitted to it.
         let peer_dir = tempfile::tempdir().unwrap();
+        vault::test_seed_keys(peer_dir.path(), 0).unwrap();
+        vault::test_seed_keys(&vault::vault_dir(), 1).unwrap();
         let mut root = Vault::open_or_create(peer_dir.path(), "peer-node", "laptop").unwrap();
         root.init().unwrap();
         let mut here = Vault::open_or_create_local().unwrap();
-        let req = here.join_request();
+        let req = here.join_request().unwrap();
         root.admit(&req, &req.fingerprint()).unwrap();
         let fp = root.keys.fingerprint();
         let file = root.file.clone();

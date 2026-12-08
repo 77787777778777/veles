@@ -21,6 +21,13 @@ base64 = "0.22"
 async-trait = "0.1"
 tracing = "0.1"
 tokio = { version = "1", features = ["io-util", "sync", "rt", "time", "macros"] }
+# `tls`: the outbound TLS policy (PLAN-pq.md D5), for the gateway (through
+# veles-core) and for a process plugin alike, since a plugin cannot link
+# core. On aws-lc-rs for the X25519MLKEM768 hybrid, which ring lacks.
+rustls = { version = "0.23", default-features = false, features = ["aws_lc_rs", "std", "tls12"], optional = true }
+
+[features]
+tls = ["dep:rustls"]
 
 [dev-dependencies]
 tokio = { version = "1", features = ["io-util", "sync", "rt", "rt-multi-thread", "time", "macros"] }

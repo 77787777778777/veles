@@ -134,6 +134,8 @@ package require msgcat
 ::msgcat::mcset gu {%{name} is not a secret these answers use — only the provider key, the bot token and the SASL password are stored here} {%{name} એ આ જવાબો વાપરે એવું સિક્રેટ નથી — અહીં ફક્ત પ્રોવાઇડરની key, બોટનો ટોકન અને SASL પાસવર્ડ રાખવામાં આવે છે}
 ::msgcat::mcset gu {%{open} open todo — /todos} {%{open} todo ખોલો — /todos}
 ::msgcat::mcset gu {%{platform} is enabled with no [acl] section: until %{var} in .env names who may talk to the bot, anyone who reaches it is treated as owner, with every tool} {%{platform} [acl] વિભાગ વિના ચાલુ છે: .env માં %{var} બૉટ સાથે કોણ વાત કરી શકે તે ન જણાવે ત્યાં સુધી, તેના સુધી પહોંચનાર દરેક વ્યક્તિ માલિક ગણાય છે, બધા ટૂલ સાથે}
+::msgcat::mcset gu {%{whose} is a version %{version} vault from a veles older than 0.3.1, which this node no longer reads: upgrade that node to 0.3.1 or later (its vault migrates at its first start), then send again} {%{whose} એ 0.3.1 કરતાં જૂના veles ની આવૃત્તિ %{version} ની તિજોરી છે, જે આ નોડ હવે વાંચતું નથી: તે નોડને 0.3.1 કે પછીના સંસ્કરણમાં અપગ્રેડ કરો (તેની તિજોરી તેના પ્રથમ શરૂ થવા પર સ્થળાંતરિત થાય છે), પછી ફરી મોકલો}
+::msgcat::mcset gu {%{whose} is a version %{version} vault, newer than this veles reads (version %{mine}): upgrade this node} {%{whose} આવૃત્તિ %{version} ની તિજોરી છે, જે આ veles વાંચે તેના કરતાં નવી છે (આવૃત્તિ %{mine}): આ નોડ અપગ્રેડ કરો}
 ::msgcat::mcset gu (%{route}) (%{route})
 ::msgcat::mcset gu {(CLI redraws automatically)} {(CLI આપમેળે ફરી દોરાય છે)}
 ::msgcat::mcset gu {(binary; not publishable)} {(બાઇનરી; પ્રકાશિત કરી શકાય નહીં)}
@@ -399,7 +401,7 @@ package require msgcat
 ::msgcat::mcset gu {Disk: %1$s free of %2$s at %3$s} {ડિસ્ક: %3$s પર %2$s માંથી %1$s ખાલી}
 ::msgcat::mcset gu Done {થઈ ગયું}
 ::msgcat::mcset gu {Done — config written} {થઈ ગયું — config લખાયો}
-::msgcat::mcset gu {Download and verify the release manifest and host archive before installing. All five identity fields are required. The gateway keeps the private staged archive; nothing is installed by this preview.} {સ્થાપિત કરતા પહેલા રિલીઝ મેનિફેસ્ટ અને હોસ્ટ આર્કાઇવ ડાઉનલોડ કરો અને ચકાસો. બધી પાંચ ઓળખ ક્ષેત્રો જરૂરી છે. ગેટવે ખાનગી સ્ટેજ કરેલ આર્કાઇવ રાખે છે; આ પૂર્વાવલોકનથી કંઈ સ્થાપિત થતું નથી.}
+::msgcat::mcset gu {Download and verify the release manifest and host archive before installing. The gateway keeps the private staged archive; nothing is installed by this preview.} {સ્થાપિત કરતા પહેલા રિલીઝ મેનિફેસ્ટ અને હોસ્ટ આર્કાઇવ ડાઉનલોડ કરો અને ચકાસો. ગેટવે ખાનગી સ્ટેજ કરેલ આર્કાઇવ રાખે છે; આ પૂર્વાવલોકનથી કંઈ સ્થાપિત થતું નથી.}
 ::msgcat::mcset gu {Downloading and verifying the signed release…} {સાઇન્ડ રિલીઝ ડાઉનલોડ અને ચકાસી રહ્યું છે…}
 ::msgcat::mcset gu {Draft this as an extension?} {આને એક્સટેન્શન તરીકે ડ્રાફ્ટ કરવું?}
 ::msgcat::mcset gu {Draft this change as an extension?} {આ ફેરફારને એક્સટેન્શન તરીકે ડ્રાફ્ટ કરવો?}
@@ -474,7 +476,6 @@ package require msgcat
 ::msgcat::mcset gu Fork {શાખા બનાવો}
 ::msgcat::mcset gu {Free space} {ખાલી જગ્યા}
 ::msgcat::mcset gu {Full source commit SHA} {પૂર્ણ સ્રોત કમિટ SHA}
-::msgcat::mcset gu {Full workflow commit SHA} {પૂર્ણ વર્કફ્લો કમિટ SHA}
 ::msgcat::mcset gu {Gateway account} {ગેટવે એકાઉન્ટ}
 ::msgcat::mcset gu {Gateway image sha256 digest} {ગેટવે ઇમેજ sha256 ડાઇઝેસ્ટ}
 ::msgcat::mcset gu {Gateway quadlet name} {ગેટવે quadlet નામ}
@@ -1138,8 +1139,6 @@ package require msgcat
 ::msgcat::mcset gu Whois Whois
 ::msgcat::mcset gu {Wire protocol (chat_completions, responses or plugin)} {વાયર પ્રોટોકોલ (chat_completions, responses અથવા plugin)}
 ::msgcat::mcset gu {With a keyboard attached, every key works as on a laptop.} {કીબોર્ડ જોડેલું હોય ત્યારે દરેક કી લૅપટૉપની જેમ કામ કરે છે.}
-::msgcat::mcset gu {Workflow SHA} {વર્કફ્લો SHA}
-::msgcat::mcset gu {Workflow commit} {વર્કફ્લો કમિટ}
 ::msgcat::mcset gu Worktree વર્કટ્રી
 ::msgcat::mcset gu {Write cancelled.} {લખવું રદ થયું.}
 ::msgcat::mcset gu {Write it} લખો
@@ -1566,6 +1565,7 @@ package require msgcat
 ::msgcat::mcset gu {irc: not sent — %s} {irc: મોકલાયું નહીં — %s}
 ::msgcat::mcset gu {irc: stream fell behind, refetching} {irc: સ્ટ્રીમ પાછળ રહી ગયું, ફરી લાવી રહ્યાં}
 ::msgcat::mcset gu {irc:account · telegram:1234 · or nick!user@host masks — every line that matches this person resolves to the same role, on any network} {irc:account · telegram:1234 · અથવા nick!user@host માસ્ક — આ વ્યક્તિ સાથે મળતી દરેક લાઇન, કોઈપણ નેટવર્ક પર, એ જ ભૂમિકામાં રૂપાંતરિત થાય છે}
+::msgcat::mcset gu {its keys are in the form a veles older than 0.3.1 made, which this node no longer takes: upgrade that node to 0.3.1 or later} {તેની કીઓ એવા સ્વરૂપમાં છે જે 0.3.1 કરતાં જૂના veles એ બનાવ્યું હતું, જે આ નોડ હવે સ્વીકારતું નથી: તે નોડને 0.3.1 કે પછીના સંસ્કરણમાં અપગ્રેડ કરો}
 ::msgcat::mcset gu {job created} {જોબ બની}
 ::msgcat::mcset gu {job updated} {જોબ અપડેટ થઈ}
 ::msgcat::mcset gu {join cancelled; could not save its return state: %s} {જોડાણ રદ થયું; તેની પાછા ફરવાની સ્થિતિ સાચવી શકાઈ નથી: %s}
@@ -2257,11 +2257,16 @@ package require msgcat
 ::msgcat::mcset gu {user profile} {વપરાશકર્તા પ્રોફાઇલ}
 ::msgcat::mcset gu {user role} {વપરાશકર્તા ભૂમિકા}
 ::msgcat::mcset gu {value (TOML: 5, true, "text", ["a","b"])} {મૂલ્ય (TOML: 5, true, "text", ["a","b"])}
+::msgcat::mcset gu {vault: making this node's two RSA-4096 keys; this takes a few seconds (longer on a phone)} {તિજોરી: આ નોડની બે RSA-4096 કીઓ બનાવી રહ્યા છીએ; આમાં થોડી સેકન્ડ લાગે છે (ફોન પર વધુ)}
 ::msgcat::mcset gu veles veles
 ::msgcat::mcset gu {veles editor} {veles એડિટર}
 ::msgcat::mcset gu {veles fleet: node %{node} is failing — %{detail}} {veles ફ્લીટ: નોડ %{node} નિષ્ફળ થઈ રહ્યું છે — %{detail}}
 ::msgcat::mcset gu {veles fleet: node %{node} is stale — %{detail}} {veles ફ્લીટ: નોડ %{node} જૂનું છે — %{detail}}
 ::msgcat::mcset gu {veles fleet: node %{node} recovered (it was %{was})} {veles ફ્લીટ: નોડ %{node} સ્વસ્થ થયું (પહેલા %{was} હતું)}
+::msgcat::mcset gu {veles reads web pages with only X25519 key exchange and RSA server certificates (`[tls] web_curves = "minimal"`), and a site that offers neither ends the handshake this way; if that is the cause, `[tls] web_curves = "all"` in the config allows the NIST curves for web pages, from the next start} {veles વેબ પૃષ્ઠો ફક્ત X25519 કી એક્સચેન્જ અને RSA સર્વર પ્રમાણપત્રો સાથે વાંચે છે (`[tls] web_curves = "minimal"`), અને જે સાઇટ બંનેમાંથી એક પણ આપતી નથી તે આ રીતે હેન્ડશેક સમાપ્ત કરે છે; જો તે કારણ હોય, તો કોન્ફિગમાં `[tls] web_curves = "all"` વેબ પૃષ્ઠો માટે NIST વણાંકોને મંજૂરી આપે છે, આગામી શરૂઆતથી}
+::msgcat::mcset gu {veles reads web pages with only X25519 key exchange and RSA server certificates (`[tls] web_curves = "minimal"`), and this site offers neither; `[tls] web_curves = "all"` in the config allows the NIST curves for web pages, from the next start} {veles વેબ પૃષ્ઠો ફક્ત X25519 કી એક્સચેન્જ અને RSA સર્વર પ્રમાણપત્રો સાથે વાંચે છે (`[tls] web_curves = "minimal"`), અને આ સાઇટ બંનેમાંથી એક પણ આપતી નથી; કોન્ફિગમાં `[tls] web_curves = "all"` વેબ પૃષ્ઠો માટે NIST વણાંકોને મંજૂરી આપે છે, આગામી શરૂઆતથી}
+::msgcat::mcset gu {veles takes only X25519 key exchange and RSA server certificates by default, and a server that offers neither ends the handshake this way; if that is the cause, `[tls] curves = "all"` in the config (or VELES_TLS_CURVES=all) allows the NIST curves, from the next start} {veles મૂળભૂત રીતે ફક્ત X25519 કી એક્સચેન્જ અને RSA સર્વર પ્રમાણપત્રો સ્વીકારે છે, અને જે સર્વર બંનેમાંથી એક પણ આપતું નથી તે આ રીતે હેન્ડશેક સમાપ્ત કરે છે; જો તે કારણ હોય, તો કોન્ફિગમાં `[tls] curves = "all"` (અથવા VELES_TLS_CURVES=all) NIST વણાંકોને મંજૂરી આપે છે, આગામી શરૂઆતથી}
+::msgcat::mcset gu {veles takes only X25519 key exchange and RSA server certificates by default, and this server offers neither; `[tls] curves = "all"` in the config (or VELES_TLS_CURVES=all) allows the NIST curves, from the next start} {veles મૂળભૂત રીતે ફક્ત X25519 કી એક્સચેન્જ અને RSA સર્વર પ્રમાણપત્રો સ્વીકારે છે, અને આ સર્વર બંનેમાંથી એક પણ આપતું નથી; કોન્ફિગમાં `[tls] curves = "all"` (અથવા VELES_TLS_CURVES=all) NIST વણાંકોને મંજૂરી આપે છે, આગામી શરૂઆતથી}
 ::msgcat::mcset gu {veles · keyboard help (bindings: %s)} {veles · કીબોર્ડ મદદ (bindings: %s)}
 ::msgcat::mcset gu {veles · touch help} {veles · સ્પર્શ સહાય}
 ::msgcat::mcset gu {veles — %s} {veles — %s}

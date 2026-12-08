@@ -170,6 +170,13 @@
             # manifest (its version is pinned to the workspace's); without
             # it the sandbox's clippy and tests did not compile veles-core.
             ./browser-extension/manifest.json
+            # veles-install's release_sig tests hold the compiled-in release
+            # key to the pinned file and to the installers' copies, and scan
+            # the installers and the release workflow (PLAN-pq.md D8).
+            ./scripts/release/release-key-rsa4096.pub.pem
+            ./scripts/install/install.sh
+            ./scripts/install/install.ps1
+            ./.github/workflows/release.yml
           ];
         };
 
@@ -641,8 +648,6 @@
         # TCLLIBPATH uses a glob at shell time so it survives tcllib version
         # bumps on nixpkgs master (slopdrop hardcoded tcllib1.21).
         buildEnv = {
-          # Real cosign for rejection tests; not a local signing identity.
-          VELES_TEST_COSIGN = "${pkgs.cosign}/bin/cosign";
           PKG_CONFIG_PATH =
             "${pkgs.tcl-8_6}/lib/pkgconfig"
             + ":${pkgs.zlib.dev}/lib/pkgconfig"
@@ -720,7 +725,7 @@
         # both packages.default and the OCI image below can reference it.
         velesPkg = pkgs.rustPlatform.buildRustPackage rec {
           pname = "veles-agent";
-          version = "0.3.0";
+          version = "0.3.1";
           src = rustSrc;
           cargoLock = {
             lockFile = ./Cargo.lock;
@@ -738,9 +743,6 @@
             "veles-runtime"
           ];
           env = buildEnv // {
-            # Real verifier for the installer rejection fixture. Tests do
-            # not sign locally or inherit an ambient cosign binary.
-            VELES_TEST_COSIGN = buildEnv.VELES_TEST_COSIGN;
             # The gateway and the modules NEED libveles_runtime.so and
             # libstd-*.so; both are installed in $out/lib (postInstall).
             RUSTFLAGS = buildEnv.RUSTFLAGS + " -C link-arg=-Wl,-rpath,$ORIGIN/../lib";
@@ -822,7 +824,7 @@
               --set VELES_DESKTOP_DIR "${./veles-desktop}" \
               --set VELES_LOCALES_DIR "$out/share/veles/locales" \
               --set VELES_TCL_LSP "${tclLsp}/bin/tcl-lsp" \
-              --prefix PATH : ${pkgs.lib.makeBinPath ([ pkgs.git pkgs.openssh pkgs.cacert pkgs.tcl-8_6 pkgs.ripgrep pkgs.cosign ] ++ imageDecoders)}
+              --prefix PATH : ${pkgs.lib.makeBinPath ([ pkgs.git pkgs.openssh pkgs.cacert pkgs.tcl-8_6 pkgs.ripgrep ] ++ imageDecoders)}
           '';
 
           # The installed binary finds its translations. They are runtime
@@ -928,13 +930,23 @@
         # release bundle (Phase 7), and ships without rebuilding either.
         #
         # Linked by rust-lld against the musl the target's rust-std carries
-        # (self-contained), so no musl C toolchain is built. Build scripts
-        # still run on the host, with the stdenv's cc.
+        # (self-contained). The C a plugin links (ring's, and since 0.3.1
+        # AWS-LC's: veles-types' `tls` feature puts rustls' aws-lc-rs provider
+        # in veles-atproto, PLAN-pq.md D5) is compiled for the musl target by
+        # nixpkgs' static musl gcc (pkgsStatic, from the binary cache for
+        # x86_64 and aarch64), handed to the cc crate as CC_/AR_<target>. The
+        # host's glibc gcc would leave glibc-only symbols in the objects
+        # (__memcpy_chk from _FORTIFY_SOURCE, C23 __isoc23_strtol), which
+        # rust-lld cannot resolve against musl. aws-lc-sys uses its cc builder
+        # with pregenerated bindings for both targets: no cmake, no bindgen.
+        # Build scripts still run on the host, with the stdenv's cc.
         muslTarget = "${pkgs.stdenv.hostPlatform.parsed.cpu.name}-unknown-linux-musl";
         rustToolchainMusl = fenix.packages.${system}.combine [
           rustToolchain
           fenix.packages.${system}.targets.${muslTarget}.stable.rust-std
         ];
+        muslCc = pkgs.pkgsStatic.stdenv.cc;
+        muslTargetEnv = pkgs.lib.toUpper (builtins.replaceStrings [ "-" ] [ "_" ] muslTarget);
         staticPlugin =
           {
             crate,
@@ -953,8 +965,18 @@
               pkgs.binutils
               pkgs.jq
             ];
-            env."CARGO_TARGET_${pkgs.lib.toUpper (builtins.replaceStrings [ "-" ] [ "_" ] muslTarget)}_LINKER" =
-              "${rustToolchainMusl}/lib/rustlib/${pkgs.stdenv.hostPlatform.config}/bin/rust-lld";
+            env = {
+              "CARGO_TARGET_${muslTargetEnv}_LINKER" =
+                "${rustToolchainMusl}/lib/rustlib/${pkgs.stdenv.hostPlatform.config}/bin/rust-lld";
+              # The cc crate's per-target compiler (lowercase triple with
+              # underscores), so the host's cc keeps building build scripts.
+              "CC_${builtins.replaceStrings [ "-" ] [ "_" ] muslTarget}" =
+                "${muslCc}/bin/${muslCc.targetPrefix}cc";
+              "AR_${builtins.replaceStrings [ "-" ] [ "_" ] muslTarget}" =
+                "${muslCc.bintools.bintools}/bin/${muslCc.targetPrefix}ar";
+              # Fail rather than look for cmake, which this recipe has not.
+              AWS_LC_SYS_CMAKE_BUILDER = "0";
+            };
             buildPhase = ''
               runHook preBuild
               cargo build --release --offline --target ${muslTarget} -p ${crate} -j $NIX_BUILD_CORES
@@ -1084,8 +1106,14 @@
               <cachedir>$PWD/fccache</cachedir>
             </fontconfig>
             FONTCONFIG
-            export HOME="$PWD"
+            # A home of its own, not the build directory: the build user's
+            # passwd home IS the build directory, and pathtest holds every
+            # runner of the suites to "not the login home of whoever
+            # started them" (HANDOFF pitfall 397).
+            mkdir home
+            export HOME="$PWD/home"
             export TCL_LIBRARY="${pkgs.tcl-8_6}/lib/tcl8.6"
+
             export TK_LIBRARY="${tkDesktop}/lib/tk8.6"
             export TCLLIBPATH="${tcllibPathExpr}"
             # UTF-8 or Tcl decodes the catalogs as iso8859-1 (mojibake).
@@ -1276,7 +1304,7 @@
         androidMinSdk = "26";
         # Raised by hand for each release a store sees; a sideloaded
         # reinstall of the same code keeps it.
-        androidVersionCode = "18";
+        androidVersionCode = "19";
         androidSdk =
           (androidHost.androidenv.composeAndroidPackages {
             platformVersions = [ androidTargetSdk ];
@@ -2498,7 +2526,7 @@
 
         # The image's tag names the commit it was built from, so the VPS
         # can say which one it runs.
-        imageTag = "0.3.0-${self.shortRev or self.dirtyShortRev or "dirty"}";
+        imageTag = "0.3.1-${self.shortRev or self.dirtyShortRev or "dirty"}";
         imageRevision = self.rev or self.dirtyRev or "dirty";
         # The release builder overrides only this label. Published images
         # must be rejected if their source does not name the authenticated
@@ -2980,7 +3008,8 @@
         #     bind-mount owner on the host.
         #   - Entrypoint is the wrapped `veles` binary; Cmd defaults to
         #     `gateway run` but any subcommand works:
-        #     `podman run --rm veles-agent:0.3.0 status` etc.
+        #     `podman run --rm veles-agent:0.3.1 status` etc.
+
         #   - No s6 / entrypoint.sh — veles' own lifecycle code (pid file,
         #     crash-loop guard, graceful SIGTERM, shutdown log) IS the init
         #     story; PID 1 is `veles` itself. `--restart unless-stopped` on
@@ -3119,14 +3148,10 @@
           # suites and the desktop run on what ships.
           packages = with pkgs; [
             tkDesktop
-            # Real cosign rejection tests; live signing still belongs to
-            # the protected GitHub tag workflow, not this dev shell.
-            cosign
             cargo-watch
             rust-analyzer-nightly
           ];
           TK_LIBRARY = "${tkDesktop}/lib/tk8.6";
-          VELES_TEST_COSIGN = buildEnv.VELES_TEST_COSIGN;
           # The Dev pane's language servers and checkers, for the real-
           # server tests (veles-core lsp_proxy live tests, dev_check):
           # they look on PATH and here, without putting these on the

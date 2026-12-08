@@ -128,11 +128,6 @@ proc ::vfleetui::open {} {
     grid $w.body.release.cl -row 2 -column 2 -sticky w
     ttk::entry $w.body.release.commit -width 44 -textvariable ::vfleetui::release_commit
     grid $w.body.release.commit -row 2 -column 3 -sticky ew -padx 6
-    ttk::label $w.body.release.wl -text [::vi18n::mc {Workflow commit}]
-    ::vi18n::label $w.body.release.wl {Workflow commit}
-    grid $w.body.release.wl -row 3 -column 0 -sticky w -pady 5
-    ttk::entry $w.body.release.workflow -width 44 -textvariable ::vfleetui::workflow_commit
-    grid $w.body.release.workflow -row 3 -column 1 -columnspan 3 -sticky ew -padx 6 -pady 5
     grid columnconfigure $w.body.release 3 -weight 1
     ttk::label $w.body.release.repo -text [::vi18n::mc {Repository (owner/name)}]
     ::vi18n::label $w.body.release.repo {Repository (owner/name)}
@@ -259,7 +254,7 @@ proc ::vfleetui::_busy {} {
 
 proc ::vfleetui::_release {} {
     return [dict create repository $::vfleetui::repository tag $::vfleetui::release_tag \
-        commit $::vfleetui::release_commit workflow_sha $::vfleetui::workflow_commit]
+        commit $::vfleetui::release_commit]
 }
 
 proc ::vfleetui::_nodes_and_instances {} {
@@ -593,7 +588,6 @@ proc ::vfleetui::init {} {
     # The tag open filled in, to tell it from one someone typed.
     variable tag_filled ""
     variable release_commit ""
-    variable workflow_commit ""
 }
 
 ::vfleetui::init

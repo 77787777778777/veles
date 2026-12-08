@@ -62,13 +62,12 @@ proc ::vapi::get {path {ms 0}} {
 set ::confirm_answer yes
 proc tk_messageBox {args} { return $::confirm_answer }
 # The registry here has no `self` row, so no running version to propose:
-# the tag is typed, as the commit and the workflow are.
+# the tag is typed, as the commit is.
 ok "with no self row in the registry the dialog proposes no tag" {
     [::vfleetui::running_tag] eq ""
 }
 set ::vfleetui::release_tag v0.1.6
 set ::vfleetui::release_commit [string repeat a 40]
-set ::vfleetui::workflow_commit [string repeat b 40]
 
 ::vfleetui::open
 ok "the dialog opens on the selected cluster row with its node id, not the node object" {

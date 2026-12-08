@@ -18247,6 +18247,8 @@ mod tests {
     async fn setup_apply_takes_secret_values_only_from_this_machine() {
         let _en = veles_core::i18n::ScopeGuard::enter(Some("en".into()));
         let (_d, srv, home, _env) = scratch_server();
+        // Shared test keys: making RSA-4096 ones takes seconds here.
+        veles_core::vault::test_seed_keys(&veles_core::vault::vault_dir(), 0).unwrap();
         let value = "sk-typed-into-the-wizard-00111";
         let body = || {
             let mut b = apply_body(json!({
@@ -18401,6 +18403,7 @@ mod tests {
     #[tokio::test]
     async fn a_secret_is_stored_only_from_a_trusted_path_and_never_echoed() {
         let (_d, _srv, _home, _env) = scratch_server();
+        veles_core::vault::test_seed_keys(&veles_core::vault::vault_dir(), 0).unwrap();
         let value = "sk-typed-into-the-masked-field-01";
         let body = |name: &str| {
             Json(SecretSetBody {

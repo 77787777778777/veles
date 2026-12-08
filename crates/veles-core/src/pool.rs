@@ -89,7 +89,7 @@ pub struct Invite {
     pub expires: u64,
     #[serde(default)]
     pub signers: Vec<String>,
-    /// `[cluster.ticket_signers]`: name → `ed25519:…` key.
+    /// `[cluster.ticket_signers]`: name → `rsa4096:…` key.
     #[serde(default)]
     pub ticket_signers: BTreeMap<String, String>,
     /// A recovery invite (`veles pool invite <name> --recover`): the
@@ -320,6 +320,10 @@ pub struct WgPeer {
     pub address: Ipv4Addr,
     pub private_key: String,
     pub public_key: String,
+    /// The pair's pre-shared key (PLAN-pq.md D6), see
+    /// [`wg_preshared_key`]. On both ends, or the tunnel does not come
+    /// up.
+    pub preshared_key: String,
 }
 
 fn b64(bytes: &[u8]) -> String {
@@ -356,6 +360,17 @@ pub fn wg_keypair() -> Result<(String, String)> {
     sk[31] &= 127;
     sk[31] |= 64;
     Ok((b64(&sk), b64(&wg_public(sk))))
+}
+
+/// A fresh pre-shared key for one peer and the hub, base64, as `wg
+/// genpsk` would print it (PLAN-pq.md D6). WireGuard's key exchange is
+/// Curve25519 and nothing else, and that is the protocol's, not ours to
+/// change; what it offers is this: 32 random bytes both ends hold, mixed
+/// into every handshake, so that the session keys do not rest on the
+/// curve alone. Somebody who records the tunnel and later can undo the
+/// curve still lacks this, as long as it stayed on the two machines.
+pub fn wg_preshared_key() -> Result<String> {
+    Ok(b64(&random_bytes::<32>()?))
 }
 
 /// The first address in `subnet` (`a.b.c.d/nn`) that is not the network,
@@ -421,16 +436,25 @@ pub fn host_of(url: &str) -> Option<String> {
 /// The WireGuard app's side: what its QR carries.
 pub fn wg_client_config(wg: &crate::config::PoolWireguard, peer: &WgPeer) -> String {
     format!(
-        "[Interface]\nPrivateKey = {}\nAddress = {}/32\n\n[Peer]\nPublicKey = {}\nEndpoint = {}\nAllowedIPs = {}\nPersistentKeepalive = {}\n",
-        peer.private_key, peer.address, wg.public_key, wg.endpoint, wg.subnet, wg.keepalive
+        "[Interface]\nPrivateKey = {}\nAddress = {}/32\n\n[Peer]\nPublicKey = {}\nPresharedKey = {}\nEndpoint = {}\nAllowedIPs = {}\nPersistentKeepalive = {}\n",
+        peer.private_key,
+        peer.address,
+        wg.public_key,
+        peer.preshared_key,
+        wg.endpoint,
+        wg.subnet,
+        wg.keepalive
     )
 }
 
-/// The hub's side, for the root helper to add to the interface.
+/// The hub's side, for the root helper to add to the interface. It holds
+/// the pair's pre-shared key: the helper deletes the file once applied
+/// (deploy/vps/wg/veles-wg-peers.sh), and nothing else here keeps the
+/// key, the ledger included.
 pub fn wg_hub_stanza(name: &str, peer: &WgPeer) -> String {
     format!(
-        "# veles pool: {name}\n[Peer]\nPublicKey = {}\nAllowedIPs = {}/32\n",
-        peer.public_key, peer.address
+        "# veles pool: {name}\n[Peer]\nPublicKey = {}\nPresharedKey = {}\nAllowedIPs = {}/32\n",
+        peer.public_key, peer.preshared_key, peer.address
     )
 }
 
@@ -509,6 +533,7 @@ pub fn mint(cfg: &VelesConfig, name: &str, url: Option<&str>, ttl_secs: u64) -> 
             address,
             private_key,
             public_key,
+            preshared_key: wg_preshared_key()?,
         })
     } else {
         None
@@ -1444,6 +1469,24 @@ pub fn qr_text(text: &str) -> Result<String> {
         .build())
 }
 
+/// Said in place of a code that could not be drawn.
+pub const INVITE_TOO_LONG: &str = "This invite is too long for one QR code";
+
+/// An invite for the terminal: its QR code, or, when it is too long for
+/// one, its text and why. An invite carries every ticket signer's key,
+/// and an RSA-4096 key is some 700 characters (PLAN-pq.md D2), so about
+/// three signers fit one code. By the time this is asked the invite is
+/// minted and open: an error here would leave it open and unseen, and a
+/// second `veles pool invite` refused until the first is revoked.
+pub fn invite_for_terminal(text: &str) -> String {
+    qr_text(text).unwrap_or_else(|_| {
+        format!(
+            "{INVITE_TOO_LONG} (the pool's ticket signer keys take most of it). \
+             Its text, for `veles pool join '<the text>'` on the new node:\n\n{text}\n"
+        )
+    })
+}
+
 /// `text` as a PNG, `scale` pixels per module, quiet zone included.
 pub fn qr_png(text: &str, scale: u32) -> Result<Vec<u8>> {
     let code = qrcode::QrCode::with_error_correction_level(text.as_bytes(), qrcode::EcLevel::L)
@@ -1535,7 +1578,7 @@ mod tests {
             from_arbiter: "f".repeat(48),
             expires: now() + 600,
             signers: vec!["http://10.0.30.1:9911".into()],
-            ticket_signers: [("vps-signer".to_string(), "ed25519:AAAA".to_string())].into(),
+            ticket_signers: [("vps-signer".to_string(), "rsa4096:AAAA".to_string())].into(),
             recover: None,
         }
     }
@@ -1555,6 +1598,43 @@ mod tests {
         assert_eq!(scan_error_kind(&wg), Some("wireguard"));
         let v2 = text.replace("{\"v\":1", "{\"v\":2");
         assert!(decode(&v2).unwrap_err().to_string().contains("version 2"));
+    }
+
+    /// An invite carries the pool's ticket signer keys, and an RSA-4096
+    /// key is some 710 characters (PLAN-pq.md D2): a pool with three
+    /// signers still fits one QR code (2,953 bytes at level L), and the
+    /// code reads back.
+    #[test]
+    fn an_invite_with_three_rsa_signers_still_makes_a_qr_code() {
+        let mut inv = sample();
+        inv.ticket_signers = (0..3)
+            .map(|i| {
+                let (k, _) = crate::ticket::SignerKey::test_key(i);
+                (format!("signer-{i}"), k.public_config())
+            })
+            .collect();
+        let text = encode(&inv).unwrap();
+        assert!(text.len() < 2953, "{} bytes", text.len());
+        let png = qr_png(&text, 2).unwrap();
+        assert_eq!(qr_read(&png).unwrap(), text);
+        assert_eq!(invite_for_terminal(&text), qr_text(&text).unwrap());
+    }
+
+    /// More signers than one code holds: the invite, minted and open by
+    /// then, is shown as its text rather than lost to an error.
+    #[test]
+    fn an_invite_too_long_for_a_qr_code_is_shown_as_text() {
+        let mut inv = sample();
+        let (k, _) = crate::ticket::SignerKey::test_key(0);
+        inv.ticket_signers = (0..6)
+            .map(|i| (format!("signer-{i}"), k.public_config()))
+            .collect();
+        let text = encode(&inv).unwrap();
+        assert!(qr_text(&text).is_err(), "{} bytes fit", text.len());
+        let shown = invite_for_terminal(&text);
+        assert!(shown.starts_with(INVITE_TOO_LONG), "{shown}");
+        assert!(shown.contains(&text), "the text itself is there");
+        assert_eq!(decode(&text).unwrap(), inv, "and it still joins");
     }
 
     #[test]
@@ -1626,23 +1706,79 @@ mod tests {
             address: "10.0.30.4".parse().unwrap(),
             private_key: "PRIV=".into(),
             public_key: "PUB=".into(),
+            preshared_key: "PSK=".into(),
         };
         let c = wg_client_config(&wg, &peer);
         for line in [
             "PrivateKey = PRIV=",
             "Address = 10.0.30.4/32",
             "PublicKey = HUBKEY=",
+            "PresharedKey = PSK=",
             "Endpoint = hub.example:51820",
             "AllowedIPs = 10.0.30.0/24",
             "PersistentKeepalive = 25",
         ] {
             assert!(c.contains(line), "{line}: {c}");
         }
+        // The key is the pair's, so it sits in the client's [Peer], not
+        // its [Interface].
+        assert!(
+            c.find("[Peer]").unwrap() < c.find("PresharedKey").unwrap(),
+            "{c}"
+        );
         let h = wg_hub_stanza("phone2", &peer);
         assert!(
-            h.contains("PublicKey = PUB=") && h.contains("AllowedIPs = 10.0.30.4/32"),
+            h.contains("PublicKey = PUB=")
+                && h.contains("PresharedKey = PSK=")
+                && h.contains("AllowedIPs = 10.0.30.4/32"),
             "{h}"
         );
+    }
+
+    /// PLAN-pq.md D6: every minted tunnel gets its own pre-shared key,
+    /// the same one on both ends, and the hub's books do not keep it.
+    #[test]
+    fn a_minted_tunnel_has_its_own_preshared_key_on_both_ends() {
+        let (_home, _g) = crate::testenv::scratch_home();
+        let me = crate::node::NodeIdentity::load_or_create(&crate::config::config_dir()).unwrap();
+        let mut cfg = VelesConfig::default();
+        cfg.node.endpoint = Some("http://10.0.30.1:9900".into());
+        cfg.cluster.arbiter = Some(me.id.clone());
+        cfg.pool.wireguard = crate::config::PoolWireguard {
+            subnet: "10.0.30.0/24".into(),
+            address: "10.0.30.1".into(),
+            endpoint: "hub.example:51820".into(),
+            public_key: "HUBKEY=".into(),
+            ..Default::default()
+        };
+        let psk_of = |text: &str| -> String {
+            let keys: Vec<&str> = text
+                .lines()
+                .filter_map(|l| l.strip_prefix("PresharedKey = "))
+                .collect();
+            assert_eq!(keys.len(), 1, "one PresharedKey line: {text}");
+            keys[0].to_string()
+        };
+        let mut seen = Vec::new();
+        for name in ["phone2", "tablet"] {
+            let m = mint(&cfg, name, None, 600).unwrap();
+            let client = psk_of(&m.wg_client.unwrap());
+            let hub = psk_of(&std::fs::read_to_string(m.wg_queued.unwrap()).unwrap());
+            assert_eq!(client, hub, "both ends hold the same key");
+            use base64::Engine;
+            let raw = base64::engine::general_purpose::STANDARD
+                .decode(&client)
+                .unwrap();
+            assert_eq!(raw.len(), 32, "as `wg genpsk` makes it");
+            assert!(raw.iter().any(|b| *b != 0));
+            seen.push(client);
+        }
+        assert_ne!(seen[0], seen[1], "a key per peer, not one for the pool");
+        let books = std::fs::read_to_string(ledger_path()).unwrap();
+        assert!(books.contains("phone2"), "the ledger was read: {books}");
+        for psk in &seen {
+            assert!(!books.contains(psk.as_str()), "the ledger keeps no key");
+        }
     }
 
     fn hex_bytes(s: &str) -> [u8; 32] {

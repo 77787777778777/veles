@@ -2,20 +2,23 @@ name: Release
 
 # A tag push v*.*.* builds every lane on GitHub-hosted runners and publishes
 # a DRAFT release; the owner reviews it, attaches the signed Android APKs
-# (scripts/release/attach-android.sh) and flips it public. Nothing here
-# holds a private key: files are signed keyless (Sigstore, this workflow's
-# GitHub OIDC identity), Android is signed locally by the owner.
+# (scripts/release/attach-android.sh), signs the checksum lists with the
+# release key (scripts/release/sign-release.sh) and flips it public.
+# Nothing here holds a private key: the signature over SHA256SUMS (RSA-4096,
+# RSASSA-PSS SHA-512, SHA256SUMS.rsa4096.sig) and the Android signing both
+# happen on the owner's machine, after this run (PLAN-pq.md D8).
 #
 # workflow_dispatch builds the same lanes from any branch without
 # publishing, to exercise the workflow before a tag exists:
 #   gh workflow run release.yml --ref <branch> [-f lanes='linux windows']
 #
-# Published assets (all covered by SHA256SUMS, which is cosign-signed):
+# Published assets (all covered by SHA256SUMS, which the owner signs):
 #   veles-<ver>-<rev>-linux-x86_64.tar.zst / .AppImage     (required)
 #   veles-<ver>-<rev>-windows-x86_64.zip                   (required)
 #   veles-<ver>-<rev>-linux-aarch64.tar.zst / .AppImage    (best effort)
 #   veles-plugin-{echo,atproto}-<ver>-linux-<cpu>.tar.zst
-#   release-manifest.json (+ per-file .sigstore.json) for `veles install download`
+#   release-manifest.json for `veles install download`
+#   SHA256SUMS (this run), SHA256SUMS.rsa4096.sig (sign-release.sh)
 # Third-party actions are commit-pinned; tag comments are convenience.
 on:
   push:
@@ -278,16 +281,12 @@ jobs:
     timeout-minutes: 150
     permissions:
       contents: write
-      id-token: write
       actions: read
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           ref: ${{ needs.source.outputs.sha }}
           persist-credentials: false
-      - uses: cachix/install-nix-action@ba0dd844c9180cbf77aa72a116d6fbc515d0e87b # v27
-        with:
-          extra_nix_config: experimental-features = nix-command flakes
       - uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53 # v6
         with:
           pattern: release-*
@@ -318,14 +317,13 @@ jobs:
         with:
           name: release-linux-aarch64
           path: ${{ runner.temp }}/dist
-      - name: Manifest, SHA256SUMS and keyless signatures
+      - name: Manifest and SHA256SUMS
         shell: bash
         env:
           TAG: ${{ needs.source.outputs.tag }}
           SHA: ${{ needs.source.outputs.sha }}
         run: |
           set -euo pipefail
-          cosign=$(nix build 'nixpkgs#cosign' --no-link --print-out-paths)/bin/cosign
           dist=$RUNNER_TEMP/dist
           cd "$dist"
           version=${TAG#v}; version=${version%%-*}
@@ -340,8 +338,8 @@ jobs:
             [[ $n == 1 ]] || { echo "expected one $pat, found $n" >&2; exit 1; }
           done
           systems=$(find . -maxdepth 1 -name "veles-$version-*-linux-*.tar.zst" -printf '%f\n' | sed -E 's/.*-linux-([a-z0-9_]+)\.tar\.zst/\1-linux/' | jq -Rn '[inputs]')
-          # release-manifest.json keeps `veles install download` (explicit
-          # identities) working; the installers only need SHA256SUMS.
+          # release-manifest.json is what `veles install download` selects its
+          # archive from; SHA256SUMS lists it, and the owner signs SHA256SUMS.
           jq -n --arg repo "$GITHUB_REPOSITORY" --arg tag "$TAG" --arg commit "$SHA" \
             --arg version "$version" --argjson systems "$systems" \
             --argjson artifacts "$(for f in veles-"$version"-*-linux-*.tar.zst; do
@@ -349,21 +347,11 @@ jobs:
                   '{name:$name, sha256:$sha, size:$size, kind:"archive"}'; done | jq -s .)" \
             '{schemaVersion:1, repository:$repo, tag:$tag, commit:$commit, version:$version,
               systems:$systems, source:("git+https://github.com/"+$repo+"?rev="+$commit),
-              signing:{files:"sigstore-keyless-cosign", oci:"cosign-by-digest", android:"explicit-upload-key"},
+              signing:{files:"rsa4096-pss-sha512", android:"explicit-upload-key"},
               artifacts:$artifacts}' > release-manifest.json
-          identity="https://github.com/$GITHUB_REPOSITORY/.github/workflows/release.yml@refs/tags/$TAG"
-          issuer=https://token.actions.githubusercontent.com
-          sign() {
-            "$cosign" sign-blob --yes --bundle "$1.sigstore.json" "$1"
-            "$cosign" verify-blob --bundle "$1.sigstore.json" --certificate-identity "$identity" \
-              --certificate-oidc-issuer "$issuer" "$1"
-          }
-          sign release-manifest.json
-          for f in veles-"$version"-*-linux-*.tar.zst; do sign "$f"; done
           mapfile -t files < <(find . -maxdepth 1 -type f ! -name 'SHA256SUMS*' -printf '%f\n' | LC_ALL=C sort)
           sha256sum "${files[@]}" > "$RUNNER_TEMP/SHA256SUMS"
           mv "$RUNNER_TEMP/SHA256SUMS" SHA256SUMS
-          sign SHA256SUMS
           sha256sum -c SHA256SUMS
           cat SHA256SUMS
       - name: Create the DRAFT release
@@ -398,16 +386,23 @@ jobs:
 
           ## Verify
 
-          Every file is listed in \`SHA256SUMS\` (the installers always check it). Its
-          keyless signature:
+          Every file is listed in \`SHA256SUMS\` (the installers always check it), and
+          \`SHA256SUMS.rsa4096.sig\` is its signature by the veles release key: RSA-4096,
+          RSASSA-PSS with SHA-512 (MGF1-SHA-512, 64-byte salt). The key is
+          \`scripts/release/release-key-rsa4096.pub.pem\` in the repository (sha256 of its
+          DER: dd6fe65c21cb2d24727e1ec7a35bd6d87c53f4cdc0ecf6fbcbc2835aeef9e4d7); \`install.sh\`
+          (with openssl), \`install.ps1\` and \`veles install download\` carry it and check
+          the signature themselves. By hand:
 
-              cosign verify-blob --bundle SHA256SUMS.sigstore.json \\
-                --certificate-identity https://github.com/$repo/.github/workflows/release.yml@refs/tags/$TAG \\
-                --certificate-oidc-issuer https://token.actions.githubusercontent.com SHA256SUMS
+              curl -fsSLO https://raw.githubusercontent.com/$repo/$TAG/scripts/release/release-key-rsa4096.pub.pem
+              openssl pkey -pubin -in release-key-rsa4096.pub.pem -outform DER | sha256sum
+              openssl dgst -sha512 -verify release-key-rsa4096.pub.pem -sigopt rsa_padding_mode:pss \\
+                -sigopt rsa_pss_saltlen:64 -sigopt rsa_mgf1_md:sha512 -signature SHA256SUMS.rsa4096.sig SHA256SUMS
               sha256sum --ignore-missing -c SHA256SUMS
 
           Android APKs (gateway + userland) are signed by the maintainer and listed in
-          \`SHA256SUMS-android\`.
+          \`SHA256SUMS-android\`, signed the same way in \`SHA256SUMS-android.rsa4096.sig\`.
+          Releases before 0.3.1 were signed differently; this check does not apply to them.
 
           Source: $SHA
           EOF
@@ -418,4 +413,4 @@ jobs:
             gh release create "$TAG" -R "$repo" --draft --verify-tag --target "$SHA" \
               --title "veles $TAG" --notes-file "$RUNNER_TEMP/notes.md" "$RUNNER_TEMP"/dist/*
           fi
-          echo "DRAFT release $TAG created; attach Android with scripts/release/attach-android.sh $TAG, then publish it."
+          echo "DRAFT release $TAG created; attach Android with scripts/release/attach-android.sh $TAG, sign with scripts/release/sign-release.sh $TAG, then publish it."

@@ -134,6 +134,8 @@ package require msgcat
 ::msgcat::mcset ta {%{name} is not a secret these answers use — only the provider key, the bot token and the SASL password are stored here} {%{name} இந்தப் பதில்கள் பயன்படுத்தும் ரகசியம் அல்ல — இங்கு வழங்குநரின் key, பாட்டின் டோக்கன், SASL கடவுச்சொல் ஆகியவை மட்டுமே சேமிக்கப்படும்}
 ::msgcat::mcset ta {%{open} open todo — /todos} {%{open} todo-ஐத் திற — /todos}
 ::msgcat::mcset ta {%{platform} is enabled with no [acl] section: until %{var} in .env names who may talk to the bot, anyone who reaches it is treated as owner, with every tool} {%{platform} [acl] பிரிவு இல்லாமல் இயக்கத்தில் உள்ளது: .env இல் %{var} பாட்டுடன் யார் பேசலாம் என்று குறிப்பிடும் வரை, அதை அடையும் எவரும் உரிமையாளராகக் கருதப்படுவர், எல்லாக் கருவிகளுடனும்}
+::msgcat::mcset ta {%{whose} is a version %{version} vault from a veles older than 0.3.1, which this node no longer reads: upgrade that node to 0.3.1 or later (its vault migrates at its first start), then send again} {%{whose} என்பது 0.3.1-ஐ விடப் பழைய veles உருவாக்கிய பதிப்பு %{version} பெட்டகம்; இந்த முனை அதை இனி படிக்காது: அந்த முனையை 0.3.1 அல்லது அதற்குப் பிறகுள்ள பதிப்புக்கு மேம்படுத்துங்கள் (அதன் பெட்டகம் முதல் தொடக்கத்திலேயே மாற்றமடையும்), பிறகு மீண்டும் அனுப்புங்கள்}
+::msgcat::mcset ta {%{whose} is a version %{version} vault, newer than this veles reads (version %{mine}): upgrade this node} {%{whose} என்பது பதிப்பு %{version} பெட்டகம்; இந்த veles படிக்கும் பதிப்பை (%{mine}) விடப் புதியது: இந்த முனையை மேம்படுத்துங்கள்}
 ::msgcat::mcset ta (%{route}) (%{route})
 ::msgcat::mcset ta {(CLI redraws automatically)} {(CLI தானாகவே மீண்டும் வரையும்)}
 ::msgcat::mcset ta {(binary; not publishable)} {(இருமம்; வெளியிட இயலாது)}
@@ -399,7 +401,7 @@ package require msgcat
 ::msgcat::mcset ta {Disk: %1$s free of %2$s at %3$s} {வட்டு: %3$s-இல் %1$s காலி, மொத்தம் %2$s}
 ::msgcat::mcset ta Done முடிந்தது
 ::msgcat::mcset ta {Done — config written} {முடிந்தது — config எழுதப்பட்டது}
-::msgcat::mcset ta {Download and verify the release manifest and host archive before installing. All five identity fields are required. The gateway keeps the private staged archive; nothing is installed by this preview.} {நிறுவுவதற்கு முன் வெளியீட்டு அறிவிப்பும் ஹோஸ்ட் காப்பகமும் பதிவிறக்கி சரிபார்க்கப்படும். ஐந்து அடையாளப் புலங்களும் கட்டாயம். கேட்வே தனியார் முன்நிலை காப்பகத்தை வைத்திருக்கிறது; இந்த முன்பார்வை எதையும் நிறுவாது.}
+::msgcat::mcset ta {Download and verify the release manifest and host archive before installing. The gateway keeps the private staged archive; nothing is installed by this preview.} {நிறுவுவதற்கு முன் வெளியீட்டு அறிவிப்பும் ஹோஸ்ட் காப்பகமும் பதிவிறக்கி சரிபார்க்கப்படும். கேட்வே தனியார் முன்நிலை காப்பகத்தை வைத்திருக்கிறது; இந்த முன்பார்வை எதையும் நிறுவாது.}
 ::msgcat::mcset ta {Downloading and verifying the signed release…} {கையொப்பமிடப்பட்ட வெளியீட்டைப் பதிவிறக்கி சரிபார்க்கிறது…}
 ::msgcat::mcset ta {Draft this as an extension?} {இதை ஒரு extension ஆக வரைவு செய்யவா?}
 ::msgcat::mcset ta {Draft this change as an extension?} {இந்த மாற்றத்தை ஒரு நீட்டிப்பாக வரைவு செய்யவா?}
@@ -474,7 +476,6 @@ package require msgcat
 ::msgcat::mcset ta Fork கிளையாக்கு
 ::msgcat::mcset ta {Free space} {காலி இடம்}
 ::msgcat::mcset ta {Full source commit SHA} {முழு மூலச் செயல் SHA}
-::msgcat::mcset ta {Full workflow commit SHA} {முழு பணிப்பாய்முறை செயல் SHA}
 ::msgcat::mcset ta {Gateway account} {கேட்வே கணக்கு}
 ::msgcat::mcset ta {Gateway image sha256 digest} {கேட்வே பட sha256 சுருக்கம்}
 ::msgcat::mcset ta {Gateway quadlet name} {கேட்வே quadlet பெயர்}
@@ -1138,8 +1139,6 @@ package require msgcat
 ::msgcat::mcset ta Whois Whois
 ::msgcat::mcset ta {Wire protocol (chat_completions, responses or plugin)} {Wire நெறிமுறை (chat_completions, responses அல்லது plugin)}
 ::msgcat::mcset ta {With a keyboard attached, every key works as on a laptop.} {விசைப்பலகை இணைக்கப்பட்டால் ஒவ்வொரு விசையும் மடிக்கணினியில் போலவே வேலை செய்யும்.}
-::msgcat::mcset ta {Workflow SHA} {பணிப்பாய்முறை SHA}
-::msgcat::mcset ta {Workflow commit} {பணிப்பாதை commit}
 ::msgcat::mcset ta Worktree வேலைமரம்
 ::msgcat::mcset ta {Write cancelled.} {எழுதுதல் ரத்து செய்யப்பட்டது.}
 ::msgcat::mcset ta {Write it} எழுது
@@ -1566,6 +1565,7 @@ package require msgcat
 ::msgcat::mcset ta {irc: not sent — %s} {irc: அனுப்பப்படவில்லை — %s}
 ::msgcat::mcset ta {irc: stream fell behind, refetching} {irc: ஸ்ட்ரீம் பின்தங்கியது, மீண்டும் பெறுகிறது}
 ::msgcat::mcset ta {irc:account · telegram:1234 · or nick!user@host masks — every line that matches this person resolves to the same role, on any network} {irc:account · telegram:1234 · அல்லது nick!user@host முகமூடிகள் — இந்த நபருடன் பொருந்தும் ஒவ்வொரு வரியும் எந்த நெட்வொர்க்கிலும் ஒரே பங்குக்கே மாறும்}
+::msgcat::mcset ta {its keys are in the form a veles older than 0.3.1 made, which this node no longer takes: upgrade that node to 0.3.1 or later} {அதன் விசைகள் 0.3.1-ஐ விடப் பழைய veles உருவாக்கிய வடிவில் உள்ளன; இந்த முனை அவற்றை இனி ஏற்காது: அந்த முனையை 0.3.1 அல்லது அதற்குப் பிறகுள்ள பதிப்புக்கு மேம்படுத்துங்கள்}
 ::msgcat::mcset ta {job created} {வேலை உருவாக்கப்பட்டது}
 ::msgcat::mcset ta {job updated} {வேலை புதுப்பிக்கப்பட்டது}
 ::msgcat::mcset ta {join cancelled; could not save its return state: %s} {இணைப்பு ரத்து செய்யப்பட்டது; அதன் திரும்பும் நிலையைச் சேமிக்க முடியவில்லை: %s}
@@ -2257,11 +2257,16 @@ package require msgcat
 ::msgcat::mcset ta {user profile} {பயனர் சுயவிவரம்}
 ::msgcat::mcset ta {user role} {பயனர் பங்கு}
 ::msgcat::mcset ta {value (TOML: 5, true, "text", ["a","b"])} {மதிப்பு (TOML: 5, true, "text", ["a","b"])}
+::msgcat::mcset ta {vault: making this node's two RSA-4096 keys; this takes a few seconds (longer on a phone)} {பெட்டகம்: இந்த முனையின் இரு RSA-4096 விசைகள் உருவாக்கப்படுகின்றன; இதற்கு சில வினாடிகள் ஆகும் (மொபைலில் அதிக நேரம்)}
 ::msgcat::mcset ta veles veles
 ::msgcat::mcset ta {veles editor} {veles எடிட்டர்}
 ::msgcat::mcset ta {veles fleet: node %{node} is failing — %{detail}} {veles fleet: முனை %{node} தோல்வியடைகிறது — %{detail}}
 ::msgcat::mcset ta {veles fleet: node %{node} is stale — %{detail}} {veles fleet: முனை %{node} பழையது — %{detail}}
 ::msgcat::mcset ta {veles fleet: node %{node} recovered (it was %{was})} {veles fleet: முனை %{node} மீண்டது (முன்பு %{was})}
+::msgcat::mcset ta {veles reads web pages with only X25519 key exchange and RSA server certificates (`[tls] web_curves = "minimal"`), and a site that offers neither ends the handshake this way; if that is the cause, `[tls] web_curves = "all"` in the config allows the NIST curves for web pages, from the next start} {veles இணையப் பக்கங்களை X25519 key exchange மற்றும் RSA சேவையகச் சான்றிதழ்கள் மட்டுமே கொண்டு படிக்கிறது (`[tls] web_curves = "minimal"`); இரண்டையும் வழங்காத தளம் இந்த வழியிலேயே handshake-ஐ முடித்துவிடும்; அதுவே காரணம் என்றால், கட்டமைப்பில் `[tls] web_curves = "all"` என்பது இணையப் பக்கங்களுக்கு NIST curves-ஐ அனுமதிக்கும், அடுத்த தொடக்கத்திலிருந்து}
+::msgcat::mcset ta {veles reads web pages with only X25519 key exchange and RSA server certificates (`[tls] web_curves = "minimal"`), and this site offers neither; `[tls] web_curves = "all"` in the config allows the NIST curves for web pages, from the next start} {veles இணையப் பக்கங்களை X25519 key exchange மற்றும் RSA சேவையகச் சான்றிதழ்கள் மட்டுமே கொண்டு படிக்கிறது (`[tls] web_curves = "minimal"`); இந்தத் தளம் இரண்டையும் வழங்கவில்லை; கட்டமைப்பில் `[tls] web_curves = "all"` என்பது இணையப் பக்கங்களுக்கு NIST curves-ஐ அனுமதிக்கும், அடுத்த தொடக்கத்திலிருந்து}
+::msgcat::mcset ta {veles takes only X25519 key exchange and RSA server certificates by default, and a server that offers neither ends the handshake this way; if that is the cause, `[tls] curves = "all"` in the config (or VELES_TLS_CURVES=all) allows the NIST curves, from the next start} {veles இயல்பாக X25519 key exchange மற்றும் RSA சேவையகச் சான்றிதழ்கள் மட்டுமே ஏற்கும்; இரண்டையும் வழங்காத சேவையகம் இந்த வழியிலேயே handshake-ஐ முடித்துவிடும்; அதுவே காரணம் என்றால், கட்டமைப்பில் `[tls] curves = "all"` (அல்லது VELES_TLS_CURVES=all) NIST curves-ஐ அனுமதிக்கும், அடுத்த தொடக்கத்திலிருந்து}
+::msgcat::mcset ta {veles takes only X25519 key exchange and RSA server certificates by default, and this server offers neither; `[tls] curves = "all"` in the config (or VELES_TLS_CURVES=all) allows the NIST curves, from the next start} {veles இயல்பாக X25519 key exchange மற்றும் RSA சேவையகச் சான்றிதழ்கள் மட்டுமே ஏற்கும்; இந்தச் சேவையகம் இரண்டையும் வழங்கவில்லை; கட்டமைப்பில் `[tls] curves = "all"` (அல்லது VELES_TLS_CURVES=all) NIST curves-ஐ அனுமதிக்கும், அடுத்த தொடக்கத்திலிருந்து}
 ::msgcat::mcset ta {veles · keyboard help (bindings: %s)} {veles · விசைப்பலகை உதவி (பிணைப்புகள்: %s)}
 ::msgcat::mcset ta {veles · touch help} {veles · தொடு உதவி}
 ::msgcat::mcset ta {veles — %s} {veles — %s}

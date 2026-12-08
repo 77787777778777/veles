@@ -5,16 +5,15 @@
 //! browser tools and read-only file tools, without asking anyone. Anything
 //! more needs a ticket, which authorizes ONE exact call — the tool, the
 //! sha256 of its canonical arguments, the target node, the origin node,
-//! the session, the grant level and an expiry — signed with an Ed25519 key
-//! that a frontend holds. The point (USER): "not cross-node
-//! confidentiality but rather limiting the blast radius of a node
-//! compromise".
+//! the session, the grant level and an expiry — signed with a key that a
+//! frontend holds. The point (USER): "not cross-node confidentiality but
+//! rather limiting the blast radius of a node compromise".
 //!
 //! **Gateways only verify.** They hold public keys
-//! (`[cluster.ticket_signers]`), never a private key and never a
-//! passphrase, so a node cannot authorize itself. A gateway that received
-//! a ticket may forward it with the call, and the target verifies it
-//! again.
+//! (`[cluster.ticket_signers]`, [`KEY_PREFIX`] and base64url), never a
+//! private key and never a passphrase, so a node cannot authorize itself.
+//! A gateway that received a ticket may forward it with the call, and the
+//! target verifies it again.
 //!
 //! **Where a key lives does not matter.** A key on the requesting node's
 //! own machine signs that node's calls like any other (USER 2026-09-30):
@@ -26,13 +25,36 @@
 //! pool: with the arbiter gone, the survivor's own key is the only one
 //! left to sign its takeover.
 //!
-//! **Wire shape.** A ticket is one line, short enough for an IRC message
-//! (the paste path: the owner signs on any key-holding device and pastes
-//! the ticket as a plain chat message):
+//! **No elliptic curves** (USER 2026-12-07; PLAN-pq.md D2, D3). Tickets
+//! are signed with RSA-4096 (RSASSA-PSS, SHA-512). A forged signature
+//! needs the break at the moment of forging, so nothing signed today is
+//! at risk from a later one, and a key in config carries its algorithm as
+//! a tag (`rsa4096:`) so a later scheme can replace RSA without a new wire
+//! format. The algorithm lives in one place, the `alg` module at the end
+//! of this file: key generation, the key file's PKCS#8, signing,
+//! verifying, what a public key must be, and the signature length
+//! everything else here derives its bounds from. Ed25519 keys and
+//! `veles-ticket:1.` tickets, which older releases made, are refused with
+//! what to do about them: a signing device runs `veles ticket keygen`
+//! again and the gateways take its new key. Until then no raised
+//! cross-node call is ticketed.
+//!
+//! **Wire shape.** A ticket is one token with no whitespace in it (the
+//! paste path: the owner signs on any key-holding device and pastes the
+//! ticket as a plain chat message):
 //!
 //! ```text
-//! veles-ticket:1.<key id>.<base64url payload>.<base64url signature>
+//! veles-ticket:2.<key id>.<base64url payload>.<base64url signature>
 //! ```
+//!
+//! A 512-byte signature makes a ticket about 830 characters. That fits
+//! one Telegram message, and takes two or three IRC lines (512 bytes with
+//! the command): no signature without a curve fits one, RSA-2048 alone
+//! being 342 characters of base64url (PLAN-pq.md D2). The owner's client
+//! cuts a pasted ticket into several messages; [`cut_short`] and
+//! [`continues_ticket`] are what `ask::reply_for_chat` puts it back
+//! together with, on any chat surface, and [`MAX_TICKET_CHARS`] is the
+//! longest ticket a surface must carry.
 //!
 //! The payload carries only what the verifier cannot know on its own —
 //! the ticket id, session, tool, grant and expiry. The SIGNED bytes are
@@ -50,13 +72,36 @@ use anyhow::{Context, Result};
 use base64::Engine as _;
 use serde::{Deserialize, Serialize};
 
-pub const TICKET_PREFIX: &str = "veles-ticket:1.";
+pub const TICKET_PREFIX: &str = "veles-ticket:2.";
+/// The Ed25519 tickets of older releases: still recognised as tickets, so
+/// a paste of one is refused with what to do instead of going to the
+/// model as a prompt, and never verified.
+pub const LEGACY_TICKET_PREFIX: &str = "veles-ticket:1.";
 pub const REQUEST_PREFIX: &str = "veles-ticket-request:1.";
+/// What a signer key starts with in `[cluster.ticket_signers]`.
+pub const KEY_PREFIX: &str = alg::CONFIG_PREFIX;
+/// The signature algorithm's name, for messages.
+pub const ALGORITHM: &str = alg::NAME;
+/// The signature as a ticket carries it: base64url, unpadded.
+const SIGNATURE_B64_LEN: usize = (alg::SIGNATURE_LEN * 4).div_ceil(3);
+/// The longest payload a ticket carries, encoded. The payload is an id,
+/// a session id, a tool name, a grant and a time: a few hundred
+/// characters. The bound is what lets a paste cut into pieces be told
+/// from a stream of base64 that never ends.
+const MAX_PAYLOAD_CHARS: usize = 2048;
+/// The longest ticket: prefix, key id, payload, signature and the dots.
+pub const MAX_TICKET_CHARS: usize =
+    TICKET_PREFIX.len() + 16 + MAX_PAYLOAD_CHARS + SIGNATURE_B64_LEN + 2;
 /// How long a ticket is good for, unless the request says otherwise.
 pub const DEFAULT_TTL_SECS: i64 = 600;
 /// Clock slack a verifier allows past `exp` — the signer's clock and the
 /// target's are different machines.
 pub const CLOCK_SKEW_SECS: i64 = 60;
+
+/// What a person holding something an older veles made is told to do.
+const REKEY: &str = "run `veles ticket keygen <name>` on the signing device and put the key \
+                     it prints in [cluster.ticket_signers] on every gateway that should accept \
+                     its tickets";
 
 /// The roles a ticket may grant, lowest first. A ticket never grants more
 /// than the target's own ACL gives that role.
@@ -121,11 +166,8 @@ pub fn key_id_of(public: &[u8]) -> String {
 }
 
 fn random_id() -> Result<String> {
-    use ring::rand::SecureRandom as _;
     let mut buf = [0u8; 9];
-    ring::rand::SystemRandom::new()
-        .fill(&mut buf)
-        .map_err(|_| anyhow::anyhow!("no system randomness"))?;
+    aws_lc_rs::rand::fill(&mut buf).map_err(|_| anyhow::anyhow!("no system randomness"))?;
     Ok(b64().encode(buf))
 }
 
@@ -245,7 +287,7 @@ pub fn signing_bytes(
     exp: i64,
 ) -> Vec<u8> {
     format!(
-        "veles-ticket-v1\n{id}\n{origin}\n{target}\n{session}\n{tool}\n{args_sha256}\n{grant}\n{exp}\n"
+        "veles-ticket-v2\n{id}\n{origin}\n{target}\n{session}\n{tool}\n{args_sha256}\n{grant}\n{exp}\n"
     )
     .into_bytes()
 }
@@ -274,13 +316,51 @@ pub struct Ticket {
     sig: Vec<u8>,
 }
 
+/// A character a ticket's token is made of: base64url, and the dots
+/// between its parts.
+fn is_token_char(c: char) -> bool {
+    c.is_ascii_alphanumeric() || matches!(c, '-' | '_' | '.')
+}
+
+/// Refuse a signature that is not exactly a signature long, before any
+/// verifying: a paste cut short (one IRC line of several) decodes as
+/// base64url often enough, and must be named for what it is rather than
+/// fail as a forgery.
+fn signature_whole(sig: &[u8]) -> Result<()> {
+    anyhow::ensure!(
+        sig.len() == alg::SIGNATURE_LEN,
+        "the ticket's signature is {} bytes and an {ALGORITHM} signature is {}: the ticket is \
+         incomplete (a paste cut short?) or damaged",
+        sig.len(),
+        alg::SIGNATURE_LEN
+    );
+    Ok(())
+}
+
+/// Where the first ticket in `text` starts, this release's or an older
+/// one's.
+fn ticket_at(text: &str) -> Option<usize> {
+    [TICKET_PREFIX, LEGACY_TICKET_PREFIX]
+        .iter()
+        .filter_map(|p| text.find(p))
+        .min()
+}
+
 impl Ticket {
-    /// Find and parse the first ticket in `text`.
+    /// Find and parse the first ticket in `text`. A ticket an older veles
+    /// signed with Ed25519 is refused here, with what to do about it.
     pub fn parse(text: &str) -> Result<Self> {
-        let start = text.find(TICKET_PREFIX).context("no ticket in this text")?;
+        let Some(start) = text.find(TICKET_PREFIX) else {
+            anyhow::ensure!(
+                !text.contains(LEGACY_TICKET_PREFIX),
+                "this ticket was signed by an older veles with an Ed25519 key, which tickets \
+                 no longer accept: {REKEY}, then sign the request again"
+            );
+            anyhow::bail!("no ticket in this text");
+        };
         let token: String = text[start + TICKET_PREFIX.len()..]
             .chars()
-            .take_while(|c| c.is_ascii_alphanumeric() || matches!(c, '-' | '_' | '.'))
+            .take_while(|c| is_token_char(*c))
             .collect();
         let token = token.trim_end_matches('.');
         let mut parts = token.split('.');
@@ -295,6 +375,11 @@ impl Ticket {
                 .context("ticket payload is not base64url")?,
         )
         .context("ticket payload is not a ticket")?;
+        let sig = b64().decode(sig.as_bytes()).context(
+            "the ticket's signature is not base64url: the ticket is incomplete (a paste cut \
+                 short?) or damaged",
+        )?;
+        signature_whole(&sig)?;
         Ok(Self {
             key_id: key_id.to_string(),
             id: p.i,
@@ -302,15 +387,14 @@ impl Ticket {
             tool: p.n,
             grant: p.g,
             exp: p.e,
-            sig: b64()
-                .decode(sig.as_bytes())
-                .context("ticket signature is not base64url")?,
+            sig,
         })
     }
 
-    /// Is `text` (a chat line, a pasted message) carrying a ticket?
+    /// Is `text` (a chat line, a pasted message) carrying a ticket? An
+    /// older release's counts: it is refused, not read as a prompt.
     pub fn is_in(text: &str) -> bool {
-        text.contains(TICKET_PREFIX)
+        ticket_at(text).is_some()
     }
 
     /// Is `text` a pasted ticket, the token alone or with a few words
@@ -318,7 +402,7 @@ impl Ticket {
     /// message, such as a pasted log or a question about a refusal, is not:
     /// that message is a prompt like any other.
     pub fn is_pasted(text: &str) -> bool {
-        let Some(at) = text.find(TICKET_PREFIX) else {
+        let Some(at) = ticket_at(text) else {
             return false;
         };
         let end = text[at..]
@@ -326,6 +410,47 @@ impl Ticket {
             .map_or(text.len(), |n| at + n);
         text[..at].split_whitespace().count() + text[end..].split_whitespace().count() <= 6
     }
+}
+
+// ── a ticket pasted in pieces (PLAN-pq.md D2) ──────────────────────
+//
+// A ticket is longer than one IRC line, and may be longer than one chat
+// message: a client cuts a paste wherever its limit falls, and every
+// piece after the first is bare base64url, perhaps with a dot.
+// `ask::reply_for_chat` holds the pieces; these two say what a piece is.
+
+/// The start of a ticket that `text` was cut short of: the token, from
+/// its prefix to the end of the message, when the message holds the
+/// ticket and a few words before it, nothing after it, and less
+/// signature than a whole ticket has. `None` for a whole ticket, for
+/// anything else, and for a token already longer than any ticket.
+pub fn cut_short(text: &str) -> Option<&str> {
+    let t = text.trim();
+    let at = t.find(TICKET_PREFIX)?;
+    if t[..at].split_whitespace().count() > 6 {
+        return None; // quoted inside something longer: a prompt
+    }
+    let token = &t[at..];
+    if token.len() > MAX_TICKET_CHARS || !token[TICKET_PREFIX.len()..].chars().all(is_token_char) {
+        return None;
+    }
+    let parts: Vec<&str> = token[TICKET_PREFIX.len()..].split('.').collect();
+    let short = match parts.as_slice() {
+        [key] => key.len() <= 16,
+        [key, payload] => key.len() == 16 && payload.len() <= MAX_PAYLOAD_CHARS,
+        [key, payload, sig] => {
+            key.len() == 16 && payload.len() <= MAX_PAYLOAD_CHARS && sig.len() < SIGNATURE_B64_LEN
+        }
+        _ => false,
+    };
+    short.then_some(token)
+}
+
+/// May `text` be a later piece of a ticket: base64url characters and
+/// dots, and nothing else?
+pub fn continues_ticket(text: &str) -> bool {
+    let t = text.trim();
+    !t.is_empty() && t.len() <= MAX_TICKET_CHARS && t.chars().all(is_token_char)
 }
 
 /// A public key this node trusts to sign tickets.
@@ -337,18 +462,23 @@ pub struct TrustedSigner {
 }
 
 impl TrustedSigner {
-    /// From a config entry: `key = "ed25519:<base64url>"`.
+    /// From a config entry: `key = "<KEY_PREFIX><base64url>"`, what
+    /// `veles ticket keygen` prints.
     pub fn from_config(name: &str, key: &str) -> Result<Self> {
-        let b = key
-            .strip_prefix("ed25519:")
-            .with_context(|| format!("ticket signer {name}: the key must start with ed25519:"))?;
+        let key = key.trim();
+        anyhow::ensure!(
+            !key.starts_with("ed25519:"),
+            "ticket signer {name}: Ed25519 signer keys are no longer accepted; {REKEY}"
+        );
+        let b = key.strip_prefix(KEY_PREFIX).with_context(|| {
+            format!("ticket signer {name}: the key must start with {KEY_PREFIX}")
+        })?;
         let public = b64()
             .decode(b.trim().as_bytes())
             .with_context(|| format!("ticket signer {name}: the key is not base64url"))?;
-        anyhow::ensure!(
-            public.len() == 32,
-            "ticket signer {name}: not an Ed25519 public key"
-        );
+        alg::check_public(&public).with_context(|| {
+            format!("ticket signer {name}: the key is not an {ALGORITHM} public key")
+        })?;
         Ok(Self {
             name: name.to_string(),
             key_id: key_id_of(&public),
@@ -436,14 +566,12 @@ pub fn verify(ticket: &Ticket, trusted: &[TrustedSigner], ctx: &CallContext) -> 
         &ticket.grant,
         ticket.exp,
     );
-    ring::signature::UnparsedPublicKey::new(&ring::signature::ED25519, &signer.public)
-        .verify(&msg, &ticket.sig)
-        .map_err(|_| {
-            anyhow::anyhow!(
-                "ticket signature does not match this call — a different node, session, \
-                 tool or argument set was signed"
-            )
-        })?;
+    signature_whole(&ticket.sig)?;
+    anyhow::ensure!(
+        alg::verify(&signer.public, &msg, &ticket.sig),
+        "ticket signature does not match this call — a different node, session, tool or \
+         argument set was signed"
+    );
     Ok(Verified {
         id: ticket.id.clone(),
         grant: ticket.grant.clone(),
@@ -484,36 +612,51 @@ pub fn spend(store: &crate::store::Store, v: &Verified, now: i64) -> Result<()> 
 
 /// A signing key, decrypted, in a frontend's memory for its unlock window.
 pub struct SignerKey {
-    pair: ring::signature::Ed25519KeyPair,
+    pair: alg::Pair,
 }
 
 impl SignerKey {
     /// A fresh key: the key pair, and its PKCS#8 bytes to store encrypted.
     pub fn generate() -> Result<(Self, Vec<u8>)> {
-        let rng = ring::rand::SystemRandom::new();
-        let pkcs8 = ring::signature::Ed25519KeyPair::generate_pkcs8(&rng)
-            .map_err(|_| anyhow::anyhow!("key generation failed"))?;
-        let pair = ring::signature::Ed25519KeyPair::from_pkcs8(pkcs8.as_ref())
-            .map_err(|_| anyhow::anyhow!("key generation produced an unreadable key"))?;
-        Ok((Self { pair }, pkcs8.as_ref().to_vec()))
+        let (pair, pkcs8) = alg::generate()?;
+        Ok((Self { pair }, pkcs8))
     }
 
     pub fn from_pkcs8(pkcs8: &[u8]) -> Result<Self> {
         Ok(Self {
-            pair: ring::signature::Ed25519KeyPair::from_pkcs8(pkcs8)
-                .map_err(|_| anyhow::anyhow!("not an Ed25519 key"))?,
+            pair: alg::from_pkcs8(pkcs8)?,
         })
     }
 
-    /// The public key as a config value: `ed25519:<base64url>`.
+    /// The public key as a config value: `<KEY_PREFIX><base64url>`.
     pub fn public_config(&self) -> String {
-        use ring::signature::KeyPair as _;
-        format!("ed25519:{}", b64().encode(self.pair.public_key().as_ref()))
+        format!("{KEY_PREFIX}{}", b64().encode(self.pair.public()))
     }
 
     pub fn key_id(&self) -> String {
-        use ring::signature::KeyPair as _;
-        key_id_of(self.pair.public_key().as_ref())
+        key_id_of(self.pair.public())
+    }
+
+    /// Keys for tests, made once per test process and handed out by
+    /// index: key `i` is the same key every time, and keys of different
+    /// indices differ (two signers in one test take 0 and 1). An RSA-4096
+    /// key takes seconds to make in a debug build, and tests across the
+    /// workspace need signers by the dozen. Each is an ordinary freshly
+    /// generated key, shared within the process; nothing outside tests
+    /// calls this.
+    #[doc(hidden)]
+    pub fn test_key(i: usize) -> (Self, Vec<u8>) {
+        static KEYS: std::sync::OnceLock<std::sync::Mutex<Vec<Vec<u8>>>> =
+            std::sync::OnceLock::new();
+        let mut keys = KEYS
+            .get_or_init(Default::default)
+            .lock()
+            .unwrap_or_else(|e| e.into_inner());
+        while keys.len() <= i {
+            keys.push(alg::generate().expect("a test key").1);
+        }
+        let pkcs8 = keys[i].clone();
+        (Self::from_pkcs8(&pkcs8).expect("a test key"), pkcs8)
     }
 
     /// Sign `req`, producing the one-line ticket.
@@ -533,19 +676,26 @@ impl SignerKey {
             &req.grant,
             req.exp,
         );
-        let sig = self.pair.sign(&msg);
-        let payload = serde_json::to_vec(&Payload {
+        let payload = b64().encode(serde_json::to_vec(&Payload {
             i: req.id.clone(),
             s: req.session.clone(),
             n: req.tool.clone(),
             g: req.grant.clone(),
             e: req.exp,
-        })?;
+        })?);
+        // Bounded so that every ticket signed here can be put back
+        // together from a paste cut into pieces (`cut_short`).
+        anyhow::ensure!(
+            payload.len() <= MAX_PAYLOAD_CHARS,
+            "the session id and tool name are too long for a ticket ({} characters encoded, \
+             at most {MAX_PAYLOAD_CHARS})",
+            payload.len()
+        );
+        let sig = self.pair.sign(&msg)?;
         Ok(format!(
-            "{TICKET_PREFIX}{}.{}.{}",
+            "{TICKET_PREFIX}{}.{payload}.{}",
             self.key_id(),
-            b64().encode(payload),
-            b64().encode(sig.as_ref())
+            b64().encode(sig)
         ))
     }
 }
@@ -594,7 +744,118 @@ pub fn load_key(path: &std::path::Path, passphrase: &str) -> Result<SignerKey> {
     let identity = age::scrypt::Identity::new(passphrase.to_string().into());
     let pkcs8 = age::decrypt(&identity, &enc)
         .map_err(|_| anyhow::anyhow!("wrong passphrase (or not a veles signing key)"))?;
-    SignerKey::from_pkcs8(&pkcs8)
+    SignerKey::from_pkcs8(&pkcs8).map_err(|e| {
+        // The Ed25519 OID (1.3.101.112), as older releases' PKCS#8 has it.
+        if pkcs8
+            .windows(5)
+            .any(|w| w == [0x06, 0x03, 0x2b, 0x65, 0x70])
+        {
+            anyhow::anyhow!(
+                "{} is an Ed25519 key from an older veles, which tickets no longer accept: \
+                 {REKEY}",
+                path.display()
+            )
+        } else {
+            e
+        }
+    })
+}
+
+// ── the signature algorithm ────────────────────────────────────────
+
+/// Everything that depends on the signature algorithm, and nothing else:
+/// key generation, the PKCS#8 a key file holds, signing, verifying, what
+/// a public key in config must be, and the signature length the rest of
+/// the file derives its bounds from (PLAN-pq.md D2).
+///
+/// RSA-4096 with RSASSA-PSS over SHA-512, from AWS-LC. A quantum computer
+/// that breaks RSA one day cannot reach back: a forged ticket needs the
+/// break at the moment of forging, and a ticket is good for minutes. The
+/// key in config carries its algorithm as a tag ([`CONFIG_PREFIX`]), so a
+/// later scheme can stand beside this one, and the ticket's key id names
+/// the key: the wire format does not change with the algorithm.
+mod alg {
+    use anyhow::Result;
+    use aws_lc_rs::encoding::AsDer as _;
+    use aws_lc_rs::signature::KeyPair as _;
+
+    /// Its name, as messages print it.
+    pub const NAME: &str = "RSA-4096";
+    /// A public key in `[cluster.ticket_signers]` starts with this tag.
+    pub const CONFIG_PREFIX: &str = "rsa4096:";
+    /// Every signature is exactly the modulus long: 4096 bits.
+    pub const SIGNATURE_LEN: usize = 512;
+
+    /// Held so that it is freed inside this crate (pitfall 396).
+    pub struct Pair(crate::rsa4096::HeldPair);
+
+    /// A fresh key pair and its PKCS#8. Slow: seconds on a laptop, more
+    /// on a phone, and far more in a debug build (tests take theirs from
+    /// `super::test_key`).
+    pub fn generate() -> Result<(Pair, Vec<u8>)> {
+        let pair = aws_lc_rs::rsa::KeyPair::generate(aws_lc_rs::rsa::KeySize::Rsa4096)
+            .map_err(|_| anyhow::anyhow!("key generation failed"))?;
+        let pkcs8 = pair
+            .as_der()
+            .map_err(|_| anyhow::anyhow!("key generation produced an unwritable key"))?;
+        let pkcs8 = pkcs8.as_ref().to_vec();
+        Ok((Pair(crate::rsa4096::HeldPair::new(pair)), pkcs8))
+    }
+
+    pub fn from_pkcs8(pkcs8: &[u8]) -> Result<Pair> {
+        let pair = aws_lc_rs::rsa::KeyPair::from_pkcs8(pkcs8)
+            .map_err(|_| anyhow::anyhow!("not an {NAME} key"))?;
+        anyhow::ensure!(
+            pair.public_modulus_len() == SIGNATURE_LEN,
+            "an RSA key of {} bits, and a ticket key is {NAME}",
+            pair.public_modulus_len() * 8
+        );
+        Ok(Pair(crate::rsa4096::HeldPair::new(pair)))
+    }
+
+    /// Is `public` a key this algorithm verifies with: an RSA public key
+    /// (DER, RFC 8017) with a 4096-bit modulus?
+    pub fn check_public(public: &[u8]) -> Result<()> {
+        let key = aws_lc_rs::rsa::PublicKey::from_der(public)
+            .map_err(|_| anyhow::anyhow!("not an RSA public key"))?;
+        anyhow::ensure!(
+            key.modulus_len() == SIGNATURE_LEN,
+            "an RSA key of {} bits, and a ticket signer's is {NAME}",
+            key.modulus_len() * 8
+        );
+        Ok(())
+    }
+
+    impl Pair {
+        /// The public key as config carries it: DER (RFC 8017
+        /// `RSAPublicKey`).
+        pub fn public(&self) -> &[u8] {
+            self.0.public_key().as_ref()
+        }
+
+        pub fn sign(&self, msg: &[u8]) -> Result<Vec<u8>> {
+            let mut sig = vec![0u8; self.0.public_modulus_len()];
+            self.0
+                .sign(
+                    &aws_lc_rs::signature::RSA_PSS_SHA512,
+                    &aws_lc_rs::rand::SystemRandom::new(),
+                    msg,
+                    &mut sig,
+                )
+                .map_err(|_| anyhow::anyhow!("signing failed"))?;
+            Ok(sig)
+        }
+    }
+
+    /// Does `sig` sign `msg` under the public key `public`?
+    pub fn verify(public: &[u8], msg: &[u8], sig: &[u8]) -> bool {
+        aws_lc_rs::signature::UnparsedPublicKey::new(
+            &aws_lc_rs::signature::RSA_PSS_2048_8192_SHA512,
+            public,
+        )
+        .verify(msg, sig)
+        .is_ok()
+    }
 }
 
 #[cfg(test)]
@@ -605,7 +866,11 @@ mod tests {
     /// message leaves that message a prompt.
     #[test]
     fn a_paste_is_the_ticket_and_a_few_words() {
-        let t = "veles-ticket:1.key.payload.signature";
+        // An older release's ticket is still a paste: it is refused, not
+        // sent to the model as a prompt.
+        assert!(Ticket::is_pasted("veles-ticket:1.key.payload.signature"));
+        assert!(Ticket::is_in("look: veles-ticket:1.key.payload.signature"));
+        let t = "veles-ticket:2.key.payload.signature";
         assert!(Ticket::is_pasted(t));
         assert!(Ticket::is_pasted(&format!("  {t}\n")));
         assert!(Ticket::is_pasted(&format!("here you go: {t}")));
@@ -619,10 +884,15 @@ mod tests {
         )));
     }
 
-    fn a_signer() -> (SignerKey, TrustedSigner) {
-        let (k, _) = SignerKey::generate().unwrap();
+    /// Signer `i` of the test pool, and the trust a gateway gives it.
+    fn signer(i: usize) -> (SignerKey, TrustedSigner) {
+        let (k, _) = SignerKey::test_key(i);
         let t = TrustedSigner::from_config("phone-app", &k.public_config()).unwrap();
         (k, t)
+    }
+
+    fn a_signer() -> (SignerKey, TrustedSigner) {
+        signer(0)
     }
 
     fn req() -> TicketRequest {
@@ -650,15 +920,192 @@ mod tests {
     }
 
     #[test]
-    fn a_ticket_verifies_for_exactly_its_call_and_fits_an_irc_line() {
+    fn a_ticket_verifies_for_exactly_its_call_fits_telegram_and_takes_irc_lines() {
         let (key, trusted) = a_signer();
         let r = req();
         let line = key.sign(&r).unwrap();
-        assert!(line.len() < 400, "{} chars: {line}", line.len());
+        assert!(line.starts_with("veles-ticket:2."), "{line}");
+        // One Telegram message with a few words around it; more than one
+        // IRC line, which is why a paste is put back together (D2).
+        assert!(line.len() < 1000, "{} chars: {line}", line.len());
+        assert!(line.len() > 450, "{} chars", line.len());
+        assert!(line.len() <= MAX_TICKET_CHARS);
         let t = Ticket::parse(&format!("here you go: {line} thanks")).unwrap();
         let v = verify(&t, &[trusted], &ctx(&r, &r.args)).unwrap();
         assert_eq!(v.grant, "owner");
         assert_eq!(v.signer, "phone-app");
+    }
+
+    /// What config carries is the public key's DER, tagged `rsa4096:`:
+    /// those bytes verify a signature on their own. Anything that is not
+    /// an RSA key with a 4096-bit modulus is refused, saying so.
+    #[test]
+    fn the_key_in_config_is_a_tagged_rsa_4096_public_key() {
+        let (key, trusted) = a_signer();
+        let cfg = key.public_config();
+        let der = b64()
+            .decode(cfg.strip_prefix("rsa4096:").expect("the tag").as_bytes())
+            .unwrap();
+        assert_eq!(trusted.public, der);
+        let sig = key.pair.sign(b"veles-ticket-v2\nmilo\n").unwrap();
+        assert_eq!(sig.len(), 512);
+        assert!(alg::verify(&der, b"veles-ticket-v2\nmilo\n", &sig));
+        assert!(!alg::verify(&der, b"veles-ticket-v2\nash\n", &sig));
+
+        let refused =
+            |key: &str| format!("{:#}", TrustedSigner::from_config("ash", key).unwrap_err());
+        let e = refused(&format!("rsa4096:{}", b64().encode(&der[..der.len() - 1])));
+        assert!(e.contains("not an RSA public key"), "{e}");
+        let e = refused("rsa:AAAA");
+        assert!(e.contains("must start with rsa4096:"), "{e}");
+        // A smaller RSA key, in config and as a key file.
+        let small = aws_lc_rs::rsa::KeyPair::generate(aws_lc_rs::rsa::KeySize::Rsa2048).unwrap();
+        let small_public = {
+            use aws_lc_rs::signature::KeyPair as _;
+            small.public_key().as_ref().to_vec()
+        };
+        let e = refused(&format!("rsa4096:{}", b64().encode(&small_public)));
+        assert!(e.contains("2048 bits") && e.contains("RSA-4096"), "{e}");
+        let small_pkcs8 = {
+            use aws_lc_rs::encoding::AsDer as _;
+            small.as_der().unwrap().as_ref().to_vec()
+        };
+        let e = match SignerKey::from_pkcs8(&small_pkcs8) {
+            Ok(_) => panic!("a 2048-bit key loaded"),
+            Err(e) => e.to_string(),
+        };
+        assert!(e.contains("2048 bits"), "{e}");
+    }
+
+    /// D3: an Ed25519 key in config and a v1 ticket are each refused, and
+    /// each refusal says what to do.
+    #[test]
+    fn what_an_older_veles_made_is_refused_with_what_to_do() {
+        let e = TrustedSigner::from_config(
+            "orla",
+            "ed25519:11qYAYKxCrfVS_7TyWQHOg7hcvPapiMlrwIaaPcHURo",
+        )
+        .unwrap_err()
+        .to_string();
+        assert!(
+            e.contains("Ed25519 signer keys are no longer accepted")
+                && e.contains("veles ticket keygen")
+                && e.contains("[cluster.ticket_signers]"),
+            "{e}"
+        );
+        let e = Ticket::parse("here: veles-ticket:1.0011223344556677.eyJpIjoiIn0.c2ln")
+            .unwrap_err()
+            .to_string();
+        assert!(
+            e.contains("older veles with an Ed25519 key") && e.contains("veles ticket keygen"),
+            "{e}"
+        );
+        assert_eq!(
+            Ticket::parse("nothing here").unwrap_err().to_string(),
+            "no ticket in this text"
+        );
+    }
+
+    /// D3: a key file an older veles wrote is refused by name.
+    #[cfg(unix)]
+    #[test]
+    fn an_ed25519_key_file_is_refused_with_what_to_do() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("old.key");
+        let old = ring::signature::Ed25519KeyPair::generate_pkcs8(&ring::rand::SystemRandom::new())
+            .unwrap();
+        save_key(&path, old.as_ref(), "correct horse battery").unwrap();
+        let e = match load_key(&path, "correct horse battery") {
+            Ok(_) => panic!("an Ed25519 key loaded"),
+            Err(e) => e.to_string(),
+        };
+        assert!(
+            e.contains("Ed25519 key from an older veles") && e.contains("veles ticket keygen"),
+            "{e}"
+        );
+    }
+
+    /// A ticket whose signature is cut short is named for what it is
+    /// before any verifying, never taken for a forgery.
+    #[test]
+    fn a_signature_cut_short_is_refused_before_verifying() {
+        let (key, _) = a_signer();
+        let line = key.sign(&req()).unwrap();
+        // Cut where the base64url still decodes (whole 4-character
+        // groups: 510 of the 512 bytes), and where it does not.
+        let sig_chars = line.rsplit('.').next().unwrap().len();
+        let clean = line.len() - sig_chars % 4;
+        let e = Ticket::parse(&line[..clean]).unwrap_err().to_string();
+        assert!(
+            e.contains("is 510 bytes") && e.contains("incomplete"),
+            "{e}"
+        );
+        let e = Ticket::parse(&line[..line.len() - 5])
+            .unwrap_err()
+            .to_string();
+        assert!(e.contains("incomplete"), "{e}");
+        let whole = Ticket::parse(&line).unwrap();
+        // And `verify` takes no such signature either, however the ticket
+        // in front of it was made.
+        let (_, trusted) = a_signer();
+        let r = req();
+        let mut short = whole.clone();
+        short.sig.truncate(alg::SIGNATURE_LEN - 1);
+        let e = verify(&short, std::slice::from_ref(&trusted), &ctx(&r, &r.args))
+            .unwrap_err()
+            .to_string();
+        assert!(e.contains("incomplete"), "{e}");
+    }
+
+    /// The pieces of a paste: the first holds the prefix and is shorter
+    /// than a ticket; the rest are base64url and dots.
+    #[test]
+    fn a_ticket_cut_into_pieces_is_known_by_its_start() {
+        let (key, _) = a_signer();
+        let line = key.sign(&req()).unwrap();
+        for cut in [
+            TICKET_PREFIX.len(),
+            20,
+            40,
+            150,
+            line.len() / 2,
+            line.len() - 1,
+        ] {
+            assert_eq!(
+                cut_short(&format!("here you go: {}", &line[..cut])),
+                Some(&line[..cut]),
+                "cut at {cut}"
+            );
+            assert!(continues_ticket(&line[cut..]), "the rest after {cut}");
+        }
+        assert_eq!(cut_short(&line), None, "a whole ticket");
+        assert_eq!(cut_short(&format!("{line}AAAA")), None, "longer than one");
+        assert_eq!(
+            cut_short(&format!("{} thanks", &line[..200])),
+            None,
+            "words after it: not cut by a client"
+        );
+        assert_eq!(
+            cut_short(&format!(
+                "the log from this morning on the laptop says it refused {}",
+                &line[..200]
+            )),
+            None,
+            "quoted inside something longer"
+        );
+        assert!(!continues_ticket("thanks, milo"));
+        assert!(!continues_ticket("   "));
+    }
+
+    /// Every ticket signed here can be put back together: one longer than
+    /// the bound the pieces are held to is not made.
+    #[test]
+    fn a_ticket_too_long_to_put_back_together_is_not_signed() {
+        let (key, _) = a_signer();
+        let mut r = req();
+        r.session = "s".repeat(MAX_PAYLOAD_CHARS);
+        let e = key.sign(&r).unwrap_err().to_string();
+        assert!(e.contains("too long for a ticket"), "{e}");
     }
 
     #[test]
@@ -699,7 +1146,7 @@ mod tests {
             .unwrap_err()
             .to_string()
             .contains("expired"));
-        let (_, stranger) = a_signer();
+        let (_, stranger) = signer(1);
         assert!(
             verify(&t, &[stranger], &ctx(&r, &r.args)).is_err(),
             "unknown key"
@@ -747,7 +1194,12 @@ mod tests {
     fn a_key_file_needs_its_passphrase() {
         let dir = tempfile::tempdir().unwrap();
         let path = dir.path().join("k.key");
+        // The one real generation in this file; what it costs is printed
+        // (`--nocapture`), since tests elsewhere take pooled keys.
+        let t0 = std::time::Instant::now();
         let (key, pkcs8) = SignerKey::generate().unwrap();
+        eprintln!("an {ALGORITHM} key took {:?} to generate", t0.elapsed());
+        assert!(key.public_config().starts_with("rsa4096:"));
         save_key(&path, &pkcs8, "correct horse battery").unwrap();
         assert!(load_key(&path, "wrong passphrase").is_err());
         let back = load_key(&path, "correct horse battery").unwrap();

@@ -639,15 +639,14 @@ ok "verification HTTP failure releases busy state" {!$::vsetup::install_busy && 
 # The signed release dialog uses the same verify/review/confirm contract.
 # No archive path is accepted from the desktop client.
 reset
-queue /api/install/download {{"preview":true,"confirm_required":true,"action":"install-signed-bundle","plan_id":"signed-one","review_expires_seconds":3600,"download":{"archive_name":"veles-1.0.0-abcdef1-linux-x86_64.tar.zst","archive_sha256":"archive-hash","manifest_sha256":"manifest-hash","version":"1.0.0","revision":"abcdef1","repository":"77787777778777/veles","tag":"v1.0.0","commit":"abcdef1234567890abcdef1234567890abcdef12","workflow_sha":"1234567890abcdef1234567890abcdef12345678"},"verification":"cosign verified manifest and archive","actions":["install verified archive"],"unsupported":["restart is separate"]}}
+queue /api/install/download {{"preview":true,"confirm_required":true,"action":"install-signed-bundle","plan_id":"signed-one","review_expires_seconds":3600,"download":{"archive_name":"veles-1.0.0-abcdef1-linux-x86_64.tar.zst","archive_sha256":"archive-hash","manifest_sha256":"manifest-hash","version":"1.0.0","revision":"abcdef1","repository":"77787777778777/veles","tag":"v1.0.0","commit":"abcdef1234567890abcdef1234567890abcdef12"},"verification":"SHA256SUMS verified under the pinned release key","actions":["install verified archive"],"unsupported":["restart is separate"]}}
 ::vinstall::choose_signed
 set ::vinstall::signed_tag v1.0.0
 set ::vinstall::signed_commit abcdef1234567890abcdef1234567890abcdef12
-set ::vinstall::signed_workflow_sha 1234567890abcdef1234567890abcdef12345678
 ::vinstall::review_signed
 pump
 set signed_request [last_body /api/install/download]
-ok "signed form submits explicit release identities without a path" {[dict get $signed_request repository] eq "77787777778777/veles" && [dict get $signed_request tag] eq "v1.0.0" && [dict get $signed_request confirm] eq "false" && ![dict exists $signed_request source]}
+ok "signed form submits explicit release identities without a path" {[dict get $signed_request repository] eq "77787777778777/veles" && [dict get $signed_request tag] eq "v1.0.0" && [dict get $signed_request confirm] eq "false" && ![dict exists $signed_request source] && ![dict exists $signed_request workflow_sha]}
 set review_text [.signed_download.f.review get 1.0 end]
 ok "signed review names archive and manifest digests" {[string first archive-hash $review_text] >= 0 && [string first manifest-hash $review_text] >= 0 && [string first "not installed yet" $review_text] >= 0}
 ::vinstall::close_signed
@@ -657,7 +656,7 @@ ok "declining signed review discards its exact server-owned plan" {[dict get $ca
 ok "declining signed review never sends an apply" {[dict size [last_body /api/install/download/confirm]] && [llength [lsearch -all -inline [paths] /api/install/download/confirm]] == 1 && !$::vsetup::install_busy}
 
 reset
-queue /api/install/download {{"preview":true,"confirm_required":true,"action":"install-signed-bundle","plan_id":"signed-two","review_expires_seconds":3600,"download":{"archive_name":"verified.tar.zst","archive_sha256":"archive-hash","manifest_sha256":"manifest-hash","version":"1.0.0","revision":"abcdef1","repository":"77787777778777/veles","tag":"v1.0.0","commit":"abcdef1234567890abcdef1234567890abcdef12","workflow_sha":"1234567890abcdef1234567890abcdef12345678"},"verification":"cosign verified","actions":["install verified archive"],"unsupported":[]}}
+queue /api/install/download {{"preview":true,"confirm_required":true,"action":"install-signed-bundle","plan_id":"signed-two","review_expires_seconds":3600,"download":{"archive_name":"verified.tar.zst","archive_sha256":"archive-hash","manifest_sha256":"manifest-hash","version":"1.0.0","revision":"abcdef1","repository":"77787777778777/veles","tag":"v1.0.0","commit":"abcdef1234567890abcdef1234567890abcdef12"},"verification":"signature verified","actions":["install verified archive"],"unsupported":[]}}
 ::vinstall::choose_signed
 ::vinstall::review_signed
 set ::mb_answer yes

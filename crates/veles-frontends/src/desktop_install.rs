@@ -473,7 +473,6 @@ pub(crate) struct SignedDownloadBody {
     repository: String,
     tag: String,
     commit: String,
-    workflow_sha: String,
     #[serde(default)]
     confirm: bool,
 }
@@ -558,7 +557,6 @@ pub(crate) async fn signed_download(
         repository: body.repository,
         tag: body.tag,
         commit: body.commit,
-        workflow_sha: body.workflow_sha,
     };
     let work_id = id.clone();
     let result = blocking(move || {
@@ -1113,7 +1111,6 @@ mod tests {
             repository: "77787777778777/veles".into(),
             tag: "v1.0.0".into(),
             commit: "abcdef1234567890abcdef1234567890abcdef12".into(),
-            workflow_sha: "1234567890abcdef1234567890abcdef12345678".into(),
             confirm: false,
         }
     }
@@ -1165,9 +1162,13 @@ mod tests {
     #[tokio::test]
     async fn signed_download_review_is_server_owned_and_cancel_cleans_staging() {
         let (home, _env, srv) = server();
-        let (release, socket) = veles_install::test_support::fixture(home.path(), false, false);
-        std::env::set_var("VELES_TEST_COSIGN", home.path().join("cosign"));
-        std::env::set_var("VELES_TEST_RELEASE_UNIX_SOCKET", socket);
+        let signed = veles_install::test_support::fixture(
+            home.path(),
+            veles_install::test_support::Case::Good,
+        );
+        let release = signed.base.clone();
+        std::env::set_var("VELES_TEST_RELEASE_KEY", &signed.key);
+        std::env::set_var("VELES_TEST_RELEASE_UNIX_SOCKET", &signed.socket);
         let review = signed_review(srv.clone(), release).await;
         assert_eq!(review["action"], "install-signed-bundle");
         assert!(review["preview"] == true && review["confirm_required"] == true);
@@ -1190,9 +1191,13 @@ mod tests {
     #[tokio::test]
     async fn signed_download_apply_rechecks_staged_bytes_and_consumes_the_review() {
         let (home, _env, srv) = server();
-        let (release, socket) = veles_install::test_support::fixture(home.path(), false, false);
-        std::env::set_var("VELES_TEST_COSIGN", home.path().join("cosign"));
-        std::env::set_var("VELES_TEST_RELEASE_UNIX_SOCKET", socket);
+        let signed = veles_install::test_support::fixture(
+            home.path(),
+            veles_install::test_support::Case::Good,
+        );
+        let release = signed.base.clone();
+        std::env::set_var("VELES_TEST_RELEASE_KEY", &signed.key);
+        std::env::set_var("VELES_TEST_RELEASE_UNIX_SOCKET", &signed.socket);
         let review = signed_review(srv.clone(), release).await;
         let archive = signed_stage(home.path()).join("veles-1.0.0-abcdef1-linux-x86_64.tar.zst");
         let bytes = std::fs::read(&archive).unwrap();
@@ -1215,9 +1220,13 @@ mod tests {
     #[tokio::test]
     async fn changed_archive_and_wrong_review_identity_cannot_reuse_a_desktop_plan() {
         let (home, _env, srv) = server();
-        let (release, socket) = veles_install::test_support::fixture(home.path(), false, false);
-        std::env::set_var("VELES_TEST_COSIGN", home.path().join("cosign"));
-        std::env::set_var("VELES_TEST_RELEASE_UNIX_SOCKET", socket);
+        let signed = veles_install::test_support::fixture(
+            home.path(),
+            veles_install::test_support::Case::Good,
+        );
+        let release = signed.base.clone();
+        std::env::set_var("VELES_TEST_RELEASE_KEY", &signed.key);
+        std::env::set_var("VELES_TEST_RELEASE_UNIX_SOCKET", &signed.socket);
         let review = signed_review(srv.clone(), release).await;
         let archive = signed_stage(home.path()).join("veles-1.0.0-abcdef1-linux-x86_64.tar.zst");
         let mut bytes = std::fs::read(&archive).unwrap();
@@ -1236,9 +1245,13 @@ mod tests {
     #[tokio::test]
     async fn an_old_cancel_cannot_discard_a_new_signed_review() {
         let (home, _env, srv) = server();
-        let (release, socket) = veles_install::test_support::fixture(home.path(), false, false);
-        std::env::set_var("VELES_TEST_COSIGN", home.path().join("cosign"));
-        std::env::set_var("VELES_TEST_RELEASE_UNIX_SOCKET", socket);
+        let signed = veles_install::test_support::fixture(
+            home.path(),
+            veles_install::test_support::Case::Good,
+        );
+        let release = signed.base.clone();
+        std::env::set_var("VELES_TEST_RELEASE_KEY", &signed.key);
+        std::env::set_var("VELES_TEST_RELEASE_UNIX_SOCKET", &signed.socket);
         let first = signed_review(srv.clone(), release.clone()).await;
         let (_, axum::Json(first_cancel)) = signed_download_confirm(
             State(srv.clone()),
@@ -1271,9 +1284,13 @@ mod tests {
     #[tokio::test]
     async fn signed_confirmation_must_match_the_reviewed_manifest() {
         let (home, _env, srv) = server();
-        let (release, socket) = veles_install::test_support::fixture(home.path(), false, false);
-        std::env::set_var("VELES_TEST_COSIGN", home.path().join("cosign"));
-        std::env::set_var("VELES_TEST_RELEASE_UNIX_SOCKET", socket);
+        let signed = veles_install::test_support::fixture(
+            home.path(),
+            veles_install::test_support::Case::Good,
+        );
+        let release = signed.base.clone();
+        std::env::set_var("VELES_TEST_RELEASE_KEY", &signed.key);
+        std::env::set_var("VELES_TEST_RELEASE_UNIX_SOCKET", &signed.socket);
         let review = signed_review(srv.clone(), release).await;
         let mut body = signed_confirmation(&review, true);
         body.expected_manifest_sha256 = Some("not-the-reviewed-manifest".into());
@@ -1288,9 +1305,13 @@ mod tests {
     #[tokio::test]
     async fn pending_review_is_not_silently_replaced_and_expiry_cleans_it() {
         let (home, _env, srv) = server();
-        let (release, socket) = veles_install::test_support::fixture(home.path(), false, false);
-        std::env::set_var("VELES_TEST_COSIGN", home.path().join("cosign"));
-        std::env::set_var("VELES_TEST_RELEASE_UNIX_SOCKET", socket);
+        let signed = veles_install::test_support::fixture(
+            home.path(),
+            veles_install::test_support::Case::Good,
+        );
+        let release = signed.base.clone();
+        std::env::set_var("VELES_TEST_RELEASE_KEY", &signed.key);
+        std::env::set_var("VELES_TEST_RELEASE_UNIX_SOCKET", &signed.socket);
         let first = signed_review(srv.clone(), release.clone()).await;
         let (code, axum::Json(busy)) = signed_download(
             State(srv.clone()),
@@ -1321,9 +1342,13 @@ mod tests {
     #[tokio::test(flavor = "multi_thread")]
     async fn cancelling_an_inflight_download_invalidates_its_late_preview() {
         let (home, _env, srv) = server();
-        let (release, socket) = veles_install::test_support::fixture(home.path(), false, false);
-        std::env::set_var("VELES_TEST_COSIGN", home.path().join("cosign"));
-        std::env::set_var("VELES_TEST_RELEASE_UNIX_SOCKET", socket);
+        let signed = veles_install::test_support::fixture(
+            home.path(),
+            veles_install::test_support::Case::Good,
+        );
+        let release = signed.base.clone();
+        std::env::set_var("VELES_TEST_RELEASE_KEY", &signed.key);
+        std::env::set_var("VELES_TEST_RELEASE_UNIX_SOCKET", &signed.socket);
         let pause = Arc::new(SignedPreviewTestPause::new());
         *TEST_SIGNED_PREVIEW_PAUSE.lock_ok() = Some(pause.clone());
         let review = veles_core::rt::spawn({
@@ -1336,7 +1361,7 @@ mod tests {
                 .await
             }
         });
-        // Wait for genuine download/cosign/archive verification to finish;
+        // Wait for genuine download, signature and archive verification to finish;
         // the worker has not yet published a plan for this request.
         pause.verified.wait();
         let (_, axum::Json(cancelled)) =
@@ -1375,7 +1400,7 @@ mod tests {
             assert!(
                 serde_json::from_value::<SignedDownloadBody>(json!({
                     "request_id": id, "release": "", "repository": "", "tag": "",
-                    "commit": "", "workflow_sha": ""
+                    "commit": ""
                 }))
                 .is_err(),
                 "accepted {id:?}"
@@ -1397,7 +1422,6 @@ mod tests {
             repository: "77787777778777/veles".into(),
             tag: "v1.0.0".into(),
             commit: "abcdef1234567890abcdef1234567890abcdef12".into(),
-            workflow_sha: "1234567890abcdef1234567890abcdef12345678".into(),
             confirm: false,
         };
         let (code, _) = signed_download(State(srv.clone()), axum::Json(request)).await;
@@ -1409,9 +1433,13 @@ mod tests {
     #[tokio::test]
     async fn cancelling_before_a_download_rejects_that_request_id_and_retry_needs_a_new_one() {
         let (home, _env, srv) = server();
-        let (release, socket) = veles_install::test_support::fixture(home.path(), false, false);
-        std::env::set_var("VELES_TEST_COSIGN", home.path().join("cosign"));
-        std::env::set_var("VELES_TEST_RELEASE_UNIX_SOCKET", socket);
+        let signed = veles_install::test_support::fixture(
+            home.path(),
+            veles_install::test_support::Case::Good,
+        );
+        let release = signed.base.clone();
+        std::env::set_var("VELES_TEST_RELEASE_KEY", &signed.key);
+        std::env::set_var("VELES_TEST_RELEASE_UNIX_SOCKET", &signed.socket);
         let (_, axum::Json(cancelled)) = signed_download_confirm(
             State(srv.clone()),
             axum::Json(signed_cancel("cancel-before-preview")),
@@ -1438,9 +1466,13 @@ mod tests {
     #[tokio::test]
     async fn cancelling_a_published_review_rejects_apply_with_a_fresh_confirmation() {
         let (home, _env, srv) = server();
-        let (release, socket) = veles_install::test_support::fixture(home.path(), false, false);
-        std::env::set_var("VELES_TEST_COSIGN", home.path().join("cosign"));
-        std::env::set_var("VELES_TEST_RELEASE_UNIX_SOCKET", socket);
+        let signed = veles_install::test_support::fixture(
+            home.path(),
+            veles_install::test_support::Case::Good,
+        );
+        let release = signed.base.clone();
+        std::env::set_var("VELES_TEST_RELEASE_KEY", &signed.key);
+        std::env::set_var("VELES_TEST_RELEASE_UNIX_SOCKET", &signed.socket);
         let review = signed_review(srv.clone(), release).await;
         let (_, axum::Json(cancelled)) = signed_download_confirm(
             State(srv.clone()),

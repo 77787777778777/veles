@@ -134,6 +134,8 @@ package require msgcat
 ::msgcat::mcset te {%{name} is not a secret these answers use — only the provider key, the bot token and the SASL password are stored here} {%{name} ఈ సమాధానాలు వాడే రహస్యం కాదు — ఇక్కడ ప్రొవైడర్ key, బాట్ టోకెన్, SASL పాస్‌వర్డ్ మాత్రమే భద్రపరుస్తాం}
 ::msgcat::mcset te {%{open} open todo — /todos} {%{open} టుడో తెరవండి — /todos}
 ::msgcat::mcset te {%{platform} is enabled with no [acl] section: until %{var} in .env names who may talk to the bot, anyone who reaches it is treated as owner, with every tool} {%{platform} [acl] విభాగం లేకుండా ప్రారంభించబడింది: .env లోని %{var} బాట్‌తో ఎవరు మాట్లాడవచ్చో చెప్పే వరకు, దాన్ని చేరుకునే ఎవరైనా యజమానిగా పరిగణించబడతారు, అన్ని టూల్స్‌తో}
+::msgcat::mcset te {%{whose} is a version %{version} vault from a veles older than 0.3.1, which this node no longer reads: upgrade that node to 0.3.1 or later (its vault migrates at its first start), then send again} {%{whose} అనేది 0.3.1 కంటే పాత veles నుండి వచ్చిన వెర్షన్ %{version} లాకర్, దీన్ని ఈ నోడ్ ఇక చదవదు: ఆ నోడ్‌ను 0.3.1 లేదా ఆ తర్వాతి వెర్షన్‌కు అప్‌గ్రేడ్ చేయండి (దాని లాకర్ మొదటి ప్రారంభంలోనే కొత్త ఫార్మాట్‌కు మారుతుంది), తర్వాత మళ్లీ పంపండి}
+::msgcat::mcset te {%{whose} is a version %{version} vault, newer than this veles reads (version %{mine}): upgrade this node} {%{whose} అనేది వెర్షన్ %{version} లాకర్, ఇది ఈ veles చదివే దాని కంటే కొత్తది (వెర్షన్ %{mine}): ఈ నోడ్‌ను అప్‌గ్రేడ్ చేయండి}
 ::msgcat::mcset te (%{route}) (%{route})
 ::msgcat::mcset te {(CLI redraws automatically)} {(CLI దానంతట అదే మళ్లీ గీస్తుంది)}
 ::msgcat::mcset te {(binary; not publishable)} {(బైనరీ; ప్రచురించలేము)}
@@ -399,7 +401,7 @@ package require msgcat
 ::msgcat::mcset te {Disk: %1$s free of %2$s at %3$s} {డిస్క్: %3$s వద్ద %2$s లో %1$s ఖాళీ}
 ::msgcat::mcset te Done పూర్తయింది
 ::msgcat::mcset te {Done — config written} {పూర్తయింది — config రాయబడింది}
-::msgcat::mcset te {Download and verify the release manifest and host archive before installing. All five identity fields are required. The gateway keeps the private staged archive; nothing is installed by this preview.} {ఇన్‌స్టాల్ చేయడానికి ముందు విడుదల మానిఫెస్ట్ మరియు హోస్ట్ ఆర్కైవ్‌ను డౌన్‌లోడ్ చేసి ధృవీకరించండి. ఐదు ఐడెంటిటీ ఫీల్డ్‌లు తప్పనిసరి. ప్రైవేట్‌గా స్టేజ్ చేసిన ఆర్కైవ్‌ను గేట్‌వే ఉంచుకుంటుంది; ఈ ప్రివ్యూ ఏదీ ఇన్‌స్టాల్ చేయదు.}
+::msgcat::mcset te {Download and verify the release manifest and host archive before installing. The gateway keeps the private staged archive; nothing is installed by this preview.} {ఇన్‌స్టాల్ చేయడానికి ముందు విడుదల మానిఫెస్ట్ మరియు హోస్ట్ ఆర్కైవ్‌ను డౌన్‌లోడ్ చేసి ధృవీకరించండి. ప్రైవేట్‌గా స్టేజ్ చేసిన ఆర్కైవ్‌ను గేట్‌వే ఉంచుకుంటుంది; ఈ ప్రివ్యూ ఏదీ ఇన్‌స్టాల్ చేయదు.}
 ::msgcat::mcset te {Downloading and verifying the signed release…} {సంతకం చేసిన విడుదలను డౌన్‌లోడ్ చేసి ధృవీకరిస్తోంది…}
 ::msgcat::mcset te {Draft this as an extension?} {దీన్ని ఎక్స్టెన్షన్గా డ్రాఫ్ట్ చేయాలా?}
 ::msgcat::mcset te {Draft this change as an extension?} {ఈ మార్పును ఎక్స్టెన్షన్గా డ్రాఫ్ట్ చేయాలా?}
@@ -474,7 +476,6 @@ package require msgcat
 ::msgcat::mcset te Fork {శాఖ చేయి}
 ::msgcat::mcset te {Free space} {ఖాళీ స్థలం}
 ::msgcat::mcset te {Full source commit SHA} {పూర్తి సోర్స్ కమిట్ SHA}
-::msgcat::mcset te {Full workflow commit SHA} {పూర్తి వర్క్‌ఫ్లో కమిట్ SHA}
 ::msgcat::mcset te {Gateway account} {గేట్‌వే ఖాతా}
 ::msgcat::mcset te {Gateway image sha256 digest} {గేట్‌వే ఇమేజ్ sha256 డైజెస్ట్}
 ::msgcat::mcset te {Gateway quadlet name} {గేట్‌వే quadlet పేరు}
@@ -1138,8 +1139,6 @@ package require msgcat
 ::msgcat::mcset te Whois Whois
 ::msgcat::mcset te {Wire protocol (chat_completions, responses or plugin)} {వైర్ ప్రోటోకాల్ (chat_completions, responses లేదా plugin)}
 ::msgcat::mcset te {With a keyboard attached, every key works as on a laptop.} {కీబోర్డ్ జోడించినప్పుడు ప్రతి కీ ల్యాప్‌టాప్‌లో లాగే పనిచేస్తుంది.}
-::msgcat::mcset te {Workflow SHA} {వర్క్‌ఫ్లో SHA}
-::msgcat::mcset te {Workflow commit} {వర్క్ఫ్లో కమిట్}
 ::msgcat::mcset te Worktree వర్క్‌ట్రీ
 ::msgcat::mcset te {Write cancelled.} {రాయడం రద్దు చేయబడింది.}
 ::msgcat::mcset te {Write it} రాయండి
@@ -1566,6 +1565,7 @@ package require msgcat
 ::msgcat::mcset te {irc: not sent — %s} {irc: పంపలేదు — %s}
 ::msgcat::mcset te {irc: stream fell behind, refetching} {irc: స్ట్రీమ్ వెనుక పడింది, మళ్లీ తెస్తున్నాం}
 ::msgcat::mcset te {irc:account · telegram:1234 · or nick!user@host masks — every line that matches this person resolves to the same role, on any network} {irc:account · telegram:1234 · లేదా nick!user@host మాస్కులు — ఈ వ్యక్తికి సరిపోయే ప్రతి లైన్ ఏ నెట్‌వర్క్‌లోనైనా ఒకే రోల్‌కు చేరుతుంది}
+::msgcat::mcset te {its keys are in the form a veles older than 0.3.1 made, which this node no longer takes: upgrade that node to 0.3.1 or later} {దాని కీలు 0.3.1 కంటే పాత veles తయారుచేసిన రూపంలో ఉన్నాయి, వాటిని ఈ నోడ్ ఇక తీసుకోదు: ఆ నోడ్‌ను 0.3.1 లేదా ఆ తర్వాతి వెర్షన్‌కు అప్‌గ్రేడ్ చేయండి}
 ::msgcat::mcset te {job created} {జాబ్ సృష్టించబడింది}
 ::msgcat::mcset te {job updated} {జాబ్ నవీకరించబడింది}
 ::msgcat::mcset te {join cancelled; could not save its return state: %s} {చేరడం రద్దు అయింది; దాని తిరిగి వెళ్లే స్థితిని సేవ్ చేయలేకపోయాం: %s}
@@ -2257,11 +2257,16 @@ package require msgcat
 ::msgcat::mcset te {user profile} {వినియోగదారు ప్రొఫైల్}
 ::msgcat::mcset te {user role} {వినియోగదారు పాత్ర}
 ::msgcat::mcset te {value (TOML: 5, true, "text", ["a","b"])} {విలువ (TOML: 5, true, "text", ["a","b"])}
+::msgcat::mcset te {vault: making this node's two RSA-4096 keys; this takes a few seconds (longer on a phone)} {లాకర్: ఈ నోడ్ కోసం రెండు RSA-4096 కీలు తయారవుతున్నాయి; ఇది కొన్ని సెకన్లు పడుతుంది (ఫోన్‌లో ఎక్కువ సేపు)}
 ::msgcat::mcset te veles veles
 ::msgcat::mcset te {veles editor} {veles ఎడిటర్}
 ::msgcat::mcset te {veles fleet: node %{node} is failing — %{detail}} {veles ఫ్లీట్: నోడ్ %{node} విఫలమవుతోంది — %{detail}}
 ::msgcat::mcset te {veles fleet: node %{node} is stale — %{detail}} {veles ఫ్లీట్: నోడ్ %{node} పాతబడింది — %{detail}}
 ::msgcat::mcset te {veles fleet: node %{node} recovered (it was %{was})} {veles ఫ్లీట్: నోడ్ %{node} కోలుకుంది (అంతకుముందు %{was})}
+::msgcat::mcset te {veles reads web pages with only X25519 key exchange and RSA server certificates (`[tls] web_curves = "minimal"`), and a site that offers neither ends the handshake this way; if that is the cause, `[tls] web_curves = "all"` in the config allows the NIST curves for web pages, from the next start} {veles వెబ్ పేజీలను X25519 కీ ఎక్స్‌ఛేంజ్ మరియు RSA సర్వర్ సర్టిఫికెట్లతో మాత్రమే చదువుతుంది (`[tls] web_curves = "minimal"`), ఇందులో ఏదీ అందించని సైట్ హ్యాండ్‌షేక్‌ను ఈ విధంగానే ముగిస్తుంది; అదే కారణమైతే, కాన్ఫిగ్‌లో `[tls] web_curves = "all"` వెబ్ పేజీలకు NIST కర్వ్‌లను అనుమతిస్తుంది, తదుపరి ప్రారంభం నుండి}
+::msgcat::mcset te {veles reads web pages with only X25519 key exchange and RSA server certificates (`[tls] web_curves = "minimal"`), and this site offers neither; `[tls] web_curves = "all"` in the config allows the NIST curves for web pages, from the next start} {veles వెబ్ పేజీలను X25519 కీ ఎక్స్‌ఛేంజ్ మరియు RSA సర్వర్ సర్టిఫికెట్లతో మాత్రమే చదువుతుంది (`[tls] web_curves = "minimal"`), ఈ సైట్ ఇందులో ఏదీ అందించదు; కాన్ఫిగ్‌లో `[tls] web_curves = "all"` వెబ్ పేజీలకు NIST కర్వ్‌లను అనుమతిస్తుంది, తదుపరి ప్రారంభం నుండి}
+::msgcat::mcset te {veles takes only X25519 key exchange and RSA server certificates by default, and a server that offers neither ends the handshake this way; if that is the cause, `[tls] curves = "all"` in the config (or VELES_TLS_CURVES=all) allows the NIST curves, from the next start} {veles డిఫాల్ట్‌గా X25519 కీ ఎక్స్‌ఛేంజ్ మరియు RSA సర్వర్ సర్టిఫికెట్లతో మాత్రమే పనిచేస్తుంది, ఇందులో ఏదీ అందించని సర్వర్ హ్యాండ్‌షేక్‌ను ఈ విధంగానే ముగిస్తుంది; అదే కారణమైతే, కాన్ఫిగ్‌లో `[tls] curves = "all"` (లేదా VELES_TLS_CURVES=all) NIST కర్వ్‌లను అనుమతిస్తుంది, తదుపరి ప్రారంభం నుండి}
+::msgcat::mcset te {veles takes only X25519 key exchange and RSA server certificates by default, and this server offers neither; `[tls] curves = "all"` in the config (or VELES_TLS_CURVES=all) allows the NIST curves, from the next start} {veles డిఫాల్ట్‌గా X25519 కీ ఎక్స్‌ఛేంజ్ మరియు RSA సర్వర్ సర్టిఫికెట్లతో మాత్రమే పనిచేస్తుంది, ఈ సర్వర్ ఇందులో ఏదీ అందించదు; కాన్ఫిగ్‌లో `[tls] curves = "all"` (లేదా VELES_TLS_CURVES=all) NIST కర్వ్‌లను అనుమతిస్తుంది, తదుపరి ప్రారంభం నుండి}
 ::msgcat::mcset te {veles · keyboard help (bindings: %s)} {veles · కీబోర్డు సహాయం (బైండింగ్లు: %s)}
 ::msgcat::mcset te {veles · touch help} {veles · స్పర్శ సహాయం}
 ::msgcat::mcset te {veles — %s} {veles — %s}

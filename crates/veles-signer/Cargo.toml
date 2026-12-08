@@ -22,6 +22,11 @@ base64 = "0.22"
 # The IRC leg: its own connection and nick, never the gateway's. Same
 # crate and features as veles-irc (and the same vendored irc-proto patch).
 irc = { version = "1.1", default-features = false, features = ["tls-rust"] }
+# Both legs (reqwest for Telegram, the irc crate) connect with the process
+# default provider, veles's own (`veles_core::tls`, PLAN-pq.md D5), which
+# `veles signer` installs at start and the IRC leg makes sure of. Nothing
+# here names a provider; the `ring` feature is left as it was (ring is in
+# the build through reqwest anyway).
 rustls = { version = "0.23", default-features = false, features = ["ring"] }
 
 [dev-dependencies]
