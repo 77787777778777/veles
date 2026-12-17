@@ -1526,6 +1526,32 @@ pub struct AgentSection {
     /// at it; its last message goes back to the parent.
     #[serde(default)]
     pub subagent_time_limit_minutes: Option<u64>,
+    /// The provider a `delegate_task` child runs on when the call names
+    /// no provider and no `agent` preset routes it. Unset: the child
+    /// takes `[model]`'s provider, exactly as before. An explicit
+    /// `provider` on the call, and a preset's own routing, still win.
+    #[serde(default)]
+    pub delegate_provider: Option<String>,
+    /// The model a `delegate_task` child runs on when neither the call
+    /// nor an `agent` preset names one. Unset: `[model] default`, the
+    /// historical behaviour. Precedence, highest first: a preset's own
+    /// routing, the call's `model`, this key, `[model] default`.
+    #[serde(default)]
+    pub delegate_model: Option<String>,
+    /// The reasoning effort of a `delegate_task` child that nothing
+    /// else routes. Unset: the child's own default.
+    #[serde(default)]
+    pub delegate_reasoning: Option<String>,
+    /// The routes a `delegate_task` child may take, as `"provider/model"`
+    /// pairs (the same spelling `/defaults model` accepts). Empty (the
+    /// default) = no restriction. When set, the tool refuses a child
+    /// whose RESOLVED provider/model pair is not listed — including a
+    /// child that names nothing and would fall through to the defaults,
+    /// so the list cannot be bypassed by omission. An `agent` preset is
+    /// checked too: a preset whose frontmatter routes off the list is
+    /// refused, never silently re-routed.
+    #[serde(default)]
+    pub delegate_allowed: Vec<String>,
 }
 
 /// Failover BEHAVIOR knobs (distinct from the `failover_rules` policy
@@ -1581,6 +1607,16 @@ pub struct GuardsSection {
     /// Identical-call repeat count that halts the turn.
     #[serde(default = "default_guardrail_halt")]
     pub guardrail_halt_at: u32,
+    /// Identical-ROUND repeat count that ends the turn. A round is one
+    /// assistant message's calls (names + arguments). When the SAME
+    /// round repeats this many times in a row the guard injects a
+    /// note saying so; at the NEXT repeat it ends the turn. This is
+    /// the loop the per-call guardrail cannot see: alternating rounds
+    /// (A, B, A, B...) never repeat a single call twice in a row, so
+    /// `guardrail_halt_at` never fires — session 20261208_220210_624177
+    /// spent its last 90 seconds doing exactly that. 0 disables.
+    #[serde(default = "default_round_repeat_at")]
+    pub round_repeat_at: u32,
     /// Verification nudge (the "checker"): at turn end, when code was
     /// edited without fresh passing evidence, inject a synthetic USER
     /// message telling the model to go and verify.
@@ -1735,6 +1771,9 @@ fn default_guardrail_warn() -> u32 {
 fn default_guardrail_halt() -> u32 {
     5
 }
+fn default_round_repeat_at() -> u32 {
+    3
+}
 fn default_nudge_attempts() -> u32 {
     2
 }
@@ -1745,6 +1784,7 @@ impl Default for GuardsSection {
             max_iterations: default_max_iterations(),
             guardrail_warn_at: default_guardrail_warn(),
             guardrail_halt_at: default_guardrail_halt(),
+            round_repeat_at: default_round_repeat_at(),
             verification_nudge: false,
             verification_max_attempts: default_nudge_attempts(),
             verification_hint: true,

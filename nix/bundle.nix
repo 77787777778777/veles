@@ -280,9 +280,19 @@ let
       }
       ''
         mkdir -p "$out"
+        # The tree is a Nix closure: every directory in it is read-only,
+        # and in an archive each directory comes before what it holds. A
+        # reader that gives an entry its mode as it unpacks it (the tar
+        # crate, entry by entry: `veles install download` up to 0.3.1)
+        # then cannot put anything into the directory unless it is root
+        # (HANDOFF pitfall 398). So the archive's directories are
+        # owner-writable; files keep the modes they have in the store.
+        cp -a ${tree} tree
+        find tree -type d -exec chmod u+w {} +
         tar --sort=name --format=gnu --mtime='@1' --owner=0 --group=0 \
-          --numeric-owner --hard-dereference -cf - -C ${tree} . \
+          --numeric-owner --hard-dereference -cf - -C tree . \
           | zstd -q -10 -T1 -o "$out/${bundleName}.tar.zst"
+
         cp ${info} "$out/${bundleName}.json"
         test -s "$out/${bundleName}.tar.zst"
       '';

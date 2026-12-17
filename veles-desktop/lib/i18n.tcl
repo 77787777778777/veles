@@ -443,7 +443,9 @@ proc ::vi18n::label {w key args} {
     set text [::vi18n::mc $key {*}$args]
     set ::vi18n::wkeys($w) [list $key {*}$args]
     set ::vi18n::wrender($w) $text
-    catch { $w configure -text $text }
+    if {[catch {$w cget -text} current] || $current ne $text} {
+        catch { $w configure -text $text }
+    }
     return 1
 }
 

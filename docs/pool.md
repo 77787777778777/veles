@@ -385,6 +385,34 @@ finished. For more parts, the guidance says to start each as its own
 as it starts, so they spread like a batch, and each reports back on its
 own as `[BACKGROUND CHILD COMPLETE]`.
 
+### The route a child runs on
+
+A delegate child takes the default text route (`/defaults model`), never
+the parent's session route: a delegate is not a continuation of the
+parent's conversation, and a rate-limited parent route would take a
+parallel batch down with it. `[agent] delegate_provider`,
+`delegate_model` and `delegate_reasoning` set that default for every
+child whose call names no route of its own; a call's explicit
+`model`/`provider`/`reasoning` wins over them, and an `agent` preset's
+own frontmatter wins over everything.
+
+`[agent] delegate_allowed` is a list of `"provider/model"` pairs. When
+it is non-empty, `delegate_task` refuses — before anything spawns, in
+every mode (single, batch, background, placed) — a child whose resolved
+pair is not listed, with an error naming the pair it got and every
+allowed pair. The pair is resolved, not read off the call: naming
+nothing falls through to the configured default and that pair is
+judged, so the list cannot be bypassed by omission. An empty list is
+no restriction.
+
+For example, to run ordinary delegate children on one route and heavy
+ones on another, an operator might set `delegate_provider` and
+`delegate_model` to a default pair with `delegate_reasoning = "max"`,
+and list the pairs it permits in `delegate_allowed` (for instance
+`["my-provider/my-light-model", "my-provider/my-heavy-model"]`). The
+tool's `model`/`provider`/`reasoning` arguments, or an agent preset,
+override the default per call.
+
 ### A raised delegation
 
 A part that needs the other node's host (its files, its services, a host

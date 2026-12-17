@@ -109,6 +109,157 @@ impl TimeLimit {
 pub(crate) const MAX_BATCH: usize = 3;
 const OUTPUT_CAP: usize = 8_000;
 
+/// The route a child is handed, and the policy a config sets on it.
+///
+/// Precedence, highest first: an `agent` preset's own frontmatter (the
+/// caller hands its model/provider/reasoning in as the explicit ones),
+/// the call's `model`/`provider`/`reasoning`, `[agent] delegate_model` /
+/// `delegate_provider` / `delegate_reasoning`, `[model] default`.
+/// Unset keys change nothing for anybody: with no `delegate_*` keys the
+/// triple that comes out is exactly the one that went in, and a call
+/// that named nothing still spawns with no route flags at all.
+///
+/// The PAIR the allowlist judges is what the child really runs on, not
+/// what the call named. The model spelling goes through
+/// `agent::resolve_route` — `/model`'s own resolver, so
+/// `model@provider`, an alias, `custom:<provider>`, `provider/model`
+/// and a slashed model id mean here exactly what they mean there — and
+/// the side the call left empty is filled from the config. That last
+/// step is what makes the allowlist meaningful: a refusal computed only
+/// from the call's own arguments is bypassed by naming nothing.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+struct ChildRoute {
+    /// The overrides the spawn puts on the child's argv (`-m`/`-p`/`-r`),
+    /// if any. `None` = the child takes its own config default.
+    model: Option<String>,
+    provider: Option<String>,
+    reasoning: Option<String>,
+    /// The resolved pair: provider, then model, each `(unset)` when
+    /// nothing names one.
+    pair: (String, String),
+}
+
+impl ChildRoute {
+    fn new(
+        model: Option<&str>,
+        provider: Option<&str>,
+        reasoning: Option<&str>,
+        cfg: &crate::config::VelesConfig,
+    ) -> Self {
+        let clean = |s: Option<&str>| {
+            s.map(str::trim)
+                .filter(|s| !s.is_empty())
+                .map(str::to_string)
+        };
+        let (mut model, mut provider) = (clean(model), clean(provider));
+        if model.is_none() {
+            model = clean(cfg.agent.delegate_model.as_deref());
+        }
+        if provider.is_none() {
+            provider = clean(cfg.agent.delegate_provider.as_deref());
+        }
+        // The provider a bare model name resolves against: the one this
+        // call already named, else `[model] provider` — the provider
+        // the child runs on when nothing re-points it.
+        let active = provider.as_deref().or(cfg.model.provider.as_deref());
+        let mut resolved_provider: Option<String> = None;
+        let mut resolved_model: Option<String> = None;
+        // When BOTH halves are named the pair is exactly those two
+        // strings: the child gets `-m model -p provider`, and no model
+        // list can re-point it. Resolving a bare model name against a
+        // DIFFERENT provider that happens to list it would judge a
+        // pair the child never runs on. A `model@provider` spelling in
+        // the model slot still splits (the child's own CLI splits it).
+        if model.is_some() && provider.is_some() {
+            if let Some(m) = model.as_deref() {
+                if let Some((m2, p2)) = m.split_once('@') {
+                    resolved_model = Some(m2.to_string());
+                    resolved_provider = Some(p2.to_string());
+                } else if let Some((p2, m2)) = m.split_once('/') {
+                    // `provider/model` in the model slot: the provider
+                    // half of the spelling wins, as the child's own
+                    // resolver would say.
+                    if cfg.provider(p2).is_some() {
+                        resolved_model = Some(m2.to_string());
+                        resolved_provider = Some(p2.to_string());
+                    }
+                }
+            }
+            if resolved_model.is_none() {
+                resolved_model = model.clone();
+                resolved_provider = provider.clone();
+            }
+        } else {
+            // Each tier is resolved against the provider the tiers
+            // above it settled. An unresolvable spelling (an alias
+            // whose provider is gone) is not a verdict: it falls
+            // through to the next tier, which is what the child
+            // itself would do with it.
+            let resolve = |name: &str, resolved_provider: &mut Option<String>| {
+                if let Ok(r) = crate::agent::resolve_route(cfg, name, active) {
+                    if resolved_provider.is_none() {
+                        *resolved_provider = r.provider.clone();
+                    }
+                    return r.model;
+                }
+                None
+            };
+            if let Some(m) = model.as_deref() {
+                resolved_model = resolve(m, &mut resolved_provider);
+            }
+            if resolved_model.is_none() {
+                if let Some(m) = clean(cfg.model.default.as_deref()) {
+                    resolved_model = resolve(&m, &mut resolved_provider);
+                }
+            }
+            if resolved_provider.is_none() {
+                resolved_provider = active.map(str::to_string);
+            }
+        }
+        let reasoning = clean(reasoning).or_else(|| clean(cfg.agent.delegate_reasoning.as_deref()));
+        let bare = |s: Option<String>| {
+            s.map(|p| p.strip_prefix("custom:").unwrap_or(&p).to_string())
+                .unwrap_or_else(|| "(unset)".to_string())
+        };
+        Self {
+            model,
+            provider,
+            reasoning,
+            pair: (bare(resolved_provider), bare(resolved_model)),
+        }
+    }
+
+    /// `None` = the child may run. `Some` = the refusal the tool
+    /// returns BEFORE anything is spawned, naming the pair it resolved
+    /// and every pair the list admits. An empty list admits everything
+    /// (today's behaviour). A preset is checked by the same call: its
+    /// frontmatter is a route like any other, and refusing it is the
+    /// only honest answer — re-routing a named definition would make
+    /// `/agents` a lie about what ran.
+    fn refused(&self, allowed: &[String]) -> Option<String> {
+        if allowed.is_empty() {
+            return None;
+        }
+        let list: Vec<String> = allowed
+            .iter()
+            .map(|e| {
+                let e = e.trim();
+                e.strip_prefix("custom:").unwrap_or(e).to_string()
+            })
+            .collect();
+        let pair = format!("{}/{}", self.pair.0, self.pair.1);
+        if list.contains(&pair) {
+            return None;
+        }
+        Some(format!(
+            "error: delegate route '{pair}' is not allowed by [agent] delegate_allowed \
+             (allowed: {}). Nothing was spawned. Name an allowed model/provider on the \
+             call, or change the list.",
+            list.join(", ")
+        ))
+    }
+}
+
 /// Why a child stopped without exiting on its own.
 #[derive(Clone, Copy)]
 enum Stop {
@@ -1553,7 +1704,20 @@ fn run_child_as(
                         // Cancellation rides the same loop, so a cancel
                         // stops the process rather than relabelling a
                         // registry row (what a2a's tasks/cancel once did).
-                        let why = if cancel.as_ref().is_some_and(|c| c.is_cancelled()) {
+                        // TWO sources, the same two `CancelWatch` arms a
+                        // PLACED child already watches: the registry
+                        // token (`/subagents cancel`, tasks/cancel), and
+                        // the PARENT TURN's Stop button. A foreground
+                        // delegate runs inside a turn, so
+                        // `agent::cancel_turn` on the parent is the only
+                        // cancel a surface's Stop can deliver — and until
+                        // this check it flipped a flag nothing here read,
+                        // while the child ran on. The placed path has
+                        // `CancelWatch::turn` (C3); the local path now
+                        // polls the same predicate.
+                        let why = if cancel.as_ref().is_some_and(|c| c.is_cancelled())
+                            || parent.is_some_and(crate::agent::turn_cancelled)
+                        {
                             Some(Stop::Cancelled)
                         } else if let Some(l) = limit {
                             let ran = now.duration_since(started);
@@ -1939,28 +2103,27 @@ impl crate::tools::Tool for DelegateTaskTool {
     }
     fn description(&self) -> &str {
         "Spawn subagents in isolated one-shot sessions (`veles chat -q` children). \
-         Use 'goal' for a single task or 'tasks' (≤3) for a parallel batch. Children \
+         Use 'goal' for one task or 'tasks' (at most 3) for a parallel batch. Children \
          know nothing of this conversation — pass everything needed via 'context'. \
          Each child runs in its OWN real session (titled, parent-linked, attachable \
-         from the session list — /subagents and /api/tasks name it), so its full \
-         transcript is reviewable even after it reports back. \
-         'agent': <name> runs a DEFINED subagent (from ./.veles/agents/*.md or \
-         ~/.config/veles/agents/*.md — /agents lists them): its profile body becomes the \
-         child's context and its model/provider/reasoning frontmatter routes the child. \
+         — /subagents and /api/tasks name it), transcript reviewable. \
+         'agent': <name> runs a DEFINED subagent (./.veles/agents/*.md or \
+         ~/.config/veles/agents/*.md): its body is the child's context \
+         and its frontmatter routes the child. \
          Children CANNOT delegate further or ask questions; no time limit unless 'time_limit_minutes' \
-         sets one. Child summaries are \
-         SELF-REPORTS: verify external side effects (files, URLs, uploads) yourself \
-         before reporting success. Children run on the DEFAULT route (`/defaults \
-         model`), NOT on this session's. Pass 'model'/'provider'/'reasoning' to route \
-         one explicitly, or 'agent' to run a defined subagent with its own routing. \
+         sets one. Child summaries are SELF-REPORTS: verify them. \
+         Children run on the DEFAULT route (`/defaults model`, or `[agent] \
+         delegate_model`/`delegate_provider`/`delegate_reasoning` when set), NOT on \
+         this session's; `[agent] delegate_allowed` (a \"provider/model\" list) \
+         refuses other routes. Pass 'model'/'provider'/'reasoning' to route one, \
+         or 'agent' for a preset's routing. \
          SPLITTING heavy work is your call. A child on another node runs in its \
          sandbox at the User level ('raise': true with a node name asks the owner \
-         for a ticket to run it on that node's host instead) and sees none of this \
-         node's files: send only \
-         self-contained parts (fetches, URL or git remote work, computation) as a \
-         'tasks' batch with backend='any' + 'workload' (at most 3; more: background:true \
-         children); work on local files stays here or on a named node whose sandbox \
-         has the same checkout."
+         for a ticket to run it on that node's host) and sees none of this \
+         node's files: send only self-contained parts (fetches, a URL or git \
+         remote it can clone, pure computation) as a 'tasks' batch with \
+         backend='any' + 'workload' (more: background:true children); \
+         local-file work stays here or on a named node with the same checkout."
         // Why the default route and not this session's: a delegate is not
         // a continuation of this conversation, and inheriting a
         // rate-limited route would take a parallel batch down with it.
@@ -1975,9 +2138,9 @@ impl crate::tools::Tool for DelegateTaskTool {
                 "goal": {"type": "string", "description": "Single-task goal"},
                 "context": {"type": "string", "description": "Background the child needs"},
                 "agent": {"type": "string", "description": "Name of a defined subagent (.veles/agents/<name>.md); its profile + routing apply"},
-                "model": {"type": "string", "description": "Route this child's model (default: [model] default from /defaults; an 'agent' preset's own routing wins)"},
-                "provider": {"type": "string", "description": "Route this child's provider"},
-                "reasoning": {"type": "string", "description": "Reasoning effort for this child"},
+                "model": {"type": "string", "description": "Child's model (default: [agent] delegate_model, else [model] default; preset wins). Try deepseek-v4.1-flash-1214 or k3.1-pro"},
+                "provider": {"type": "string", "description": "Child's provider (default: [agent] delegate_provider, else [model] provider)"},
+                "reasoning": {"type": "string", "description": "Reasoning effort (default: [agent] delegate_reasoning; e.g. max)"},
                 "backend": {"type": "string", "description": "WHERE the child runs (compute pool): 'local', a node name/id from /nodes, 'gpu' (any live GPU node), or 'any' (least-loaded, self included). Default: this node. Honest error if unreachable."},
                 "workload": {"type": "string", "enum": ["cpu", "io"], "description": "any/gpu ranking: cpu- or io-heavy (io avoids busy disks); omit if mixed"},
                 "needs": {"type": "array", "items": {"type": "string"}, "description": "Programs the child's node must have, e.g. [\"rg\"] (/nodes lists them). Alone: any node with them."},
@@ -2095,6 +2258,8 @@ impl crate::tools::Tool for DelegateTaskTool {
         // `gpu`/`any` choose among nodes that answer: refresh the auth
         // probe of every live peer first (cached; only expired routes
         // are dialed, all at once, each within routeprobe's budget).
+        // Deferred until after the route gate below: a refused child
+        // must not dial anything, not even an auth probe.
         let pooled = |s: &str| {
             matches!(
                 crate::placement::BackendSpec::parse(s),
@@ -2106,13 +2271,10 @@ impl crate::tools::Tool for DelegateTaskTool {
         let any_task_pooled = args["tasks"]
             .as_array()
             .is_some_and(|ts| ts.iter().any(|t| t["backend"].as_str().is_some_and(pooled)));
-        if matches!(
+        let needs_probe = matches!(
             backend,
             Some(crate::placement::BackendSpec::Any | crate::placement::BackendSpec::Gpu)
-        ) || any_task_pooled
-        {
-            crate::routeprobe::refresh_pool().await;
-        }
+        ) || any_task_pooled;
         if backend.is_some() && args["agent"].as_str().is_some_and(|a| !a.trim().is_empty()) {
             return "error: 'agent' presets run with the parent's placement — \
                     combine 'backend' with an explicit model/provider instead"
@@ -2173,6 +2335,54 @@ impl crate::tools::Tool for DelegateTaskTool {
             explicit("provider"),
             explicit("reasoning"),
         );
+        // THE CHILD'S ROUTE, RESOLVED AND ADMITTED ONCE, BEFORE ANY
+        // SPAWN. Two jobs:
+        //
+        // 1. `[agent] delegate_model` / `delegate_provider` /
+        //    `delegate_reasoning` fill the slots the call left empty
+        //    (a preset's frontmatter still wins, because its values
+        //    take the explicit slots below). With none of those keys
+        //    set the triple is exactly the one the call carried, and
+        //    the child boots with no route flags, as before.
+        // 2. `[agent] delegate_allowed` refuses a child whose RESOLVED
+        //    provider/model pair is off the list — here, before a
+        //    session is minted, a task registered, a claim taken or a
+        //    peer dialed, so a refused child leaves nothing behind in
+        //    any mode (single, batch, background, placed).
+        let cfg = crate::config::live();
+        let (mut route_m, mut route_p, mut route_r) = (ex_m, ex_p, ex_r);
+        if let Some(a) = &preset {
+            if let Some(m) = &a.model {
+                route_m = Some(m.clone());
+            }
+            if let Some(p) = &a.provider {
+                route_p = Some(p.clone());
+            }
+            if let Some(r) = &a.reasoning {
+                route_r = Some(r.clone());
+            }
+        }
+        let route = ChildRoute::new(
+            route_m.as_deref(),
+            route_p.as_deref(),
+            route_r.as_deref(),
+            &cfg,
+        );
+        if let Some(refusal) = route.refused(&cfg.agent.delegate_allowed) {
+            return refusal;
+        }
+        let (ex_m, ex_p, ex_r) = (route.model, route.provider, route.reasoning);
+        // A preset's own route wins where both are given, so the
+        // rendering below takes the admitted route rather than the
+        // preset's raw frontmatter: same values, one source.
+        let preset_route = preset
+            .as_ref()
+            .map(|_| (ex_m.clone(), ex_p.clone(), ex_r.clone()));
+        // The pool auth probe, only once the route is admitted: a
+        // refused child dialed nothing.
+        if needs_probe {
+            crate::routeprobe::refresh_pool().await;
+        }
         // Background mode (S3): spawn detached, return the child id.
         if args["background"].as_bool().unwrap_or(false) {
             if args["tasks"].is_array() {
@@ -2184,12 +2394,12 @@ impl crate::tools::Tool for DelegateTaskTool {
             }
             let ctx = args["context"].as_str().unwrap_or_default().to_string();
             let parent = self.session_id.clone();
-            let (goal, ctx, model, provider, reasoning) = match &preset {
-                Some(a) => {
-                    let (p, m, pv, r) = crate::agents::render_child(a, &ctx, &goal);
-                    (p, String::new(), m, pv, r)
+            let (goal, ctx, model, provider, reasoning) = match (&preset, &preset_route) {
+                (Some(a), Some((m, pv, r))) => {
+                    let (p, _, _, _) = crate::agents::render_child(a, &ctx, &goal);
+                    (p, String::new(), m.clone(), pv.clone(), r.clone())
                 }
-                None => (goal, ctx, ex_m.clone(), ex_p.clone(), ex_r.clone()),
+                _ => (goal, ctx, ex_m.clone(), ex_p.clone(), ex_r.clone()),
             };
             // B4: a background placement runs the whole remote call
             // inside the detached task and delivers the peer's verdict
@@ -2439,12 +2649,12 @@ impl crate::tools::Tool for DelegateTaskTool {
                 // The DEFINITION was resolved once; the RENDERING is per
                 // task, because render_child weaves this task's own goal
                 // and context into the profile body.
-                let (goal, ctx, model, provider, reasoning) = match &preset {
-                    Some(a) => {
-                        let (prompt, m, pv, r) = crate::agents::render_child(a, &ctx, &goal);
-                        (prompt, String::new(), m, pv, r)
+                let (goal, ctx, model, provider, reasoning) = match (&preset, &preset_route) {
+                    (Some(a), Some((m, pv, r))) => {
+                        let (prompt, _, _, _) = crate::agents::render_child(a, &ctx, &goal);
+                        (prompt, String::new(), m.clone(), pv.clone(), r.clone())
                     }
-                    None => (goal, ctx, ex_m.clone(), ex_p.clone(), ex_r.clone()),
+                    _ => (goal, ctx, ex_m.clone(), ex_p.clone(), ex_r.clone()),
                 };
                 match (placement, claim) {
                     (Some(p), Some(claim)) => {
@@ -2558,12 +2768,12 @@ impl crate::tools::Tool for DelegateTaskTool {
         // "agent": "name" loads .veles/agents/<name>.md, prepends its
         // body to the child context and applies its
         // model/provider/reasoning routing.
-        let (goal, ctx, model, provider, reasoning) = match &preset {
-            Some(a) => {
-                let (prompt, m, p, r) = crate::agents::render_child(a, &ctx, &goal);
-                (prompt, String::new(), m, p, r)
+        let (goal, ctx, model, provider, reasoning) = match (&preset, &preset_route) {
+            (Some(a), Some((m, pv, r))) => {
+                let (prompt, _, _, _) = crate::agents::render_child(a, &ctx, &goal);
+                (prompt, String::new(), m.clone(), pv.clone(), r.clone())
             }
-            None => (goal, ctx, ex_m.clone(), ex_p.clone(), ex_r.clone()),
+            _ => (goal, ctx, ex_m.clone(), ex_p.clone(), ex_r.clone()),
         };
         let (child_id, cancel) = crate::tasks::start(TaskKind::Subagent, &goal, &self.session_id);
         if let Some(cs) = &child_session {
@@ -4925,6 +5135,514 @@ mod tests {
             home.path().join("stopped").exists(),
             "killed, not asked: {v}"
         );
+        std::env::remove_var("VELES_BINARY");
+    }
+
+    // ── the delegate route and its allowlist ─────────────────────────
+    //
+    // Every rule is pinned where it acts: the RESOLUTION against the
+    // argv a fake child really got, the ALLOWLIST as the tool's own
+    // refusal, before anything spawns. The config is a scratch file, so
+    // `config::live` must be told to look again (`invalidate_live`) —
+    // two writes inside one stat tick are otherwise indistinguishable.
+
+    /// A scratch home whose config names a default route and one custom
+    /// provider for it. The model ids are the ones the operator routes
+    /// delegates to; the off-list ones are what a refusal must name.
+    #[cfg(unix)]
+    fn route_home() -> (tempfile::TempDir, crate::testenv::EnvGuard) {
+        let (home, env) = crate::testenv::scratch_home();
+        std::fs::write(
+            home.path().join("config.toml"),
+            "[model]\nprovider = \"ali-token-plan-personal\"\ndefault = \"qwen3.8-flash\"\n\n\
+             [[custom_providers]]\nname = \"ali-token-plan-personal\"\nbase_url = \"http://127.0.0.1:1/v1\"\n\
+             models = [\"qwen3.8-flash\", \"deepseek-v4.1-flash-1214\"]\n\n\
+             [[custom_providers]]\nname = \"kimi-coding-plan\"\nbase_url = \"http://127.0.0.1:1/v1\"\n\
+             models = [\"k3.1-pro\"]\n",
+        )
+        .unwrap();
+        crate::config::invalidate_live();
+        (home, env)
+    }
+
+    /// A `veles` that records its argv, so the route a child was really
+    /// handed is asserted rather than the resolver's own word.
+    #[cfg(unix)]
+    fn argv_recorder(home: &std::path::Path) -> std::path::PathBuf {
+        let log = home.join("route-argv.log");
+        let fake = home.join("fake-veles");
+        std::fs::write(
+            &fake,
+            format!(
+                "#!/bin/sh\nfor a in \"$@\"; do printf '%s\\n' \"$a\"; done >> {}\necho done\n",
+                log.display()
+            ),
+        )
+        .unwrap();
+        {
+            use std::os::unix::fs::PermissionsExt;
+            std::fs::set_permissions(&fake, std::fs::Permissions::from_mode(0o755)).unwrap();
+        }
+        std::env::set_var("VELES_BINARY", &fake);
+        log
+    }
+
+    /// `[agent] delegate_model` / `delegate_provider` /
+    /// `delegate_reasoning` fill the slots a call leaves empty, and the
+    /// explicit call still wins over them.
+    #[cfg(unix)]
+    #[test]
+    fn the_delegate_route_defaults_apply_and_an_explicit_route_still_wins() {
+        let (home, _env) = route_home();
+        std::fs::write(
+            home.path().join("config.toml"),
+            "[model]\nprovider = \"ali-token-plan-personal\"\ndefault = \"qwen3.8-flash\"\n\n\
+             [agent]\ndelegate_model = \"deepseek-v4.1-flash-1214\"\n\
+             delegate_provider = \"ali-token-plan-personal\"\ndelegate_reasoning = \"xhigh\"\n\n\
+             [[custom_providers]]\nname = \"ali-token-plan-personal\"\nbase_url = \"http://127.0.0.1:1/v1\"\n\
+             models = [\"qwen3.8-flash\", \"deepseek-v4.1-flash-1214\"]\n",
+        )
+        .unwrap();
+        crate::config::invalidate_live();
+        let log = argv_recorder(home.path());
+        let t = DelegateTaskTool {
+            session_id: "route-defaults".into(),
+            hooks: None,
+        };
+        let rt = tokio::runtime::Runtime::new().unwrap();
+        let _ = rt.block_on(t.call(json!({"goal": "do the work"})));
+        let argv = std::fs::read_to_string(&log).unwrap_or_default();
+        assert!(
+            argv.contains("deepseek-v4.1-flash-1214")
+                && argv.contains("ali-token-plan-personal")
+                && argv.contains("xhigh"),
+            "the configured delegate route must reach the child's argv: {argv}"
+        );
+        assert!(
+            !argv.contains("qwen3.8-flash"),
+            "…and not the [model] default it replaces: {argv}"
+        );
+
+        // An explicit model wins over the configured delegate default;
+        // the configured provider and reasoning still fill their slots.
+        std::fs::write(&log, "").unwrap();
+        let _ = rt.block_on(t.call(json!({
+            "goal": "do the work",
+            "model": "qwen3.8-flash",
+            "reasoning": "low",
+        })));
+        let argv = std::fs::read_to_string(&log).unwrap_or_default();
+        assert!(
+            argv.contains("qwen3.8-flash") && argv.contains("low"),
+            "the call's own route wins: {argv}"
+        );
+        assert!(
+            !argv.contains("deepseek-v4.1-flash-1214") && !argv.contains("xhigh"),
+            "…over the configured delegate route: {argv}"
+        );
+        std::env::remove_var("VELES_BINARY");
+    }
+
+    /// With NO `delegate_*` keys the child is handed exactly what the
+    /// call carried: nothing at all when the call named nothing (the
+    /// historical behaviour), the call's own route otherwise.
+    #[cfg(unix)]
+    #[test]
+    fn without_delegate_keys_the_child_keeps_the_calls_own_route_or_none() {
+        let (home, _env) = route_home();
+        let log = argv_recorder(home.path());
+        let t = DelegateTaskTool {
+            session_id: "route-unset".into(),
+            hooks: None,
+        };
+        let rt = tokio::runtime::Runtime::new().unwrap();
+        let _ = rt.block_on(t.call(json!({"goal": "do the work"})));
+        let argv = std::fs::read_to_string(&log).unwrap_or_default();
+        assert!(
+            !argv.contains("\n-m\n") && !argv.contains("\n-p\n") && !argv.contains("\n-r\n"),
+            "an unrouted call must spawn an unrouted child, flags included: {argv}"
+        );
+        std::fs::write(&log, "").unwrap();
+        let _ = rt.block_on(t.call(json!({
+            "goal": "do the work",
+            "model": "asked-for-model",
+            "provider": "asked-for-provider",
+            "reasoning": "low",
+        })));
+        let argv = std::fs::read_to_string(&log).unwrap_or_default();
+        assert!(
+            argv.contains("asked-for-model")
+                && argv.contains("asked-for-provider")
+                && argv.contains("low"),
+            "and an explicit route is passed through untouched: {argv}"
+        );
+        std::env::remove_var("VELES_BINARY");
+    }
+
+    /// The allowlist refuses an explicit off-list pair, and the refusal
+    /// names BOTH the pair it resolved and every allowed pair — before
+    /// any child is spawned, so no argv is recorded at all.
+    #[cfg(unix)]
+    #[test]
+    fn the_allowlist_refuses_an_explicit_off_list_pair_and_names_both_sides() {
+        let (home, _env) = route_home();
+        std::fs::write(
+            home.path().join("config.toml"),
+            "[agent]\ndelegate_allowed = [\"ali-token-plan-personal/deepseek-v4.1-flash-1214\", \"kimi-coding-plan/k3.1-pro\"]\n",
+        )
+        .unwrap();
+        crate::config::invalidate_live();
+        let log = argv_recorder(home.path());
+        let t = DelegateTaskTool {
+            session_id: "allow-explicit".into(),
+            hooks: None,
+        };
+        let rt = tokio::runtime::Runtime::new().unwrap();
+        let out = rt.block_on(t.call(json!({
+            "goal": "do the work",
+            "model": "qwen4-max",
+            "provider": "ali-token-plan-personal",
+        })));
+        assert!(
+            out.contains("ali-token-plan-personal/qwen4-max"),
+            "the refusal names the pair it got: {out}"
+        );
+        assert!(
+            out.contains("ali-token-plan-personal/deepseek-v4.1-flash-1214")
+                && out.contains("kimi-coding-plan/k3.1-pro"),
+            "…and every pair that is allowed: {out}"
+        );
+        assert!(
+            out.contains("delegate_allowed") && out.starts_with("error:"),
+            "…naming the knob that refused it: {out}"
+        );
+        assert!(
+            !log.exists(),
+            "a refused child spawns nothing, so nothing may be recorded"
+        );
+        std::env::remove_var("VELES_BINARY");
+    }
+
+    /// The bypass that matters: a call that names NOTHING falls through
+    /// to the configured default, and THAT pair is judged. An allowlist
+    /// computed from the call's own arguments alone would wave this
+    /// through.
+    #[cfg(unix)]
+    #[test]
+    fn the_allowlist_judges_the_default_a_call_falls_through_to() {
+        let (home, _env) = route_home();
+        std::fs::write(
+            home.path().join("config.toml"),
+            "[model]\nprovider = \"ali-token-plan-personal\"\ndefault = \"qwen3.8-flash\"\n\n\
+             [agent]\ndelegate_allowed = [\"kimi-coding-plan/k3.1-pro\"]\n\n\
+             [[custom_providers]]\nname = \"ali-token-plan-personal\"\nbase_url = \"http://127.0.0.1:1/v1\"\n\
+             models = [\"qwen3.8-flash\"]\n",
+        )
+        .unwrap();
+        crate::config::invalidate_live();
+        let log = argv_recorder(home.path());
+        let t = DelegateTaskTool {
+            session_id: "allow-default".into(),
+            hooks: None,
+        };
+        let rt = tokio::runtime::Runtime::new().unwrap();
+        let out = rt.block_on(t.call(json!({"goal": "do the work"})));
+        assert!(
+            out.contains("ali-token-plan-personal/qwen3.8-flash")
+                && out.contains("kimi-coding-plan/k3.1-pro"),
+            "omission must not bypass the list: {out}"
+        );
+        assert!(!log.exists(), "nothing spawned: {out}");
+        std::env::remove_var("VELES_BINARY");
+    }
+
+    /// Only the model named: the provider half comes from the config,
+    /// and the pair is judged whole. Here the model is allowed on
+    /// another provider but NOT on the one the default resolves to.
+    #[cfg(unix)]
+    #[test]
+    fn the_allowlist_resolves_the_provider_when_only_the_model_is_named() {
+        let (home, _env) = route_home();
+        std::fs::write(
+            home.path().join("config.toml"),
+            "[model]\nprovider = \"kimi-coding-plan\"\ndefault = \"k3.1-pro\"\n\n\
+             [agent]\ndelegate_allowed = [\"ali-token-plan-personal/deepseek-v4.1-flash-1214\"]\n\n\
+             [[custom_providers]]\nname = \"kimi-coding-plan\"\nbase_url = \"http://127.0.0.1:1/v1\"\n\
+             models = [\"k3.1-pro\"]\n\n\
+             [[custom_providers]]\nname = \"ali-token-plan-personal\"\nbase_url = \"http://127.0.0.1:1/v1\"\n\
+             models = [\"deepseek-v4.1-flash-1214\"]\n",
+        )
+        .unwrap();
+        crate::config::invalidate_live();
+        let log = argv_recorder(home.path());
+        let t = DelegateTaskTool {
+            session_id: "allow-half".into(),
+            hooks: None,
+        };
+        let rt = tokio::runtime::Runtime::new().unwrap();
+        let out = rt.block_on(t.call(json!({
+            "goal": "do the work",
+            "model": "deepseek-v4.1-flash-1214",
+        })));
+        assert!(
+            !out.starts_with("error:"),
+            "the model resolves to the provider that lists it, which IS allowed: {out}"
+        );
+        // The child really got the resolved provider, not the active one.
+        let argv = std::fs::read_to_string(&log).unwrap_or_default();
+        assert!(
+            argv.contains("deepseek-v4.1-flash-1214"),
+            "and the model reached the child's argv: {argv}"
+        );
+        // The other half: a model the active provider does not list and
+        // the allowlist does not name on the resolved provider.
+        std::fs::write(
+            home.path().join("config.toml"),
+            "[model]\nprovider = \"kimi-coding-plan\"\ndefault = \"k3.1-pro\"\n\n\
+             [agent]\ndelegate_allowed = [\"ali-token-plan-personal/deepseek-v4.1-flash-1214\"]\n\n\
+             [[custom_providers]]\nname = \"kimi-coding-plan\"\nbase_url = \"http://127.0.0.1:1/v1\"\n\
+             models = [\"k3.1-pro\"]\n",
+        )
+        .unwrap();
+        crate::config::invalidate_live();
+        let out = rt.block_on(t.call(json!({
+            "goal": "do the work",
+            "model": "k3.1-pro",
+        })));
+        assert!(
+            out.starts_with("error:") && out.contains("kimi-coding-plan/k3.1-pro"),
+            "the resolved pair, not the bare model name, is judged: {out}"
+        );
+        std::env::remove_var("VELES_BINARY");
+    }
+
+    /// A batch and a background child are refused by the same rule,
+    /// before any member starts.
+    #[cfg(unix)]
+    #[test]
+    fn the_allowlist_refuses_a_batch_and_a_background_child_before_any_spawn() {
+        let (home, _env) = route_home();
+        std::fs::write(
+            home.path().join("config.toml"),
+            "[agent]\ndelegate_allowed = [\"kimi-coding-plan/k3.1-pro\"]\n",
+        )
+        .unwrap();
+        crate::config::invalidate_live();
+        let log = argv_recorder(home.path());
+        let t = DelegateTaskTool {
+            session_id: "allow-modes".into(),
+            hooks: None,
+        };
+        let rt = tokio::runtime::Runtime::new().unwrap();
+        let out = rt.block_on(t.call(json!({
+            "tasks": [{"goal": "one"}, {"goal": "two"}],
+            "model": "qwen4-max",
+            "provider": "ali-token-plan-personal",
+        })));
+        assert!(
+            out.starts_with("error:") && out.contains("ali-token-plan-personal/qwen4-max"),
+            "the batch is refused as one call, not member by member: {out}"
+        );
+        assert!(!out.contains("\"batch\""), "no batch ran: {out}");
+        let out = rt.block_on(t.call(json!({
+            "goal": "long work",
+            "background": true,
+            "model": "qwen4-max",
+            "provider": "ali-token-plan-personal",
+        })));
+        assert!(
+            out.starts_with("error:") && out.contains("ali-token-plan-personal/qwen4-max"),
+            "the background form is refused the same way: {out}"
+        );
+        assert!(!out.contains("child_id"), "no child was started: {out}");
+        assert!(!log.exists(), "nothing spawned in either mode");
+        std::env::remove_var("VELES_BINARY");
+    }
+
+    /// A placed child is the same call: the gate runs before the
+    //  backend is resolved, so an off-list pair is refused even when
+    //  the named node is unreachable.
+    #[tokio::test]
+    async fn the_allowlist_refuses_a_placed_child_before_the_node_is_dialed() {
+        let (_home, _env, t) = backend_tool("vps", "peer-0002");
+        std::fs::write(
+            _home.path().join("config.toml"),
+            "[agent]\ndelegate_allowed = [\"kimi-coding-plan/k3.1-pro\"]\n",
+        )
+        .unwrap();
+        crate::config::invalidate_live();
+        let out = t
+            .call(json!({
+                "goal": "g",
+                "backend": "vps",
+                "model": "qwen4-max",
+                "provider": "ali-token-plan-personal",
+            }))
+            .await;
+        assert!(
+            out.starts_with("error:") && out.contains("ali-token-plan-personal/qwen4-max"),
+            "the placed form is refused by the route, not by the dial: {out}"
+        );
+    }
+
+    /// An empty allowlist is no restriction at all: the same off-list
+    /// pair the tests above refuse runs here.
+    #[cfg(unix)]
+    #[test]
+    fn an_empty_allowlist_changes_nothing() {
+        let (home, _env) = route_home();
+        std::fs::write(
+            home.path().join("config.toml"),
+            "[agent]\ndelegate_allowed = []\n",
+        )
+        .unwrap();
+        crate::config::invalidate_live();
+        let log = argv_recorder(home.path());
+        let t = DelegateTaskTool {
+            session_id: "allow-empty".into(),
+            hooks: None,
+        };
+        let rt = tokio::runtime::Runtime::new().unwrap();
+        let out = rt.block_on(t.call(json!({
+            "goal": "do the work",
+            "model": "qwen4-max",
+            "provider": "ali-token-plan-personal",
+        })));
+        assert!(!out.starts_with("error:"), "an empty list admits: {out}");
+        let argv = std::fs::read_to_string(&log).unwrap_or_default();
+        assert!(
+            argv.contains("qwen4-max"),
+            "…and the child really ran on it: {argv}"
+        );
+        std::env::remove_var("VELES_BINARY");
+    }
+
+    /// A preset's frontmatter is a route like any other: an off-list
+    /// preset is refused by name, never silently re-routed onto an
+    /// allowed pair (which would make /agents a lie about what ran).
+    #[cfg(unix)]
+    #[test]
+    fn the_allowlist_refuses_an_off_list_agent_preset() {
+        let (home, _env) = route_home();
+        std::fs::create_dir_all(home.path().join("agents")).unwrap();
+        std::fs::write(
+            home.path().join("agents/reviewer.md"),
+            "---\nname: reviewer\ndescription: Reviews\nmodel: qwen4-max\nprovider: ali-token-plan-personal\n---\n\nReview.\n",
+        )
+        .unwrap();
+        std::fs::write(
+            home.path().join("config.toml"),
+            "[agent]\ndelegate_allowed = [\"kimi-coding-plan/k3.1-pro\"]\n",
+        )
+        .unwrap();
+        crate::config::invalidate_live();
+        let log = argv_recorder(home.path());
+        let t = DelegateTaskTool {
+            session_id: "allow-preset".into(),
+            hooks: None,
+        };
+        let rt = tokio::runtime::Runtime::new().unwrap();
+        let out = rt.block_on(t.call(json!({"goal": "review", "agent": "reviewer"})));
+        assert!(
+            out.starts_with("error:") && out.contains("ali-token-plan-personal/qwen4-max"),
+            "the preset's own route is judged: {out}"
+        );
+        assert!(!log.exists(), "and never re-routed onto an allowed pair");
+        std::env::remove_var("VELES_BINARY");
+    }
+
+    /// The description and the schema are the only text a model reads
+    /// before choosing a route. The description names where the default
+    /// comes from now and the allowlist; the schema names the two
+    /// models the operator routes delegates to, and NEITHER names any
+    /// other model.
+    #[test]
+    fn the_delegate_tool_text_names_only_the_two_delegate_models() {
+        let d = DelegateTaskTool {
+            session_id: "s".into(),
+            hooks: None,
+        };
+        let text = crate::tools::Tool::description(&d).to_string();
+        let schema = crate::tools::Tool::schema(&d).to_string();
+        for m in ["deepseek-v4.1-flash-1214", "k3.1-pro"] {
+            assert!(
+                schema.contains(m),
+                "the schema names the recommended route {m}: {schema}"
+            );
+        }
+        for both in [&text, &schema] {
+            for gone in [
+                "qwen4-max",
+                "qwen3.8",
+                "deepseek-v4.1-flash-1017",
+                "glm-",
+                "kimi-k3",
+            ] {
+                assert!(
+                    !both.contains(gone),
+                    "the text must not recommend another model ({gone}): {both}"
+                );
+            }
+        }
+        assert!(
+            text.contains("delegate_model") && text.contains("delegate_allowed"),
+            "where the default comes from, and the allowlist, are named: {text}"
+        );
+    }
+
+    /// A foreground delegate's Stop is the PARENT TURN's cancel, not a
+    /// registry token: `agent::cancel_turn(parent)` is what every
+    /// surface's Stop calls, and the local child's poll loop read only
+    /// its own token. The placed path watches the turn through
+    /// `CancelWatch::turn` (C3); the local path must observe the same
+    /// flip, or Stop leaves the child running.
+    #[cfg(unix)]
+    #[test]
+    fn a_parent_turn_cancel_stops_the_foreground_child() {
+        let (home, _env) = crate::testenv::scratch_home();
+        let fake = stopping_child(
+            home.path(),
+            &format!("echo stopped > {}/stopped; exit 0", home.path().display()),
+        );
+        std::env::set_var("VELES_BINARY", &fake);
+        // A live turn for the parent session, cancelled after the child
+        // has started — the same registry `cancel_turn` flips.
+        let token = CancelToken::new();
+        crate::agent::register_turn_for_test("stop-parent", token.clone());
+        std::thread::spawn(move || {
+            std::thread::sleep(Duration::from_millis(400));
+            assert!(crate::agent::cancel_turn("stop-parent"));
+        });
+        let t0 = std::time::Instant::now();
+        let v = run_child_routed(
+            "x",
+            "",
+            None,
+            None,
+            None,
+            "stop-parent",
+            None,
+            // No registry token on purpose: the turn flip alone must do.
+            None,
+            None,
+            // A backstop, so a build WITHOUT the turn check fails this
+            // test on the status rather than hanging the suite: the
+            // limit stops the child as a timeout, never as a cancel.
+            Some(TimeLimit {
+                limit: Duration::from_millis(3000),
+                warn_at: Duration::from_millis(2500),
+                grace: STOP_GRACE,
+            }),
+        );
+        let took = t0.elapsed();
+        end_helper(home.path());
+        assert!(took < Duration::from_secs(12), "took {took:?}");
+        assert_eq!(v["status"], "cancelled", "{v}");
+        assert!(
+            home.path().join("stopped").exists(),
+            "the child was asked to stop, not left running: {v}"
+        );
+        crate::agent::clear_turn_for_test("stop-parent");
         std::env::remove_var("VELES_BINARY");
     }
 }

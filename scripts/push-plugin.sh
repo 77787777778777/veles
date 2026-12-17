@@ -8,7 +8,7 @@
 #   SSH_TARGET=host scripts/push-plugin.sh irc   (default user@vps.example.org)
 #
 # What it does, in order:
-#   1. builds the gateway PACKAGE with nix (`.#default`, the same velesPkg
+#   1. builds the gateway PACKAGE with goonix (`.#default`, the same package
 #      the image carries) and takes the module from its lib/. A module
 #      matches a gateway only when both come from the same kind of build:
 #      the build key hashes the RUSTFLAGS and the toolchain, and the
@@ -41,7 +41,7 @@
 # and libstd loaded already, and the dynamic linker matches a module's
 # NEEDED entries to them by SONAME.
 #
-# nix sees only TRACKED files: `git add` a new file before pushing.
+# goonix sees only TRACKED files: `git add` a new file before pushing.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -62,8 +62,8 @@ for cand in "veles-module-$name" "veles-$name" "$name"; do
 done
 [ -n "$crate" ] || { echo "no crate for module $name under crates/" >&2; exit 1; }
 
-echo "▸ nix build .#default (the gateway package the image carries)"
-out=$(nix build .#default --no-link --print-out-paths)
+echo "▸ guix build .#default (the gateway package the image carries)"
+out=$(guix build .#default --no-grafts)
 so="$out/lib/lib${crate//-/_}.so"
 [ -f "$so" ] || { echo "$so: not built (is $crate a dylib, and tracked?)" >&2; exit 1; }
 

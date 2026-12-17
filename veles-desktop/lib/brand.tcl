@@ -34,6 +34,12 @@ proc ::vbrand::blend {c1 c2 t} {
 proc ::vbrand::redraw {} {
     variable T
     variable shoot_after
+    if {[llength [info commands ::vvisible::shown]] && ![::vvisible::shown]} {
+        return
+    }
+    if {[llength [info commands ::vvisible::focused]] && ![::vvisible::focused]} {
+        return
+    }
     if {![array size ::vt::T]} { return }
     set w .brand
     if {![winfo exists $w]} { return }
@@ -179,7 +185,15 @@ proc ::vbrand::_unit {} {
 # ── shooting star: a 3-frame streak every ~8s, upper-right ──
 proc ::vbrand::shoot {} {
     variable shoot_after
+    variable erase_after
     set shoot_after ""
+    set erase_after ""
+    if {[llength [info commands ::vvisible::shown]] && ![::vvisible::shown]} {
+        return
+    }
+    if {[llength [info commands ::vvisible::focused]] && ![::vvisible::focused]} {
+        return
+    }
     set w .brand
     if {![winfo exists $w]} { return }
     set u [_unit]
@@ -200,7 +214,8 @@ proc ::vbrand::shoot {} {
         $w create line $tail $tail_y $x $y -fill $::vt::T(cyan) -width 1 -tags $tag
         if {$u != 1.0} { $w scale $tag 0 0 $u $u }
     }
-    after 350 {catch {.brand delete shoot0 shoot1 shoot2 shoot3}}
+    variable erase_after
+    set erase_after [after 350 {catch {.brand delete shoot0 shoot1 shoot2 shoot3}}]
     set shoot_after [after 8000 ::vbrand::shoot]
 }
 
@@ -208,9 +223,14 @@ proc ::vbrand::shoot {} {
 # first redraw back in the foreground starts them again.
 proc ::vbrand::shoot_stop {} {
     variable shoot_after
+    variable erase_after
     if {[info exists shoot_after] && $shoot_after ne ""} {
         catch { after cancel $shoot_after }
         set shoot_after ""
+    }
+    if {[info exists erase_after] && $erase_after ne ""} {
+        catch { after cancel $erase_after }
+        set erase_after ""
     }
     catch { .brand delete shoot0 shoot1 shoot2 shoot3 }
 }
@@ -223,6 +243,12 @@ proc ::vbrand::build {} {
     bind $w <Configure> {::vbrand::redraw}
     bind $w <Destroy> {set ::vbrand::dead 1}
     after idle ::vbrand::redraw
+    if {[llength [info commands ::vvisible::shown]] && ![::vvisible::shown]} {
+        return
+    }
+    if {[llength [info commands ::vvisible::focused]] && ![::vvisible::focused]} {
+        return
+    }
     # The streaks' one timer, held in shoot_after: a bare `after` here
     # ran beside the one the first redraw arms, two streaks every 8 s,
     # and shoot_stop (the phone's background) could cancel only one.

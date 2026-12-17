@@ -977,6 +977,11 @@ pub fn env_knobs() -> Vec<EnvKnob> {
             "what this gateway presents to [cluster] signers; unset: they answer 401",
         ),
         EnvKnob::with_default(
+            crate::tls::CURVES_ENV,
+            crate::tls::Curves::default().as_str(),
+            "minimal or all; beats [tls] curves; unset is [tls] curves (minimal by default)",
+        ),
+        EnvKnob::with_default(
             "VELES_USER_AGENT",
             &format!("veles-agent/{}", env!("CARGO_PKG_VERSION")),
             "presets hermes and claw; anything else is a literal UA",
@@ -1967,8 +1972,10 @@ mod env_tests {
     /// both of providers'; `secrets::resolve(` is the resolver they all
     /// go through, called directly; `resolve_bind_host(` and `from_env(`
     /// take the name as an argument; `_KEY: &str =` is how authn names
-    /// the desktop and peer keys it then resolves; and `VELES_API_KEY`
-    /// is the default `key_env` that `resolve_api_key` falls back to.
+    /// the desktop and peer keys it then resolves; `VELES_API_KEY`
+    /// is the default `key_env` that `resolve_api_key` falls back to;
+    /// and `Curves::from_env()` resolves `CURVES_ENV`, whose literal
+    /// lives in another crate.
     fn scanned_vars() -> Vec<String> {
         let shapes = [
             "env_or_dotenv(",
@@ -2005,6 +2012,16 @@ mod env_tests {
                     rest = &after[j..];
                 }
             }
+        }
+        // `Curves::from_env()` reads `CURVES_ENV` in veles-types; the
+        // literal never appears beside a reader shape in this crate,
+        // so the one const-named reader is added by name — the test
+        // below pins that the call still exists.
+        if source()
+            .iter()
+            .any(|(_, raw)| raw.contains("Curves::from_env()"))
+        {
+            out.push(crate::tls::CURVES_ENV.to_string());
         }
         out.sort();
         out.dedup();
@@ -2099,6 +2116,53 @@ mod env_tests {
     /// `platforms.a2a.extra.host` (2026-10-20). Both halves have to show:
     /// `veles config` names the key with the var that beats it, and the env
     /// list says the var falls back to the key, as `A2A_PORT` does.
+    /// `VELES_TLS_CURVES` is read through a const in another crate
+    /// (`veles_types::tls::Curves::from_env`), so the shape scan above
+    /// never sees its literal here and the omission stayed invisible:
+    /// the variable works from `.env` (config::load exports the file
+    /// before the mode is resolved) but no surface documented it.
+    /// Pin the listing against the reader itself: the name is the
+    /// const, and the documented fallback is the mode's own default
+    /// word, because unset means `[tls] curves`, whose default is
+    /// that word.
+    #[test]
+    fn the_tls_curves_var_is_listed_with_the_readers_default() {
+        let listed = env_knobs()
+            .into_iter()
+            .find(|k| k.name == crate::tls::CURVES_ENV)
+            .expect("VELES_TLS_CURVES is listed on the env surface");
+        assert_eq!(
+            listed.default.as_deref(),
+            Some(crate::tls::Curves::default().as_str()),
+            "the documented fallback and the reader's default disagree"
+        );
+        assert!(
+            listed.note.contains("minimal") && listed.note.contains("all"),
+            "the note names the two words the reader accepts: {}",
+            listed.note
+        );
+        let text = env_defaults_text(&[]);
+        assert!(
+            text.contains(crate::tls::CURVES_ENV),
+            "veles config env-defaults does not show the TLS curves var"
+        );
+    }
+
+    /// The scan above credits `VELES_TLS_CURVES` by name; this pins
+    /// that the credit is still earned — the core still resolves the
+    /// TLS mode through `Curves::from_env()`.
+    #[test]
+    fn the_tls_curves_reader_still_goes_through_from_env() {
+        let (_, body) = source()
+            .into_iter()
+            .find(|(p, _)| p.ends_with("tls.rs"))
+            .expect("tls.rs");
+        assert!(
+            body.contains("Curves::from_env()"),
+            "configured_mode no longer reads the TLS curves env var;              the env listing for it must go too"
+        );
+    }
+
     #[test]
     fn the_a2a_host_is_a_config_key_the_env_var_beats() {
         let knob = platform_surface()

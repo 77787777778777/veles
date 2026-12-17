@@ -3,7 +3,7 @@
 # desktop under Xvfb, driving hover, go-to-definition, tab switching and
 # the Shift-hold tooltip. A DEVELOPMENT harness like desktop_e2e.sh — it
 # needs a localhost socket and a real X server and is NOT part of
-# `nix flake check` (the gate is scripts/tcl_tests.sh + cargo test).
+# `guix flake check` (the gate is scripts/tcl_tests.sh + cargo test).
 #
 # Why it exists: the Tk suites stub ::vlsp (devtest) or the event stream
 # (lspstarttest), so none of them drives a real handshake — and the LSP

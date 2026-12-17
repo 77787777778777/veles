@@ -762,59 +762,139 @@ fn the_artifacts_are_accepted_by_the_real_parsers() {
         panic!("nft rejected the ruleset:\n{stderr}\n---\n{existing}");
     }
 
-    // systemd's own parser on every unit and socket. A drop-in is not a
-    // unit by itself, so it is verified as the fragment it is: its body
-    // appended to a minimal unit of the type it patches. A tmpfiles.d
-    // entry has its own format and is not verified here.
+    // systemd's own parser on every unit and socket. `verify` resolves a
+    // unit's dependencies against the unit graph it can see, so pointing
+    // it at one bare file makes it read the HOST's units: on a real host a
+    // socket whose sibling service the plan also writes is reported "not
+    // loaded", and foreign units leak into the verdict. Run it against an
+    // ISOLATED unit root instead: every unit the plan emits is placed
+    // there together, the targets the plan references are stubbed, and the
+    // executables the units name are provided, so `verify --root` judges
+    // only the artifacts under test. A drop-in is not a unit by itself, so
+    // it is verified as the fragment it is: its body appended to a minimal
+    // unit of the type it patches. A tmpfiles.d entry has its own format
+    // and is not verified here.
     let Some(systemd_analyze) = which("systemd-analyze") else {
         return;
     };
+
+    // The isolated root. Units are placed under the usual system directory
+    // so their sibling references (a socket's service, a drop-in's target)
+    // resolve against the plan's own files, not the host's.
+    let root = dir.path().join("unit-root");
+    let unit_dir = root.join("etc/systemd/system");
+    std::fs::create_dir_all(&unit_dir).unwrap();
+
+    // Stub the targets the plan references but does not itself define, so
+    // the dependency graph closes inside the root. A target needs no
+    // [Service]; the template units below do.
+    for target in [
+        "sysinit.target",
+        "basic.target",
+        "multi-user.target",
+        "default.target",
+        "sockets.target",
+        "network-pre.target",
+        "shutdown.target",
+    ] {
+        std::fs::write(unit_dir.join(target), "[Unit]\nDescription=stub\n").unwrap();
+    }
+
+    // The template units a drop-in patches need a valid [Service] of their
+    // own, or `verify` refuses the patched unit before it ever looks at the
+    // drop-in under test ("Service has no ExecStart=").
+    for template in ["tor@default.service", "user@.service"] {
+        std::fs::write(
+            unit_dir.join(template),
+            "[Unit]\nDescription=stub\n\n[Service]\nType=oneshot\nExecStart=/bin/true\n",
+        )
+        .unwrap();
+    }
+
+    // Every unit the plan emits goes into the root. Drop-ins keep their
+    // `<unit>.d/<name>.conf` layout so they patch the sibling unit.
+    let mut to_verify: Vec<(String, PathBuf)> = Vec::new();
     for file in &plan.files {
         let shown = file.path.to_string_lossy();
         if !shown.contains("systemd") {
             continue;
         }
-        let name = file
-            .path
-            .file_name()
-            .and_then(|n| n.to_str())
-            .unwrap_or("unit");
-        let target = if shown.contains(".service.d") {
-            let wrapped = dir.path().join("wrapped.service");
-            std::fs::write(
-                &wrapped,
-                format!(
-                    "[Unit]\nDescription=drop-in under test\n\n[Service]\nType=oneshot\nExecStart=/bin/true\n\n{}",
-                    file.contents
-                ),
-            )
-            .unwrap();
-            wrapped
+        if shown.contains(".service.d/") {
+            // A drop-in: place it where it belongs and verify the unit it
+            // patches (a minimal stand-in if the plan does not emit one).
+            let after = shown.split(".service.d/").next().unwrap();
+            let unit_name = after.rsplit('/').next().unwrap_or("unit");
+            let drop_dir = unit_dir.join(format!("{unit_name}.service.d"));
+            std::fs::create_dir_all(&drop_dir).unwrap();
+            let conf = file
+                .path
+                .file_name()
+                .and_then(|n| n.to_str())
+                .unwrap_or("dropin.conf");
+            std::fs::write(drop_dir.join(conf), &file.contents).unwrap();
+            let patched = unit_dir.join(format!("{unit_name}.service"));
+            if !patched.exists() {
+                std::fs::write(
+                    &patched,
+                    "[Unit]\nDescription=drop-in under test\n\n[Service]\nType=oneshot\nExecStart=/bin/true\n",
+                )
+                .unwrap();
+            }
+            to_verify.push((format!("{unit_name}.service (drop-in)"), patched));
         } else {
-            let plain = dir.path().join(name);
-            std::fs::write(&plain, &file.contents).unwrap();
-            plain
-        };
+            let name = file
+                .path
+                .file_name()
+                .and_then(|n| n.to_str())
+                .unwrap_or("unit");
+            let placed = unit_dir.join(name);
+            std::fs::write(&placed, &file.contents).unwrap();
+            to_verify.push((name.to_string(), placed));
+        }
+    }
+
+    // Provide the executables the units reference inside the root, so the
+    // "is not executable" check is a verdict on the unit's shape rather
+    // than on where this host happens to keep its binaries.
+    for bin in [
+        "/bin/sh",
+        "/bin/true",
+        "/usr/bin/podman",
+        "/usr/sbin/nft",
+        "/usr/sbin/tor-instance-create",
+        "/usr/sbin/nologin",
+    ] {
+        let dest = root.join(bin.trim_start_matches('/'));
+        if let Some(parent) = dest.parent() {
+            std::fs::create_dir_all(parent).unwrap();
+        }
+        std::fs::write(&dest, "").unwrap();
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            std::fs::set_permissions(&dest, std::fs::Permissions::from_mode(0o755)).unwrap();
+        }
+    }
+
+    for (name, target) in &to_verify {
         let out = std::process::Command::new(&systemd_analyze)
+            .arg(format!("--root={}", root.display()))
             .arg("verify")
-            .arg(&target)
+            .arg(target)
             .output()
             .unwrap();
         let stderr = String::from_utf8_lossy(&out.stderr);
-        // Complaints about THIS machine's paths (`/usr/sbin/nft` is not
-        // where NixOS puts it) are not shape errors in the unit.
+        // Inside the isolated root only shape errors remain: an unknown
+        // key, a bad section, a dependency the plan does not satisfy. The
+        // path complaints a host graph produced are gone by construction.
         let shape_error = stderr.lines().any(|l| {
             let l = l.trim();
-            !l.is_empty()
-                && !l.contains("is not executable")
-                && !l.contains("socket cannot be started")
-                && !l.contains("legacy directory")
-                && !l.contains("cups")
+            !l.is_empty() && !l.contains("legacy directory") && !l.contains("cups")
         });
         assert!(
             !shape_error,
-            "systemd-analyze rejected {name}:\n{stderr}\n---\n{}",
-            file.contents
+            "systemd-analyze rejected {name} in an isolated unit root:\n{stderr}\n---\n{}",
+            std::fs::read_to_string(target).unwrap_or_default()
         );
     }
 }

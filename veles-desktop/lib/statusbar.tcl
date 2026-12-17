@@ -50,6 +50,21 @@ namespace eval ::vstatus {
     variable status_generation 0
 }
 
+# Configure only values which differ. Tk labels redraw even when handed
+# the same text again; periodic status answers must not manufacture paint.
+proc ::vstatus::_set {w args} {
+    if {![winfo exists $w]} { return }
+    set changed {}
+    foreach {option value} $args {
+        if {[catch {$w cget $option} current] || $current ne $value} {
+            lappend changed $option $value
+        }
+    }
+    if {[llength $changed]} {
+        catch { $w configure {*}$changed }
+    }
+}
+
 proc ::vstatus::set_msg {msg} {
     variable history
     variable history_cap
@@ -58,7 +73,7 @@ proc ::vstatus::set_msg {msg} {
     if {[llength $history] > $history_cap} {
         set history [lrange $history end-[expr {$history_cap - 1}] end]
     }
-    catch { .statusbar.msg configure -text $msg }
+    _set .statusbar.msg -text $msg
 }
 
 proc ::vstatus::history {} {
@@ -68,10 +83,8 @@ proc ::vstatus::history {} {
 
 proc ::vstatus::set_health {ok} {
     variable T
-    catch {
-        .statusbar.dot configure -foreground \
-            [expr {$ok ? $::vt::T(green) : $::vt::T(red)}]
-    }
+    _set .statusbar.dot -foreground \
+        [expr {$ok ? $::vt::T(green) : $::vt::T(red)}]
 }
 
 proc ::vstatus::build {} {
@@ -191,7 +204,7 @@ proc ::vstatus::refresh_lang {} {
     # there is nowhere to swap to — the chip must not imply a toggle
     # that would refuse.
     set text [expr {$sec eq "" ? $cur : "$cur ⇄ $sec"}]
-    .statusbar.lang configure -text $text
+    _set .statusbar.lang -text $text
 }
 
 # The whole context report the engine computed, one window. Reads the
@@ -311,7 +324,7 @@ proc ::vstatus::set_route {text {overridden 0}} {
     }
     if {![winfo exists .statusbar.route]} { return }
     if {$text eq ""} {
-        .statusbar.route configure -text ""
+        _set .statusbar.route -text ""
         return
     }
     # `⇄ $text` is a MARKER GLYPH plus a value: the text beside it is the
@@ -319,9 +332,9 @@ proc ::vstatus::set_route {text {overridden 0}} {
     # "override in force". There are no words to translate, so each arm
     # is one line carrying its own exemption marker.
     if {$overridden} {
-        .statusbar.route configure -text "⇄ $text" -foreground $::vt::T(gold) ;# i18n-exempt: marker glyph + a route value
+        _set .statusbar.route -text "⇄ $text" -foreground $::vt::T(gold) ;# i18n-exempt: marker glyph + a route value
     } else {
-        .statusbar.route configure -text $text -foreground $::vt::T(accent)
+        _set .statusbar.route -text $text -foreground $::vt::T(accent)
     }
     return
 }
@@ -353,7 +366,7 @@ proc ::vstatus::_paint_attachment {} {
     }
     if {![winfo exists .statusbar.inst]} { return }
     if {$attachment eq ""} {
-        .statusbar.inst configure -text [::vi18n::mc {○ unattached}] \
+        _set .statusbar.inst -text [::vi18n::mc {○ unattached}] \
             -foreground $::vt::T(fg_dim)
         return
     }
@@ -362,7 +375,7 @@ proc ::vstatus::_paint_attachment {} {
     catch { set url [dict get $attachment url] }
     set host [::vinst::host_of $url]
     ::vi18n::label .statusbar.inst {● %1$s — %2$s} $name $host
-    catch { .statusbar.inst configure -foreground $::vt::T(green) }
+    _set .statusbar.inst -foreground $::vt::T(green)
 }
 
 # PLAN MODE, in its own persistent slot beside the attachment.
@@ -394,7 +407,7 @@ proc ::vstatus::_paint_mode {} {
         }
     }
     if {![winfo exists .statusbar.plan]} { return }
-    .statusbar.plan configure -text [::vi18n::mc {▲ PLAN}] \
+    _set .statusbar.plan -text [::vi18n::mc {▲ PLAN}] \
         -foreground $::vt::T(gold)
 }
 
@@ -423,6 +436,13 @@ proc ::vstatus::_group {n} {
     return [string reverse $out]
 }
 
+proc ::vstatus::_poll_ms {} {
+    if {[llength [info commands ::vvisible::poll_ms]]} {
+        return [::vvisible::poll_ms 15000]
+    }
+    return 15000
+}
+
 proc ::vstatus::poll {} {
     variable poll_after
     variable status_generation
@@ -433,12 +453,15 @@ proc ::vstatus::poll {} {
         catch { after cancel $poll_after }
         set poll_after ""
     }
+    if {[llength [info commands ::vvisible::shown]] && ![::vvisible::shown]} {
+        return
+    }
     # Unattached: no request leaves the process. Say so plainly rather
     # than reporting the default URL unreachable.
     if {[::vapi::unattached]} {
         set_msg [::vi18n::mc {unattached — pick an instance in the Instances tab}]
         set_health 0
-        set poll_after [after 15000 ::vstatus::poll]
+        set poll_after [after [_poll_ms] ::vstatus::poll]
         return
     }
     set generation [incr status_generation]
@@ -455,7 +478,7 @@ proc ::vstatus::poll {} {
         ::vstatus::_status_answer $generation 0 $e
     }
     # One timer per poll, even while this tick's requests are out.
-    set poll_after [after 15000 ::vstatus::poll]
+    set poll_after [after [_poll_ms] ::vstatus::poll]
 }
 
 # Only window chrome changes here. The data panels have their own
@@ -717,7 +740,7 @@ proc ::vstatus::_paint_right_payload {sid u cx} {
             append right "$last_ctx_line (turn running)"
         }
     }
-    .statusbar.right configure -text $right
+    _set .statusbar.right -text $right
 }
 
 # A provider's last prompt count includes the fixed prompt, tool schema,
@@ -823,15 +846,15 @@ proc ::vstatus::_quota_answer {generation ok q} {
     variable quota_generation
     if {$generation != $quota_generation || ![winfo exists .statusbar.quota]} { return }
     if {!$ok} {
-        .statusbar.quota configure -text ""
+        _set .statusbar.quota -text ""
         return
     }
     if {[dict exists $q enabled] && ![string is true -strict [dict get $q enabled]]} {
-        .statusbar.quota configure -text ""
+        _set .statusbar.quota -text ""
         return
     }
     if {[dict exists $q cold] && [string is true -strict [dict get $q cold]]} {
-        .statusbar.quota configure -text [::vi18n::mc {plan —}]
+        _set .statusbar.quota -text [::vi18n::mc {plan —}]
         catch { ::va11y::name .statusbar.quota \
             [::vi18n::mc {no plan reading yet; the gateway warms it in the background}] }
         return
@@ -863,11 +886,11 @@ proc ::vstatus::_quota_answer {generation ok q} {
     # Dim under half, gold past three quarters, red past ninety — the
     # bar says "look at me" only when the pool is actually short.
     if {$pct >= 90} {
-        .statusbar.quota configure -foreground $::vt::T(red)
+        _set .statusbar.quota -foreground $::vt::T(red)
     } elseif {$pct >= 75} {
-        .statusbar.quota configure -foreground $::vt::T(gold)
+        _set .statusbar.quota -foreground $::vt::T(gold)
     } else {
-        .statusbar.quota configure -foreground $::vt::T(fg_dim)
+        _set .statusbar.quota -foreground $::vt::T(fg_dim)
     }
     set age 0
     catch { set age [dict get $q age_secs] }

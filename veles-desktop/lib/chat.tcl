@@ -1929,12 +1929,22 @@ namespace eval ::vchat {
     variable asks_inflight 0
 }
 
+proc ::vchat::_asks_poll_ms {} {
+    if {[llength [info commands ::vvisible::poll_ms]]} {
+        return [::vvisible::poll_ms 5000]
+    }
+    return 5000
+}
+
 # Start the 5 s poll (idempotent). Called when a session opens; the poll
 # itself does nothing while unattached, and detach_clear stops it.
 proc ::vchat::_asks_poll_start {} {
     variable asks_poll_after
     if {$asks_poll_after ne ""} { return }
-    set asks_poll_after [after 5000 ::vchat::_asks_poll_tick]
+    if {[llength [info commands ::vvisible::shown]] && ![::vvisible::shown]} {
+        return
+    }
+    set asks_poll_after [after [_asks_poll_ms] ::vchat::_asks_poll_tick]
 }
 
 proc ::vchat::_asks_poll_stop {} {
@@ -1954,13 +1964,16 @@ proc ::vchat::_asks_poll_tick {} {
     variable asks_poll_after
     variable asks_inflight
     set asks_poll_after ""
+    if {[llength [info commands ::vvisible::shown]] && ![::vvisible::shown]} {
+        return
+    }
     if {[catch { ::vapi::unattached } u] || $u} {
         # Unattached: do not poll, but keep the timer so a re-attach resumes.
-        set asks_poll_after [after 5000 ::vchat::_asks_poll_tick]
+        set asks_poll_after [after [_asks_poll_ms] ::vchat::_asks_poll_tick]
         return
     }
     if {$asks_inflight && [clock seconds] - $asks_inflight < 15} {
-        set asks_poll_after [after 5000 ::vchat::_asks_poll_tick]
+        set asks_poll_after [after [_asks_poll_ms] ::vchat::_asks_poll_tick]
         return
     }
     set asks_inflight [clock seconds]
@@ -1970,7 +1983,7 @@ proc ::vchat::_asks_poll_tick {} {
     } err]} {
         set asks_inflight 0
     }
-    set asks_poll_after [after 5000 ::vchat::_asks_poll_tick]
+    set asks_poll_after [after [_asks_poll_ms] ::vchat::_asks_poll_tick]
 }
 
 # The poll's reply. `shown` is the dialog on screen when the request went

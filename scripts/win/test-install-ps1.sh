@@ -2,7 +2,7 @@
 # scripts/win/test-install-ps1.sh — scripts/install/install.ps1 on the real
 # Windows host against a fixture release of a real portable zip.
 #
-#   nix shell nixpkgs#socat nixpkgs#libarchive -c scripts/win/test-install-ps1.sh ZIP <host>
+#   guix shell socat libarchive -- scripts/win/test-install-ps1.sh ZIP <host>
 #
 # The zip is published as release vX (SHA256SUMS) and, repacked with only
 # BUNDLE-INFO's version bumped, as vX+0.0.1, by the loopback fixture server
@@ -107,6 +107,12 @@ try {
   \$v = & "\$p\\root\\current\\bin\\veles.exe" --version
   if (\$v -notmatch '$v1') { throw "v$v1 not installed: \$v" }
   if (-not (Select-String -Quiet -Path "\$p\\one.log" -Pattern 'signature: SHA256SUMS is signed by the veles release key')) { throw 'no signature line' }
+  # A new machine has no provider, so the installer's own \`veles doctor\`
+  # fails and says so on stderr. The installer must report that and go on
+  # to its end: Windows PowerShell 5.1 made that line a terminating error.
+  if (-not (Select-String -Quiet -SimpleMatch -Path "\$p\\one.log" -Pattern 'veles doctor reported problems above')) { throw 'the installer did not report what doctor said' }
+  if (-not (Select-String -Quiet -SimpleMatch -Path "\$p\\one.log" -Pattern 'next:  veles setup')) { throw 'the installer did not reach its end' }
+
   Ok "install v$v1 from the fixture release, its signature verified: \$v"
   New-Item -ItemType Directory -Force "\$p\\appdata\\veles" | Out-Null
   Set-Content "\$p\\appdata\\veles\\config.toml" '[model]'

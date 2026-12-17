@@ -12,7 +12,7 @@
 #
 # What a container CANNOT answer: systemd units, the nspawn fence, the
 # firecracker fence. Those go to VMs —
-#   * `nix build .#nixos-module-test` (systemd + backends)
+#   * `nix build .#nixos-module-test` (systemd + backends; NixOS-only)
 #   * scripts/sandbox_vm_check.sh freebsd  (the jail fence)
 # FreeBSD has no container path at all, so it is a VM by necessity;
 # $VELES_VM_DIR/ci-freebsd.qcow2 is the image (scripts/sandbox_vm_check.sh).
@@ -225,6 +225,6 @@ done
 echo "════════════════════════════════════════════════════════════"
 echo
 echo "NOT covered here — these need a real machine, by nature:"
-echo "  systemd units, nspawn, firecracker →  nix build .#nixos-module-test"
+echo "  systemd units, nspawn, firecracker →  NixOS only: nix build .#nixos-module-test (no goonix counterpart)"
 echo "  FreeBSD + the jail fence           →  scripts/sandbox_vm_check.sh freebsd"
 exit $fail

@@ -8,7 +8,7 @@
 # or running this from any shell just works.
 #
 # Rebuild note: the Rust side is target/release/veles from this checkout;
-# after `git pull` run `nix develop -c cargo build --release -p veles-cli`
+# after `git pull` run `guix shell -- cargo build --release -p veles-cli`
 # (or just `veles-gateway-restart` for the service which uses target/debug).
 set -euo pipefail
 
@@ -37,7 +37,7 @@ fi
 if [[ -z "$TKIMG_DIR" ]]; then
   echo "veles-desktop: note — no tkimg in /nix/store; JPEG/TIFF attachments" >&2
   echo "  will show as artifact cards rather than inline pictures." >&2
-  echo "  Fix: nix build .#veles-desktop, or run inside the dev shell." >&2
+  echo "  Fix: guix build .#veles-desktop, or run inside the dev shell." >&2
 fi
 
 # webp / svg / heic / avif have no Tk image handler at all — lib/media.tcl
@@ -127,7 +127,7 @@ elif [[ -z "$GW_UNIT" ]]; then
   GW_UNIT="(none — will autostart)"
 elif [[ "$GW_UNIT" == "veles-gateway" ]]; then
   echo "veles-desktop: the running engine is the FLAKE build ($GW_BIN)." >&2
-  echo "  That binary is frozen at nix build time — it is not this checkout, and" >&2
+  echo "  That binary is frozen at build time — it is not this checkout, and" >&2
   echo "  its store mtime makes a source comparison meaningless. Starting anyway;" >&2
   echo "  use veles-gateway-dev if you want the engine under test." >&2
 elif [[ -f "$GW_BIN" ]] && [[ -n "$(newest_rust_source "$GW_BIN")" ]]; then
@@ -136,8 +136,8 @@ elif [[ -f "$GW_BIN" ]] && [[ -n "$(newest_rust_source "$GW_BIN")" ]]; then
   echo "  newer:   $(newest_rust_source "$GW_BIN")" >&2
   echo "  The desktop's Tcl is live from this checkout, but the ENGINE is not." >&2
   case "$GW_BIN" in
-    *target/debug/*) echo "  Fix: nix develop -c cargo build -p veles-cli && systemctl --user restart $GW_UNIT" >&2 ;;
-    *)               echo "  Fix: nix develop -c cargo build --release -p veles-cli, then restart $GW_UNIT" >&2 ;;
+    *target/debug/*) echo "  Fix: guix shell -- cargo build -p veles-cli && systemctl --user restart $GW_UNIT" >&2 ;;
+    *)               echo "  Fix: guix shell -- cargo build --release -p veles-cli, then restart $GW_UNIT" >&2 ;;
   esac
   if [[ "${VELES_DESKTOP_ALLOW_STALE:-}" != "1" ]]; then
     echo "  Refusing to start against a stale engine. Set VELES_DESKTOP_ALLOW_STALE=1 to override." >&2

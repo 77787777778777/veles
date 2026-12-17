@@ -95,9 +95,27 @@ proc ::voverlay::_tasks_stop {which w} {
     }
 }
 
+proc ::voverlay::tasks_poll_stop {} {
+    variable tasks_after
+    if {![info exists tasks_after]} { return }
+    if {$tasks_after ne ""} { catch { after cancel $tasks_after } }
+    set tasks_after ""
+}
+
+proc ::voverlay::tasks_poll_resume {} {
+    variable tasks_after
+    if {![info exists tasks_after]} { return }
+    if {$tasks_after ne ""} { return }
+    catch { ::voverlay::_tasks_poll .ov_tasks }
+}
+
 proc ::voverlay::_tasks_poll {w} {
     variable tasks_after
     if {![winfo exists $w]} { set tasks_after ""; return }
+    if {[llength [info commands ::vvisible::shown]] && ![::vvisible::shown]} {
+        set tasks_after ""
+        return
+    }
     _tasks_fill $w
     set tasks_after [after 3000 [list ::voverlay::_tasks_poll $w]]
 }

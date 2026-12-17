@@ -247,7 +247,12 @@ fn the_gateway_answers_while_a_long_many_guard_turn_ends() {
              [[custom_providers]]\nname = \"stub\"\nbase_url = \"{url}\"\n\
              api_mode = \"chat_completions\"\napi_key = \"none\"\nmodel = \"stub-model\"\n\n\
              # every identical repeat warns; none halts\n\
-             [agent.guards]\nguardrail_warn_at = 2\nguardrail_halt_at = 100000\n"
+             [agent.guards]\nguardrail_warn_at = 2\nguardrail_halt_at = 100000\n\
+             # The stub reads the same file every round, so the repeated-ROUND\n\
+             # guard (tool name+arguments identical each round) would halt the\n\
+             # long turn this test measures. The turn is identical rounds ON\n\
+             # PURPOSE: opt it out, as the per-call rail above already is.\n\
+             round_repeat_at = 0\n"
         ),
     )
     .unwrap();

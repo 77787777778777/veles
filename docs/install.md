@@ -7,7 +7,7 @@ or host Tcl needed; the archive carries its own runtime:
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/77787777778777/veles/master/scripts/install/install.sh | sh
-curl -fsSL .../install.sh | sh -s -- --version v0.3.1 --require-signature
+curl -fsSL .../install.sh | sh -s -- --version v0.3.2 --require-signature
 ```
 
 **Windows 10/11** (x64), in PowerShell — the portable zip (Tcl/Tk,
@@ -15,7 +15,7 @@ tcllib, sqlite and the C++ runtime beside `veles.exe`):
 
 ```powershell
 irm https://raw.githubusercontent.com/77787777778777/veles/master/scripts/install/install.ps1 | iex
-$env:VELES_VERSION = 'v0.3.1'; irm .../install.ps1 | iex
+$env:VELES_VERSION = 'v0.3.2'; irm .../install.ps1 | iex
 ```
 
 Then `veles setup` (terminal) or `veles gui` (the desktop app walks you
@@ -305,6 +305,13 @@ together: pick the node that keeps it, run `veles vault join --push
 admit` after comparing fingerprints, and apply its next offer on the
 joining node with `veles vault apply --inbox --trust <its fingerprint>`.
 That adopts the pool's vault and carries over any name the pool lacks.
+An offer of another vault in the same inbox (another node's own, from
+before it joined) is left there and named on stderr. A 0.3.1 binary
+stops at such an offer instead: there, write the keeping node's vault
+with `veles vault offer --out FILE`, carry the file over, and `veles
+vault apply FILE --trust <its fingerprint>`
+(`docs/releases/v0.3.1.md`, "Known problems in 0.3.1").
+
 Until every node runs 0.3.1 or later, an older node's offers are refused, and the
 refusal says it runs an older veles.
 

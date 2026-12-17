@@ -871,6 +871,32 @@ pub fn turn_end(
     }
 }
 
+/// Put a mail that a turn of its own did not answer back in its
+/// session's queue: a stopped or unfinished turn answered nothing,
+/// so the mail runs again as its own turn. The mirror of the
+/// taken-in path in [`turn_end`], for mail whose queue row the
+/// drainer still holds (or has released): `mail_requeue` flips the
+/// mail back to `queued` and inserts the pending row behind
+/// whatever is there, so the old row and the new one cannot both
+/// run it to an answer — the second claim answers `Spent`. Only a
+/// `running` mail moves; anything else was already settled.
+pub fn requeue_unanswered(store: &Arc<Mutex<Store>>, row: &MailRow, body: &str) {
+    match store.lock_ok().mail_requeue(&row.id, &row.to_session, body) {
+        Ok(true) => {
+            tracing::info!("mail {}: back in the queue, unanswered", row.id)
+        }
+        Ok(false) => {}
+        Err(e) => {
+            tracing::warn!("mail {}: putting it back failed: {e:#}", row.id);
+            finish(
+                store,
+                row,
+                Err("the turn stopped before it answered it".to_string()),
+            );
+        }
+    }
+}
+
 /// When a turn in `session_id` that began at `started` ends: fail the
 /// mail an earlier turn was running and will never finish (the process
 /// stopped or restarted under it, `Store::mail_orphans`), so its sender
@@ -2608,6 +2634,113 @@ mod tests {
         assert_eq!(
             (row.state.as_str(), row.reply.as_deref()),
             ("answered", Some("answered early"))
+        );
+    }
+
+    /// A mail running as a turn of its own, STOPPED mid-turn, has
+    /// answered nothing: like mail taken into a running turn, it goes
+    /// back in the queue and runs again. The taken-in shape requeues;
+    /// this shape must too. Otherwise a stopped correction is lost
+    /// for good: the mail row ends `failed`, its queue row is
+    /// released by the drainer, and nothing ever runs it again.
+    #[tokio::test]
+    async fn a_stopped_mail_turn_puts_its_mail_back_in_the_queue() {
+        let (_home, _g) = crate::testenv::scratch_home();
+        let target = "own-stop-target";
+        let cancel = crate::providers::CancelToken::new();
+        let stop = cancel.clone();
+        let (url, _seen) = scripted_provider(
+            vec![
+                tool_round("c1", "read_file", serde_json::json!({})),
+                answer_round("half"),
+            ],
+            move |n| {
+                if n == 1 {
+                    stop.cancel();
+                }
+            },
+        );
+        let agent = crate::testenv::mock_agent(&url, target);
+        let st = agent.store.clone();
+        {
+            let s = st.lock_ok();
+            let _ = s.create_session(target);
+            let _ = s.create_session("own-stop-worker");
+        }
+        let m = send(&st, &worker("own-stop-worker"), target, "stop and redo").unwrap();
+        // The drainer's take: the queue row runs, the mail claims in
+        // the turn. The row stays until the turn ends.
+        let item = st.lock_ok().queue_take_next(target).unwrap().unwrap();
+        let mut history = Vec::new();
+        let res = agent
+            .run_turn(&mut history, &item.body, Some(cancel), |_| {})
+            .await
+            .unwrap();
+        assert!(res.interrupted, "the turn was stopped: {res:?}");
+        // The drainer releases the taken row, as every surface does
+        // right after run_turn returns.
+        let _ = st.lock_ok().queue_release(target, item.seq);
+        let s = st.lock_ok();
+        assert_eq!(
+            s.mail_get(&m.id).unwrap().unwrap().state,
+            "queued",
+            "a stopped mail turn answers nothing, so the mail waits again"
+        );
+        let q = s.queue_items(target).unwrap();
+        let pending: Vec<_> = q
+            .iter()
+            .filter(|i| i.state == "pending" && i.body == item.body)
+            .collect();
+        assert_eq!(
+            pending.len(),
+            1,
+            "exactly one claimable queue row is left: {q:?}"
+        );
+        drop(s);
+        // And it claims again, clamped like any mail.
+        let again = st.lock_ok().queue_take_next(target).unwrap().unwrap();
+        assert!(matches!(
+            claim(&st.lock_ok(), target, &again.body),
+            Claim::Mail(_)
+        ));
+    }
+
+    /// The control the other two stand on: a mail turn that ANSWERS
+    /// is recorded answered with its reply, and nothing is requeued.
+    /// Requeue-on-interruption must not turn a finished mail into a
+    /// second run.
+    #[tokio::test]
+    async fn a_finished_mail_turn_answers_and_requeues_nothing() {
+        let (_home, _g) = crate::testenv::scratch_home();
+        let target = "own-done-target";
+        let (url, _seen) = scripted_provider(vec![answer_round("understood")], |_| {});
+        let agent = crate::testenv::mock_agent(&url, target);
+        let st = agent.store.clone();
+        {
+            let s = st.lock_ok();
+            let _ = s.create_session(target);
+            let _ = s.create_session("own-done-worker");
+        }
+        let m = send(&st, &worker("own-done-worker"), target, "please redo").unwrap();
+        let item = st.lock_ok().queue_take_next(target).unwrap().unwrap();
+        let mut history = Vec::new();
+        let res = agent
+            .run_turn(&mut history, &item.body, None, |_| {})
+            .await
+            .unwrap();
+        assert!(!res.interrupted, "{res:?}");
+        let _ = st.lock_ok().queue_release(target, item.seq);
+        let s = st.lock_ok();
+        let row = s.mail_get(&m.id).unwrap().unwrap();
+        assert_eq!(
+            (row.state.as_str(), row.reply.as_deref()),
+            ("answered", Some("understood")),
+            "a finished mail turn answers its mail"
+        );
+        let q = s.queue_items(target).unwrap();
+        assert!(
+            q.iter().all(|i| i.body != item.body),
+            "nothing of the mail is left to run again: {q:?}"
         );
     }
 

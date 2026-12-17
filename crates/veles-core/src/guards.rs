@@ -235,6 +235,55 @@ pub fn hash_call(tool: &str, args_json: &str) -> u64 {
     h
 }
 
+/// What the repeated-round guard decided for one round.
+#[derive(Debug, Clone, PartialEq)]
+pub enum RoundRepeatDecision {
+    /// New round (or guard disabled): nothing to say.
+    Continue,
+    /// The same round has now repeated `count` times in a row: inject
+    /// the note and let the model change tack.
+    Warn { count: u32 },
+    /// The same round repeated once more after the warning: end the
+    /// turn.
+    Halt,
+}
+
+/// Signature of one tool round: FNV-1a over every call's name and
+/// arguments, in order. Two rounds with the same signature are the
+/// same calls with the same arguments — the repetition the per-call
+/// guardrail cannot see when rounds alternate (A, B, A, B...).
+pub fn round_signature(calls: &[(String, String)]) -> u64 {
+    let mut h: u64 = 0xcbf29ce484222325;
+    let mut mix = |bytes: &[u8]| {
+        for &b in bytes {
+            h ^= b as u64;
+            h = h.wrapping_mul(0x100000001b3);
+        }
+    };
+    for (name, args) in calls {
+        mix(name.as_bytes());
+        mix(&[0xff]);
+        mix(args.as_bytes());
+        mix(&[0xfe]);
+    }
+    h
+}
+
+/// The repeated-round decision: `count` is how many times this
+/// signature has appeared in the caller's recent-round window
+/// (1 = first occurrence). At `repeat_at` the caller warns (injects
+/// a note); at `repeat_at + 1` it halts. `repeat_at == 0` disables
+/// the guard.
+pub fn round_repeat_decision(count: u32, repeat_at: u32) -> RoundRepeatDecision {
+    if repeat_at == 0 || count < repeat_at {
+        RoundRepeatDecision::Continue
+    } else if count == repeat_at {
+        RoundRepeatDecision::Warn { count }
+    } else {
+        RoundRepeatDecision::Halt
+    }
+}
+
 // ── rate-limit tracker ───────────────────────────────────────────────
 // Session-wide 429 history; advisory backoff, no enforcement.
 
@@ -706,6 +755,33 @@ mod tests {
             "patched /x/main.rs (1 replacement)\n--- x\n+++ x"
         ));
         assert!(file_mutation_landed("wrote 120 bytes to /x/new.rs"));
+    }
+
+    /// The round guard's pure pieces: signature stability (same calls,
+    /// same signature; any difference changes it) and the warn/halt
+    /// thresholds. The agent-level window counting is what catches
+    /// the alternating A,B,A,B loop; this pins the decision itself.
+    #[test]
+    fn round_signature_and_repeat_decision() {
+        let a = vec![("todo".to_string(), "{}".to_string())];
+        let b = vec![("terminal".to_string(), "{\"command\":\"ls\"}".to_string())];
+        assert_eq!(round_signature(&a), round_signature(&a));
+        assert_ne!(round_signature(&a), round_signature(&b));
+        // Order and arguments both matter.
+        let ab = vec![a[0].clone(), b[0].clone()];
+        let ba = vec![b[0].clone(), a[0].clone()];
+        assert_ne!(round_signature(&ab), round_signature(&ba));
+
+        assert_eq!(round_repeat_decision(1, 3), RoundRepeatDecision::Continue);
+        assert_eq!(round_repeat_decision(2, 3), RoundRepeatDecision::Continue);
+        assert_eq!(
+            round_repeat_decision(3, 3),
+            RoundRepeatDecision::Warn { count: 3 }
+        );
+        assert_eq!(round_repeat_decision(4, 3), RoundRepeatDecision::Halt);
+        assert_eq!(round_repeat_decision(9, 3), RoundRepeatDecision::Halt);
+        // 0 disables.
+        assert_eq!(round_repeat_decision(9, 0), RoundRepeatDecision::Continue);
     }
 
     #[test]

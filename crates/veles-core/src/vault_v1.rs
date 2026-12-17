@@ -1052,40 +1052,35 @@ mod tests {
     #[cfg(target_os = "linux")]
     #[test]
     fn the_gateway_asked_about_is_the_one_in_this_states_pid_file() {
-        use std::io::Write as _;
         let (_home, _g) = crate::testenv::scratch_home();
         let local = vault::vault_dir();
         let elsewhere = tempfile::tempdir().unwrap();
         // A live process whose arguments include `gateway`, as a
-        // gateway's do under every launcher; it ends when its input does.
-        let mut other = std::process::Command::new("sh")
-            .args(["-c", "read line", "gateway"])
-            .stdin(std::process::Stdio::piped())
-            .spawn()
-            .unwrap();
+        // gateway's do under every launcher. Spawned by lifecycle's
+        // helper, which waits until /proc shows those arguments: asked
+        // at once, the child's cmdline is often still empty, and this
+        // test was red once in the gate on 0.3.1's errata (HANDOFF
+        // pitfall 401).
+        let other = crate::lifecycle::tests::spawn("sh", &["-c", "sleep 30; :", "gateway"]);
+        let other_pid = other.0.id();
         let pid_file = crate::lifecycle::pid_file();
         std::fs::create_dir_all(pid_file.parent().unwrap()).unwrap();
-        std::fs::write(&pid_file, format!("{}\n", other.id())).unwrap();
+        std::fs::write(&pid_file, format!("{other_pid}\n")).unwrap();
         let seen = older_gateway_running(&local);
         let seen_elsewhere = older_gateway_running(elsewhere.path());
         std::fs::write(&pid_file, format!("{}\n", std::process::id())).unwrap();
         let own = older_gateway_running(&local);
-        let _ = other.stdin.take().unwrap().write_all(b"\n");
-        let _ = other.wait();
+        // Killed and reaped; the pid file still names it.
+        drop(other);
+        std::fs::write(&pid_file, format!("{other_pid}\n")).unwrap();
         let gone = older_gateway_running(&local);
-        assert_eq!(seen, Some(other.id()), "another live gateway on this state");
+        assert_eq!(seen, Some(other_pid), "another live gateway on this state");
         assert_eq!(
             seen_elsewhere, None,
             "a directory that is not this node's vault"
         );
         assert_eq!(own, None, "this process's own pid");
-        std::fs::write(&pid_file, format!("{}\n", other.id())).unwrap();
-        assert_eq!(gone, None);
-        assert_eq!(
-            older_gateway_running(&local),
-            None,
-            "a gateway that has stopped"
-        );
+        assert_eq!(gone, None, "a gateway that has stopped");
     }
 
     /// This module is the only code that knows the curves version 1

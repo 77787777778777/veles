@@ -19,6 +19,15 @@
 
 use crate::providers::ChatMessage;
 
+/// Estimate a prompt's token count the SAFE way for the hard limit:
+/// history chars at 4 tokens per 11 chars, plus the fixed per-round
+/// prefix (system prompt + tool schemas) in tokens. The prefix is
+/// part of every request the provider meters, and omitting it is how
+/// an estimate stays under a limit the real prompt crosses.
+pub fn hard_limit_estimate_tokens(history_chars: usize, prefix_tokens: usize) -> u64 {
+    (history_chars as u64 * HARD_LIMIT_TOKENS_NUM / HARD_LIMIT_CHARS_DEN) + prefix_tokens as u64
+}
+
 /// The marker that opens every compaction summary — surfaces and
 /// session_search can recognize compacted sessions by it.
 pub const COMPACTION_MARKER: &str =
@@ -26,6 +35,24 @@ pub const COMPACTION_MARKER: &str =
 
 /// Rough char budget per model context (chars ≈ 4×tokens).
 pub const CHARS_PER_TOKEN: usize = 4;
+
+/// The HARD-LIMIT estimate rate: 4 tokens per 11 chars (2.75
+/// chars/token), deliberately finer than `CHARS_PER_TOKEN` (4
+/// chars/token) because the plain estimate UNDERSTATES real tokens
+/// on the histories that matter. Session 20261208_220210_624177
+/// (2026-12-09): 1,300,978 history chars against a reported
+/// 451,419-token prompt — and that prompt INCLUDES the prefix, so
+/// the history-only ratio is under 2.88 chars/token. At 4
+/// chars/token the history alone estimates ~325k tokens, a third
+/// under the truth; at 3 it still lands at 433,659, under the
+/// reported prompt. 4-per-11 gives 473,083 for that history at
+/// prefix 0 — at/above the reported number, erring toward
+/// compacting. This estimate is only ever the fallback (after a
+/// compaction, or on providers that report no usage); the reported
+/// prompt is ground truth when fresh. Erring early here costs a
+/// compaction, never an oversized request.
+pub const HARD_LIMIT_TOKENS_NUM: u64 = 4;
+pub const HARD_LIMIT_CHARS_DEN: u64 = 11;
 
 pub fn estimate_chars(history: &[ChatMessage], replay_reasoning: bool) -> usize {
     history
@@ -93,7 +120,7 @@ pub fn budget_chars(context_tokens: u64, trigger_percent: f64, max_tokens: u64) 
 ///     summarizing (otherwise return None = skip compression)
 ///   - the newest user message (the current turn) is always in the tail
 pub fn choose_cut(history: &[ChatMessage], keep_recent: usize, min_head: usize) -> Option<usize> {
-    choose_cut_impl(history, keep_recent, min_head, false)
+    choose_cut_impl(history, keep_recent, min_head)
 }
 
 /// The same, but for a FORCED manual `/compact`: when no clean user
@@ -111,15 +138,10 @@ pub fn choose_cut_forced(
     keep_recent: usize,
     min_head: usize,
 ) -> Option<usize> {
-    choose_cut_impl(history, keep_recent, min_head, true)
+    choose_cut_impl(history, keep_recent, min_head)
 }
 
-fn choose_cut_impl(
-    history: &[ChatMessage],
-    keep_recent: usize,
-    min_head: usize,
-    force: bool,
-) -> Option<usize> {
+fn choose_cut_impl(history: &[ChatMessage], keep_recent: usize, min_head: usize) -> Option<usize> {
     let n = history.len();
     if n <= min_head + 2 {
         return None;
@@ -138,10 +160,21 @@ fn choose_cut_impl(
     }
     // No user boundary in the summarizable head (single giant turn):
     // the walk landed on the turn's own prompt at index 0, which is
-    // below min_head. Forced? Cut straight at keep_recent. Routine?
-    // Skip (tool-round integrity cannot be satisfied).
+    // below min_head. Cut straight at keep_recent, snapped off any
+    // tool round — for EVERY caller, forced or routine.
+    //
+    // This used to be forced-only, on the theory that the routine
+    // path should skip rather than risk tool-round integrity. That
+    // theory predates `snap_cut_off_tool_round`, which exists exactly
+    // to make this cut safe, and its consequence was session
+    // 20261208_220210_624177 (2026-12-09): after the first mid-turn
+    // compaction the history is [marker, todo, then only this turn's
+    // rows], so the routine path found no cut, every later round was
+    // over the bar and did nothing, and the prompt grew from 63k back
+    // to 627k tokens inside one turn. A routine skip here is not
+    // caution; it is the failure.
     if start < min_head {
-        if force && want_start >= min_head {
+        if want_start >= min_head {
             return Some(snap_cut_off_tool_round(history, want_start));
         }
         return None;
@@ -879,6 +912,38 @@ mod tests {
     /// whose interrupted turn was resumed at every start, compacted on
     /// resume, took the laptop's gateway down on each boot. The cut
     /// moves back to the nearest character boundary.
+    /// The hard-limit estimate must not understate the session that
+    /// motivated it: 1,300,978 history chars against a reported
+    /// 451,419-token prompt (prefix included). At the plain
+    /// 4-chars/token rate that history alone estimates ~325k tokens —
+    /// under a 450k limit the real prompt was already over. The
+    /// hard-limit estimate (3 chars/token + prefix) must land at or
+    /// above the truth, erring toward compacting.
+    #[test]
+    fn the_hard_limit_estimate_does_not_understate_a_real_prompt() {
+        // Strict, no slack (review 2): with prefix 0 the estimate for
+        // K's measured history must still reach the reported prompt.
+        // The reported 451,419 INCLUDES the prefix, so history-only
+        // truth is lower — estimating at/above the full reported
+        // number from history alone errs early, which is acceptable
+        // for a fallback-only estimate.
+        let est = hard_limit_estimate_tokens(1_300_978, 0);
+        assert!(
+            est >= 451_419,
+            "hard-limit estimate {est} must not understate the reported 451,419"
+        );
+        // And the plain estimate really would have understated it —
+        // the reason the two rates exist. Bound to locals so the
+        // comparison is of the two rates' RESULTS, not folded constants.
+        let history_chars = 1_300_978usize;
+        let reported = 451_419usize;
+        let plain_estimate = history_chars / CHARS_PER_TOKEN;
+        assert!(
+            plain_estimate < reported,
+            "the plain {CHARS_PER_TOKEN} chars/token estimate {plain_estimate} would understate {reported}"
+        );
+    }
+
     #[test]
     fn a_transcript_cap_inside_a_character_does_not_panic() {
         // "User: " is six bytes; each "é" is two, so byte 7 is inside the
@@ -1065,10 +1130,13 @@ mod tests {
         let cut = choose_cut_forced(&h, 12, 3).expect("forced compact must cut");
         assert!(cut > 0, "head is not empty");
         assert!(cut < h.len(), "cut is inside the history");
-        // Routine (non-forced) path is still allowed to skip here —
-        // that's the point: manual forces through, automatic respects
-        // tool-round integrity.
-        assert_eq!(choose_cut(&h, 12, 3), None);
+        // The routine path used to skip here ("tool-round integrity
+        // cannot be satisfied"), which is what left session
+        // 20261208_220210_624177's long turn uncompacted from 63k back
+        // up to 627k tokens after its first mid-turn compaction: the
+        // snapped cut exists precisely so this shape CAN cut safely.
+        // The routine path now takes the same snapped fallback.
+        assert_eq!(choose_cut(&h, 12, 3), Some(cut));
     }
 
     /// An assistant row declaring a real tool call, paired with its
@@ -1101,6 +1169,53 @@ mod tests {
     /// `400 tool_call_id is not found` on every request, and the session
     /// was unrecoverable. The forced cut must snap forward to the next
     /// point where no call/result pair straddles the line.
+    /// The post-compaction shape that stranded session
+    /// 20261208_220210_624177: [marker, todo, then only this turn's
+    /// assistant/tool rows]. No user row at or after min_head, so the
+    /// routine cut must fall back to the snapped keep_recent cut — and
+    /// the kept tail must not open with an orphaned tool result.
+    #[test]
+    fn routine_cut_falls_back_to_the_snapped_cut_after_a_compaction() {
+        // (paired_call / paired_result are defined just above.)
+        let mut h = vec![
+            msg("user", "[CONTEXT COMPACTION] marker"),
+            msg("user", "todo note"),
+        ];
+        for i in 0..20 {
+            let id = format!("call_{i}");
+            h.push(paired_call(&id));
+            h.push(paired_result(&id, &format!("output {i}")));
+        }
+        for keep in [12usize, 11, 13, 10, 4, 6] {
+            let cut = choose_cut(&h, keep, 6).expect("routine path must cut after a compaction");
+            let (head, tail) = (&h[..cut], &h[cut..]);
+            let mut head_calls = std::collections::HashSet::new();
+            let mut head_results = std::collections::HashSet::new();
+            for m in head {
+                if let Some(serde_json::Value::Array(calls)) = &m.tool_calls {
+                    for c in calls {
+                        head_calls.insert(c.get("id").unwrap().as_str().unwrap().to_string());
+                    }
+                }
+                if let Some(meta) = &m.tool_meta {
+                    head_results.insert(meta.tool_call_id.clone());
+                }
+            }
+            for m in tail {
+                if let Some(meta) = &m.tool_meta {
+                    assert!(
+                        !head_calls.contains(&meta.tool_call_id),
+                        "keep={keep}: kept tail opens with a result whose call was archived"
+                    );
+                }
+            }
+            assert_eq!(
+                head_calls, head_results,
+                "keep={keep}: head must answer everything it declares"
+            );
+        }
+    }
+
     #[test]
     fn forced_cut_never_splits_a_tool_round() {
         let mut h = vec![msg("user", "go do the thing")];

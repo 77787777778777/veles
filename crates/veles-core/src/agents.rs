@@ -10,9 +10,9 @@
 //!   ---
 //!   name: reviewer          (defaults to file stem)
 //!   description: Reviews…   (shown in /agents + the delegate prompt hint)
-//!   model: glm-5.3          (optional — child model override)
-//!   provider: zai           (optional — custom provider name)
-//!   reasoning: high         (optional — reasoning effort override)
+//!   model: deepseek-v4.1-flash-1214  (optional — child model override)
+//!   provider: ali-token-plan-personal (optional — custom provider name)
+//!   reasoning: xhigh        (optional — reasoning effort override)
 //!   tools: [terminal]       (optional — advisory; children run one-shot
 //!                            `veles chat -q` and cannot have their tool
 //!                            registry pruned per-call today, so this is

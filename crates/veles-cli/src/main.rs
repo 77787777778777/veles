@@ -2036,44 +2036,63 @@ fn vault_family(action: VaultAction) -> anyhow::Result<()> {
         }
         VaultAction::Apply { file, inbox, trust } => {
             let mut v = vault::Vault::open_local()?;
-            let mut offers: Vec<(Option<std::path::PathBuf>, vault::VaultFile)> = Vec::new();
             if inbox {
-                for p in vault::inbox_pending(&vault::inbox_dir())? {
-                    if let vault::Message::Offer { file, .. } = vault::inbox_read(&p)?.message {
-                        offers.push((Some(p), file));
+                // Each offer on its own: one that is refused (another
+                // vault than the one --trust names, a node not admitted
+                // yet) stays in the inbox and does not stop the rest.
+                let done =
+                    vault::apply_inbox_by_hand(&mut v, &vault::inbox_dir(), trust.as_deref())?;
+                if done.is_empty() {
+                    println!("no offers to apply");
+                    return Ok(());
+                }
+                let mut applied = 0;
+                for d in &done {
+                    let from = if d.peer.is_empty() {
+                        String::new()
+                    } else {
+                        format!(" (via {})", d.peer)
+                    };
+                    match &d.outcome {
+                        vault::AutoOutcome::Merged(report) => {
+                            applied += 1;
+                            println!("{}", report.summarize());
+                        }
+                        vault::AutoOutcome::Refused(why) => {
+                            eprintln!("left in the inbox: {}{from}: {why}", d.file)
+                        }
+                        vault::AutoOutcome::NoVault => {}
                     }
                 }
-            } else {
-                let f = file.ok_or_else(|| anyhow::anyhow!("give an offer file, or --inbox"))?;
-                let raw = if f == "-" {
-                    let mut s = String::new();
-                    std::io::Read::read_to_string(&mut std::io::stdin(), &mut s)?;
-                    s
-                } else {
-                    std::fs::read_to_string(&f)?
-                };
-                match vault::decode_message(&raw)? {
-                    vault::Message::Offer { file, .. } => offers.push((None, file)),
-                    vault::Message::Join(_) => {
-                        anyhow::bail!("that is a join request — `veles vault admit` takes it")
-                    }
-                }
-            }
-            if offers.is_empty() {
-                println!("no offers to apply");
+                anyhow::ensure!(
+                    applied > 0,
+                    "none of the {} offer(s) in the inbox was applied",
+                    done.len()
+                );
                 return Ok(());
             }
-            for (path, incoming) in offers {
-                let report = v.update(|v| v.apply(&incoming, trust.as_deref()))?;
-                println!("{}", report.summarize());
-                if let Some(p) = path {
-                    let done = vault::inbox_dir().join("applied");
-                    std::fs::create_dir_all(&done)?;
-                    std::fs::rename(&p, done.join(p.file_name().unwrap_or_default()))?;
+            let f = file.ok_or_else(|| anyhow::anyhow!("give an offer file, or --inbox"))?;
+            // A file from the inbox directory is the offer in its
+            // envelope (who sent it, when); `veles vault offer --out`
+            // writes the offer alone. Both are read.
+            let message = if f == "-" {
+                let mut s = String::new();
+                std::io::Read::read_to_string(&mut std::io::stdin(), &mut s)?;
+                vault::decode_message(&s)?
+            } else {
+                vault::inbox_read(std::path::Path::new(&f))?.message
+            };
+            let incoming = match message {
+                vault::Message::Offer { file, .. } => file,
+                vault::Message::Join(_) => {
+                    anyhow::bail!("that is a join request — `veles vault admit` takes it")
                 }
-            }
+            };
+            let report = v.update(|v| v.apply(&incoming, trust.as_deref()))?;
+            println!("{}", report.summarize());
             Ok(())
         }
+
         VaultAction::Import { dry_run } => {
             // No keys yet is fine (the first import creates the vault);
             // keys gone while the vault names this node is refused here,

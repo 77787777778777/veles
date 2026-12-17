@@ -119,6 +119,7 @@ source [file join $_script_dir lib device_desktop.tcl]
 source [file join $_script_dir lib chat.tcl]
 source [file join $_script_dir lib sidebar.tcl]
 source [file join $_script_dir lib panes.tcl]
+source [file join $_script_dir lib visibility.tcl]
 source [file join $_script_dir lib irc.tcl]
 source [file join $_script_dir lib findbar.tcl]
 # manage.tcl: the shared manager-overlay shape (toolbar, tree, the API
@@ -379,7 +380,8 @@ wm protocol . WM_DELETE_WINDOW {
     destroy .
 }
 # Save periodically too (lib/dock.tcl: a crash shouldn't lose the layout).
-::vdock::_layout_save_loop
+::vdock::layout_save_start
+::vvisible::install
 
 # hermes-desktop remembers the active session across restarts; ours
 # opens the most recent one (or the remembered one when the session

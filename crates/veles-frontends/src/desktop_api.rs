@@ -239,12 +239,37 @@ impl DesktopServer {
         // RunRegistration clears the store before the outer surface
         // releases this lock. Wait through that handoff only for the
         // explicit post-turn signal; a busy completion still stands down.
+        //
+        // An ordinary completion bell inside the same handoff needs
+        // the wait too: the ending turn's row is already gone (the
+        // check above passed) but the lock is still held, and the
+        // completion pushed AFTER that turn's last drain and its
+        // post-turn ring check. Standing down there strands it — no
+        // retry is armed before admission and no further signal is
+        // mandated. So a failed try_lock re-reads the store: still
+        // live means the running turn's own drain delivers (stand
+        // down as before); no longer live means the holder is only
+        // finishing, so wait and let the re-check below decide.
         let _held = if event.kind == "background-wake-pending" {
             lock.lock().await
         } else {
             match lock.try_lock() {
                 Ok(g) => g,
-                Err(_) => return Ok(()),
+                Err(_) => {
+                    let still_live = self
+                        .store
+                        .lock()
+                        .unwrap_or_else(|p| p.into_inner())
+                        .runs_live(30)
+                        .unwrap_or_default()
+                        .iter()
+                        .any(|r| r.session_id == event.session_id);
+                    if still_live || !veles_core::delegate::has_background_events(&event.session_id)
+                    {
+                        return Ok(());
+                    }
+                    lock.lock().await
+                }
             }
         };
         // A user turn may have won the lock while this wake waited.
@@ -20841,6 +20866,107 @@ data: [DONE]
         loop_task.abort();
         let request = requests.lock().unwrap()[0].clone();
         assert!(request.contains("[MONITOR FIRED]"), "{request}");
+    }
+
+    /// A shell that finishes in the handoff window — after the ending
+    /// turn's engine row is cleared (so no post-turn ring sees it: the
+    /// push has not happened yet at that check) but before the surface
+    /// releases its turn lock — must still start exactly one wake turn.
+    ///
+    /// The completion bell for that interleaving is an ordinary
+    /// `shell-complete`, not the post-turn `background-wake-pending`:
+    /// at bell time the store already reads idle, so standing down on
+    /// the held lock strands the completion until the human types.
+    /// Unlike the teardown test above, nothing here publishes a
+    /// pending signal by hand; the real shell's own queue push and bus
+    /// bell are the only signals, driven through the real wake loop.
+    #[tokio::test]
+    async fn a_shell_finishing_as_the_old_turn_ends_still_wakes_the_session() {
+        let (_d, srv, _home, _env) = scratch_server();
+        let sid = format!("wake-handoff-shell-{}", uuid::Uuid::new_v4());
+        srv.store.lock_ok().create_session(&sid).unwrap();
+        let _watch = srv.watch(&sid);
+        let reply = r#"data: {"choices":[{"delta":{"content":"handoff wake"}}]}
+
+data: [DONE]
+
+"#;
+        let (url, requests) = veles_core::providers::tests::sse_server_seq_capture(vec![
+            reply.to_string(),
+            reply.to_string(),
+        ])
+        .await;
+        let mut cfg = (**srv.cfg.read_ok()).clone();
+        cfg.custom_providers[0].base_url = url;
+        *srv.cfg.write_ok() = Arc::new(cfg);
+        let agent = srv.agent_for(&sid).expect("desktop agent");
+        let lock = srv.turn_lock(&sid);
+        let held = lock.lock().await;
+        // The engine half of the old turn is already over: its live
+        // row is cleared, exactly as RunRegistration::drop leaves it,
+        // but the surface still holds the turn lock. No pending ring
+        // is published: at that drop the shell had not finished, so
+        // its check saw an empty queue.
+        agent
+            .store
+            .lock_ok()
+            .run_start(&sid, std::process::id(), "test", "desktop")
+            .unwrap();
+        agent.store.lock_ok().run_end(&sid).unwrap();
+        let owner: Arc<dyn veles_core::session_wake::WakeOwner> =
+            Arc::new(DesktopWakeOwner { srv: srv.clone() });
+        let loop_task = veles_core::rt::spawn(veles_core::session_wake::run_wake_loop(owner));
+        // A real background shell: its task finish, queue push and
+        // shell-complete bell are the production path, not a fixture.
+        let id = veles_core::shells::start(
+            "echo handoff-shell-done",
+            &sid,
+            veles_core::user_envs::ZoneArg::Unset,
+        );
+        tokio::time::timeout(std::time::Duration::from_secs(10), async {
+            while !veles_core::delegate::has_background_events(&sid) {
+                tokio::time::sleep(std::time::Duration::from_millis(10)).await;
+            }
+        })
+        .await
+        .expect("the shell never queued its completion");
+        // The bell has had its chance to stand down on the held lock.
+        // It must not bill a second turn beside the ending one...
+        tokio::time::sleep(std::time::Duration::from_millis(200)).await;
+        assert!(
+            requests.lock().unwrap().is_empty(),
+            "a wake billed a provider call while the old turn lock was held"
+        );
+        // ...and releasing the lock must let it run exactly one wake
+        // turn carrying the completion. Stranding it behind a human
+        // keystroke is the defect this pins.
+        drop(held);
+        tokio::time::timeout(std::time::Duration::from_secs(15), async {
+            while requests.lock().unwrap().is_empty() {
+                tokio::time::sleep(std::time::Duration::from_millis(20)).await;
+            }
+        })
+        .await
+        .unwrap_or_else(|_| {
+            panic!(
+                "shell {id} finished during the old turn's handoff and never woke the \
+                 session; pending={}",
+                veles_core::delegate::has_background_events(&sid)
+            )
+        });
+        loop_task.abort();
+        let seen = requests.lock().unwrap().clone();
+        assert_eq!(seen.len(), 1, "exactly one wake turn: {seen:?}");
+        assert!(
+            seen[0].contains("[BACKGROUND SHELL COMPLETE]"),
+            "the wake carried the completion: {}",
+            seen[0]
+        );
+        assert!(
+            seen[0].contains("handoff-shell-done"),
+            "the wake carried the shell output: {}",
+            seen[0]
+        );
     }
 
     /// A REAL monitor wakes an idle watched desktop session and runs a turn.

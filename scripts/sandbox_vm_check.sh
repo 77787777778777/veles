@@ -115,7 +115,7 @@ check_nspawn() {
     local stage_dir="${VELES_NSPAWN_ROOT:-$HOME/.local/share/veles/sandbox/nspawn-root}"
     if [ ! -d "$stage_dir" ]; then
         local built
-        built="$(nix build "$REPO#nspawnRootfs" --no-link --print-out-paths 2>/dev/null)" \
+        built="$(guix build "$REPO#nspawnRootfs" --no-grafts 2>/dev/null)" \
             || { warn "cannot build .#nspawnRootfs — skipping nspawn"; return; }
         mkdir -p "$(dirname "$stage_dir")"
         cp -a "$built" "$stage_dir" && chmod -R u+w "$stage_dir"
@@ -130,7 +130,7 @@ capabilities = \"drop\"" sudo || rc=1
 }
 
 check_firecracker() {
-    command -v firecracker >/dev/null || { warn "firecracker absent — skipping (add pkgs.firecracker)"; return; }
+    command -v firecracker >/dev/null || { warn "firecracker absent — skipping"; return; }
     [ -r /dev/kvm ] || { warn "/dev/kvm not readable — skipping"; return; }
     stage "firecracker: locating the guest kernel and rootfs"
     local kern root stable="$HOME/.local/share/veles/sandbox"
@@ -144,7 +144,7 @@ check_firecracker() {
         kern="$(dirname "$(readlink -f "$stable/firecracker-vmlinux")")"
         pass "kernel from the NixOS module: $stable/firecracker-vmlinux"
     else
-        kern="$(nix build "$REPO#firecrackerKernel" --no-link --print-out-paths 2>/dev/null)" \
+        kern="$(guix build "$REPO#firecrackerKernel" --no-grafts 2>/dev/null)" \
             || { warn "cannot build .#firecrackerKernel — skipping"; return; }
         pass "kernel $kern/vmlinux"
     fi
@@ -152,7 +152,7 @@ check_firecracker() {
         root="$(readlink -f "$stable/firecracker-rootfs.img")"
         pass "rootfs from the NixOS module: $stable/firecracker-rootfs.img"
     else
-        root="$(nix build "$REPO#firecrackerRootfs" --no-link --print-out-paths 2>/dev/null)" \
+        root="$(guix build "$REPO#firecrackerRootfs" --no-grafts 2>/dev/null)" \
             || { warn "cannot build .#firecrackerRootfs — skipping"; return; }
         pass "rootfs $root"
     fi

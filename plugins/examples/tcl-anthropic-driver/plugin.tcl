@@ -559,8 +559,20 @@ proc anthropic::to_wire {req caps streaming} {
         set want_thinking [expr {$effort ne "off" && $effort ne "none"}]
         if {[dict get $caps adaptive]} {
             if {$want_thinking} {
+                # display: "summarized" — without it, Opus 4.7+ / Sonnet 5+
+                # / Haiku 5.5 / Fable default to "omitted" and every
+                # thinking block arrives with EMPTY text, so the engine
+                # stored no reasoning at all (366 of 366 sonnet-5-5 calls,
+                # measured 2026-12-09) while the provider billed the
+                # thinking tokens. The Thinking docs: display "works in
+                # both modes" and is invalid only with disabled /
+                # between_tools, neither of which this driver sends.
+                # Verified live 2026-12-09: opus-5-5 and sonnet-5-5 stream
+                # non-empty thinking_delta text with it.
                 lappend parts [list "thinking" \
-                    [anthropic::jobj [list [list "type" [anthropic::jstr "adaptive"]]]]]
+                    [anthropic::jobj [list \
+                        [list "type" [anthropic::jstr "adaptive"]] \
+                        [list "display" [anthropic::jstr "summarized"]]]]]
             }
         } elseif {[dict get $caps legacy]} {
             # The legacy shape wants a token budget and requires
@@ -572,9 +584,14 @@ proc anthropic::to_wire {req caps streaming} {
             set budget [expr {$cap / 2}]
             if {$budget < 1024} { set budget 1024 }
             if {$want_thinking} {
+                # display: "summarized" here too (the docs: display works
+                # in both modes; the legacy models it defaults to already
+                # summarize, and naming it changes nothing there — verified
+                # live 2026-12-09 on opus-4-5: accepted, text streamed).
                 lappend parts [list "thinking" [anthropic::jobj [list \
                     [list "type" [anthropic::jstr "enabled"]] \
-                    [list "budget_tokens" [anthropic::jnum $budget]]]]]
+                    [list "budget_tokens" [anthropic::jnum $budget]] \
+                    [list "display" [anthropic::jstr "summarized"]]]]]
             }
         }
         if {[dict get $caps effort] && [lsearch -exact $::anthropic::efforts $effort] >= 0} {

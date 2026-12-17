@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# scripts/check.sh — the same gate as `nix flake check`, run incrementally.
+# scripts/check.sh — the same gate as `guix flake check`, run incrementally.
 #
-# `nix flake check` is authoritative but rebuilds from scratch in a
+# `guix flake check` is authoritative but rebuilds from scratch in a
 # sandbox, which is slow for a dev loop. This runs the identical four
 # checks against the local cargo target dir. Keep the two in sync: if you
-# add a check here, add it to flake.nix `checks` too, or CI won't enforce
+# add a check here, add it to flake.scm `checks` too, or CI won't enforce
 # it.
 #
 # Usage: scripts/check.sh            (from inside the dev shell)

@@ -183,6 +183,18 @@ pub(crate) fn unpack_archive(archive: &Path, stage: &Path) -> Result<()> {
                 );
             }
             entry.unpack_in(stage)?;
+            // A release bundle is a Nix closure: its directories are
+            // read-only (0555), and each one's entry comes before what it
+            // holds. An entry has its mode as soon as it is unpacked, so
+            // nothing could be written into such a directory, and the
+            // staging could not be removed afterwards either (HANDOFF
+            // pitfall 398). The owner keeps write and search on every
+            // directory unpacked here; files keep their modes, and
+            // `copy_tree` makes the installed tree's directories itself.
+            #[cfg(unix)]
+            if kind.is_dir() {
+                owner_may_fill(&stage.join(&relative))?;
+            }
         }
         Ok(())
     })();
@@ -190,6 +202,23 @@ pub(crate) fn unpack_archive(archive: &Path, stage: &Path) -> Result<()> {
         let _ = std::fs::remove_dir_all(stage);
     }
     result
+}
+
+/// Give the owner write and search on a directory just unpacked.
+#[cfg(unix)]
+fn owner_may_fill(dir: &Path) -> Result<()> {
+    use std::os::unix::fs::PermissionsExt;
+    let meta = std::fs::symlink_metadata(dir)?;
+    anyhow::ensure!(
+        meta.file_type().is_dir(),
+        "archive directory {} was not unpacked as a directory",
+        dir.display()
+    );
+    let mode = meta.permissions().mode();
+    if mode & 0o700 != 0o700 {
+        std::fs::set_permissions(dir, std::fs::Permissions::from_mode(mode | 0o700))?;
+    }
+    Ok(())
 }
 
 /// Unpack a signed-verified local archive. Signature verification is the

@@ -5,7 +5,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 sha=$(git rev-parse HEAD)
-version=$(nix eval --raw '.#packages.x86_64-linux.default.version')
+version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)
 tag=v$version
 [[ $sha =~ ^[0-9a-f]{40}$ ]]
 work=$(mktemp -d "${TMPDIR:-/tmp}/veles-r10-registry.XXXXXX")
@@ -120,9 +120,10 @@ grep -F 'payload differs from PREPUBLISH-SHA256SUMS' "$work/tamper.log"
 cp "$work/original.apk" "$work/payload/veles-$version-android-arm64-v8a-release.apk"
 cp "$work/original.checksums" "$work/PREPUBLISH-SHA256SUMS"
 bash scripts/release/payload-inventory.sh verify "$work"
-# The pinned nixpkgs Distribution registry owns only the scratch directory
-# and a high loopback port. No host registry or credentials are used.
-registry_bin=$(nix build 'nixpkgs#distribution' --no-link --print-out-paths)/bin/registry
+# A loopback Distribution registry owns only the scratch directory and a
+# high port. No host registry or credentials are used. goonix's
+# docker-registry (bin/registry) serves it.
+registry_bin=$(guix build docker-registry --no-grafts)/bin/registry
 cat > "$work/registry.yml" <<YAML
 version: 0.1
 log:

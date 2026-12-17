@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # textart-font.sh — rebuild crates/veles-textart/font/unifont.bin.z, the
-# glyph table veles-textart draws IRC art with, from GNU Unifont's own
-# precompiled .hex files (the source tarball nixpkgs' `unifont` builds
-# from, so the version is the flake's).
+# glyph table veles-textart draws IRC art with, from the GNU Unifont
+# precompiled .hex files (the upstream source tarball; the version is
+# pinned by UNIFONT_VERSION, see below).
 #
 #   direnv exec . scripts/textart-font.sh
 #
@@ -11,8 +11,13 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-tarball=$(nix build --inputs-from . nixpkgs#unifont.src --no-link --print-out-paths)
-version=$(nix eval --inputs-from . --raw nixpkgs#unifont.version)
+# goonix's font-gnu-unifont deletes font/precompiled, so the tarball
+# comes from the port's unifont-source output (18.0.01, the committed
+# table's version), which the dev shell sets as UNIFONT_TARBALL.  The
+# version defaults to the committed table's VERSION file, which the
+# chosen tarball must match; override either variable for another.
+tarball=${UNIFONT_TARBALL:?set UNIFONT_TARBALL to the GNU Unifont source tarball}
+version=${UNIFONT_VERSION:-$(cat crates/veles-textart/font/VERSION)}
 work=$(mktemp -d "${TMPDIR:-/dev/shm}/textart-font.XXXXXX")
 trap 'rm -rf "$work"' EXIT
 

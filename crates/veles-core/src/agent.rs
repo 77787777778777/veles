@@ -291,6 +291,45 @@ pub struct GuardState {
     /// One note naming /compress per session — a drumbeat of warnings
     /// is its own kind of noise, and the user heard it the first time.
     pub compaction_warn_noted: bool,
+    /// "Compaction was due but no cut was made" already announced
+    /// itself this turn. Reset at the turn boundary (unlike the warn
+    /// flag above): a turn that stays over the bar for hundreds of
+    /// rounds must say so once per turn, never zero times (the silent
+    /// `choose_cut(...)?` hole, 2026-12-09) and never once per round.
+    pub compaction_no_cut_noted: bool,
+    /// The repeated-round guard's recent round signatures THIS turn
+    /// (hashes of each round's tool names+arguments, oldest first,
+    /// capped at a short window). A window, not just the last round:
+    /// the loop that burned session 20261208_220210_624177's last 90
+    /// seconds ALTERNATED two rounds (A, B, A, B...), so a
+    /// consecutive-only counter resets every round and never fires.
+    /// Reset at the turn boundary.
+    pub recent_round_sigs: Vec<u64>,
+    /// History chars in the LAST request this agent successfully
+    /// sent whose completion carried prompt tokens — i.e. the
+    /// request the newest usage row that `Store::last_prompt_tokens`
+    /// returns (prompt_tokens > 0) reports on. The hard-limit check
+    /// adds the estimate of everything appended since that request
+    /// — without it, a turn reported at 440k that appends a
+    /// 200k-char tool result still reads 440k while the next
+    /// request carries ~510k. A silent round (no prompt tokens)
+    /// must NOT move this anchor: its usage row carries 0, the
+    /// reported number still describes the older request, and
+    /// moving the anchor would drop everything appended between
+    /// the two from the delta. NOT reset at turn boundaries: the
+    /// pairing (field <-> that usage row) is maintained at every
+    /// reporting send, across turns. None = no reporting send yet
+    /// in this agent's life (the check falls back to the full
+    /// estimate then).
+    pub last_sent_history_chars: Option<usize>,
+    /// Engine notes raised where no `on_event` is in scope
+    /// (`compact_impl` runs without one) — flushed to the surface by
+    /// the turn loop right after the compaction check, so the note
+    /// reaches the user in the same turn that earned it. (The Agent's
+    /// own `pending_notes` queue is for surface code parking notes
+    /// between turns; this one lives and dies inside a turn's
+    /// compaction checks.)
+    pub turn_pending_notes: Vec<crate::notes::EngineNote>,
     /// An orphan think-tag terminator has already been reported this
     /// session. It is a property of the ROUTE, not of the turn — a
     /// provider that emits one emits it on most rounds — so a note per
@@ -311,6 +350,10 @@ impl GuardState {
             nudge_attempts: 0,
             output_cap_noted: false,
             compaction_warn_noted: false,
+            compaction_no_cut_noted: false,
+            recent_round_sigs: Vec::new(),
+            last_sent_history_chars: None,
+            turn_pending_notes: Vec::new(),
             think_tag_noted: false,
         }
     }
@@ -3401,6 +3444,30 @@ impl Agent {
     /// The compaction budget in chars for a given trigger percent: hard
     /// override (env > config threshold_chars) wins, else percent of the
     /// ACTIVE route's context window, capped at `max_context_tokens`.
+    /// The caller's own context ceiling in tokens, if they have one
+    /// (principal + a non-zero ACL limit). None = owner surfaces and
+    /// uncapped callers, for whom no per-caller bound exists.
+    fn caller_context_ceiling(&self) -> Option<u64> {
+        let who = self.principal()?;
+        let acl = crate::acl::live_limits_config(&self.cfg.acl, &self.store);
+        let ceiling = who.max_context_tokens(&acl);
+        (ceiling > 0).then_some(ceiling)
+    }
+
+    /// The window the compaction BAR is a percent of: the model's,
+    /// capped at the caller's ceiling when they have one (user,
+    /// 2026-12-09 16:01: "I intended for this to auto-compact not just
+    /// stop" — the bar must fire BELOW the ceiling so the routine
+    /// pass compacts before the ceiling is reached, with the ceiling
+    /// acting as this caller's window). Owner surfaces: unchanged.
+    fn effective_compaction_window(&self) -> u64 {
+        let window = self.compaction_window_tokens();
+        match self.caller_context_ceiling() {
+            Some(ceiling) => window.min(ceiling),
+            None => window,
+        }
+    }
+
     fn compaction_threshold(&self, trigger_percent: f64) -> usize {
         let cc = &self.cfg.agent.compaction;
         if let Some(chars) = env_usize("VELES_COMPACTION_THRESHOLD_CHARS") {
@@ -3410,7 +3477,7 @@ impl Agent {
             return cc.threshold_chars;
         }
         crate::compaction::budget_chars(
-            self.compaction_window_tokens(),
+            self.effective_compaction_window(),
             trigger_percent,
             cc.max_context_tokens,
         )
@@ -3424,7 +3491,9 @@ impl Agent {
     /// route).
     fn compaction_token_limit(&self, trigger_percent: f64) -> u64 {
         let cc = &self.cfg.agent.compaction;
-        let window_budget = (self.compaction_window_tokens() as f64
+        // The effective window (caller's ceiling caps it, step 4b):
+        // percent of THAT, so the bar sits below the ceiling itself.
+        let window_budget = (self.effective_compaction_window() as f64
             * trigger_percent.clamp(0.0, 100.0)
             / 100.0) as u64;
         if cc.max_context_tokens > 0 {
@@ -3537,6 +3606,19 @@ impl Agent {
     /// Tell the user, once, that the automatic compaction failed and the
     /// history is still whole: a session that silently stays at 500k
     /// tokens is the surprise this replaces.
+    /// Flush engine notes queued where no `on_event` was in scope
+    /// (the no-cut note from `compact_impl`). Called right after each
+    /// compaction check so the note lands in the turn that earned it.
+    fn flush_pending_notes<F: FnMut(StreamEvent)>(&self, on_event: &mut F) {
+        let pending: Vec<crate::notes::EngineNote> = {
+            let mut g = self.guards.lock_ok();
+            std::mem::take(&mut g.turn_pending_notes)
+        };
+        for note in pending {
+            self.note(on_event, note);
+        }
+    }
+
     fn compaction_failure_note<F: FnMut(StreamEvent)>(&self, on_event: &mut F) {
         let Some(why) = self.take_compaction_failure() else {
             return;
@@ -3569,18 +3651,39 @@ impl Agent {
         outcome: &crate::compaction::CompactOutcome,
         mid_turn: bool,
     ) {
+        self.compaction_note_for(on_event, outcome, mid_turn, None);
+    }
+
+    /// `compaction_note`, with an optional caller-ceiling reason
+    /// (step 4b): when the compaction ran because the conversation
+    /// was at/over THIS CALLER's context ceiling, the note says so —
+    /// the ceiling, not the window percent, is what fired it.
+    fn compaction_note_for<F: FnMut(StreamEvent)>(
+        &self,
+        on_event: &mut F,
+        outcome: &crate::compaction::CompactOutcome,
+        mid_turn: bool,
+        caller_ceiling: Option<u64>,
+    ) {
         let cc = &self.cfg.agent.compaction;
         let before = outcome.chars_before;
         let after = outcome.chars_after;
+        let ceiling_suffix = match caller_ceiling {
+            Some(c) => {
+                format!(" — at this caller's context ceiling ({c} tokens)")
+            }
+            None => String::new(),
+        };
         let summary = format!(
-            "compacted history {} → {} chars{}",
+            "compacted history {} → {} chars{}{}",
             human_chars(before),
             human_chars(after),
             if mid_turn {
                 " mid-turn — the window was about to overflow"
             } else {
                 " at turn start"
-            }
+            },
+            ceiling_suffix
         );
         // What the compaction actually did, so a session that could not
         // reach its target says WHY instead of quietly looking like it
@@ -3614,7 +3717,13 @@ impl Agent {
                 human_chars(outcome.target_chars)
             )
         };
-        let when = if mid_turn {
+        let when = if let Some(c) = caller_ceiling {
+            format!(
+                "This conversation was at or over this caller's context ceiling \
+                 ({c} tokens), so it was compacted first (user, 2026-12-09: \
+                 \"I intended for this to auto-compact not just stop\").\n"
+            )
+        } else if mid_turn {
             format!(
                 "History crossed {}% of the context window in the middle of a turn. \
                  Routine compaction runs at turn start ({}%); this stricter bar exists \
@@ -3719,24 +3828,36 @@ impl Agent {
         ))
     }
 
-    fn over_context_ceiling(&self, history: &[ChatMessage]) -> Option<String> {
-        let who = self.principal()?;
-        let acl = crate::acl::live_limits_config(&self.cfg.acl, &self.store);
-        let ceiling = who.max_context_tokens(&acl);
-        if ceiling == 0 {
-            return None;
-        }
-        // Same freshness rule as the compaction bar: a post-compaction
-        // reading describes the prompt BEFORE the rewrite, so refusing a
-        // turn on it would stop work the engine had just made room for.
+    /// This conversation's size for ceiling purposes: the provider's
+    /// last reported prompt tokens when they still describe this
+    /// history shape (same freshness rule as the compaction bar — a
+    /// post-compaction reading describes the prompt BEFORE the
+    /// rewrite), else the plain char estimate. One definition for
+    /// the ceiling trigger, the refusal, and the bar's caller cap.
+    fn context_tokens_for_ceiling(&self, history: &[ChatMessage]) -> u64 {
         let reported = match self.store.lock() {
             Ok(s) => self.fresh_prompt_tokens(&s),
             Err(_) => None,
         };
-        let tokens = reported.unwrap_or_else(|| {
+        reported.unwrap_or_else(|| {
             (crate::compaction::estimate_chars(history, self.replays_reasoning())
                 / crate::compaction::CHARS_PER_TOKEN) as u64
-        });
+        })
+    }
+
+    /// Is this conversation at or over the caller's context ceiling?
+    /// (The turn-start trigger for ceiling compaction, step 4b.)
+    fn at_or_over_caller_ceiling(&self, history: &[ChatMessage]) -> bool {
+        match self.caller_context_ceiling() {
+            Some(ceiling) => self.context_tokens_for_ceiling(history) >= ceiling,
+            None => false,
+        }
+    }
+
+    fn over_context_ceiling(&self, history: &[ChatMessage]) -> Option<String> {
+        let who = self.principal()?;
+        let ceiling = self.caller_context_ceiling()?;
+        let tokens = self.context_tokens_for_ceiling(history);
         if tokens < ceiling {
             return None;
         }
@@ -3748,6 +3869,144 @@ impl Agent {
             who.label(),
             ceiling / 1000
         ))
+    }
+
+    /// THE HARD LIMIT (user, 2026-12-09: "450k should be the hard
+    /// limit"): the prompt about to be sent, in tokens. Ground truth
+    /// first: the provider's last reported prompt tokens when they
+    /// still describe this history shape (`fresh_prompt_tokens`),
+    /// PLUS the estimate of everything appended since that request
+    /// (the reply row and tool results ride the NEXT request — a
+    /// bare reported number understates by exactly the round's
+    /// growth). Else (no fresh report, or no send recorded yet) a
+    /// deliberately conservative full estimate: history chars at 4
+    /// tokens per 11 chars plus the fixed prefix. The plain
+    /// 4-chars/token estimate understated session
+    /// 20261208_220210_624177's real prompt by a third (1.30M chars vs
+    /// a reported 451k tokens), so estimating low and sending anyway
+    /// is how a "limit" becomes a suggestion.
+    fn prompt_tokens_for_hard_limit(&self, history: &[ChatMessage]) -> u64 {
+        let reported = match self.store.lock() {
+            Ok(s) => self.fresh_prompt_tokens(&s),
+            Err(_) => None,
+        };
+        let chars = crate::compaction::estimate_chars(history, self.replays_reasoning());
+        if let Some(reported) = reported {
+            // The reported number describes the LAST request. Rows
+            // appended since (that reply's assistant row, every tool
+            // result) ride the NEXT request, so add their estimate:
+            // reported + est(chars now - chars at send). Saturating:
+            // a history that shrank without a compaction (a capped
+            // tool output rewritten) must not underflow — and must
+            // not subtract from the truth either. No send recorded
+            // yet in this agent's life: fall through to the full
+            // estimate (errs early, never under).
+            let sent = self.guards.lock_ok().last_sent_history_chars;
+            if let Some(sent) = sent {
+                let delta = chars.saturating_sub(sent);
+                return reported + crate::compaction::hard_limit_estimate_tokens(delta, 0);
+            }
+        }
+        crate::compaction::hard_limit_estimate_tokens(chars, self.prefix_tokens_est())
+    }
+
+    /// Is the NEXT request over `agent.compaction.max_context_tokens`?
+    /// 0 disables the hard limit (the cap is then only a compaction
+    /// bar, as before).
+    /// THE hard limit for this caller: the lower of the configured
+    /// `agent.compaction.max_context_tokens` and the caller's own
+    /// context ceiling (step 4b — no request crosses EITHER). 0/None
+    /// on a side means that side imposes nothing; both absent = no
+    /// hard limit at all. Returns (limit, bound_name) for messages.
+    fn hard_limit_tokens(&self) -> Option<(u64, &'static str)> {
+        let configured = self.cfg.agent.compaction.max_context_tokens;
+        let caller = self.caller_context_ceiling();
+        match (configured > 0, caller) {
+            (true, Some(c)) if c < configured => Some((c, "the caller's context ceiling")),
+            (true, _) => Some((configured, "agent.compaction.max_context_tokens")),
+            (false, Some(c)) => Some((c, "the caller's context ceiling")),
+            (false, None) => None,
+        }
+    }
+
+    fn over_hard_limit(&self, history: &[ChatMessage]) -> bool {
+        match self.hard_limit_tokens() {
+            Some((limit, _)) => self.prompt_tokens_for_hard_limit(history) > limit,
+            None => false,
+        }
+    }
+
+    /// Enforce the hard limit before a model call: compact first
+    /// (through the normal automatic path); if the prompt is STILL
+    /// over `max_context_tokens`, end the turn with a visible note
+    /// saying why and what the user can do, and send NOTHING.
+    ///
+    /// Returns `Some(reply)` when the turn must end (the caller
+    /// returns it as the turn result), `None` to proceed with the
+    /// call. This is the backstop behind the compaction bar: the bar
+    /// paces compaction, this refuses the send. Without it a long
+    /// turn on a 1M-token route sails past 450k — which is exactly
+    /// what session 20261208_220210_624177 did, reaching 627k because
+    /// the mid-turn cut kept returning None.
+    async fn enforce_context_hard_limit<F: FnMut(StreamEvent)>(
+        &self,
+        history: &mut Vec<ChatMessage>,
+        on_event: &mut F,
+    ) -> Option<String> {
+        let (limit, bound) = self.hard_limit_tokens()?;
+        if !self.over_hard_limit(history) {
+            return None;
+        }
+        // Over the limit: compact the way /compact does — FORCED,
+        // snapped cut, no bar gate. The bar-gated path is wrong here:
+        // the bar compares plain chars (4/token) against a percent
+        // threshold while this limit estimates at 4 tokens per 11
+        // chars plus the prefix, so a history can be over THIS limit
+        // and under the bar, and maybe_compact would return None
+        // without trying — then "compaction could not bring it
+        // under" would be false. Forced here; the re-check below
+        // decides. (A no-cut result falls through to the refusal.)
+        if let Some(outcome) = self.compact_forced(history).await {
+            self.compaction_note(on_event, &outcome, true);
+        }
+        self.flush_pending_notes(on_event);
+        if !self.over_hard_limit(history) {
+            return None;
+        }
+        let tokens = self.prompt_tokens_for_hard_limit(history);
+        let reply = format!(
+            "[veles] turn ended: the next prompt would be about {}k tokens, over the \
+             hard limit of {}k ({bound}). Compaction could not bring it under the \
+             limit, so nothing was sent. Try /compact to summarize the older history, or \
+             /new to start fresh.",
+            tokens / 1000,
+            limit / 1000
+        );
+        tracing::warn!(
+            "hard limit: refusing to send a ~{tokens}-token prompt over {bound}={limit}"
+        );
+        self.note(
+            on_event,
+            crate::notes::EngineNote::new(
+                crate::notes::NoteKind::Guard,
+                format!(
+                    "turn ended — prompt over the hard limit ({}k tokens)",
+                    limit / 1000
+                ),
+            )
+            .with_detail(format!(
+                "No request was sent. The history is over {bound} ({limit} tokens) and \
+                 compaction could not bring it under. /compact summarizes the older \
+                 history; /new starts fresh."
+            ))
+            .with_toggle(crate::notes::NoteToggle {
+                key: "agent.compaction.max_context_tokens".into(),
+                value: limit.to_string(),
+                choices: vec![],
+                help: "hard ceiling on prompt tokens; nothing over it is sent".into(),
+            }),
+        );
+        Some(reply)
     }
 
     /// The soft warn line (Bill 2: history growth is a separate failure
@@ -3904,13 +4163,48 @@ impl Agent {
                 history,
                 env_usize("VELES_COMPACTION_KEEP_RECENT").unwrap_or(cc.keep_recent),
                 env_usize("VELES_COMPACTION_MIN_HEAD").unwrap_or(cc.min_head),
-            )?
+            )
         } else {
             crate::compaction::choose_cut(
                 history,
                 env_usize("VELES_COMPACTION_KEEP_RECENT").unwrap_or(cc.keep_recent),
                 env_usize("VELES_COMPACTION_MIN_HEAD").unwrap_or(cc.min_head),
-            )?
+            )
+        };
+        // Due but no cut: NEVER silent. This `?` used to return None
+        // with no log line and no note, which is how a 627k-token turn
+        // ran for 509 calls believing compaction had it covered
+        // (2026-12-09). Log every time; note once per turn (the
+        // per-turn flag in GuardState — mid-turn this fires per round,
+        // and a note per round is a drumbeat, but zero notes is the
+        // surprise this replaces).
+        let cut = match cut {
+            Some(c) => c,
+            None => {
+                let keep = env_usize("VELES_COMPACTION_KEEP_RECENT").unwrap_or(cc.keep_recent);
+                let min_head = env_usize("VELES_COMPACTION_MIN_HEAD").unwrap_or(cc.min_head);
+                tracing::warn!(
+                    "compaction: over the bar (~{est} chars) but no cut is possible \
+                     ({} messages, keep_recent {keep}, min_head {min_head}) — sending full history",
+                    history.len()
+                );
+                let mut g = self.guards.lock_ok();
+                if !g.compaction_no_cut_noted {
+                    g.compaction_no_cut_noted = true;
+                    g.turn_pending_notes.push(
+                        crate::notes::EngineNote::new(
+                            crate::notes::NoteKind::Compaction,
+                            "compaction was due but no cut could be made — history unchanged",
+                        )
+                        .with_detail(
+                            "The history is over the compaction bar, but no safe cut exists \
+                             (too few messages above the keep/minimum head). The full history \
+                             is being sent; if this persists, /new starts a shorter session.",
+                        ),
+                    );
+                }
+                return None;
+            }
         };
         // Which bar it crossed: `over_compaction_bar` decides on the last
         // reported prompt tokens when it has them, so the char estimate
@@ -6017,6 +6311,10 @@ impl Agent {
             g.budget.set_cap(if cap == 0 { u32::MAX } else { cap });
             g.rail.reset();
             g.nudge_attempts = 0;
+            // Per-turn compaction/repeat state: the no-cut note and the
+            // repeated-round signature describe THIS turn's rounds.
+            g.compaction_no_cut_noted = false;
+            g.recent_round_sigs.clear();
             self.principal()
                 .and_then(|who| {
                     let acl = crate::acl::live_limits_config(&self.cfg.acl, &self.store);
@@ -6210,33 +6508,64 @@ impl Agent {
         {
             self.compaction_note(&mut on_event, &outcome, false);
         }
+        self.flush_pending_notes(&mut on_event);
         self.compaction_failure_note(&mut on_event);
         // After the routine pass: a compaction just shrank history, so
         // this only fires when the session is genuinely over the soft
         // line. One note per session, naming /compress.
         self.maybe_warn_context(&mut on_event, history);
 
-        // ── the caller's own ceiling ──
-        // Compaction above is about fitting the MODEL's window and
-        // rewrites history on its own. This is about what one CALLER
-        // may spend, and it does not rewrite anything: it stops the
-        // turn and says so. USER, 2026-09-09: "The maximum context
-        // length for any non-admin user is 250k tokens. Anything above
-        // that ask to compact or start a new session", and "maximum
-        // context for guests is 150k".
-        //
-        // Nothing implicit (the standing directive): quietly compacting
-        // someone else's conversation to fit them under a budget is
-        // exactly the kind of secret housekeeping this project refuses.
-        // Two budgets, one refusal path. The context ceiling is about
-        // ONE conversation's size; the spend ceiling is about what this
-        // caller has cost across all of them. Spend is checked first:
-        // it is the cheaper question (one indexed SUM) and the more
-        // final answer — no amount of /compress helps.
-        if let Some(refusal) = self
-            .over_spend_ceiling()
-            .or_else(|| self.over_context_ceiling(history))
-        {
+        // ── the caller's own ceilings ──
+        // Two different budgets. The SPEND ceiling (what this caller
+        // has cost across all sessions) stays a refusal: no amount of
+        // compaction helps a caller whose day is spent. The CONTEXT
+        // ceiling (how big ONE conversation may get — USER, 2026-09-09:
+        // "The maximum context length for any non-admin user is 250k
+        // tokens... maximum context for guests is 150k") COMPACTS
+        // FIRST: USER, 2026-12-09: "I intended for this to
+        // auto-compact not just stop". The bar is already capped
+        // below the ceiling (effective_compaction_window), so the
+        // routine pass above normally fires first; this forced pass
+        // is the backstop for a conversation that arrives at/over
+        // the ceiling anyway (a long single turn, a silent provider).
+        // The compaction is announced by its note, naming the
+        // ceiling — never silent housekeeping. Only when compaction
+        // cannot bring the conversation under does the context
+        // ceiling refuse, saying so.
+        if let Some(refusal) = self.over_spend_ceiling() {
+            // The refusal is a real assistant message: it goes in the
+            // transcript, so reopening the session shows why the turn
+            // did not happen, and every surface renders it the way it
+            // renders any answer.
+            let am = ChatMessage::assistant(&refusal, None);
+            // Rebound: the stamped copy carries its msg_id and is the
+            // same message that just went into the history.
+            let am = self.push_persist(history, am);
+            on_event(StreamEvent::Done(am));
+            return Ok(TurnResult {
+                reply: refusal,
+                provider: String::new(),
+                model: String::new(),
+                interrupted: false,
+                tool_rounds: 0,
+                prompt_tokens: 0,
+                completion_tokens: 0,
+                cached_tokens: None,
+                reasoning_tokens: None,
+            });
+        }
+        if self.at_or_over_caller_ceiling(history) {
+            if let Some(outcome) = self.compact_forced(history).await {
+                self.compaction_note_for(
+                    &mut on_event,
+                    &outcome,
+                    false,
+                    self.caller_context_ceiling(),
+                );
+            }
+            self.flush_pending_notes(&mut on_event);
+        }
+        if let Some(refusal) = self.over_context_ceiling(history) {
             // The refusal is a real assistant message: it goes in the
             // transcript, so reopening the session shows why the turn
             // did not happen, and every surface renders it the way it
@@ -6354,7 +6683,32 @@ impl Agent {
                 {
                     self.compaction_note(&mut on_event, &outcome, true);
                 }
+                self.flush_pending_notes(&mut on_event);
                 self.maybe_warn_context(&mut on_event, history);
+            }
+            // THE HARD LIMIT, checked before EVERY model call
+            // (including the first): if the prompt is reported or
+            // estimated over `max_context_tokens`, compact; if it is
+            // still over, end the turn with a note and send nothing.
+            // This is what "450k should be the hard limit" means in
+            // code — the compaction bar alone only paces compaction.
+            if let Some(reply) = self
+                .enforce_context_hard_limit(history, &mut on_event)
+                .await
+            {
+                let am = ChatMessage::assistant(&reply, None);
+                self.push_persist(history, am);
+                return Ok(TurnResult {
+                    reply,
+                    provider: last_provider,
+                    model: last_model,
+                    interrupted: false,
+                    tool_rounds,
+                    prompt_tokens: total_prompt,
+                    completion_tokens: total_completion,
+                    cached_tokens: turn_cache_seen.then_some(total_cached),
+                    reasoning_tokens: turn_reasoning_seen.then_some(total_reasoning),
+                });
             }
             self.hooks
                 .fire(
@@ -6380,6 +6734,11 @@ impl Agent {
             // so reopening a session re-sends the picture with it, and
             // an edited file is picked up rather than a stale copy.
             crate::media::attach_user_media(&mut messages, &mut media_cache).await;
+            // History chars in THIS request, recorded with the usage
+            // row after a successful send: the hard-limit check's
+            // delta anchor (see `last_sent_history_chars`).
+            let sent_history_chars =
+                crate::compaction::estimate_chars(history, self.replays_reasoning());
             let req = ChatRequest {
                 model: String::new(), // filled per-route by call_with_fallback
                 messages,
@@ -6434,6 +6793,16 @@ impl Agent {
             // and gives the guardrail-halt returns below (max rounds,
             // repeat halt) usage they previously dropped on the floor.
             self.record_usage(&completion);
+            // The anchor pairs with the newest usage row that
+            // `last_prompt_tokens` returns (prompt_tokens > 0): a
+            // completion that reports no prompt tokens writes a 0
+            // row the reported number skips over, so moving the
+            // anchor here would pair round N's number with round
+            // N+1's request and drop everything appended between
+            // them from the next check's delta.
+            if completion.prompt_tokens.is_some_and(|t| t > 0) {
+                self.guards.lock_ok().last_sent_history_chars = Some(sent_history_chars);
+            }
 
             // Cache-miss detection: a round that USED to be served from
             // cache dropping below the warn line says so — and names the
@@ -6675,6 +7044,86 @@ impl Agent {
             if let Some(calls) = message.tool_calls.as_ref().and_then(|t| t.as_array()) {
                 if !calls.is_empty() {
                     tool_rounds += 1;
+                    // ── guardrail: identical-ROUND detection ──
+                    // The per-call rail above cannot see a loop that
+                    // alternates rounds (A, B, A, B): no single call
+                    // repeats twice in a row, so it never fires. A
+                    // round is one assistant message's calls — hash
+                    // the whole round and count this signature in a
+                    // short recent window. Same round `round_repeat_at`
+                    // times in the window: inject a note saying so
+                    // (the model reads it next round and can change
+                    // tack). Once more after that: end the turn.
+                    // Session 20261208_220210_624177 burned its last
+                    // 90 seconds on exactly this shape, each reply
+                    // announcing it would end the turn and none
+                    // doing so. (No inner block: the decision made here
+                    // is applied after the round below, in this scope.)
+                    let sig_calls: Vec<(String, String)> = calls
+                        .iter()
+                        .map(|c| {
+                            (
+                                c["function"]["name"]
+                                    .as_str()
+                                    .unwrap_or_default()
+                                    .to_string(),
+                                c["function"]["arguments"]
+                                    .as_str()
+                                    .unwrap_or_default()
+                                    .to_string(),
+                            )
+                        })
+                        .collect();
+                    // A round made ONLY of blocking waits on
+                    // still-running jobs is progress, not a loop:
+                    // waiting on a live job is what the model is
+                    // SUPPOSED to do, and the per-call rail above
+                    // already exempts those calls. Counting the
+                    // round would halt the same wait here instead.
+                    // The wire arguments are all there is at this
+                    // point (the repair ladder runs per call,
+                    // below); classification is lenient — anything
+                    // that does not parse as a live wait counts as
+                    // a round, exactly as before. A mixed round
+                    // still counts: the exemption covers waiting,
+                    // not whatever rides beside it.
+                    let only_live_waits = !sig_calls.is_empty()
+                        && sig_calls.iter().all(|(n, a)| {
+                            self.tools.resolve_alias(n) == "shell"
+                                && serde_json::from_str::<Value>(a)
+                                    .map(|v| self.shell_wait_on_running_job("shell", &v))
+                                    .unwrap_or(false)
+                        });
+                    let at = self.cfg.agent.guards.round_repeat_at;
+                    // Bookkeeping only here: the DECISION is applied
+                    // after this round's results are persisted
+                    // (below, beside the steer injection). Injecting
+                    // or halting mid-round would leave the round's
+                    // calls unanswered in the history — the exact
+                    // malformed shape compaction's snap exists to
+                    // avoid. One extra round of calls is the price
+                    // of a well-formed history.
+                    let round_decision = if only_live_waits {
+                        crate::guards::RoundRepeatDecision::Continue
+                    } else {
+                        let mut g = self.guards.lock_ok();
+                        let sig = crate::guards::round_signature(&sig_calls);
+                        g.recent_round_sigs.push(sig);
+                        // A short window: long enough to catch an
+                        // alternating loop (A B A B A...), short
+                        // enough that legitimate repeated work
+                        // spread over a long turn does not trip it.
+                        const ROUND_WINDOW: usize = 6;
+                        while g.recent_round_sigs.len() > ROUND_WINDOW {
+                            g.recent_round_sigs.remove(0);
+                        }
+                        let count =
+                            g.recent_round_sigs.iter().filter(|s| **s == sig).count() as u32;
+                        crate::guards::round_repeat_decision(count, at)
+                    };
+                    let round_at = at;
+                    let round_ncalls = sig_calls.len();
+                    drop(sig_calls);
                     for call in calls {
                         // One chokepoint: every gate for one tool call —
                         // ACL, plan mode, hooks, approvals, sandbox
@@ -6735,6 +7184,93 @@ impl Agent {
                                 self.emit_parked_notes(&mut on_event);
                             }
                         }
+                    }
+                    // Repeated-round guard, applied now that the round
+                    // is complete (its calls all have results): warn
+                    // by injecting a note the model reads next round,
+                    // or end the turn. See the bookkeeping above.
+                    match round_decision {
+                        crate::guards::RoundRepeatDecision::Warn { count } => {
+                            let warn_msg = format!(
+                                "[veles] note: this exact tool round ({} call(s), \
+                                 names and arguments) has now repeated {} times \
+                                 recently. You are going in circles. Stop repeating \
+                                 it: change approach, or end the turn with your \
+                                 current best answer. One more identical round ends \
+                                 the turn.",
+                                round_ncalls, count
+                            );
+                            self.note(
+                                &mut on_event,
+                                crate::notes::EngineNote::new(
+                                    crate::notes::NoteKind::Guard,
+                                    format!(
+                                        "the same tool round repeated {count}× recently"
+                                    ),
+                                )
+                                .with_detail(
+                                    "The repeated-round guard injects this note into \
+                                     the history; one more identical round ends the \
+                                     turn. Raise agent.guards.round_repeat_at if a \
+                                     legitimately repetitive workflow needs more room.",
+                                )
+                                .with_toggle(crate::notes::NoteToggle {
+                                    key: "agent.guards.round_repeat_at".into(),
+                                    value: round_at.to_string(),
+                                    choices: vec![],
+                                    help: "identical rounds before the warning (the next one ends the turn)"
+                                        .into(),
+                                }),
+                            );
+                            let wm = ChatMessage::user(&warn_msg).with_injection("guard");
+                            self.push_persist(history, wm);
+                        }
+                        crate::guards::RoundRepeatDecision::Halt => {
+                            let msg = format!(
+                                "[veles] turn halted: the same tool round repeated {}× \
+                                 recently (agent.guards.round_repeat_at). This looks \
+                                 like a stuck loop — change approach.",
+                                round_at + 1
+                            );
+                            self.note(
+                                &mut on_event,
+                                crate::notes::EngineNote::new(
+                                    crate::notes::NoteKind::Guard,
+                                    format!(
+                                        "turn halted — the same tool round repeated {}×",
+                                        round_at + 1
+                                    ),
+                                )
+                                .with_detail(
+                                    "The repeated-round guard ends a turn whose model \
+                                     keeps emitting the identical round (names and \
+                                     arguments) after being told to stop.",
+                                )
+                                .with_toggle(crate::notes::NoteToggle {
+                                    key: "agent.guards.round_repeat_at".into(),
+                                    value: round_at.to_string(),
+                                    choices: vec![],
+                                    help: "identical rounds before the warning (the next one ends the turn)"
+                                        .into(),
+                                }),
+                            );
+                            let am = ChatMessage::assistant(&msg, None);
+                            let am = self.push_persist(history, am);
+                            self.checkpoint_final(am.msg_id);
+                            self.emit_parked_notes(&mut on_event);
+                            return Ok(TurnResult {
+                                reply: msg,
+                                provider: last_provider,
+                                model: last_model,
+                                interrupted: false,
+                                tool_rounds,
+                                prompt_tokens: total_prompt,
+                                completion_tokens: total_completion,
+                                cached_tokens: turn_cache_seen.then_some(total_cached),
+                                reasoning_tokens: turn_reasoning_seen.then_some(total_reasoning),
+                            });
+                        }
+                        crate::guards::RoundRepeatDecision::Continue => {}
                     }
                     // Steer: inject a queued message after the tool round,
                     // before the next LLM call. This lets the user redirect
@@ -6984,6 +7520,57 @@ impl Agent {
         CallOutcome::Ran(summary)
     }
 
+    /// Is this `shell` call a blocking wait on a background job that
+    /// is STILL RUNNING (and reachable from this session)?
+    ///
+    /// Such a call is progress, not a stuck loop: it blocks until the
+    /// job finishes or its timeout passes, and comes back "still
+    /// running" with the same arguments and the job still alive. The
+    /// repeat guards hash name+arguments, so identical waits on one
+    /// live job look exactly like a loop to them and would halt a
+    /// legitimate wait before dispatch. The exemption is
+    /// re-evaluated per call against the task registry, so the moment
+    /// the job finishes (or the id turns out unknown), repeated waits
+    /// count again and halt as before.
+    ///
+    /// Only the BLOCKING forms qualify — `wait`, and `output` with
+    /// `block: true`, which is the same wait path in `ShellTool`.
+    /// A plain `output` poll stays counted: polling is the loop the
+    /// guards exist for, and its result text already tells the model
+    /// it need not poll. `args` here is the REPAIRED argument object
+    /// (the pipeline's own classification), with a `tool_call`
+    /// envelope unwrapped the same way the gate classification below
+    /// unwraps it — judging the raw string would let a malformed or
+    /// mis-shaped call claim progress it never makes.
+    fn shell_wait_on_running_job(&self, target: &str, args: &Value) -> bool {
+        let (gate_target, gate_args) = if target == "tool_call" {
+            let inner = args["name"].as_str().unwrap_or_default();
+            (
+                self.tools.resolve_alias(inner).to_string(),
+                args["arguments"].clone(),
+            )
+        } else {
+            (target.to_string(), args.clone())
+        };
+        if gate_target != "shell" {
+            return false;
+        }
+        let action = gate_args["action"].as_str().unwrap_or_default();
+        let blocking = action == "wait"
+            || (action == "output" && gate_args["block"].as_bool().unwrap_or(false));
+        if !blocking {
+            return false;
+        }
+        let Some(id) = gate_args["id"].as_u64().map(|v| v as u32) else {
+            return false;
+        };
+        // The same reachability `ShellTool::wait_for` enforces via
+        // `detail_for`: the session that started the job (or an owner
+        // principal). A wait on someone else's running job is not
+        // this session's progress to claim.
+        crate::shells::detail_for(id, &self.session_id).is_some_and(|v| v["status"] == "running")
+    }
+
     /// Entry for the turn loop: a direct call, or a `batch` envelope
     /// this expands. The batch check lives HERE (not in the pipeline)
     /// so the pipeline never recurses — an async recursion would need
@@ -7194,8 +7781,16 @@ impl Agent {
         // stopped before spending another dispatch. The
         // TARGET name is what a stuck loop actually is —
         // `bash` and `terminal` repeating the same args
-        // is one loop, not two.
-        let rail_decision = {
+        // is one loop, not two. The one exception: a blocking
+        // `shell` wait on a job that is still running (see
+        // `shell_wait_on_running_job`). It is not observed at all —
+        // neither counted nor allowed to reset another call's run —
+        // because each such call blocks and returns fresh state;
+        // the turn stays bounded by the iteration budget and by
+        // each wait's own timeout.
+        let rail_decision = if self.shell_wait_on_running_job(&target, &args) {
+            crate::guards::GuardrailDecision::Continue
+        } else {
             let mut g = self.guards.lock_ok();
             g.rail.observe(&target, args_raw)
         };
@@ -8083,6 +8678,9 @@ enum TurnRights {
 struct MailTurnGuard<'a> {
     agent: &'a Agent,
     row: crate::store::MailRow,
+    /// The mail's text without its header: what a requeue renders
+    /// back into the queue body a later claim recognises.
+    row_text: String,
     /// The turn runs capped at the sender's lower rights, undone on drop.
     capped: bool,
     /// The owner's line in a session they joined: the turn runs with the
@@ -8120,6 +8718,7 @@ impl<'a> MailTurnGuard<'a> {
                 return Self {
                     agent,
                     row: m.row.clone(),
+                    row_text: m.text.clone(),
                     capped: false,
                     joined: true,
                     participant: false,
@@ -8158,6 +8757,7 @@ impl<'a> MailTurnGuard<'a> {
         Self {
             agent,
             row: m.row.clone(),
+            row_text: m.text.clone(),
             capped,
             joined: false,
             participant,
@@ -8166,19 +8766,18 @@ impl<'a> MailTurnGuard<'a> {
     }
 
     fn finish(mut self, res: &Result<TurnResult>) {
-        let outcome = match res {
-            Ok(r) if r.interrupted => Err(format!(
-                "the turn was interrupted before it finished{}",
-                if r.reply.trim().is_empty() {
-                    String::new()
-                } else {
-                    format!("; what it had said: {}", r.reply)
-                }
-            )),
-            Ok(r) => Ok(r.reply.as_str()),
-            Err(e) => Err(format!("{e:#}")),
-        };
-        crate::mail::finish(&self.agent.store, &self.row, outcome);
+        match res {
+            // Stopped mid-turn: it answered nothing, so the mail
+            // goes back in the queue and runs again — the taken-in
+            // shape's rule. Failing it here would lose the mail for
+            // good once the drainer releases its queue row.
+            Ok(r) if r.interrupted => {
+                let body = crate::mail::render_body(&self.row.id, &self.row_text);
+                crate::mail::requeue_unanswered(&self.agent.store, &self.row, &body);
+            }
+            Ok(r) => crate::mail::finish(&self.agent.store, &self.row, Ok(r.reply.as_str())),
+            Err(e) => crate::mail::finish(&self.agent.store, &self.row, Err(format!("{e:#}"))),
+        }
         self.finished = true;
     }
 }
@@ -8198,11 +8797,14 @@ impl Drop for MailTurnGuard<'_> {
             crate::ask::clear_turn_asker(&self.agent.session_id);
         }
         if !self.finished {
-            crate::mail::finish(
-                &self.agent.store,
-                &self.row,
-                Err("the turn stopped before it ended".to_string()),
-            );
+            // Dropped unfinished (the turn never reached its end —
+            // an unwind drops the guard exactly this way). It
+            // answered nothing: put the mail back in the queue
+            // instead of failing it, or a mail whose queue row
+            // still stands would answer `Spent` to every later
+            // claim and never run.
+            let body = crate::mail::render_body(&self.row.id, &self.row_text);
+            crate::mail::requeue_unanswered(&self.agent.store, &self.row, &body);
         }
     }
 }
@@ -9338,6 +9940,184 @@ mod tests {
         assert!(
             res.reply.contains("── 1 ──"),
             "and they are still numbered: {}",
+            res.reply
+        );
+    }
+
+    /// A model WAITING on a live background shell is making progress,
+    /// not looping: each `shell{action:"wait"}` call blocks for its
+    /// timeout and comes back "still running" with the same arguments
+    /// and the job still alive. The repeat guards key on
+    /// name+arguments, so they cannot tell that from a stuck loop and
+    /// would halt a legitimate wait before dispatch. A live wait must
+    /// not count toward EITHER repeat guard (the per-call rail or the
+    /// identical-round guard); the turn stays bounded by
+    /// `max_iterations` and by each wait's own timeout.
+    ///
+    /// Repeated identical waits, past both guards' thresholds, must
+    /// all run, each returning "running", and the turn must end with
+    /// the model's answer. Deleting the live-wait exemption from the
+    /// guards turns this red.
+    #[tokio::test]
+    async fn repeated_waits_on_a_running_shell_do_not_halt_the_turn() {
+        let (_home, _env) = crate::testenv::scratch_home();
+        let sid = "wait-live-shell";
+        let wait_cmd = if cfg!(windows) {
+            "Start-Sleep 30"
+        } else {
+            "sleep 30"
+        };
+        let id = crate::shells::start(wait_cmd, sid, crate::user_envs::ZoneArg::Unset);
+        // The job must actually be registered as running before the
+        // turn starts, or the exemption cannot see it.
+        for _ in 0..100 {
+            if crate::tasks::get(id).map(|t| t.status) == Some(crate::tasks::TaskStatus::Running) {
+                break;
+            }
+            tokio::time::sleep(std::time::Duration::from_millis(50)).await;
+        }
+        assert_eq!(
+            crate::tasks::get(id).map(|t| t.status),
+            Some(crate::tasks::TaskStatus::Running),
+            "the shell is running before the turn"
+        );
+        let args = serde_json::json!({"action": "wait", "id": id, "timeout": 1});
+        let mut bodies: Vec<String> = Vec::new();
+        for i in 0..6 {
+            bodies.push(sse_tool_round(&format!("call_live_{i}"), "shell", &args));
+        }
+        bodies.push(SSE_ANSWER.to_string());
+        let url = crate::providers::tests::sse_server_seq(bodies).await;
+        let agent = agent_at_session_with(&url, sid, |c| {
+            c.agent.guards.guardrail_warn_at = 3;
+            c.agent.guards.guardrail_halt_at = 5;
+            c.agent.guards.round_repeat_at = 3;
+        });
+
+        let mut history = Vec::new();
+        let res = agent
+            .run_turn(&mut history, "wait for the build", None, |_| {})
+            .await
+            .expect("turn");
+
+        // Clean up the sleeper whatever the verdict was.
+        let _ = crate::shells::kill(id);
+
+        assert_eq!(
+            res.reply, "done",
+            "six waits on a live job must not halt the turn: {}",
+            res.reply
+        );
+        assert_eq!(res.tool_rounds, 6, "every wait ran");
+        // Every wait really dispatched and answered "still running" —
+        // the exemption must not swallow the calls, only the counting.
+        let waits: Vec<&ChatMessage> = history
+            .iter()
+            .filter(|m| m.role == "tool" && m.tool_meta.as_ref().is_some_and(|t| t.name == "shell"))
+            .collect();
+        assert_eq!(waits.len(), 6, "six shell results in the history");
+        for w in &waits {
+            assert!(
+                w.content.contains("\"status\":\"running\""),
+                "each wait answered running: {}",
+                w.content
+            );
+        }
+        assert!(
+            !history
+                .iter()
+                .any(|m| m.content.contains("turn halted") && m.content.contains("repeated")),
+            "no repeat-guard halt anywhere in the turn"
+        );
+    }
+
+    /// The control for the live-wait exemption: it is the JOB being
+    /// alive that exempts a wait, not the tool's name. The same
+    /// repeated wait on a shell that has FINISHED is a stuck loop
+    /// (the result stops changing), and the guard must still halt.
+    /// An exemption keyed on the tool name alone turns this red.
+    #[tokio::test]
+    async fn repeated_waits_on_a_finished_shell_still_halt_the_turn() {
+        let (_home, _env) = crate::testenv::scratch_home();
+        let sid = "wait-finished-shell";
+        let id = crate::shells::start("echo finished-fast", sid, crate::user_envs::ZoneArg::Unset);
+        // Wait for the shell to actually finish before the turn.
+        for _ in 0..200 {
+            match crate::tasks::get(id).map(|t| t.status) {
+                Some(s) if s.is_terminal() => break,
+                _ => tokio::time::sleep(std::time::Duration::from_millis(25)).await,
+            }
+        }
+        assert!(
+            crate::tasks::get(id)
+                .map(|t| t.status)
+                .is_some_and(|s| s.is_terminal()),
+            "the shell finished before the turn"
+        );
+        let args = serde_json::json!({"action": "wait", "id": id, "timeout": 60});
+        let mut bodies: Vec<String> = Vec::new();
+        for i in 0..6 {
+            bodies.push(sse_tool_round(&format!("call_fin_{i}"), "shell", &args));
+        }
+        bodies.push(SSE_ANSWER.to_string());
+        let url = crate::providers::tests::sse_server_seq(bodies).await;
+        let agent = agent_at_session_with(&url, sid, |c| {
+            c.agent.guards.guardrail_warn_at = 3;
+            c.agent.guards.guardrail_halt_at = 5;
+            c.agent.guards.round_repeat_at = 3;
+        });
+
+        let mut history = Vec::new();
+        let res = agent
+            .run_turn(&mut history, "wait for it again", None, |_| {})
+            .await
+            .expect("turn");
+
+        assert_ne!(
+            res.reply, "done",
+            "repeated waits on a finished shell are a loop and must halt"
+        );
+        assert!(
+            res.reply.contains("halted") && res.reply.contains("repeated"),
+            "the halt is the repeat guard's, named as such: {}",
+            res.reply
+        );
+    }
+
+    /// Same control, unknown id: a wait on a shell that does not
+    /// exist returns the same error every time and changes nothing,
+    /// so repeating it is a loop and must halt. (The id is far above
+    /// anything this process allocates.)
+    #[tokio::test]
+    async fn repeated_waits_on_an_unknown_shell_still_halt_the_turn() {
+        let (_home, _env) = crate::testenv::scratch_home();
+        let sid = "wait-unknown-shell";
+        let args = serde_json::json!({"action": "wait", "id": 999_999u32, "timeout": 1});
+        let mut bodies: Vec<String> = Vec::new();
+        for i in 0..6 {
+            bodies.push(sse_tool_round(&format!("call_unk_{i}"), "shell", &args));
+        }
+        bodies.push(SSE_ANSWER.to_string());
+        let url = crate::providers::tests::sse_server_seq(bodies).await;
+        let agent = agent_at_session_with(&url, sid, |c| {
+            c.agent.guards.guardrail_warn_at = 3;
+            c.agent.guards.guardrail_halt_at = 5;
+            c.agent.guards.round_repeat_at = 3;
+        });
+
+        let mut history = Vec::new();
+        let res = agent
+            .run_turn(&mut history, "wait for nothing", None, |_| {})
+            .await
+            .expect("turn");
+
+        assert_ne!(
+            res.reply, "done",
+            "repeated waits on an unknown shell are a loop and must halt"
+        );
+        assert!(
+            res.reply.contains("halted") && res.reply.contains("repeated"),
+            "the halt is the repeat guard's, named as such: {}",
             res.reply
         );
     }
@@ -13088,6 +13868,827 @@ mod tests {
         );
     }
 
+    /// THE LONG-TURN BUG (2026-12-09, session 20261208_220210_624177):
+    /// after the first mid-turn compaction, the live history is
+    /// [compaction marker, todo note, then only this turn's
+    /// assistant/tool rows] — no `user` row at or after `min_head`.
+    /// The routine cut walks back to the nearest user row, lands on the
+    /// marker at index 0 (< min_head), and returns None, so every later
+    /// round is over the bar and does nothing: the prompt grew from the
+    /// post-compaction 63,781 tokens back to 627,695 with no second
+    /// compaction. The user stopped the turn and ran /compact by hand
+    /// (the forced path, which snaps off tool rounds).
+    ///
+    /// The automatic path must compact AGAIN in that shape, twice in a
+    /// row here, and the kept tail must never open with an orphaned
+    /// tool result (the invariant the `forced_cut_never_*` tests pin
+    /// for the forced path).
+    #[tokio::test]
+    async fn a_long_turn_without_user_rows_compacts_again_and_again() {
+        let (_home, _env) = crate::testenv::scratch_home();
+        let summarizer = r#"{"choices":[{"message":{"role":"assistant","content":"the head, summarized"}}],"usage":{"prompt_tokens":10,"completion_tokens":5}}"#.to_string();
+        let url = dual_mock(vec![], summarizer).await;
+        let agent = crate::testenv::mock_agent_with(&url, "long-turn-session", |cfg| {
+            let c = &mut cfg.agent.compaction;
+            c.fallback_context_tokens = 50_000;
+            c.trigger_percent = 85.0;
+            c.max_context_tokens = 0;
+            c.warn_context_tokens = 60_000;
+            c.target_percent = 33.0;
+            c.keep_recent = 4;
+            c.min_head = 6;
+        });
+        let trigger = agent.cfg.agent.compaction.trigger_percent;
+
+        // A post-compaction history: marker, todo note, then one long
+        // turn's paired rounds — no user row anywhere after index 1.
+        let mut history: Vec<ChatMessage> = vec![
+            ChatMessage::user("[CONTEXT COMPACTION] marker").with_injection("compaction"),
+            ChatMessage::user("todo note").with_injection("todo"),
+        ];
+        for i in 0..60 {
+            let mut am = ChatMessage::assistant(&format!("let me look at {i}"), None);
+            am.tool_calls = Some(serde_json::json!([{
+                "id": format!("call_{i}"),
+                "type": "function",
+                "function": { "name": "read_file", "arguments": "{}" }
+            }]));
+            history.push(am);
+            history.push(ChatMessage::tool_result(
+                &format!("call_{i}"),
+                "read_file",
+                format!("output {i} ").repeat(300),
+            ));
+        }
+        {
+            let store = agent.store.lock().unwrap();
+            store.create_session("long-turn-session").unwrap();
+        }
+        for m in &history {
+            agent.persist(m);
+        }
+        let mut history = agent
+            .store
+            .lock()
+            .unwrap()
+            .load_history("long-turn-session")
+            .unwrap();
+
+        // The shape really is the bug's shape: no user row at or after
+        // min_head, and the routine cut finds nothing today.
+        let min_head = agent.cfg.agent.compaction.min_head;
+        assert!(
+            history[min_head..].iter().all(|m| m.role != "user"),
+            "fixture check: no user row at or after min_head"
+        );
+        assert!(
+            agent.over_compaction_bar(&history, trigger),
+            "fixture check: history must be over the bar"
+        );
+
+        // Two compactions, one after the other: grow the tail again
+        // between them, the way the turn kept calling tools.
+        for pass in 0..2 {
+            let outcome = agent
+                .maybe_compact(&mut history, trigger)
+                .await
+                .expect("the automatic path must compact a long turn with no user row");
+            assert!(outcome.archived > 0, "pass {pass}: {outcome:?}");
+            // The kept tail never opens with an orphaned tool result:
+            // every live tool result's call is live too.
+            let live_calls: std::collections::HashSet<&str> = history
+                .iter()
+                .filter_map(|m| m.tool_calls.as_ref())
+                .filter_map(|v| v.as_array())
+                .flatten()
+                .filter_map(|c| c.get("id").and_then(|v| v.as_str()))
+                .collect();
+            for m in &history {
+                if let Some(meta) = &m.tool_meta {
+                    assert!(
+                        live_calls.contains(meta.tool_call_id.as_str()),
+                        "pass {pass}: live tool result {} answers no live call",
+                        meta.tool_call_id
+                    );
+                }
+            }
+            if pass == 0 {
+                // Grow again: another long stretch of the same turn.
+                for i in 60..120 {
+                    let mut am = ChatMessage::assistant(&format!("let me look at {i}"), None);
+                    am.tool_calls = Some(serde_json::json!([{
+                        "id": format!("call_{i}"),
+                        "type": "function",
+                        "function": { "name": "read_file", "arguments": "{}" }
+                    }]));
+                    let am = am.clone();
+                    agent.persist(&am);
+                    history.push(am);
+                    let tr = ChatMessage::tool_result(
+                        &format!("call_{i}"),
+                        "read_file",
+                        format!("output {i} ").repeat(300),
+                    );
+                    agent.persist(&tr);
+                    history.push(tr);
+                }
+                assert!(
+                    agent.over_compaction_bar(&history, trigger),
+                    "fixture check: regrown history must cross the bar again"
+                );
+            }
+        }
+    }
+
+    /// THE HARD LIMIT: a history that cannot be brought under
+    /// `max_context_tokens` must not be sent. The pre-call guard
+    /// compacts; if it is still over, the turn ends with a visible
+    /// note and NO request goes out. Driven through `run_turn` so the
+    /// test compiles against the parent: at the parent the request IS
+    /// sent and the mock's sentinel content becomes the reply, which
+    /// is exactly the failure being pinned.
+    #[tokio::test]
+    async fn a_history_stuck_over_the_hard_limit_ends_the_turn_without_sending() {
+        let (_home, _env) = crate::testenv::scratch_home();
+        let round = concat!(
+            "data: {\"choices\":[{\"delta\":{\"content\":\"SHOULD-NOT-BE-SENT\"}}]}\n\n",
+            "data: [DONE]\n\n",
+        );
+        let url = crate::providers::tests::sse_server_seq(vec![round.to_string()]).await;
+        let agent = agent_at_session_with(&url, "hard-limit-session", |cfg| {
+            let c = &mut cfg.agent.compaction;
+            // A tiny hard limit: 1,000 tokens. The seeded history is far
+            // over it, and its protected tail (keep_recent rows of
+            // ~9,600 chars each) cannot fit under it either — so even a
+            // compaction that runs cannot bring the prompt under the
+            // limit, and the guard must refuse the send.
+            c.max_context_tokens = 1_000;
+            c.fallback_context_tokens = 50_000;
+            c.trigger_percent = 85.0;
+            c.warn_context_tokens = 60_000;
+            c.target_percent = 33.0;
+            c.keep_recent = 4;
+            c.min_head = 6;
+        });
+        {
+            let store = agent.store.lock().unwrap();
+            store.create_session("hard-limit-session").unwrap();
+        }
+        // Seed a long single turn (one user prompt, then paired rounds
+        // with fat tool outputs) and load it back, so the history the
+        // turn starts from is the store's own.
+        let mut seed: Vec<ChatMessage> = vec![ChatMessage::user("the one user prompt")];
+        for i in 0..30 {
+            let mut am = ChatMessage::assistant(&format!("let me look at {i}"), None);
+            am.tool_calls = Some(serde_json::json!([{
+                "id": format!("call_{i}"),
+                "type": "function",
+                "function": { "name": "read_file", "arguments": "{}" }
+            }]));
+            seed.push(am);
+            seed.push(ChatMessage::tool_result(
+                &format!("call_{i}"),
+                "read_file",
+                format!("output {i} ").repeat(1_200),
+            ));
+        }
+        for m in &seed {
+            agent.persist(m);
+        }
+        let mut history = agent
+            .store
+            .lock()
+            .unwrap()
+            .load_history("hard-limit-session")
+            .unwrap();
+
+        let notes = Arc::new(std::sync::Mutex::new(Vec::<String>::new()));
+        let sink = notes.clone();
+        let res = agent
+            .run_turn(&mut history, "keep going", None, move |e| {
+                if let StreamEvent::Note(n) = e {
+                    sink.lock().unwrap().push(format!("{n:?}"));
+                }
+            })
+            .await
+            .expect("the turn ends, it does not error");
+
+        assert!(
+            !res.reply.contains("SHOULD-NOT-BE-SENT"),
+            "no request may be sent over max_context_tokens; the mock \
+             answered the turn instead: {}",
+            res.reply
+        );
+        assert!(
+            res.reply.contains("max_context_tokens")
+                || res.reply.contains("hard limit")
+                || notes
+                    .lock()
+                    .unwrap()
+                    .iter()
+                    .any(|n| n.contains("max_context_tokens") || n.contains("hard limit")),
+            "the refusal must name the limit: reply={} notes={:?}",
+            res.reply,
+            notes.lock().unwrap()
+        );
+        // Units: the limit is 1,000 tokens here, so the refusal must
+        // say "1k" — not "1000k" (tokens and thousands mixed up read
+        // as "about 627695k tokens ... 450000k" in K's case).
+        assert!(
+            res.reply.contains("hard limit of 1k"),
+            "the refusal must state the limit in thousands: {}",
+            res.reply
+        );
+    }
+
+    /// REVIEW 2, defect 1: rows appended since the last reported
+    /// request count toward the next prompt. The provider reports
+    /// 9,000 prompt tokens (limit 10,000); the round then appends
+    /// ~30k chars (here as assistant CONTENT — a tool result's
+    /// output shaping may cap it, the reply row is not capped). The
+    /// NEXT request would carry ~20k — it must not be sent: forced
+    /// compaction is attempted (no cut at this size), then refusal.
+    /// At the parent the check sees only the stale 9,000 and sends.
+    #[tokio::test]
+    async fn rows_appended_since_the_last_report_count_toward_the_next_prompt() {
+        let (_home, _env) = crate::testenv::scratch_home();
+        let big_content = "x".repeat(30_000);
+        let delta = serde_json::json!({
+            "choices": [{
+                "delta": {
+                    "role": "assistant",
+                    "content": big_content,
+                    "tool_calls": [{
+                        "index": 0,
+                        "id": "call_1",
+                        "function": {
+                            "name": "terminal",
+                            "arguments": serde_json::json!({"command": "true"}).to_string(),
+                        },
+                    }],
+                },
+            }],
+        });
+        let round1 = format!(
+            "data: {delta}\n\ndata: {{\"usage\":{{\"prompt_tokens\":9000,\"completion_tokens\":10}}}}\n\ndata: [DONE]\n\n"
+        );
+        let round2 = concat!(
+            "data: {\"choices\":[{\"delta\":{\"content\":\"SHOULD-NOT-REACH\"}}]}\n\n",
+            "data: {\"usage\":{\"prompt_tokens\":19000,\"completion_tokens\":2}}\n\n",
+            "data: [DONE]\n\n",
+        );
+        let (url, captured) = crate::providers::tests::sse_server_seq_capture(vec![
+            round1.to_string(),
+            round2.to_string(),
+        ])
+        .await;
+        let agent = agent_at_session_with(&url, "delta-session", |cfg| {
+            let c = &mut cfg.agent.compaction;
+            c.max_context_tokens = 10_000;
+            c.fallback_context_tokens = 50_000;
+            c.trigger_percent = 10.0;
+            c.mid_turn_percent = 0.0;
+            c.warn_context_tokens = 60_000;
+            c.target_percent = 33.0;
+            c.keep_recent = 4;
+            c.min_head = 6;
+            cfg.agent.tool_output_cap = 500_000;
+        });
+        {
+            let store = agent.store.lock().unwrap();
+            store.create_session("delta-session").unwrap();
+        }
+        // Seed sized from the agent's OWN numbers: the round-1 hard
+        // estimate (chars at 4/11 + this fixture's actual prefix)
+        // must sit UNDER the 10,000 limit (else enforce refuses
+        // before round 1 and nothing is sent), and the seed must
+        // stay under the turn-start bar (10% of 50k = 20k chars), so
+        // no routine compaction fires first either.
+        let prefix = agent.prefix_tokens_est() as u64;
+        let budget = 10_000u64.saturating_sub(prefix + 1_500);
+        assert!(
+            budget > 500,
+            "fixture check: prefix {prefix} leaves no room under the 10,000 limit"
+        );
+        let bar_chars = agent.compaction_threshold(10.0);
+        let seed_chars = ((budget * 11 / 4) as usize).min(bar_chars * 3 / 4);
+        let mut seed: Vec<ChatMessage> = vec![ChatMessage::user("seed")];
+        for i in 0..3 {
+            seed.push(ChatMessage::assistant(
+                &format!("a{i} {}", "y".repeat(seed_chars / 3)),
+                None,
+            ));
+        }
+        for m in &seed {
+            agent.persist(m);
+        }
+        let mut history = agent
+            .store
+            .lock()
+            .unwrap()
+            .load_history("delta-session")
+            .unwrap();
+        // Preconditions, asserted BEFORE run_turn (review 2): round 1
+        // goes out under the limit by the full estimate, and the
+        // reported 9,000 plus the appended ~30k-char reply row is
+        // over it — otherwise this test would fail its fixtures, not
+        // the behaviour, identically at RED and GREEN.
+        {
+            let seed_est = crate::compaction::hard_limit_estimate_tokens(
+                crate::compaction::estimate_chars(&history, agent.replays_reasoning()),
+                prefix as usize,
+            );
+            assert!(
+                seed_est < 10_000,
+                "fixture check: round-1 estimate {seed_est} must be under the 10,000 limit"
+            );
+            let after_delta = 9_000 + crate::compaction::hard_limit_estimate_tokens(30_000, 0);
+            assert!(
+                after_delta > 10_000,
+                "fixture check: reported 9,000 + appended delta {after_delta} must be over"
+            );
+        }
+
+        let summaries: std::sync::Arc<std::sync::Mutex<Vec<String>>> =
+            std::sync::Arc::new(std::sync::Mutex::new(Vec::new()));
+        let summaries2 = summaries.clone();
+        let res = agent
+            .run_turn(&mut history, "run it", None, move |e| {
+                if let StreamEvent::Note(n) = e {
+                    summaries2.lock().unwrap().push(n.summary.clone());
+                }
+            })
+            .await
+            .expect("the turn ends (refusal or answer), it does not error");
+
+        let sent = captured.lock().unwrap().clone();
+        let streaming = sent
+            .iter()
+            .filter(|b| b.contains("\"stream\":true") || b.contains("\"stream\": tr"))
+            .count();
+        assert!(
+            !res.reply.contains("SHOULD-NOT-REACH"),
+            "no second request may go out over the hard limit: {}",
+            res.reply
+        );
+        assert_eq!(
+            streaming,
+            1,
+            "exactly one streaming request (round 1) may reach the provider \
+             before the limit stops the turn; got {streaming} of {}",
+            sent.len()
+        );
+        // Forced compaction was attempted before refusing: its no-cut
+        // note reaches the user (flushed notes), not a silent refusal.
+        assert!(
+            summaries
+                .lock()
+                .unwrap()
+                .iter()
+                .any(|s| s.contains("no cut could be made")),
+            "a compaction-attempt note must reach the user: {:?}",
+            summaries.lock().unwrap()
+        );
+    }
+
+    /// REVIEW 3: the delta anchor and the reported number must
+    /// describe the SAME request. Round 1 reports 8,000 (limit
+    /// 10,000) and appends a few k chars of reply content; round 2
+    /// goes out legitimately under both readings, reports NO usage
+    /// (its usage row carries 0 and `last_prompt_tokens` still
+    /// returns round 1's 8,000), and appends a few k more. If the
+    /// anchor moved at round 2, the round-3 check reads
+    /// 8,000 + only round 2's appends and sends an over-limit
+    /// request; paired correctly it reads 8,000 + BOTH rounds'
+    /// appends, compacts or refuses, and nothing over the limit
+    /// reaches the provider.
+    #[tokio::test]
+    async fn a_silent_round_does_not_move_the_delta_anchor() {
+        let (_home, _env) = crate::testenv::scratch_home();
+        let reply = |id: &str, content: String| {
+            let delta = serde_json::json!({
+                "choices": [{
+                    "delta": {
+                        "role": "assistant",
+                        "content": content,
+                        "tool_calls": [{
+                            "index": 0,
+                            "id": id,
+                            "function": {
+                                "name": "terminal",
+                                "arguments": serde_json::json!({"command": "true"}).to_string(),
+                            },
+                        }],
+                    },
+                }],
+            });
+            delta.to_string()
+        };
+        let round1 = format!(
+            "data: {}\n\ndata: {{\"usage\":{{\"prompt_tokens\":8000,\"completion_tokens\":10}}}}\n\ndata: [DONE]\n\n",
+            reply("call_1", "r".repeat(4_000))
+        );
+        // Round 2: same shape, but NO usage chunk at all — the
+        // completion reports no prompt tokens.
+        let round2 = format!(
+            "data: {}\n\ndata: [DONE]\n\n",
+            reply("call_2", "s".repeat(4_000))
+        );
+        let round3 = concat!(
+            "data: {\"choices\":[{\"delta\":{\"content\":\"SHOULD-NOT-REACH\"}}]}\n\n",
+            "data: {\"usage\":{\"prompt_tokens\":19000,\"completion_tokens\":2}}\n\n",
+            "data: [DONE]\n\n",
+        );
+        let (url, captured) = crate::providers::tests::sse_server_seq_capture(vec![
+            round1,
+            round2,
+            round3.to_string(),
+        ])
+        .await;
+        let agent = agent_at_session_with(&url, "pairing-session", |cfg| {
+            let c = &mut cfg.agent.compaction;
+            c.max_context_tokens = 10_000;
+            c.fallback_context_tokens = 50_000;
+            c.trigger_percent = 10.0;
+            c.mid_turn_percent = 0.0;
+            c.warn_context_tokens = 60_000;
+            c.target_percent = 33.0;
+            c.keep_recent = 4;
+            c.min_head = 6;
+        });
+        {
+            let store = agent.store.lock().unwrap();
+            store.create_session("pairing-session").unwrap();
+        }
+        // Small seed, round-1 estimate safely under the limit (same
+        // sizing arithmetic as the delta test).
+        let prefix = agent.prefix_tokens_est() as u64;
+        let budget = 10_000u64.saturating_sub(prefix + 1_500);
+        assert!(
+            budget > 500,
+            "fixture check: prefix {prefix} leaves no room under the 10,000 limit"
+        );
+        let bar_chars = agent.compaction_threshold(10.0);
+        let seed_chars = ((budget * 11 / 4) as usize).min(bar_chars * 3 / 4);
+        let mut seed: Vec<ChatMessage> = vec![ChatMessage::user("seed")];
+        for i in 0..3 {
+            seed.push(ChatMessage::assistant(
+                &format!("a{i} {}", "y".repeat(seed_chars / 3)),
+                None,
+            ));
+        }
+        for m in &seed {
+            agent.persist(m);
+        }
+        let mut history = agent
+            .store
+            .lock()
+            .unwrap()
+            .load_history("pairing-session")
+            .unwrap();
+        // Preconditions, asserted BEFORE run_turn:
+        // - round 1 goes out under the limit (full estimate);
+        // - round 3 is over ONLY under the paired reading: the
+        //   sibling-append arithmetic below is the check's own, so
+        //   the fixture cannot pass or fail by accident. (Round 2
+        //   goes out under both readings: its own check reads
+        //   8,000 + round 1's appends, under either anchor rule.)
+        {
+            let seed_est = crate::compaction::hard_limit_estimate_tokens(
+                crate::compaction::estimate_chars(&history, agent.replays_reasoning()),
+                prefix as usize,
+            );
+            assert!(
+                seed_est < 10_000,
+                "fixture check: round-1 estimate {seed_est} must be under the 10,000 limit"
+            );
+            let est = |chars: usize| crate::compaction::hard_limit_estimate_tokens(chars, 0);
+            let both_rounds = 8_000 + est(8_000);
+            let second_round_only = 8_000 + est(4_000);
+            assert!(
+                both_rounds > 10_000,
+                "fixture check: paired reading {both_rounds} must be over the limit"
+            );
+            assert!(
+                second_round_only < 10_000,
+                "fixture check: mis-paired reading {second_round_only} must be under, \
+                 or this test cannot distinguish the two readings"
+            );
+        }
+
+        let res = agent
+            .run_turn(&mut history, "run it", None, |_| {})
+            .await
+            .expect("the turn ends (refusal or answer), it does not error");
+
+        let sent = captured.lock().unwrap().clone();
+        let streaming = sent
+            .iter()
+            .filter(|b| b.contains("\"stream\":true") || b.contains("\"stream\": tr"))
+            .count();
+        assert!(
+            !res.reply.contains("SHOULD-NOT-REACH"),
+            "no third request may go out over the hard limit: {}",
+            res.reply
+        );
+        assert_eq!(
+            streaming,
+            2,
+            "exactly two streaming requests (rounds 1-2, both legitimately \
+             under) may reach the provider; got {streaming} of {}",
+            sent.len()
+        );
+    }
+
+    /// REVIEW 2, defect 2: over the hard limit by the hard estimate
+    /// but UNDER the compaction bar by the plain estimate — the
+    /// engine must still compact (forced, /compact semantics) and
+    /// then make the call, not refuse with "could not bring it
+    /// under" when nothing was tried. No usage reported (silence),
+    /// so both paths are estimate-driven.
+    #[tokio::test]
+    async fn over_the_hard_limit_but_under_the_bar_still_compacts_and_calls() {
+        let (_home, _env) = crate::testenv::scratch_home();
+        let summarizer = r#"{"choices":[{"message":{"role":"assistant","content":"the head, summarized"}}],"usage":{"prompt_tokens":10,"completion_tokens":5}}"#.to_string();
+        let sse =
+            "data: {\"choices\":[{\"delta\":{\"content\":\"ANSWERED\"}}]}\n\ndata: [DONE]\n\n"
+                .to_string();
+        let url = dual_mock(vec![sse], summarizer).await;
+        let agent = agent_at_session_with(&url, "under-bar-session", |cfg| {
+            let c = &mut cfg.agent.compaction;
+            c.max_context_tokens = 20_000;
+            c.fallback_context_tokens = 1_000_000;
+            c.trigger_percent = 85.0;
+            c.mid_turn_percent = 0.0;
+            c.warn_context_tokens = 60_000;
+            c.target_percent = 33.0;
+            c.keep_recent = 4;
+            c.min_head = 6;
+        });
+        {
+            let store = agent.store.lock().unwrap();
+            store.create_session("under-bar-session").unwrap();
+        }
+        // Sized from the agent's own bar: history at 3/4 of the
+        // plain char bar (under it by construction), whose hard
+        // estimate (chars*4/11 + prefix) clears the 20k limit for
+        // any prefix >= 0 (0.75 * 80k chars * 4/11 ≈ 21.8k).
+        let bar_chars = agent.compaction_threshold(85.0);
+        let target_chars = bar_chars * 3 / 4;
+        let pairs = (target_chars / 4_600).max(6);
+        let per_row = target_chars / pairs / 11;
+        let mut seed: Vec<ChatMessage> = vec![ChatMessage::user("the one user prompt")];
+        for i in 0..pairs {
+            let mut am = ChatMessage::assistant(&format!("let me look at {i}"), None);
+            am.tool_calls = Some(serde_json::json!([{
+                "id": format!("call_{i}"),
+                "type": "function",
+                "function": { "name": "read_file", "arguments": "{}" }
+            }]));
+            seed.push(am);
+            seed.push(ChatMessage::tool_result(
+                &format!("call_{i}"),
+                "read_file",
+                format!("output {i} ").repeat(per_row),
+            ));
+        }
+        for m in &seed {
+            agent.persist(m);
+        }
+        let mut history = agent
+            .store
+            .lock()
+            .unwrap()
+            .load_history("under-bar-session")
+            .unwrap();
+        assert!(
+            !agent.over_compaction_bar(&history, 85.0),
+            "fixture check: under the plain bar, so maybe_compact alone \
+             would never fire"
+        );
+        assert!(
+            agent.over_hard_limit(&history),
+            "fixture check: over the hard limit by the hard estimate"
+        );
+
+        let res = agent
+            .run_turn(&mut history, "keep going", None, |_| {})
+            .await
+            .expect("the turn runs after the forced compaction");
+
+        assert!(
+            res.reply.contains("ANSWERED"),
+            "the call must be made after compacting, not refused: {}",
+            res.reply
+        );
+    }
+
+    /// STEP 4b (user, 2026-12-09 16:01: "I intended for this to
+    /// auto-compact not just stop"): a capped caller whose conversation
+    /// is over its context ceiling gets a COMPACTION (announced) and
+    /// then a real model call — not the refusal. Delve shape: a
+    /// subject override (`delve:self`, 250k in production; 20k here so
+    /// the fixture fits).
+    #[tokio::test]
+    async fn a_capped_caller_over_its_ceiling_is_compacted_and_still_answered() {
+        let (_home, _env) = crate::testenv::scratch_home();
+        let summarizer = r#"{"choices":[{"message":{"role":"assistant","content":"the head, summarized"}}],"usage":{"prompt_tokens":10,"completion_tokens":5}}"#.to_string();
+        let sse =
+            "data: {\"choices\":[{\"delta\":{\"content\":\"ANSWERED\"}}]}\n\ndata: [DONE]\n\n"
+                .to_string();
+        let url = dual_mock(vec![sse], summarizer).await;
+        let agent = agent_at_session_with(&url, "ceiling-session", |cfg| {
+            let c = &mut cfg.agent.compaction;
+            c.max_context_tokens = 450_000;
+            c.fallback_context_tokens = 50_000;
+            c.trigger_percent = 85.0;
+            c.warn_context_tokens = 60_000;
+            c.target_percent = 33.0;
+            c.keep_recent = 4;
+            c.min_head = 6;
+            cfg.acl.limits.by_subject.insert(
+                "delve:self".to_string(),
+                crate::acl::SubjectBudgets {
+                    context: Some(20_000),
+                    ..Default::default()
+                },
+            );
+        });
+        agent.set_principal(crate::acl::Principal::known(
+            "delve:self",
+            crate::acl::Role::User,
+        ));
+        {
+            let store = agent.store.lock().unwrap();
+            store.create_session("ceiling-session").unwrap();
+        }
+        let mut seed: Vec<ChatMessage> = vec![ChatMessage::user("the one user prompt")];
+        for i in 0..30 {
+            let mut am = ChatMessage::assistant(&format!("let me look at {i}"), None);
+            am.tool_calls = Some(serde_json::json!([{
+                "id": format!("call_{i}"),
+                "type": "function",
+                "function": { "name": "read_file", "arguments": "{}" }
+            }]));
+            seed.push(am);
+            seed.push(ChatMessage::tool_result(
+                &format!("call_{i}"),
+                "read_file",
+                format!("output {i} ").repeat(400),
+            ));
+        }
+        for m in &seed {
+            agent.persist(m);
+        }
+        let mut history = agent
+            .store
+            .lock()
+            .unwrap()
+            .load_history("ceiling-session")
+            .unwrap();
+        let chars_before = crate::compaction::estimate_chars(&history, agent.replays_reasoning());
+
+        let res = agent
+            .run_turn(&mut history, "keep going", None, |_| {})
+            .await
+            .expect("the turn runs after compacting to the caller's ceiling");
+
+        assert!(
+            res.reply.contains("ANSWERED"),
+            "the model must actually be asked (compaction, not refusal): {}",
+            res.reply
+        );
+        assert!(
+            !res.reply.contains("did not run"),
+            "the old refusal must not fire when compaction can fit: {}",
+            res.reply
+        );
+        let chars_after = crate::compaction::estimate_chars(&history, agent.replays_reasoning());
+        assert!(
+            chars_after < chars_before,
+            "history must have been compacted: {chars_before} -> {chars_after}"
+        );
+    }
+
+    /// STEP 4b, second half: a history that CANNOT be brought under the
+    /// caller's ceiling (the protected tail alone is over it) still
+    /// gets the refusal — but only after compaction was attempted, and
+    /// still sending nothing. Non-admin user shape (role ceiling).
+    #[tokio::test]
+    async fn a_capped_caller_whose_history_cannot_fit_still_gets_the_refusal() {
+        let (_home, _env) = crate::testenv::scratch_home();
+        let summarizer = r#"{"choices":[{"message":{"role":"assistant","content":"the head, summarized"}}],"usage":{"prompt_tokens":10,"completion_tokens":5}}"#.to_string();
+        let sse = "data: {\"choices\":[{\"delta\":{\"content\":\"SHOULD-NOT-BE-SENT\"}}]}\n\ndata: [DONE]\n\n".to_string();
+        let url = dual_mock(vec![sse], summarizer).await;
+        let agent = agent_at_session_with(&url, "ceiling-stuck-session", |cfg| {
+            let c = &mut cfg.agent.compaction;
+            c.max_context_tokens = 450_000;
+            c.fallback_context_tokens = 50_000;
+            c.trigger_percent = 85.0;
+            c.warn_context_tokens = 60_000;
+            c.target_percent = 33.0;
+            c.keep_recent = 4;
+            c.min_head = 6;
+            // A 1k-token ceiling: the protected keep_recent tail alone
+            // (rows of ~9.6k chars) cannot fit under it.
+            cfg.acl.limits.by_role.insert("user".to_string(), 1_000);
+        });
+        agent.set_principal(crate::acl::Principal::known(
+            "irc:tester",
+            crate::acl::Role::User,
+        ));
+        {
+            let store = agent.store.lock().unwrap();
+            store.create_session("ceiling-stuck-session").unwrap();
+        }
+        let mut seed: Vec<ChatMessage> = vec![ChatMessage::user("the one user prompt")];
+        for i in 0..30 {
+            let mut am = ChatMessage::assistant(&format!("let me look at {i}"), None);
+            am.tool_calls = Some(serde_json::json!([{
+                "id": format!("call_{i}"),
+                "type": "function",
+                "function": { "name": "read_file", "arguments": "{}" }
+            }]));
+            seed.push(am);
+            seed.push(ChatMessage::tool_result(
+                &format!("call_{i}"),
+                "read_file",
+                format!("output {i} ").repeat(400),
+            ));
+        }
+        for m in &seed {
+            agent.persist(m);
+        }
+        let mut history = agent
+            .store
+            .lock()
+            .unwrap()
+            .load_history("ceiling-stuck-session")
+            .unwrap();
+        let chars_before = crate::compaction::estimate_chars(&history, agent.replays_reasoning());
+
+        let res = agent
+            .run_turn(&mut history, "keep going", None, |_| {})
+            .await
+            .expect("the turn ends with the refusal, it does not error");
+
+        assert!(
+            !res.reply.contains("SHOULD-NOT-BE-SENT"),
+            "nothing may be sent while over the caller's ceiling: {}",
+            res.reply
+        );
+        assert!(
+            res.reply.contains("ceiling") && !res.reply.contains("ANSWERED"),
+            "the refusal must name the caller's ceiling: {}",
+            res.reply
+        );
+        let chars_after = crate::compaction::estimate_chars(&history, agent.replays_reasoning());
+        assert!(
+            chars_after < chars_before,
+            "compaction must be ATTEMPTED before refusing (history shrinks): \
+             {chars_before} -> {chars_after}"
+        );
+    }
+
+    /// STEP 4b, the bar: with a caller ceiling in force, the
+    /// compaction bar fires BELOW the ceiling (the ceiling acts as
+    /// the caller's window for percent purposes), and the hard limit
+    /// is the lower of max_context_tokens and the ceiling.
+    #[test]
+    fn the_compaction_bar_fires_below_the_callers_ceiling() {
+        let (_home, _env) = crate::testenv::scratch_home();
+        // The bar reads live_limits_config(cfg.acl, store); with an
+        // empty scratch store that is cfg.acl as built.
+        let agent = crate::testenv::mock_agent_with("http://127.0.0.1:0/v1", "bar-session", |c| {
+            c.agent.compaction.fallback_context_tokens = 50_000;
+            c.agent.compaction.trigger_percent = 85.0;
+            c.agent.compaction.max_context_tokens = 450_000;
+            c.acl.limits.by_role.insert("user".to_string(), 2_000);
+        });
+        agent.set_principal(crate::acl::Principal::known(
+            "irc:tester",
+            crate::acl::Role::User,
+        ));
+        let limit = agent.compaction_token_limit(85.0);
+        assert!(
+            limit < 2_000,
+            "the bar must fire BELOW the caller's 2000-token ceiling, got {limit}"
+        );
+        assert_eq!(limit, 1_700, "85% of the caller's ceiling-as-window");
+
+        // The hard limit takes the lower of the two caps: a modest
+        // history over the 2k ceiling but far under 450k is over the
+        // hard limit for THIS caller.
+        let history: Vec<ChatMessage> = vec![
+            ChatMessage::user(&"x".repeat(30_000)),
+            ChatMessage::assistant("y", None),
+        ];
+        assert!(
+            agent.over_hard_limit(&history),
+            "the caller's ceiling bounds the hard limit too"
+        );
+    }
+
     /// The report string every surface prints. It must name the prunes
     /// and must NOT claim success when the target was missed — the old
     /// "compacted: 514 → 433 messages" was technically true and told the
@@ -13550,6 +15151,58 @@ mod tests {
             agent.plan_mode(),
             "a rejected argument leaves the mode alone"
         );
+    }
+
+    /// A mail turn whose guard is dropped unfinished — a panic
+    /// unwinding through the turn drops it exactly this way — must
+    /// not poison its mail row. The queue row still stands
+    /// `running` (the drainer never released it), so crash recovery
+    /// demotes it and the mail must claim again. Finishing it as
+    /// `failed` on the way down answers `Spent` forever: the mail
+    /// is lost without ever running.
+    #[tokio::test]
+    async fn an_unfinished_mail_turn_leaves_its_mail_claimable() {
+        let (_home, _env) = crate::testenv::scratch_home();
+        let sid = "own-unfinished-agent";
+        let url = crate::providers::tests::sse_server_seq(vec![SSE_ANSWER.to_string()]).await;
+        let agent = agent_at_session(&url, sid);
+        let st = agent.store.clone();
+        {
+            let s = st.lock_ok();
+            let _ = s.create_session(sid);
+            let _ = s.create_session("own-unfinished-sender");
+        }
+        let sent = crate::mail::send(
+            &st,
+            &crate::mail::Sender {
+                session: Some("own-unfinished-sender".into()),
+                title: None,
+                principal: None,
+            },
+            sid,
+            "the correction",
+        )
+        .unwrap();
+        let item = st.lock_ok().queue_take_next(sid).unwrap().unwrap();
+        let claimed = match crate::mail::claim(&st.lock_ok(), sid, &item.body) {
+            crate::mail::Claim::Mail(mt) => mt,
+            _ => panic!("the mail claims"),
+        };
+        {
+            let _guard = MailTurnGuard::begin(&agent, &claimed);
+            // dropped unfinished here: the unwind shape
+        }
+        let row = st.lock_ok().mail_get(&sent.id).unwrap().unwrap();
+        assert_ne!(
+            row.state, "failed",
+            "an unfinished mail turn must not fail its mail"
+        );
+        // Crash recovery: no live run row demotes the standing row.
+        let again = st.lock_ok().queue_take_next(sid).unwrap().unwrap();
+        assert!(matches!(
+            crate::mail::claim(&st.lock_ok(), sid, &again.body),
+            crate::mail::Claim::Mail(_)
+        ));
     }
 
     fn scratch_agent() -> Agent {

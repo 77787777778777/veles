@@ -2,7 +2,7 @@
 # veles installer for Linux: download a prebuilt release, verify it, install it.
 #
 #   curl -fsSL https://raw.githubusercontent.com/77787777778777/veles/master/scripts/install/install.sh | sh
-#   curl -fsSL .../install.sh | sh -s -- --version v0.3.1 --require-signature
+#   curl -fsSL .../install.sh | sh -s -- --version v0.3.2 --require-signature
 #   sh scripts/install/install.sh [--version vX.Y.Z]          # from a checkout
 #   sh scripts/install/install.sh --from-source [debian|ubuntu|arch|gentoo|freebsd]
 #

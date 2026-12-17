@@ -7,6 +7,12 @@ cd "$(dirname "$0")/../.."
 work=$(mktemp -d "${TMPDIR:-/tmp}/veles-r10-guards.XXXXXX")
 cleanup() {
     local rc=$?
+    # Restore the dirty-checkout fixture's target FIRST, whatever the exit
+    # status: if the dirty guard unexpectedly succeeded, or the run was
+    # interrupted, README.md must not stay dirty in the checkout.
+    if [[ -f $work/dirty-target.bak ]]; then
+        cp "$work/dirty-target.bak" README.md
+    fi
     if ((rc == 0)); then
         chmod -R u+w "$work" 2>/dev/null || true
         rm -rf "$work"
@@ -44,7 +50,7 @@ expect_failure_with() {
     }
 }
 sha=$(git rev-parse HEAD)
-version=$(nix eval --raw '.#packages.x86_64-linux.default.version')
+version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)
 tag=v$version
 sha_bad=0000000000000000000000000000000000000000
 # Most tests are offline and do not exercise tag resolution. Production
@@ -122,12 +128,25 @@ expect_failure_with "source SHA mismatch" "tag object does not resolve to the au
     ANDROID_UPLOAD_KEYSTORE_B64=cGxhY2Vob2xkZXI= ANDROID_UPLOAD_STOREPASS=placeholder \
     ANDROID_UPLOAD_KEYPASS=placeholder ANDROID_UPLOAD_ALIAS=upload \
     scripts/release/require-release-credentials.sh 77787777778777/veles "$sha" "$tag"
-expect_failure "dirty release checkout is not CI source" env \
-    VELES_RELEASE_EXPECTED_SHA="$sha" VELES_RELEASE_LANES=none \
-    bash scripts/release/build-artifacts.sh "$work/dirty" .
 expect_failure "mutable checkout cannot masquerade as a pinned release" env \
     -u VELES_RELEASE_EXPECTED_SHA -u VELES_RELEASE_DRAFT VELES_RELEASE_LANES=none \
     bash scripts/release/build-artifacts.sh "$work/unpinned" .
+# A checkout that differs from the authenticated commit must be refused:
+# build-artifacts.sh compares HEAD to VELES_RELEASE_EXPECTED_SHA and then
+# refuses a dirty tree. The guard only fires on a genuinely dirty tree, so
+# dirty it, run the guard, and restore — a clean tree would (correctly) be
+# accepted, which tells nothing about the refusal. The restore happens in
+# the EXIT trap (cleanup), so README.md is put back even if this guard
+# unexpectedly succeeds (expect_failure exits) or the run is interrupted;
+# the cp below is the normal path so the diff check sees a clean tree.
+dirty_target=README.md
+cp "$dirty_target" "$work/dirty-target.bak"
+printf '\nrehearsal: a local, uncommitted edit\n' >> "$dirty_target"
+expect_failure "dirty release checkout is not CI source" env \
+    VELES_RELEASE_EXPECTED_SHA="$sha" VELES_RELEASE_LANES=none \
+    bash scripts/release/build-artifacts.sh "$work/dirty" .
+cp "$work/dirty-target.bak" "$dirty_target"
+git diff --quiet -- "$dirty_target" || { echo "dirty fixture did not restore $dirty_target" >&2; exit 1; }
 # Cheap source fixtures exercise selection/provenance independently of the
 # expensive artifact builders. No generated artifact is called a release.
 for lane in release-x86_64-linux release-aarch64-linux release-android; do
@@ -199,6 +218,8 @@ for kind in gateway signer sandbox classifier; do
         --arg archive "$archive" --arg digest "$(sha256sum "$work/good/payload/$archive" | cut -d' ' -f1)" --arg sha "$sha" \
         '{kind:$kind,image:$image,archive:$archive,archiveSha256:$digest,sourceCommit:$sha,platform:"linux/amd64"}' >> "$work/good/payload/oci-image-digests.txt"
 done
+# Android APK/AAB outputs have no goonix port yet (L2 Android plan): Nix-only
+# until the Android decision, exactly as build-artifacts.sh's android lane.
 apkout=$(nix build .#veles-apk .#veles-userland-apk .#veles-aab --no-link --print-out-paths)
 while IFS= read -r path; do
     for name in veles-release-unsigned.apk veles-userland-release-unsigned.apk veles-release-unsigned.aab; do

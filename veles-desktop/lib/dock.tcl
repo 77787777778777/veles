@@ -21,6 +21,7 @@
 #   Shift-Left / Shift-Right the same.
 
 namespace eval ::vdock {
+    variable remember_after ""
     variable sizes  {}
     variable floats {}
     variable strips {}
@@ -111,7 +112,7 @@ proc ::vdock::build {} {
         -background $::vt::T(hairline) -borderwidth 0 -opaqueresize 1 \
         -sashpad 2
     pack .mid -side left -fill both -expand 1
-    _remember_loop
+    remember_start
 }
 
 # Add a region to the panedwindow.
@@ -301,8 +302,28 @@ proc ::vdock::remember_sizes {} {
 }
 
 proc ::vdock::_remember_loop {} {
+    variable remember_after
+    set remember_after ""
+    if {[llength [info commands ::vvisible::shown]] && ![::vvisible::shown]} {
+        return
+    }
     catch remember_sizes
-    after 10000 ::vdock::_remember_loop
+    set remember_after [after 10000 ::vdock::_remember_loop]
+}
+
+proc ::vdock::remember_stop {} {
+    variable remember_after
+    if {$remember_after ne ""} { catch { after cancel $remember_after } }
+    set remember_after ""
+}
+
+proc ::vdock::remember_start {} {
+    variable remember_after
+    remember_stop
+    if {[llength [info commands ::vvisible::shown]] && ![::vvisible::shown]} {
+        return
+    }
+    set remember_after [after 10000 ::vdock::_remember_loop]
 }
 
 # ── keyboard focus walk (C-x o / Alt-←/→ / Shift-←/→) ───────────────
@@ -497,6 +518,10 @@ proc ::vdock::save_layout {} {
 # and `background`'s own save are gestures and stay uses.
 proc ::vdock::_layout_save_loop {} {
     variable save_after
+    set save_after ""
+    if {[llength [info commands ::vvisible::shown]] && ![::vvisible::shown]} {
+        return
+    }
     set ::vapi::passive 1
     catch save_layout
     set ::vapi::passive 0
@@ -516,6 +541,9 @@ proc ::vdock::layout_save_stop {} {
 proc ::vdock::layout_save_start {} {
     variable save_after
     layout_save_stop
+    if {[llength [info commands ::vvisible::shown]] && ![::vvisible::shown]} {
+        return
+    }
     set save_after [after 30000 ::vdock::_layout_save_loop]
 }
 

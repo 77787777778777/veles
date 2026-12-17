@@ -4,7 +4,7 @@
 # of whoever runs it.
 #
 # WHY THE TEMP DIRECTORY. Most tests make a scratch home with a SQLite
-# store in the temp directory. `nix develop` sets TMPDIR to a directory
+# store in the temp directory. `guix shell` sets TMPDIR to a directory
 # under /tmp, which is on disk here, so a bare `cargo test -p veles-core
 # --lib` syncs thousands of little databases to disk: 68 minutes on
 # 2026-11-11 with the disk busy, against 157 seconds for the same 2,411
@@ -17,7 +17,7 @@
 # open) then resolves its directories from the process environment, which
 # was the developer's own ~/.config/veles. For months that was a stray
 # read. On 2026-12-08 it was 0.3.1's one-way vault migration, run against
-# the laptop's real vault by the gate. `nix flake check` never had the
+# the laptop's real vault by the gate. `guix flake check` never had the
 # problem: its sandbox has no home.
 #
 # WHAT IT DOES. For a cargo TEST binary (target/<profile>/deps/<name>-<hash>)

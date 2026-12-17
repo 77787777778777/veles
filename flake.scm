@@ -24,11 +24,11 @@
   ;; The Tcl language server the gateway runs (VELES_TCL_LSP), from the
   ;; goonix flake of tcl-lsp, the repository the Nix flake takes it from.
   (tcl-lsp (local "../tcl-lsp-flake")
-           (commit "e14714ac68a203b7454f77e3d89edfd73f08f87b")
+           (commit "0577141270b3cb6ad77bfa1085dca8b32e904119")
            (as flake))
   ;; Rust toolchains and tools, and the builder that vendors Cargo.lock.
   (toolchains (local "../goonix-toolchains")
-              (commit "164671af6f9a55669ce48b462c3c45c78dceb70a")
+              (commit "73a5b2755ce6ecb869d4b77baf79503042fc7ef6")
               (as library)))
  (outputs
   (lambda (in)
@@ -254,6 +254,7 @@
             (list rust "tools")  ;rustfmt and clippy; analyzer above is nightly
             (list rust "rust-src")
             (cargo-watch)
+            (cargo-about)
             ;; rustc links through cc, and the C parts of the crates
             ;; (aws-lc-sys, rquickjs-sys, zstd-sys) build with it.
             ;; The Nix shell's cc is clang; clang is here for libclang
@@ -348,6 +349,7 @@
        (rust-analyzer-nightly . ,rust-analyzer-nightly)
        (typescript-language-server . ,typescript-language-server)
        (shell-variables . ,shell-variables)
+       (unifont-source . ,unifont-source)
        (test-shell-variables . ,test-shell-variables)
        (podmanRemote . ,podman-remote)
        (ociImage . ,(assoc-ref oci-images 'ociImage))
@@ -422,4 +424,11 @@
         . ,(shell
             (packages (append development-packages
                               (list test-shell-variables)))
+            (environment development-environment)))
+       ;; The Nix app `pool-three-rehearsal`'s environment, as a goonix
+       ;; entry: run scripts/g-three-nodes.sh inside it.
+       (pool-three-rehearsal
+        . ,(shell
+            (packages (append development-packages (list shell-variables)
+                              (list veles-agent veles-pool-env)))
             (environment development-environment))))))))

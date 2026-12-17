@@ -5,7 +5,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 REPO=$PWD
-BIN="${VELES_BIN:-$(nix build .#default --no-link --print-out-paths)/bin/veles}"
+BIN="${VELES_BIN:-$(guix build .#default --no-grafts)/bin/veles}"
 [ -x "$BIN" ] || { echo "no veles binary at $BIN" >&2; exit 1; }
 for c in curl jq sqlite3 python3 tclsh Xvfb; do command -v "$c" >/dev/null || { echo "need $c" >&2; exit 1; }; done
 WISH="${WISH:-$(command -v wish)}"

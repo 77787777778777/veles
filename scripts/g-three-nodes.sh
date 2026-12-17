@@ -2,7 +2,7 @@
 # g-three-nodes.sh — the three-node pool, rehearsed on this machine:
 # the VPS as the hub (arbiter, Telegram, cron), the laptop, the phone.
 #
-#   nix run .#pool-three-rehearsal          (~5 minutes, one lease TTL)
+#   guix shell .#pool-three-rehearsal -- bash scripts/g-three-nodes.sh  (~5 minutes, one lease TTL)
 #   bash scripts/g-three-nodes.sh           (this tree's target/debug/veles)
 #
 # Three scratch gateways under /dev/shm, ports 199xx. Nothing touches the
@@ -50,7 +50,7 @@
 #
 # The last line is RC=0 when every check passed.
 set -u
-# Under writeShellApplication (nix run .#pool-three-rehearsal) errexit and
+# Under the goonix pool-three-rehearsal shell errexit and
 # pipefail are on as well: every wait that may time out ends in `|| true`,
 # so its check reports the failure instead of the shell ending the run.
 REPO="$(cd "$(dirname "$0")/.." && pwd)"

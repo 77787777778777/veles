@@ -507,14 +507,32 @@ proc ::vfleetmanage::_audit_done {ok resp} {
 # the alerts the gateway already had.
 proc ::vfleetmanage::alerts_start {} {
     variable alerts_after
+    if {[llength [info commands ::vvisible::shown]] && ![::vvisible::shown]} {
+        alerts_stop
+        return
+    }
     if {$alerts_after ne ""} { catch { after cancel $alerts_after } }
     alerts_poll
+}
+
+proc ::vfleetmanage::alerts_stop {} {
+    variable alerts_after
+    if {$alerts_after ne ""} { catch { after cancel $alerts_after } }
+    set alerts_after ""
 }
 
 proc ::vfleetmanage::alerts_poll {} {
     variable alerts_after
     variable alerts_error
-    set alerts_after [after 30000 ::vfleetmanage::alerts_poll]
+    if {[llength [info commands ::vvisible::shown]] && ![::vvisible::shown]} {
+        alerts_stop
+        return
+    }
+    set delay 30000
+    if {[llength [info commands ::vvisible::poll_ms]]} {
+        set delay [::vvisible::poll_ms $delay]
+    }
+    set alerts_after [after $delay ::vfleetmanage::alerts_poll]
     if {[llength [info commands ::vapi::unattached]] && [::vapi::unattached]} { return }
     # This timer is not a person's use of the attached gateway. Marking
     # it lets the phone idle even with a desktop left open (lib/api.tcl).

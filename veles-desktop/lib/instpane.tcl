@@ -820,15 +820,36 @@ proc ::vinstpane::_fleet_loaded {generation ok response} {
 # stack one pending request per tick forever. Explicit short timeouts
 # (2s list, 5s detail) so a dead host does not wedge the timer.
 
+proc ::vinstpane::_poll_ms {focused_ms} {
+    if {[llength [info commands ::vvisible::poll_ms]]} {
+        return [::vvisible::poll_ms $focused_ms]
+    }
+    return $focused_ms
+}
+
 proc ::vinstpane::poll_start {} {
     variable list_after
     variable detail_after
+    if {[llength [info commands ::vvisible::shown]] && ![::vvisible::shown]} {
+        poll_stop
+        return
+    }
     # Idempotent: boot calls this once, but a hotpatch reload re-runs
     # boot, and two armed timers would poll twice per tick forever.
     if {$list_after ne ""}   { catch { after cancel $list_after } }
     if {$detail_after ne ""} { catch { after cancel $detail_after } }
     _poll_list_tick
     _poll_detail_tick
+}
+
+proc ::vinstpane::poll_stop {} {
+    variable list_after
+    variable detail_after
+    if {$list_after ne ""} { catch { after cancel $list_after } }
+    if {$detail_after ne ""} { catch { after cancel $detail_after } }
+    catch { after cancel ::vinstpane::_refresh_now }
+    set list_after ""
+    set detail_after ""
 }
 
 proc ::vinstpane::_tab_current {} {
@@ -839,8 +860,12 @@ proc ::vinstpane::_tab_current {} {
 proc ::vinstpane::_poll_list_tick {} {
     variable list_after
     variable poll_list_ms
+    if {[llength [info commands ::vvisible::shown]] && ![::vvisible::shown]} {
+        poll_stop
+        return
+    }
     # Re-arm FIRST: nothing a tick does may be able to stop the next one.
-    set list_after [after $poll_list_ms ::vinstpane::_poll_list_tick]
+    set list_after [after [_poll_ms $poll_list_ms] ::vinstpane::_poll_list_tick]
     if {[_tab_current]} {
         refresh_fleet
         foreach n [::vinst::names] { _health_one $n }
@@ -858,6 +883,9 @@ proc ::vinstpane::_shown {} {
 
 proc ::vinstpane::_refresh_now {} {
     if {![_tab_current]} { return }
+    if {[llength [info commands ::vvisible::shown]] && ![::vvisible::shown]} {
+        return
+    }
     refresh_fleet
     foreach n [::vinst::names] { _health_one $n }
     poll_detail_once
@@ -866,10 +894,14 @@ proc ::vinstpane::_refresh_now {} {
 proc ::vinstpane::_poll_detail_tick {} {
     variable detail_after
     variable poll_detail_ms
+    if {[llength [info commands ::vvisible::shown]] && ![::vvisible::shown]} {
+        poll_stop
+        return
+    }
     if {[_tab_current]} {
         poll_detail_once
     }
-    set detail_after [after $poll_detail_ms ::vinstpane::_poll_detail_tick]
+    set detail_after [after [_poll_ms $poll_detail_ms] ::vinstpane::_poll_detail_tick]
 }
 
 proc ::vinstpane::_health_one {n} {

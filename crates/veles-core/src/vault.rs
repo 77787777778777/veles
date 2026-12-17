@@ -2722,6 +2722,61 @@ pub fn apply_inbox_into(vault: Option<&mut Vault>, dir: &Path) -> Result<Vec<Aut
     Ok(out)
 }
 
+/// `veles vault apply --inbox [--trust <root fingerprint>]`: every offer
+/// waiting in `dir`, each tried on its own against `vault`. An applied
+/// offer moves to `applied/`; a refused one stays where it is, with the
+/// reason, and the offers after it are still tried. Join requests are
+/// left for `veles vault admit`.
+///
+/// Not stopping at a refusal is the point. After 0.3.1's migration every
+/// node of a pool pushes its own one-member vault to the others, so the
+/// inbox of a node about to adopt the pool's vault also holds the vaults
+/// its operator did not name with `--trust`. The command used to end at
+/// the first of those and never reached the named one (HANDOFF pitfall
+/// 399).
+pub fn apply_inbox_by_hand(
+    vault: &mut Vault,
+    dir: &Path,
+    trust: Option<&str>,
+) -> Result<Vec<AutoApplied>> {
+    let mut out = Vec::new();
+    for path in inbox_pending(dir)? {
+        let file = path
+            .file_name()
+            .map(|n| n.to_string_lossy().into_owned())
+            .unwrap_or_default();
+        let entry = match inbox_read(&path) {
+            Ok(entry) => entry,
+            Err(e) => {
+                out.push(AutoApplied {
+                    file,
+                    peer: String::new(),
+                    outcome: AutoOutcome::Refused(format!("{e:#}")),
+                });
+                continue;
+            }
+        };
+        let Message::Offer { file: incoming, .. } = entry.message else {
+            continue;
+        };
+        let outcome = match vault.update(|v| v.apply(&incoming, trust)) {
+            Ok(report) => {
+                let done = dir.join("applied");
+                std::fs::create_dir_all(&done)?;
+                std::fs::rename(&path, done.join(&file))?;
+                AutoOutcome::Merged(report)
+            }
+            Err(e) => AutoOutcome::Refused(format!("{e:#}")),
+        };
+        out.push(AutoApplied {
+            file,
+            peer: entry.peer,
+            outcome,
+        });
+    }
+    Ok(out)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -3518,6 +3573,83 @@ mod tests {
         let mut b = back;
         apply_inbox_into(Some(&mut b), &inbox).unwrap();
         assert_eq!(rows_digest(&b.file), before);
+    }
+
+    /// Putting a pool back together after 0.3.1's migration: every node
+    /// pushes its own one-member vault to the others, so the inbox of a
+    /// node about to adopt the pool's vault also holds the vaults its
+    /// operator did not name. `veles vault apply --inbox --trust` stopped
+    /// at the first of those, which sorts first whenever it arrived
+    /// first, and never reached the named one (2026-12-08, a pool of
+    /// three: "the offer's vault root is ..., not ... — refused" on one
+    /// joining node, and the mirror image on the other). Each offer is
+    /// tried on its own; a refused one stays in the inbox.
+
+    #[test]
+    fn the_inbox_is_applied_past_an_offer_of_a_vault_the_operator_did_not_name() {
+        let t = tempfile::tempdir().unwrap();
+        let mut keeper = node(t.path(), "keeper");
+        keeper.init().unwrap();
+        keeper.set("SHARED", "pool-value", user()).unwrap();
+        let mut other = node(t.path(), "other");
+        other.init().unwrap();
+        other.set("SHARED", "pool-value", user()).unwrap();
+        let mut joining = node(t.path(), "joining");
+        joining.init().unwrap();
+        joining.set("SHARED", "pool-value", user()).unwrap();
+        persist(&joining);
+        keeper
+            .admit(
+                &joining.join_request().unwrap(),
+                &joining.keys.fingerprint(),
+            )
+            .unwrap();
+        let inbox = t.path().join("inbox-joining");
+        inbox_store(&inbox, "other", "t1", offer_of(&other)).unwrap();
+        inbox_store(&inbox, "keeper", "t2", offer_of(&keeper)).unwrap();
+
+        let trust = keeper.keys.fingerprint();
+        let done = apply_inbox_by_hand(&mut joining, &inbox, Some(&trust)).unwrap();
+        assert_eq!(done.len(), 2, "{done:?}");
+        assert_eq!(done[0].peer, "other");
+        match &done[0].outcome {
+            AutoOutcome::Refused(why) => {
+                assert!(why.contains(&other.keys.fingerprint()), "{why}");
+                assert!(why.contains("refused"), "{why}");
+            }
+            o => panic!("another vault's offer was not refused: {o:?}"),
+        }
+        assert_eq!(done[1].peer, "keeper");
+        match &done[1].outcome {
+            AutoOutcome::Merged(r) => assert!(r.summarize().contains("adopted"), "{r:?}"),
+            o => panic!("the named vault's offer was not applied: {o:?}"),
+        }
+        // On disk: this node is in the keeper's vault and reads its value.
+        let back = Vault::open(&joining.dir, "joining", "joining").unwrap();
+        assert_eq!(
+            back.membership().root.map(|r| r.node),
+            Some(keeper.keys.node.clone())
+        );
+        assert_eq!(back.get("SHARED").unwrap().unwrap().value, "pool-value");
+        // The refused offer waits where it was; the applied one is retired.
+        let left = inbox_pending(&inbox).unwrap();
+        assert_eq!(left.len(), 1);
+        assert_eq!(inbox_read(&left[0]).unwrap().peer, "other");
+        assert_eq!(inbox_pending(&inbox.join("applied")).unwrap().len(), 1);
+
+        // Nothing applies: every offer is reported and stays.
+        let mut alone = node(t.path(), "alone");
+        alone.init().unwrap();
+        persist(&alone);
+        let inbox = t.path().join("inbox-alone");
+        inbox_store(&inbox, "other", "t1", offer_of(&other)).unwrap();
+        let done = apply_inbox_by_hand(&mut alone, &inbox, None).unwrap();
+        assert_eq!(done.len(), 1);
+        assert!(
+            matches!(done[0].outcome, AutoOutcome::Refused(_)),
+            "{done:?}"
+        );
+        assert_eq!(inbox_pending(&inbox).unwrap().len(), 1);
     }
 
     /// Adopting a vault takes the root fingerprint the operator read off

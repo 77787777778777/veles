@@ -20,8 +20,8 @@
 # process plugin's protocol or services ships the plugin too: this.
 #
 # What it does, in order:
-#   1. builds the plugin's STANDALONE static musl package with nix
-#      (`.#veles-plugin-<name>`, flake.nix `staticPlugin`) and takes the
+#   1. builds the plugin's STANDALONE static package with goonix
+#      (`.#veles-plugin-<name>`) and takes the
 #      binary from it. NOT velesPkg's `bin/` copy: that one is built in
 #      one cargo invocation with the whole workspace, where cargo unifies
 #      the `irc` crate's `aws-lc-rs` into the same rustls as the plugin's
@@ -42,7 +42,7 @@
 # A process plugin speaks protocol v1 over JSON-RPC, so it does not need
 # the module tier's build key: any gateway of the same protocol runs it.
 #
-# nix sees only TRACKED files: `git add` a new file before pushing.
+# goonix sees only TRACKED files: `git add` a new file before pushing.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -56,10 +56,10 @@ case "$name" in
 esac
 [ -f "crates/veles-$name/Cargo.toml" ] || { echo "no crate veles-$name under crates/" >&2; exit 1; }
 
-echo "▸ nix build .#veles-plugin-$name (the standalone static musl plugin)"
-out=$(nix build ".#veles-plugin-$name" --no-link --print-out-paths)
+echo "▸ guix build .#veles-plugin-$name (the standalone static plugin)"
+out=$(guix build ".#veles-plugin-$name" --no-grafts)
 bin="$out/lib/veles/plugins/$name/veles-plugin-$name"
-[ -x "$bin" ] || { echo "$bin: not in the package (is packages.veles-plugin-$name a staticPlugin in flake.nix?)" >&2; exit 1; }
+[ -x "$bin" ] || { echo "$bin: not in the package (is packages.veles-plugin-$name in flake.scm?)" >&2; exit 1; }
 
 sha=$(sha256sum "$bin" | cut -d' ' -f1)
 echo "▸ veles-plugin-$name $sha → $SSH_TARGET"

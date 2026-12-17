@@ -6037,6 +6037,67 @@ impl Store {
         Ok(())
     }
 
+    /// The generation `run_start` registered for this session, if any.
+    /// The heartbeat thread reads it back at spawn so its beats can be
+    /// owned (see [`run_heartbeat_owned`]): `run_start` reuses the
+    /// fence's generation when one exists and mints one otherwise, so
+    /// only the row itself knows which generation the tap started.
+    pub fn run_turn_id(&self, session_id: &str) -> Result<Option<String>> {
+        let turn_id = self
+            .conn
+            .query_row(
+                "SELECT turn_id FROM session_runs WHERE session_id = ?1",
+                params![session_id],
+                |row| row.get::<_, Option<String>>(0),
+            )
+            .optional()?
+            .flatten();
+        Ok(turn_id)
+    }
+
+    /// Beat for ONE turn generation, restoring its row if a reader
+    /// reaped it while this process was stalled.
+    ///
+    /// The plain [`run_heartbeat`] UPDATE touches no row once
+    /// `runs_live` has reaped a silent one, so a turn frozen by an I/O
+    /// stall (heartbeat thread frozen with it) resumed with no
+    /// registration left: wake admission, message queueing and
+    /// migration all read the session as idle under a running turn.
+    /// The owned beat first updates by (session, generation); on zero
+    /// rows it re-inserts its own generation. The insert never
+    /// replaces a row another generation owns (`ON CONFLICT DO
+    /// NOTHING`), so a delayed beat from a finished or taken-over
+    /// turn cannot steal the row `begin_turn_fenced` or a recovery
+    /// claim registered: ownership and takeover are unchanged, and a
+    /// row with no beats is still reaped after the same silence.
+    /// A resurrected row carries this beat as its `started_at` (the
+    /// true start survives in the tap snapshot, which is what the UI
+    /// shows; the row's column is ordering/display only).
+    pub fn run_heartbeat_owned(
+        &self,
+        session_id: &str,
+        turn_id: &str,
+        pid: u32,
+        host: &str,
+        surface: &str,
+    ) -> Result<()> {
+        let updated = self.conn.execute(
+            "UPDATE session_runs SET heartbeat_at = datetime('now')
+             WHERE session_id = ?1 AND turn_id = ?2",
+            params![session_id, turn_id],
+        )?;
+        if updated == 0 {
+            self.conn.execute(
+                "INSERT INTO session_runs
+                 (session_id, pid, host, surface, turn_id, started_at, heartbeat_at)
+                 VALUES (?1, ?2, ?3, ?4, ?5, strftime('%Y-%m-%d %H:%M:%f', 'now'), datetime('now'))
+                 ON CONFLICT(session_id) DO NOTHING",
+                params![session_id, pid, host, surface, turn_id],
+            )?;
+        }
+        Ok(())
+    }
+
     pub fn run_end_for(&self, session_id: &str, turn_id: &str) -> Result<()> {
         self.conn.execute(
             "DELETE FROM session_runs WHERE session_id = ?1 AND turn_id = ?2",
@@ -9604,6 +9665,79 @@ mod tests {
             store.runs_live(30).unwrap().is_empty(),
             "an ended turn must deregister"
         );
+    }
+
+    /// A delayed heartbeat must not lose a live turn's registration for
+    /// good. During a severe I/O stall every heartbeat thread is frozen
+    /// together with its turn; a reader reaps the silent rows, and the
+    /// turns then resume writing with no registration left — wake
+    /// admission, message queueing and migration all read the row as
+    /// "idle" while the turn is still running. The resumed heartbeat
+    /// (which knows its own turn generation) puts its own row back,
+    /// under the same generation it started with.
+    #[test]
+    fn a_delayed_heartbeat_restores_its_own_reaped_registration() {
+        let dir = tempfile::tempdir().unwrap();
+        let store = Store::open(&dir.path().join("s.db")).unwrap();
+        store.run_start("stalled", 42, "box", "desktop").unwrap();
+        let generation = store
+            .runs_current(30)
+            .unwrap()
+            .into_iter()
+            .find(|r| r.session_id == "stalled")
+            .and_then(|r| r.turn_id)
+            .expect("run_start mints a generation");
+        // The stall: no heartbeat lands for two minutes, and a reader
+        // reaps the row exactly as runs_live does.
+        store
+            .conn
+            .execute(
+                "UPDATE session_runs SET heartbeat_at = datetime('now', '-120 seconds')
+                 WHERE session_id = 'stalled'",
+                [],
+            )
+            .unwrap();
+        assert!(
+            store.runs_live(30).unwrap().is_empty(),
+            "the stalled row is reaped while the turn is frozen"
+        );
+        // The turn resumes and its heartbeat thread beats again. The
+        // session-only beat touches no row once the row is gone
+        // (registration lost for the rest of the turn); the owned
+        // beat the tap thread now sends restores its own generation.
+        store
+            .run_heartbeat_owned("stalled", &generation, 42, "box", "desktop")
+            .unwrap();
+        let restored = store.runs_current(30).unwrap();
+        assert_eq!(
+            restored.len(),
+            1,
+            "a resumed heartbeat must restore its own turn's registration: {restored:?}"
+        );
+        assert_eq!(restored[0].turn_id.as_deref(), Some(generation.as_str()));
+        assert_eq!(restored[0].pid, 42);
+
+        // Ownership is not stealable: once a NEW generation owns the
+        // session (a takeover registered a fresh row), the old
+        // turn's delayed beat must neither update nor replace it.
+        store.run_end("stalled").unwrap();
+        store.run_start("stalled", 99, "box", "desktop").unwrap();
+        let successor = store.run_turn_id("stalled").unwrap().expect("successor");
+        assert_ne!(
+            successor, generation,
+            "a fresh start mints a fresh generation"
+        );
+        store
+            .run_heartbeat_owned("stalled", &generation, 42, "box", "desktop")
+            .unwrap();
+        let row = store
+            .runs_current(30)
+            .unwrap()
+            .into_iter()
+            .find(|r| r.session_id == "stalled")
+            .expect("the successor row stands");
+        assert_eq!(row.turn_id.as_deref(), Some(successor.as_str()));
+        assert_eq!(row.pid, 99, "the old turn's beat stole the successor's row");
     }
 
     /// The override row is a full-replace snapshot: a second write with

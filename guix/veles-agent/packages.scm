@@ -42,6 +42,7 @@
             veles-ecl-runtime
             veles-racket-runtime
             rust-analyzer-nightly
+            cosign
             typescript-language-server
             podman-remote
             podman-remote-check
@@ -49,7 +50,9 @@
             libde265-sans-sdl
             libheif-sans-pixbuf
             tcltk-source
-            veles-shell-variables))
+            veles-shell-variables
+            veles-pool-env
+            unifont-source))
 
 (define (tcl-library-directory tcl)
   (string-append "lib/tcl" (version-major+minor (package-version tcl))))
@@ -661,6 +664,12 @@ local container runtime helpers.")))
 ;;; The development shell.
 ;;;
 
+;; The Unifont version the committed veles-textart glyph table came
+;; from (crates/veles-textart/font/VERSION).  scripts/textart-font.sh
+;; defaults to that file for its version; this constant only names
+;; the tarball the dev shell hands it.
+(define %unifont-version "18.0.01")
+
 (define* (veles-shell-variables #:key tcl-lsp
                                (fonts? #f)
                                (name (if fonts?
@@ -690,6 +699,10 @@ bin/tcl-lsp the gateway runs (VELES_TCL_LSP)."
             (symlink #$veles-ecl-runtime (string-append share "/ecl-home"))
             (symlink (string-append #$tcl-lsp "/bin/tcl-lsp")
                      (string-append share "/tcl-lsp"))
+            (symlink (string-append #$unifont-source "/share/veles-agent/unifont-" #$%unifont-version ".tar.gz")
+                     (string-append share "/unifont.tar.gz"))
+            (symlink #$(file-append cosign "/bin/cosign")
+                     (string-append share "/cosign"))
             ;; The fonts Tk measures text with, chosen as NixOS chooses
             ;; them for the Nix shell (its 52-nixos-default-fonts.conf),
             ;; and no others: the phone checks of instwindowtest fit with
@@ -777,6 +790,15 @@ bin/tcl-lsp the gateway runs (VELES_TCL_LSP)."
        (file-type 'regular)
        (files '("share/veles-agent/tcl-lsp")))
       (search-path-specification
+       (variable "VELES_TEST_COSIGN")
+       (separator #f)
+       (file-type 'regular)
+       (files '("share/veles-agent/cosign")))
+      (search-path-specification
+       (variable "UNIFONT_TARBALL")
+       (file-type 'regular)
+       (files '("share/veles-agent/unifont.tar.gz")))
+      (search-path-specification
        (variable "VELES_TEST_LSP_PATH")
        (files '("share/veles-agent/test-lsp-bin"))))
       (if fonts?
@@ -792,3 +814,117 @@ bin/tcl-lsp the gateway runs (VELES_TCL_LSP)."
     (description "This package sets the variables of the veles-agent
 development shell through its search paths.")
     (license license:agpl3)))
+
+
+;; The environment of the Nix app `pool-three-rehearsal`
+;; (scripts/g-three-nodes.sh), as search paths: VELES_BIN is the gateway
+;; package's binary, TCLLIBPATH the tcllib directory, relative to the
+;; profile so `guix shell --search-paths' sets them too.
+(define veles-pool-env
+  (package
+    (name "veles-pool-env")
+    (version "0")
+    (source #f)
+    (build-system trivial-build-system)
+    (arguments
+     (list
+      #:modules '((guix build utils))
+      #:builder
+      #~(begin
+          (use-modules (guix build utils))
+          (mkdir-p #$output))))
+    (native-search-paths
+     (list
+      (search-path-specification
+       (variable "VELES_BIN")
+       (file-type 'regular)
+       (files '("bin/veles")))
+      (search-path-specification
+       (variable "TCLLIBPATH")
+       (separator #f)
+       (files '("lib")))))
+    (home-page "https://github.com/77787777778777/veles")
+    (synopsis "Environment of the three-node pool rehearsal")
+    (description "Sets VELES_BIN and TCLLIBPATH for scripts/g-three-nodes.sh.")
+    (license license:agpl3)))
+
+;; cosign for the test that a rejected release cannot be installed
+;; (crates/veles-cli/tests/install.rs) and on the gateway's PATH.
+;; Upstream's release program, a static Go executable, through
+;; goonix-toolchains' binary-package, as the toolchains take upstream's
+;; binaries; the SHA-256 is the one of the release's cosign_checksums.txt.
+(define %cosign-version "3.1.3")
+
+(define cosign
+  (binary-package
+   #:name "cosign"
+   #:version %cosign-version
+   #:sources
+   (lambda (system)
+     (match system
+       ("x86_64-linux"
+        (list (origin
+                (method url-fetch)
+                (uri (string-append
+                      "https://github.com/sigstore/cosign/releases/download/v"
+                      %cosign-version "/cosign-linux-amd64"))
+                (sha256
+                 (base32
+                  "0wbzzjgdznf71d94jl56f81lrngxx5d65qnpvpw5d031nxbwfaa6")))))
+       (_ (error "cosign: no release executable recorded for" system))))
+   #:install
+   #~(lambda (roots outputs)
+       (let ((program (string-append (assoc-ref outputs "out") "/bin/cosign")))
+         (mkdir-p (dirname program))
+         (copy-file (string-append (car roots) "/cosign-linux-amd64") program)
+         (chmod program #o555)
+         ;; A static executable runs here, where nothing else would.
+         (invoke program "version")))
+   #:supported-systems '("x86_64-linux")
+   #:home-page "https://github.com/sigstore/cosign"
+   #:synopsis "Sign and verify software artifacts"
+   #:description
+   "cosign signs and verifies container images and other artifacts with
+Sigstore.  This package is upstream's release executable."
+   #:license license:asl2.0))
+
+;;;
+;;; Unifont source for scripts/textart-font.sh.
+;;;
+
+;; The upstream Unifont source tarball at the version the committed
+;; glyph table came from (crates/veles-textart/font/VERSION).
+;; goonix's font-gnu-unifont (16.0.02) deletes font/precompiled in its
+;; source snippet, so it cannot serve textart-font.sh, which reads the
+;; .hex files from this tarball.  The output is the tarball itself,
+;; under share/veles-agent/.
+(define unifont-source
+  (package
+    (name "veles-unifont-source")
+    (version %unifont-version)
+    (source
+     (origin
+       (method url-fetch)
+       (uri (list
+             (string-append "https://unifoundry.com/pub/unifont/unifont-"
+                            version "/unifont-" version ".tar.gz")
+             (string-append "mirror://gnu/unifont/unifont-"
+                            version "/unifont-" version ".tar.gz")))
+       (sha256
+        (base32 "1hqbn090m9azkcmlayqq6qkdwl5g3y1cgv2wfrl8fk63m93hidpa"))))
+    (build-system trivial-build-system)
+    (arguments
+     (list
+      #:modules '((guix build utils))
+      #:builder
+      #~(begin
+          (use-modules (guix build utils))
+          (mkdir-p (string-append #$output "/share/veles-agent"))
+          (copy-file #$source
+                     (string-append #$output "/share/veles-agent/unifont-"
+                                    #$%unifont-version ".tar.gz")))))
+    (home-page "https://unifoundry.com/unifont/index.html")
+    (synopsis "GNU Unifont source tarball for textart-font.sh")
+    (description "The upstream Unifont source, for rebuilding the
+veles-textart glyph table from its precompiled .hex files.")
+    (license license:gpl2+)))

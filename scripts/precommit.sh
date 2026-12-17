@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# scripts/precommit.sh — run everything `nix flake check` runs, locally,
+# scripts/precommit.sh — run everything `guix flake check` runs, locally,
 # in the same order, and fail on the first problem.
 #
 # WHY THIS EXISTS
 #
-# `nix flake check` is the gate, but it takes minutes and rebuilds from
+# `guix flake check` is the gate, but it takes minutes and rebuilds from
 # scratch in a sandbox. So the temptation is to run one local check —
 # usually `cargo test` — and commit. Twice in one session that produced a
 # red gate over something trivial:
@@ -347,7 +347,7 @@ fi
 
 echo
 if [ $fail -eq 0 ]; then
-    echo "all local checks pass — nix flake check should be green"
+    echo "all local checks pass — guix flake check should be green"
 else
     echo "FIX THE ABOVE BEFORE COMMITTING" >&2
 fi

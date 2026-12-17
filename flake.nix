@@ -725,7 +725,7 @@
         # both packages.default and the OCI image below can reference it.
         velesPkg = pkgs.rustPlatform.buildRustPackage rec {
           pname = "veles-agent";
-          version = "0.3.1";
+          version = "0.3.2";
           src = rustSrc;
           cargoLock = {
             lockFile = ./Cargo.lock;
@@ -1132,7 +1132,7 @@
             # `wish` exits 0 even when the script fails, and the output is
             # piped into tee — so assert on each suite's reported tally,
             # not on $?.
-            for suite in exporttest granttest fleetdeploytest fleetexecutortest fleetworkertest fleetjournaltest fleetdeployuitest fleetobstest fleetmanagetest i18ntest i18nkeysetest pathtest jointest mdtest mdspectest transcriptspectest uitest listtest emacstest titletest sessiontest texttest translatetest contributetest extensionassisttest rendertest lsptest fgtest devtest mediatest chrometest statetest coachtest whichkeytest comptest tabtest irctest apittest insttest instwindowtest installtest sectest acltest setuptest cmdstest sandboxtest lspstarttest tiptest tipzonetest statustest statusbuildtest quotatest taskstest asktest askpolltest panetest sidebartest sessionswintest overlaytest responsivitytest memfilestest streamtest androidtest cmdtreetest devicetest phonetest settingsformtest appstest platformstest; do
+            for suite in desktopidletest exporttest granttest fleetdeploytest fleetexecutortest fleetworkertest fleetjournaltest fleetdeployuitest fleetobstest fleetmanagetest i18ntest i18nkeysetest pathtest jointest mdtest mdspectest transcriptspectest uitest listtest emacstest titletest sessiontest texttest translatetest contributetest extensionassisttest rendertest lsptest fgtest devtest mediatest chrometest statetest coachtest whichkeytest comptest tabtest irctest apittest insttest instwindowtest installtest sectest acltest setuptest cmdstest sandboxtest lspstarttest tiptest tipzonetest statustest statusbuildtest quotatest taskstest asktest askpolltest panetest sidebartest sessionswintest overlaytest responsivitytest memfilestest streamtest androidtest cmdtreetest devicetest phonetest settingsformtest appstest platformstest; do
               wish desktop/lib/$suite.tcl | tee $suite.log
               grep -qE "^$suite: [0-9]+ passed, 0 failed" $suite.log \
                 || { echo "FAIL: $suite did not report a clean tally" >&2; exit 1; }
@@ -1304,7 +1304,7 @@
         androidMinSdk = "26";
         # Raised by hand for each release a store sees; a sideloaded
         # reinstall of the same code keeps it.
-        androidVersionCode = "19";
+        androidVersionCode = "20";
         androidSdk =
           (androidHost.androidenv.composeAndroidPackages {
             platformVersions = [ androidTargetSdk ];
@@ -2526,7 +2526,7 @@
 
         # The image's tag names the commit it was built from, so the VPS
         # can say which one it runs.
-        imageTag = "0.3.1-${self.shortRev or self.dirtyShortRev or "dirty"}";
+        imageTag = "0.3.2-${self.shortRev or self.dirtyShortRev or "dirty"}";
         imageRevision = self.rev or self.dirtyRev or "dirty";
         # The release builder overrides only this label. Published images
         # must be rejected if their source does not name the authenticated
@@ -3008,7 +3008,7 @@
         #     bind-mount owner on the host.
         #   - Entrypoint is the wrapped `veles` binary; Cmd defaults to
         #     `gateway run` but any subcommand works:
-        #     `podman run --rm veles-agent:0.3.1 status` etc.
+        #     `podman run --rm veles-agent:0.3.2 status` etc.
 
         #   - No s6 / entrypoint.sh — veles' own lifecycle code (pid file,
         #     crash-loop guard, graceful SIGTERM, shutdown log) IS the init

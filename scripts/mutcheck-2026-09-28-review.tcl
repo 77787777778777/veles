@@ -3,7 +3,7 @@
 # the merged B3a/B4 work, the background-waiting fix, memory `replace`
 # and the TMPDIR leak fixes (2026-09-28).
 #
-#   nix develop -c tclsh scripts/mutcheck-2026-09-28-review.tcl
+#   guix shell -- tclsh scripts/mutcheck-2026-09-28-review.tcl
 #   tclsh scripts/mutcheck-2026-09-28-review.tcl --dry   (patterns only)
 #
 # The mutations live as RAW TEXT after the __DATA__ line at the end of

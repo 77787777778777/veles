@@ -30,7 +30,7 @@ export VELES_HOME=/dev/shm/veles-taskshome TMPDIR=/dev/shm VELES_DESKTOP_PORT=$P
 export VELES_DESKTOP_OPEN=1
 BIN=./result/bin/veles
 [ -x "$BIN" ] || BIN=./target/debug/veles
-[ -x "$BIN" ] || { echo "no veles binary (nix build, or cargo build)"; exit 2; }
+[ -x "$BIN" ] || { echo "no veles binary (guix build, or cargo build)"; exit 2; }
 
 rm -rf "$VELES_HOME"; mkdir -p "$VELES_HOME"
 rm -f /dev/shm/tasks_gw.log

@@ -1131,9 +1131,10 @@ proc ::vpanes::_tasks_poll {} {
     variable current
     variable tasks_poll_after
     if {![info exists tasks_poll_after]} { set tasks_poll_after "" }
-    if {$current eq "tasks" && [winfo exists $::vpanes::R.tasks]} {
+    if {$current eq "tasks" && [winfo exists $::vpanes::R.tasks]
+        && (![llength [info commands ::vvisible::shown]] || [::vvisible::shown])} {
         tasks_refresh
-        set tasks_poll_after [after 5000 ::vpanes::_tasks_poll]
+        set tasks_poll_after [after [_poll_ms 5000] ::vpanes::_tasks_poll]
     } else {
         set tasks_poll_after ""
     }
@@ -1144,7 +1145,18 @@ proc ::vpanes::_tasks_poll {} {
 # here. 1.5s poll — cheap, local loopback, and it keeps the window
 # reactive without SSE plumbing for two rarely-changing values.
 
+proc ::vpanes::_poll_ms {focused_ms} {
+    if {[llength [info commands ::vvisible::poll_ms]]} {
+        return [::vvisible::poll_ms $focused_ms]
+    }
+    return $focused_ms
+}
+
 proc ::vpanes::poll_start {} {
+    if {[llength [info commands ::vvisible::shown]] && ![::vvisible::shown]} {
+        poll_stop
+        return
+    }
     _poll_tick
 }
 
@@ -1152,9 +1164,14 @@ proc ::vpanes::poll_start {} {
 # poll_start re-arms it when the app comes back.
 proc ::vpanes::poll_stop {} {
     variable poll_after
+    variable tasks_poll_after
     if {[info exists poll_after] && $poll_after ne ""} {
         catch { after cancel $poll_after }
         set poll_after ""
+    }
+    if {[info exists tasks_poll_after] && $tasks_poll_after ne ""} {
+        catch { after cancel $tasks_poll_after }
+        set tasks_poll_after ""
     }
 }
 
@@ -1178,10 +1195,19 @@ proc ::vpanes::detach_clear {} {
 proc ::vpanes::_poll_tick {} {
     variable poll_after
     variable last_focus
+    if {[llength [info commands ::vvisible::shown]] && ![::vvisible::shown]} {
+        poll_stop
+        return
+    }
+    variable current
+    variable tasks_poll_after
+    if {$current eq "tasks" && (![info exists tasks_poll_after] || $tasks_poll_after eq "")} {
+        _tasks_poll
+    }
     # Unattached: no request leaves the process. The poll re-arms so
     # attaching revives it without extra plumbing.
     if {[::vapi::unattached]} {
-        set poll_after [after 1500 ::vpanes::_poll_tick]
+        set poll_after [after [_poll_ms 1500] ::vpanes::_poll_tick]
         return
     }
     # Asked, not waited on: a synchronous GET every 1.5 s was a nested
@@ -1212,7 +1238,7 @@ proc ::vpanes::_poll_tick {} {
         }
     }
     catch { ::vapi::get_json_async /api/focus ::vpanes::_got_focus }
-    set poll_after [after 1500 ::vpanes::_poll_tick]
+    set poll_after [after [_poll_ms 1500] ::vpanes::_poll_tick]
 }
 
 proc ::vpanes::_shown_session {} {

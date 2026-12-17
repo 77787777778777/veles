@@ -84,6 +84,13 @@ function Test-ReleaseSignature([byte[]]$data, [byte[]]$signature) {
 function Say($m)  { Write-Host ''; Write-Host "> $m" -ForegroundColor White }
 function Note($m) { Write-Host "  $m" }
 function Die($m)  { Write-Host "x $m" -ForegroundColor Red; throw "veles install: $m" }
+# Run a native program without letting what it writes to stderr end the
+# script. Under `Stop`, Windows PowerShell 5.1 makes a line on a
+# REDIRECTED stderr a terminating error (an explicit 2>&1, or this
+# script's own output sent to a file), so the installer ended on curl's
+# or doctor's own message before saying what had happened. The exit
+# code is what every caller tests, as before.
+function Native([scriptblock]$call) { $ErrorActionPreference = 'Continue'; & $call }
 
 if ($env:VELES_REQUIRE_SIGNATURE -eq '1') { $RequireSignature = $true }
 $repo = if ($env:VELES_REPOSITORY) { $env:VELES_REPOSITORY } else { $DefaultRepository }
@@ -96,7 +103,7 @@ if (-not $curl) { Die 'curl.exe is missing (it ships with Windows 10 1803 and la
 $proto = if ($base -match '^https://') { '=https' } else { '=http,https' }
 
 function Fetch([string]$url, [string]$out) {
-    & $curl.Source --fail --silent --show-error --location --proto $proto --proto-redir $proto --connect-timeout 30 --retry 2 --output $out $url
+    Native { & $curl.Source --fail --silent --show-error --location --proto $proto --proto-redir $proto --connect-timeout 30 --retry 2 --output $out $url }
     return ($LASTEXITCODE -eq 0)
 }
 
@@ -104,7 +111,7 @@ function Fetch([string]$url, [string]$out) {
 if ($Version) {
     $tag = 'v' + $Version.TrimStart('v')
 } else {
-    $latest = & $curl.Source --fail --silent --show-error --location --proto $proto --proto-redir $proto --connect-timeout 30 --output NUL --write-out '%{url_effective}' "$base/latest"
+    $latest = Native { & $curl.Source --fail --silent --show-error --location --proto $proto --proto-redir $proto --connect-timeout 30 --output NUL --write-out '%{url_effective}' "$base/latest" }
     if ($LASTEXITCODE -ne 0 -or $latest -notmatch '/tag/(v[^/]+)$') { Die "could not find the latest release at $base/latest (pass -Version vX.Y.Z)" }
     $tag = $Matches[1]
 }
@@ -149,7 +156,7 @@ try {
     New-Item -ItemType Directory -Force $releases | Out-Null
     $unpack = Join-Path $stage 'unpacked'
     New-Item -ItemType Directory -Force $unpack | Out-Null
-    & tar.exe -x -f $zip -C $unpack
+    Native { & tar.exe -x -f $zip -C $unpack }
     if ($LASTEXITCODE -ne 0) { Die "could not unpack $name" }
     $roots = @(Get-ChildItem $unpack -Directory)
     if ($roots.Count -ne 1 -or -not (Test-Path (Join-Path $roots[0].FullName 'bin\veles.exe'))) { Die "$name does not hold one <root>\bin\veles.exe" }
@@ -190,9 +197,11 @@ try {
     # 5. Prove it runs.
     Say 'checking the installation'
     $veles = Join-Path $bin 'veles.exe'
-    & $veles --version
+    Native { & $veles --version }
     if ($LASTEXITCODE -ne 0) { Die 'the installed veles does not run' }
-    $doctor = & $veles doctor 2>&1 | Out-String
+    # doctor says its verdict on stderr, and on a new machine it fails (no
+    # provider yet): each record back to text, the exit code decides.
+    $doctor = Native { & $veles doctor 2>&1 | ForEach-Object { "$_" } | Out-String }
     if ($LASTEXITCODE -eq 0) { Note 'veles doctor: OK' } else {
         Write-Host ($doctor -replace '(?m)^', '    ')
         Note "veles doctor reported problems above; on a new machine that is usually just"

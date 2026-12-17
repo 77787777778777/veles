@@ -511,7 +511,7 @@ pub fn has_systemd_unit() -> bool {
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use super::*;
 
     /// The hook must ABORT, not unwind.
@@ -607,7 +607,7 @@ mod tests {
 
     /// A child killed on drop, so a failing assert does not leave it.
     #[cfg(unix)]
-    struct Child(std::process::Child);
+    pub(crate) struct Child(pub(crate) std::process::Child);
     #[cfg(unix)]
     impl Drop for Child {
         fn drop(&mut self) {
@@ -620,9 +620,11 @@ mod tests {
     /// spawns with vfork, and the parent runs again before the kernel
     /// has set the new argv: read at once, cmdline is empty, which made
     /// the live gateway below look like no gateway, and would make the
-    /// reused pid's "not a gateway" true for the wrong reason.
+    /// reused pid's "not a gateway" true for the wrong reason. Every
+    /// test that stands a process in for a gateway spawns it here
+    /// (HANDOFF pitfall 401).
     #[cfg(unix)]
-    fn spawn(cmd: &str, args: &[&str]) -> Child {
+    pub(crate) fn spawn(cmd: &str, args: &[&str]) -> Child {
         let child = Child(
             std::process::Command::new(cmd)
                 .args(args)

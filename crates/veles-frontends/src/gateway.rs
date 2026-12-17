@@ -2685,12 +2685,39 @@ impl GatewayCore {
         // RunRegistration clears the store before the outer surface
         // releases this lock. A post-turn signal waits through that
         // short handoff, then re-checks instead of billing a stale wake.
+        //
+        // The same wait belongs to an ordinary completion bell that
+        // arrives inside the handoff: the ending turn's row is already
+        // gone (the check above passed) but the lock is still held,
+        // and the completion pushed AFTER that turn's last drain and
+        // its post-turn ring check. Standing down there strands it —
+        // no retry is armed before admission and no further signal is
+        // mandated. So a failed try_lock re-reads the store: still
+        // live means the running turn's own drain delivers (stand
+        // down as before); no longer live means the holder is only
+        // finishing, so wait for the lock and let the re-check below
+        // decide (a turn that won the lock meanwhile, or drained the
+        // events, still stands this wake down).
         let held = if event.kind == "background-wake-pending" {
             lock.lock().await
         } else {
             match lock.try_lock() {
                 Ok(g) => g,
-                Err(_) => return Ok(()), // a turn is claiming it; its drain delivers
+                Err(_) => {
+                    let still_live = self
+                        .store
+                        .lock()
+                        .unwrap_or_else(|p| p.into_inner())
+                        .runs_live(30)
+                        .unwrap_or_default()
+                        .iter()
+                        .any(|r| r.session_id == event.session_id);
+                    if still_live || !veles_core::delegate::has_background_events(&event.session_id)
+                    {
+                        return Ok(());
+                    }
+                    lock.lock().await
+                }
             }
         };
         // A user turn may have won the lock while this wake waited;
@@ -10734,6 +10761,106 @@ mod tests {
         assert_eq!(requests.len(), 1, "exactly one provider call");
         assert!(requests[0].contains("[BACKGROUND SHELL COMPLETE]"));
         assert!(requests[0].contains("finished in the last response"));
+    }
+
+    /// The gateway twin of the desktop handoff test: a shell that
+    /// finishes after the ending turn's engine row is cleared but
+    /// before the chat lock is released must still wake the idle
+    /// chat-backed session exactly once.
+    ///
+    /// The bell here is an ordinary `shell-complete` from the real
+    /// shell path, not the post-turn `background-wake-pending` the
+    /// test above drives: at bell time the store already reads idle,
+    /// so the wake's `try_lock` fails on the finishing turn's lock.
+    /// Standing down there (the pre-fix shape) strands the completion
+    /// until the human speaks — no retry is armed before admission
+    /// and no further signal is mandated.
+    #[tokio::test]
+    async fn a_shell_finishing_as_the_old_chat_turn_ends_still_wakes_it() {
+        let (url, gate, _parked, seen) = gated_llm().await;
+        let (core, _rx, _home, _guard) = budget_core(
+            &url,
+            "owner: [\"irc:owner\"]\nroles: {\"irc:other\": user}\n",
+        );
+        let agent = core
+            .agent_for_sender("irc", "#chan", Some("irc:owner"), &Default::default())
+            .expect("owner session");
+        let sid = agent.session_id.clone();
+        let speaker = core.session_lock_key(&sid).expect("chat lock key");
+        let lock = core.turn_lock(&speaker);
+        let held = lock.lock().await;
+        // The engine half of the old turn is over (its live row is
+        // already cleared, as RunRegistration::drop leaves it) but
+        // the surface still holds the chat lock. No repair path
+        // will re-ring: at that drop the shell had not finished.
+        core.store
+            .lock()
+            .unwrap()
+            .run_start(&sid, std::process::id(), "tester", "irc")
+            .unwrap();
+        core.store.lock().unwrap().run_end(&sid).unwrap();
+        // A real background shell: task finish, queue push and the
+        // shell-complete bell are the production path.
+        let id = veles_core::shells::start(
+            "echo gateway-handoff-shell-done",
+            &sid,
+            veles_core::user_envs::ZoneArg::Unset,
+        );
+        tokio::time::timeout(std::time::Duration::from_secs(10), async {
+            while !veles_core::delegate::has_background_events(&sid) {
+                tokio::time::sleep(std::time::Duration::from_millis(10)).await;
+            }
+        })
+        .await
+        .expect("the shell never queued its completion");
+        // Drive the wake the way the wake loop does on that bell.
+        let c = core.clone();
+        let wake_sid = sid.clone();
+        let wake = veles_core::rt::spawn(async move {
+            c.gateway_wake_one(
+                &c.bus.clone(),
+                &veles_core::session_wake::WakeEvent {
+                    kind: "shell-complete".into(),
+                    session_id: wake_sid,
+                },
+            )
+            .await
+        });
+        // The wake must wait out the handoff, not bill beside the
+        // ending turn.
+        tokio::time::sleep(std::time::Duration::from_millis(200)).await;
+        assert!(
+            seen.lock().unwrap().is_empty(),
+            "a wake billed a provider call while the old chat lock was held"
+        );
+        drop(held);
+        tokio::time::timeout(std::time::Duration::from_secs(10), async {
+            while seen.lock().unwrap().is_empty() {
+                tokio::time::sleep(std::time::Duration::from_millis(10)).await;
+            }
+        })
+        .await
+        .unwrap_or_else(|_| {
+            panic!(
+                "shell {id} finished during the old turn's handoff and never woke the \
+                 chat session; pending={}",
+                veles_core::delegate::has_background_events(&sid)
+            )
+        });
+        gate.notify_waiters();
+        wake.await.expect("wake join").expect("wake ok");
+        let requests = seen.lock().unwrap().clone();
+        assert_eq!(requests.len(), 1, "exactly one provider call: {requests:?}");
+        assert!(
+            requests[0].contains("[BACKGROUND SHELL COMPLETE]"),
+            "the wake carried the completion: {}",
+            requests[0]
+        );
+        assert!(
+            requests[0].contains("gateway-handoff-shell-done"),
+            "the wake carried the shell output: {}",
+            requests[0]
+        );
     }
 
     /// The BUSY case stands down: a turn in flight (any surface — the

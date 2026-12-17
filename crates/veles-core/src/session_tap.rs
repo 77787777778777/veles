@@ -260,7 +260,24 @@ fn beat_every() -> std::time::Duration {
 /// that guarantee does not cover: the heartbeats come from HERE, so the
 /// owner dying stops nothing. The thread watches the owner's pid and
 /// ends the turn once it is gone.
-fn spawn_heartbeat(session_id: String, started_at: String, owner: Option<u32>) {
+///
+/// Beats are OWNED (`Store::run_heartbeat_owned`): this thread knows
+/// the generation `run_start` registered, so a beat delayed past a
+/// reader's reap (a stall freezes this thread with its turn) puts its
+/// own row back instead of updating a row that no longer exists. The
+/// owned insert never replaces another generation's row, so a beat
+/// that lands just after this turn ended can at worst resurrect a
+/// finished turn's row for the reaper's silence window — it cannot
+/// steal a successor's or a takeover's registration.
+fn spawn_heartbeat(
+    session_id: String,
+    started_at: String,
+    owner: Option<u32>,
+    turn_id: Option<String>,
+    pid: u32,
+    host: String,
+    surface: String,
+) {
     std::thread::spawn(move || loop {
         std::thread::sleep(beat_every());
         let still = bus().live.lock().ok().is_some_and(|l| {
@@ -281,7 +298,15 @@ fn spawn_heartbeat(session_id: String, started_at: String, owner: Option<u32>) {
         }
         if let Some(s) = runs_store() {
             if let Ok(st) = s.lock() {
-                let _ = st.run_heartbeat(&session_id);
+                match &turn_id {
+                    Some(generation) => {
+                        let _ =
+                            st.run_heartbeat_owned(&session_id, generation, pid, &host, &surface);
+                    }
+                    None => {
+                        let _ = st.run_heartbeat(&session_id);
+                    }
+                }
             }
         }
     });
@@ -468,13 +493,28 @@ pub fn turn_started_full(
     // it goes silent. Best-effort by design — the bus above remains
     // the in-process source of truth.
     let store = runs_store();
+    // The generation this start registered (the fence's when a fence
+    // ran first, a minted one otherwise) — read back so the heartbeat
+    // thread's beats stay owned by this turn. `None` when no store is
+    // parked or the row carries no generation (a pre-generation
+    // database): the thread then keeps the session-only beat.
+    let mut turn_generation: Option<String> = None;
     if let Some(s) = &store {
         if let Ok(st) = s.lock() {
             let _ = st.run_start(session_id, pid, &host, surface);
+            turn_generation = st.run_turn_id(session_id).ok().flatten();
         }
     }
     if store.is_some() || watch.is_some() {
-        spawn_heartbeat(session_id.to_string(), snap.started_at.clone(), watch);
+        spawn_heartbeat(
+            session_id.to_string(),
+            snap.started_at.clone(),
+            watch,
+            turn_generation,
+            pid,
+            host.clone(),
+            surface.to_string(),
+        );
     }
     publish(
         session_id,

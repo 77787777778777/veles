@@ -633,7 +633,15 @@ fn to_wire(req: &Value, c: Caps, streaming: bool) -> Value {
         let want_thinking = effort != "off" && effort != "none";
         if c.adaptive {
             if want_thinking {
-                body.insert("thinking".into(), json!({ "type": "adaptive" }));
+                // display: "summarized" — without it, Opus 4.7+ / Sonnet 5+
+                // / Haiku 5.5 / Fable default to "omitted" and thinking
+                // blocks arrive empty, so no reasoning text is stored
+                // (the Tcl twin carries the same fix and the same note;
+                // verified live 2026-12-09 on opus-5-5/sonnet-5-5).
+                body.insert(
+                    "thinking".into(),
+                    json!({ "type": "adaptive", "display": "summarized" }),
+                );
             }
         } else if c.legacy {
             // The legacy shape wants a token budget and requires
@@ -643,9 +651,12 @@ fn to_wire(req: &Value, c: Caps, streaming: bool) -> Value {
             // endpoint itself states.
             let budget = (max_out(req, c) / 2).max(1024);
             if want_thinking {
+                // display: "summarized" in the legacy shape too (the docs:
+                // display works in both modes; verified live 2026-12-09
+                // on opus-4-5: accepted, text streamed).
                 body.insert(
                     "thinking".into(),
-                    json!({ "type": "enabled", "budget_tokens": budget }),
+                    json!({ "type": "enabled", "budget_tokens": budget, "display": "summarized" }),
                 );
             }
         }

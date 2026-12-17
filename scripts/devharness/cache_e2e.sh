@@ -8,7 +8,7 @@
 #
 # Offline: cache_mock.tcl stands in for the provider (tclsh, not python
 # — python3 is not in this project's devshell). Not part of
-# `nix flake check`; a dev harness, same as desktop_e2e / lsp_e2e.
+# `guix flake check`; a dev harness, same as desktop_e2e / lsp_e2e.
 #
 #   bash scripts/devharness/cache_e2e.sh
 #

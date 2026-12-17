@@ -349,6 +349,100 @@ mod tests {
             .is_empty());
     }
 
+    /// A release's bundle is a Nix closure: every directory in its archive
+    /// is read-only (0555) and comes before what it holds. Unpacked entry
+    /// by entry, a directory had its mode at once and nothing could be
+    /// written into it, so `veles install download` ended on every
+    /// published Linux bundle with "failed to unpack `./bin/veles` ...
+    /// Permission denied" after the signature and the checksums had
+    /// passed (found 2026-12-08 with the published 0.3.1; 0.3.0's archive
+    /// and unpacking are the same). The fixtures' directories are
+    /// writable, which is why no test saw it. Root is not stopped by a
+    /// mode, so this test proves nothing when run as root.
+    #[cfg(unix)]
+    #[test]
+    fn an_archive_with_read_only_directories_as_a_release_has_them_is_installed() {
+        use std::os::unix::fs::PermissionsExt;
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path().join("install");
+        let architecture = if cfg!(target_arch = "aarch64") {
+            "aarch64"
+        } else {
+            "x86_64"
+        };
+        let info =
+            format!("{{\"version\":\"1\",\"revision\":\"a\",\"architecture\":\"{architecture}\"}}");
+        let archive = dir.path().join("bundle.tar.zst");
+        let file = std::fs::File::create(&archive).unwrap();
+        let encoder = zstd::stream::write::Encoder::new(file, 0).unwrap();
+        let mut tar = tar::Builder::new(encoder);
+        {
+            let mut entry = |path: &str, mode: u32, data: Option<&[u8]>| {
+                let mut header = tar::Header::new_gnu();
+                header.set_entry_type(if data.is_some() {
+                    tar::EntryType::Regular
+                } else {
+                    tar::EntryType::Directory
+                });
+                header.set_mode(mode);
+                header.set_mtime(1);
+                let data = data.unwrap_or_default();
+                header.set_size(data.len() as u64);
+                tar.append_data(&mut header, path, data).unwrap();
+            };
+            // The order and modes `tar -tvf` shows for a release.
+            entry("./", 0o555, None);
+            entry("./BUNDLE-INFO.json", 0o444, Some(info.as_bytes()));
+            entry("./bin/", 0o555, None);
+            entry("./bin/veles", 0o555, Some(b"v1\n"));
+            entry("./nix/", 0o555, None);
+            entry("./nix/store/", 0o555, None);
+            entry("./nix/store/abc-lib/", 0o555, None);
+            entry("./nix/store/abc-lib/lib.so", 0o444, Some(b"so\n"));
+        }
+        tar.into_inner().unwrap().finish().unwrap();
+        let mut record = crate::InstallRecord {
+            schema: 1,
+            profile: crate::Profile::Workstation,
+            components: vec![],
+            history: vec![],
+            recovery: None,
+        };
+        crate::install_bundle_archive(
+            &root,
+            &archive,
+            crate::ArtifactTrust::SignatureVerified,
+            &mut record,
+        )
+        .unwrap();
+        assert_eq!(
+            std::fs::read_to_string(root.join("current/bin/veles")).unwrap(),
+            "v1\n"
+        );
+        assert_eq!(
+            std::fs::read_to_string(root.join("current/nix/store/abc-lib/lib.so")).unwrap(),
+            "so\n"
+        );
+        // A file keeps the mode the release gave it.
+        let mode = |p: &str| {
+            std::fs::metadata(root.join(p))
+                .unwrap()
+                .permissions()
+                .mode()
+                & 0o777
+        };
+        assert_eq!(mode("current/bin/veles"), 0o555);
+        assert_eq!(mode("current/nix/store/abc-lib/lib.so"), 0o444);
+        // The unpacked copy beside the archive is gone: its directories
+        // could be emptied again.
+        let left: Vec<_> = std::fs::read_dir(dir.path())
+            .unwrap()
+            .map(|e| e.unwrap().file_name().to_string_lossy().into_owned())
+            .filter(|n| n.starts_with(".veles-unpack-"))
+            .collect();
+        assert!(left.is_empty(), "{left:?}");
+    }
+
     #[test]
     fn a_changed_config_after_preview_is_refused() {
         let dir = tempfile::tempdir().unwrap();

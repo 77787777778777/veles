@@ -3,7 +3,7 @@
 # scripts/install/test-install.sh — the release installer against a fixture
 # release served over loopback HTTP (scripts/install/fixture-release.sh).
 #
-#   nix shell nixpkgs#socat -c bash scripts/install/test-install.sh
+#   guix shell socat -- bash scripts/install/test-install.sh
 #
 # Real install.sh, real curl/tar/zstd/sha256sum, a GitHub-shaped server
 # (latest redirect, CDN redirect). The bundle is a stub whose bin/veles

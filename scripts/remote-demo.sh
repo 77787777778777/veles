@@ -62,7 +62,7 @@ for cand in "$REPO/target/release/veles" "$REPO/target/debug/veles"; do
   if [[ -z "$BIN" || "$cand" -nt "$BIN" ]]; then BIN="$cand"; fi
 done
 if [[ -z "$BIN" ]]; then
-  echo "no veles binary — run: nix develop -c cargo build -p veles-cli" >&2
+  echo "no veles binary — run: guix shell -- cargo build -p veles-cli" >&2
   exit 1
 fi
 NEWER="$(find "$REPO/crates" -name '*.rs' -newer "$BIN" -print -quit 2>/dev/null)"
@@ -70,7 +70,7 @@ if [[ -n "$NEWER" ]]; then
   echo "The engine is OLDER than the source, so this would test the wrong code." >&2
   echo "  binary: $BIN" >&2
   echo "  newer:  $NEWER" >&2
-  echo "  Fix:    nix develop -c cargo build -p veles-cli" >&2
+  echo "  Fix:    guix shell -- cargo build -p veles-cli" >&2
   exit 1
 fi
 echo "▸ engine: ${BIN#$REPO/}"

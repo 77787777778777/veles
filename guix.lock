@@ -11,6 +11,6 @@
                 "0jl5b4xn4jwqyrzw300cf3p1b0azgvlxr6xysw045nvkvq0flbpw")))
         ("toolchains"
          (local "../goonix-toolchains")
-         (commit "d3ba1ff867ab56025e88125577f01110e4e50f73")
+         (commit "73a5b2755ce6ecb869d4b77baf79503042fc7ef6")
          (tree (nar-sha256
-                "1k91q7ray70f4ljwnvv2rz3xhgbgnyi39icxlyn4mz54njs9x9ys")))))
+                "1dlzq23pvc1ar6ji8ipnff73dga05s0r2z7c6chl4sl9zirawm2w")))))

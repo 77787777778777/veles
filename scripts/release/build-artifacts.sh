@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Build, never publish, the R10 artifact inventory.
 #
-# Release: build-artifacts.sh OUT 'git+file:///repo?rev=FULL_SHA'
+# Release: build-artifacts.sh OUT 'git+file:///repo?rev=FULL_SHA'  (the rev is cloned into a scratch dir; goonix has no git+file refs)
 # CI:      VELES_RELEASE_EXPECTED_SHA=FULL_SHA build-artifacts.sh OUT .
 # Draft:   VELES_RELEASE_DRAFT=1 build-artifacts.sh OUT .
 # CI uses the authenticated actions/checkout tree, not an unauthenticated
@@ -25,6 +25,11 @@ if [[ $flake == git+* ]]; then
     }
     sha=${BASH_REMATCH[1]}
     git -C "$repo" cat-file -e "$sha^{commit}"
+    # goonix has no git+file://...?rev= refs: clone the commit into a
+    # scratch dir and build from there, so every lane reads one tree.
+    git clone -q --shared "$repo" "$work/src"
+    git -C "$work/src" checkout -q --detach "$sha"
+    flake="$work/src"
 elif [[ $flake == . && ${VELES_RELEASE_DRAFT:-0} == 1 ]]; then
     sha=$(git -C "$repo" rev-parse HEAD)
     echo "DRAFT: mutable checkout; these are not release artifacts" >&2
@@ -39,16 +44,16 @@ elif [[ $flake == . && -n ${VELES_RELEASE_EXPECTED_SHA:-} ]]; then
 else
     echo "use a rev-pinned git flake ref, or VELES_RELEASE_DRAFT=1 with ." >&2; exit 2
 fi
-for tool in nix git jq zstd tar readelf; do
+for tool in guix git jq zstd tar readelf; do
     command -v "$tool" >/dev/null || { echo "$tool is required" >&2; exit 1; }
 done
-system=$(nix eval --impure --raw --expr 'builtins.currentSystem')
+case $(uname -m) in x86_64) system=x86_64-linux ;; aarch64|arm64) system=aarch64-linux ;; *) system=unknown-linux ;; esac
 case $system in
     x86_64-linux) cpu=x86_64 ;;
     aarch64-linux) cpu=aarch64 ;;
     *) echo "unsupported release host $system" >&2; exit 2 ;;
 esac
-version=$(nix eval --raw "$flake#packages.$system.default.version")
+version=$(git -C "$repo" show "$sha:Cargo.toml" | sed -n '/^\[workspace\.package\]/,/^\[/{s/^version = "\([^"]*\)"/\1/p}' | head -n 1)
 [[ $version =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "invalid package version $version" >&2; exit 1; }
 draft=${VELES_RELEASE_DRAFT:-0}
 [[ $draft == 0 || $draft == 1 ]] || { echo "VELES_RELEASE_DRAFT must be 0 or 1" >&2; exit 2; }
@@ -72,14 +77,14 @@ has() { [[ $lanes == *" $1 "* ]]; }
 
 if has linux; then
     for attr in bundleArchive bundleAppImage; do
-        path=$(nix build "$flake#$attr" --no-link --print-out-paths)
+        path=$(guix build "$flake#$attr" --no-grafts)
         find "$path" -maxdepth 1 -type f \( -name '*.tar.zst' -o -name '*.AppImage' -o -name '*.json' \) \
             -exec install -m 0644 {} "$out/payload/" \;
     done
 fi
 if has plugins; then
     for name in echo atproto; do
-        path=$(nix build "$flake#veles-plugin-$name" --no-link --print-out-paths)
+        path=$(guix build "$flake#veles-plugin-$name" --no-grafts)
         bin="$path/lib/veles/plugins/$name/veles-plugin-$name"
         test -x "$bin"
         ! readelf -d "$bin" | grep -q NEEDED || { echo "$name is not static" >&2; exit 1; }
@@ -90,6 +95,8 @@ if has plugins; then
     done
 fi
 if has android; then
+    # Android outputs have no goonix port yet (see the L2 Android plan);
+    # this lane stays on Nix until the SDK/APK/AAB packaging exists.
     for attr in veles-apk veles-userland-apk; do
         path=$(nix build "$flake#$attr" --no-link --print-out-paths)
         for file in "$path"/*-release-unsigned.apk; do
@@ -108,7 +115,7 @@ if has oci-nix; then
         echo "the four R10 OCI images are amd64-only" >&2; exit 2
     fi
     # A source URL is required for a publishable lane. The local development
-    # default in flake.nix must never leak into a release-signed image.
+    # default in flake.scm must never leak into a release-signed image.
     [[ $draft == 1 || ${VELES_RELEASE_REPOSITORY:-} =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$ ]] || {
         echo "VELES_RELEASE_REPOSITORY=OWNER/REPO is required for image provenance" >&2; exit 2
     }
@@ -116,11 +123,11 @@ if has oci-nix; then
     [[ -z ${VELES_RELEASE_REPOSITORY:-} ]] || source_label="https://github.com/$VELES_RELEASE_REPOSITORY"
     for pair in gateway:ociImage signer:ociSignerImage; do
         kind=${pair%%:*}; attr=${pair#*:}
-        path=$(nix build "$flake#$attr" --no-link --print-out-paths)
+        path=$(guix build "$flake#$attr" --no-grafts)
         install -m 0644 "$path" "$work/$kind.docker-archive.tar.gz"
         mkdir -p "$work/$kind-image"
         tar -xzf "$work/$kind.docker-archive.tar.gz" -C "$work/$kind-image"
-        # Nix outputs are read-only. Editing an extracted config or cleaning
+        # goonix outputs are read-only. Editing an extracted config or cleaning
         # this temporary tree requires restoring owner write permission.
         chmod -R u+w "$work/$kind-image"
         mapfile -t configs < <(find "$work/$kind-image" -maxdepth 1 -type f -name '*.json' ! -name manifest.json)
@@ -207,7 +214,7 @@ fi
 
 printf '%s\n' "$sha" > "$out/SOURCE_COMMIT"
 printf '%s\n' "$version" > "$out/SOURCE_VERSION"
-printf '%s\n' "$flake" > "$out/SOURCE_FLAKE_REF"
+printf '%s\n' "${2}" > "$out/SOURCE_FLAKE_REF"
 printf '%s\n' "$system" > "$out/SOURCE_SYSTEM"
 printf '%s\n' "${VELES_RELEASE_DRAFT:-0}" > "$out/DRAFT"
 # Lanes upload this checksum inventory beside their payload. The assembler
