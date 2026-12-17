@@ -44,7 +44,22 @@ elif [[ $flake == . && -n ${VELES_RELEASE_EXPECTED_SHA:-} ]]; then
 else
     echo "use a rev-pinned git flake ref, or VELES_RELEASE_DRAFT=1 with ." >&2; exit 2
 fi
-for tool in guix git jq zstd tar readelf; do
+# Build with guix when it is on PATH (goonix), else exactly the 0.3.1 nix
+# commands (the GitHub runner installs only nix via install-nix-action).
+# The android lane always stays on nix (no goonix port of the SDK packaging).
+if command -v guix >/dev/null 2>&1; then
+    builder=guix
+else
+    builder=nix
+fi
+build_attr() {  # build_attr FLAKE#ATTR -> the store path on stdout
+    if [[ $builder == guix ]]; then
+        guix build "$1" --no-grafts
+    else
+        nix build "$1" --no-link --print-out-paths
+    fi
+}
+for tool in "$builder" git jq zstd tar readelf; do
     command -v "$tool" >/dev/null || { echo "$tool is required" >&2; exit 1; }
 done
 case $(uname -m) in x86_64) system=x86_64-linux ;; aarch64|arm64) system=aarch64-linux ;; *) system=unknown-linux ;; esac
@@ -77,14 +92,14 @@ has() { [[ $lanes == *" $1 "* ]]; }
 
 if has linux; then
     for attr in bundleArchive bundleAppImage; do
-        path=$(guix build "$flake#$attr" --no-grafts)
+        path=$(build_attr "$flake#$attr")
         find "$path" -maxdepth 1 -type f \( -name '*.tar.zst' -o -name '*.AppImage' -o -name '*.json' \) \
             -exec install -m 0644 {} "$out/payload/" \;
     done
 fi
 if has plugins; then
     for name in echo atproto; do
-        path=$(guix build "$flake#veles-plugin-$name" --no-grafts)
+        path=$(build_attr "$flake#veles-plugin-$name")
         bin="$path/lib/veles/plugins/$name/veles-plugin-$name"
         test -x "$bin"
         ! readelf -d "$bin" | grep -q NEEDED || { echo "$name is not static" >&2; exit 1; }
@@ -123,7 +138,7 @@ if has oci-nix; then
     [[ -z ${VELES_RELEASE_REPOSITORY:-} ]] || source_label="https://github.com/$VELES_RELEASE_REPOSITORY"
     for pair in gateway:ociImage signer:ociSignerImage; do
         kind=${pair%%:*}; attr=${pair#*:}
-        path=$(guix build "$flake#$attr" --no-grafts)
+        path=$(build_attr "$flake#$attr")
         install -m 0644 "$path" "$work/$kind.docker-archive.tar.gz"
         mkdir -p "$work/$kind-image"
         tar -xzf "$work/$kind.docker-archive.tar.gz" -C "$work/$kind-image"

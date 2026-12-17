@@ -147,6 +147,125 @@ expect_failure "dirty release checkout is not CI source" env \
     bash scripts/release/build-artifacts.sh "$work/dirty" .
 cp "$work/dirty-target.bak" "$dirty_target"
 git diff --quiet -- "$dirty_target" || { echo "dirty fixture did not restore $dirty_target" >&2; exit 1; }
+
+# Builder selection: guix when on PATH (goonix), else the 0.3.1 nix commands.
+# The GitHub runner has only nix, so a nix-only PATH must reach `nix build`
+# and never print 'guix is required'; a PATH with guix must use guix. Stub
+# builders record their argv and emit a fake store path so the linux lane's
+# artifact find succeeds. The guard PATH carries ONLY the stub plus symlinks
+# to the exact tools the script needs — never a whole system bin dir — so the
+# host's real guix/nix cannot leak in and decide the test.
+guard_tools=$work/guard-tools
+mkdir -p "$guard_tools"
+# Symlink each required tool by its resolved path, by name only (no guix/nix).
+for t in git jq zstd tar readelf sha256sum uname realpath mktemp install find sed grep awk cut sort head tail dirname basename mkdir cp mv rm chmod cat printf env bash uname; do
+    src=$(command -v "$t" 2>/dev/null || true)
+    [ -n "$src" ] && ln -sf "$src" "$guard_tools/$t"
+done
+stub_builders() {  # $1 = which stub to install: nix | guix
+    local which=$1 sdir=$work/stub-$1
+    mkdir -p "$sdir" "$work/fake-store-$1"
+    # The fake store path the linux lane scans for a payload.
+    printf 'fixture\n' > "$work/fake-store-$1/veles-0.0.0-linux-x86_64.tar.zst"
+    cat > "$sdir/$which" <<EOF
+#!/usr/bin/env bash
+printf '%s\n' "\$@" >> "$work/stub-$1.calls"
+# Emit the fake store path on the last line, as the real builders do.
+printf '%s\n' "$work/fake-store-$1"
+EOF
+    chmod +x "$sdir/$which"
+    printf '%s\n' "$sdir"
+}
+# PATH = the stub dir + the symlinked tools dir ONLY (no system bin dirs).
+builder_guard_path() {  # $1 = stub dir
+    printf '%s\n' "$1:$guard_tools"
+}
+
+# (a) nix-only PATH: reaches `nix build ... bundleArchive`, never 'guix is required'.
+nix_stub_dir=$(stub_builders nix)
+nix_log="$work/builder-nix.log"
+if env -u VELES_RELEASE_DRAFT PATH="$(builder_guard_path "$nix_stub_dir")" \
+    VELES_RELEASE_EXPECTED_SHA="$sha" VELES_RELEASE_LANES=linux \
+    bash scripts/release/build-artifacts.sh "$work/out-nix" . >"$nix_log" 2>&1; then
+    if grep -q 'guix is required' "$nix_log"; then
+        echo "GUARD FAILED: nix-only PATH printed 'guix is required'" >&2; cat "$nix_log" >&2; exit 1
+    fi
+    grep -q 'bundleArchive' "$work/stub-nix.calls" || { echo "GUARD FAILED: nix stub never saw bundleArchive" >&2; cat "$work/stub-nix.calls" >&2; exit 1; }
+    echo "PASS guard builds with nix when guix is absent: $(head -1 "$work/stub-nix.calls")"
+    pass=$((pass + 1))
+else
+    echo "GUARD FAILED: nix-only build-artifacts.sh errored" >&2; cat "$nix_log" >&2; exit 1
+fi
+
+# (b) PATH with guix: uses guix (--no-grafts), not nix.
+guix_stub_dir=$(stub_builders guix)
+guix_log="$work/builder-guix.log"
+if env -u VELES_RELEASE_DRAFT PATH="$(builder_guard_path "$guix_stub_dir")" \
+    VELES_RELEASE_EXPECTED_SHA="$sha" VELES_RELEASE_LANES=linux \
+    bash scripts/release/build-artifacts.sh "$work/out-guix" . >"$guix_log" 2>&1; then
+    grep -q -- '--no-grafts' "$work/stub-guix.calls" || { echo "GUARD FAILED: guix stub not called with --no-grafts" >&2; cat "$work/stub-guix.calls" >&2; exit 1; }
+    echo "PASS guard builds with guix when present: $(head -1 "$work/stub-guix.calls")"
+    pass=$((pass + 1))
+else
+    echo "GUARD FAILED: guix build-artifacts.sh errored" >&2; cat "$guix_log" >&2; exit 1
+fi
+
+# Fresh-runner storage: source the production script with a missing nested
+# graph parent. It must create graph_root, print the production runroot and
+# then fail closed (rc 3), never pass as a smoke. Fixtures clean themselves.
+storage_parent="$work/smoke-storage-parent"
+storage_log="$work/smoke-storage.log"
+if env -u TMPDIR PATH="$guard_tools" VELES_SMOKE_STORAGE="$storage_parent/nested" \
+    VELES_SMOKE_FIXTURE_ONLY=1 VELES_SMOKE_SANDBOX_ARCHIVE=fixture VELES_SMOKE_SOURCE_SHA="$sha" \
+    VELES_SMOKE_EXPECTED_REVISION="${sha:0:7}" VELES_SMOKE_APPIMAGE=fixture \
+    bash -c 'set -euo pipefail; source scripts/release/distro-smoke.sh fixture debian' >"$storage_log" 2>&1; then
+    echo "GUARD FAILED: fixture-only smoke returned success (it must fail closed)" >&2
+    cat "$storage_log" >&2
+    exit 1
+else
+    storage_rc=$?
+    if [[ $storage_rc != 3 ]]; then
+        echo "GUARD FAILED: fixture-only smoke rc=$storage_rc (expected 3)" >&2
+        cat "$storage_log" >&2
+        exit 1
+    fi
+    test -d "$storage_parent/nested" || { echo "GUARD FAILED: smoke storage parent absent" >&2; exit 1; }
+    echo "PASS guard creates a missing smoke storage parent, then fails closed (rc 3)"
+    pass=$((pass + 1))
+fi
+
+# Measure the PRODUCTION runroot, with the workflow's actual TMPDIR and graph
+# selection. A long graph path is allowed; a long runroot is not. The output
+# comes from distro-smoke.sh itself, so a layout regression changes the result.
+storage_selected=$(sed -n 's/^[[:space:]]*VELES_SMOKE_STORAGE: *//p' .github/workflows/release.yml | head -1)
+[[ -n $storage_selected ]] || { echo "GUARD FAILED: no smoke storage selection in release.yml" >&2; exit 1; }
+storage_selected=${storage_selected//'${{ runner.temp }}'/"$work"/workflow-runner-temp}
+storage_tmpdir=$(sed -n 's/^[[:space:]]*TMPDIR: *//p' .github/workflows/release.yml | head -1)
+[[ -n $storage_tmpdir ]] || { echo "GUARD FAILED: no smoke TMPDIR in release.yml" >&2; exit 1; }
+storage_log="$work/smoke-runroot.log"
+if env PATH="$guard_tools" TMPDIR="$storage_tmpdir" VELES_SMOKE_STORAGE="$storage_selected" \
+    VELES_SMOKE_FIXTURE_ONLY=1 VELES_SMOKE_SANDBOX_ARCHIVE=fixture VELES_SMOKE_SOURCE_SHA="$sha" \
+    VELES_SMOKE_EXPECTED_REVISION="${sha:0:7}" VELES_SMOKE_APPIMAGE=fixture \
+    bash -c 'set -euo pipefail; source scripts/release/distro-smoke.sh fixture debian' >"$storage_log" 2>&1; then
+    echo "GUARD FAILED: fixture-only smoke returned success" >&2; cat "$storage_log" >&2; exit 1
+else
+    storage_rc=$?
+    [[ $storage_rc == 3 ]] || { echo "GUARD FAILED: fixture-only rc=$storage_rc (expected 3)" >&2; cat "$storage_log" >&2; exit 1; }
+fi
+production_runroot=$(sed -n 's/^RUNROOT=//p' "$storage_log" | tail -1)
+production_length=$(sed -n 's/^RUNROOT_LENGTH=//p' "$storage_log" | tail -1)
+[[ -n $production_runroot && $production_length =~ ^[0-9]+$ ]] || {
+    echo "GUARD FAILED: no production runroot in the fixture output" >&2; cat "$storage_log" >&2; exit 1
+}
+printf 'production runroot: %s (length %s)\n' "$production_runroot" "$production_length"
+if (( production_length > 50 )); then
+    echo "GUARD FAILED: smoke runroot exceeds podman's 50-character limit ($production_length)" >&2
+    exit 1
+fi
+echo "PASS guard measures the production smoke runroot within podman's 50-character limit"
+pass=$((pass + 1))
+
+
 # Cheap source fixtures exercise selection/provenance independently of the
 # expensive artifact builders. No generated artifact is called a release.
 for lane in release-x86_64-linux release-aarch64-linux release-android; do

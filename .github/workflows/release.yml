@@ -122,9 +122,17 @@ jobs:
         env:
           VELES_SMOKE_RESULTS: ${{ github.workspace }}/distro-evidence
           TMPDIR: /dev/shm
+          # The distro fixture's private Podman graph, the loaded sandbox and
+          # the three distro images can exceed the small runner's tmpfs.
+          # Keep the large container storage on the disk freed by free-disk;
+          # the results are uploaded by the next step from the workspace.
+          # Only the large image graph moves to disk; the runroot and
+          # sockets keep the short, known-good tmpfs layout. No sudo.
+          VELES_SMOKE_STORAGE: ${{ runner.temp }}/veles-distro-storage
           VELES_SMOKE_SOURCE_SHA: ${{ needs.source.outputs.sha }}
         run: |
           set -euo pipefail
+          df -h "$RUNNER_TEMP" /dev/shm
           payload=$RUNNER_TEMP/artifacts/payload
           sandbox=$(find "$payload" -name 'veles-sandbox-*-linux-amd64.oci.tar' -type f)
           export VELES_SMOKE_SANDBOX_ARCHIVE=$sandbox

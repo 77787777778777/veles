@@ -19,10 +19,14 @@ cd "$(dirname "$0")/../.."
 repo=$PWD
 ((EUID != 0)) || { echo "run as an unprivileged user, not root" >&2; exit 2; }
 archive=${1:?an explicit archive.tar.zst is required}
-shift
-targets=("$@")
-((${#targets[@]})) || targets=(debian fedora arch)
-for t in "${targets[@]}"; do case $t in debian|fedora|arch) ;; *) echo "unknown distro $t" >&2; exit 2 ;; esac; done
+# Offline acceptance exercises only the storage setup below; no artifact is
+# opened in that mode.
+if [[ ${VELES_SMOKE_FIXTURE_ONLY:-0} != 1 ]]; then
+    shift
+    targets=("$@")
+    ((${#targets[@]})) || targets=(debian fedora arch)
+    for t in "${targets[@]}"; do case $t in debian|fedora|arch) ;; *) echo "unknown distro $t" >&2; exit 2 ;; esac; done
+fi
 for var in VELES_SMOKE_SANDBOX_ARCHIVE VELES_SMOKE_SOURCE_SHA VELES_SMOKE_EXPECTED_REVISION VELES_SMOKE_APPIMAGE; do
     [[ -n ${!var:-} ]] || { echo "$var is required" >&2; exit 2; }
 done
@@ -31,6 +35,7 @@ appimage=$VELES_SMOKE_APPIMAGE
 [[ $VELES_SMOKE_SOURCE_SHA =~ ^[0-9a-f]{40}$ ]] || { echo "bad sandbox source SHA" >&2; exit 2; }
 [[ $VELES_SMOKE_EXPECTED_REVISION =~ ^[0-9a-f]{7,40}(-dirty)?$ ]] || { echo "bad bundle revision" >&2; exit 2; }
 for pair in "$archive:tar.zst" "$sandbox_archive:oci.tar" "$appimage:AppImage"; do
+    [[ ${VELES_SMOKE_FIXTURE_ONLY:-0} == 1 ]] && break
     file=${pair%:*}; suffix=${pair##*:}
     [[ $file = /* ]] || file=$repo/$file
     [[ -f $file && $file == *."$suffix" ]] || { echo "expected an existing .$suffix: $file" >&2; exit 2; }
@@ -40,19 +45,40 @@ for pair in "$archive:tar.zst" "$sandbox_archive:oci.tar" "$appimage:AppImage"; 
         *) appimage=$file ;;
     esac
 done
-runner=${VELES_SMOKE_RUNNER:-podman}
-for tool in "$runner" jq sha256sum tar timeout zstd; do command -v "$tool" >/dev/null || { echo "$tool is required" >&2; exit 1; }; done
-metadata=$(tar --zstd -xOf "$archive" ./BUNDLE-INFO.json)
-jq -e --arg revision "$VELES_SMOKE_EXPECTED_REVISION" \
-    '.name == "veles" and .revision == $revision and (.architecture == "x86_64" or .architecture == "aarch64")' \
-    <<<"$metadata" >/dev/null || { echo "archive is not the requested source revision" >&2; exit 1; }
+# Fixture-only acceptance stops after the storage setup, before any artifact,
+# Podman or archive work. Check those requirements only for a real smoke.
+if [[ ${VELES_SMOKE_FIXTURE_ONLY:-0} != 1 ]]; then
+    runner=${VELES_SMOKE_RUNNER:-podman}
+    for tool in "$runner" jq sha256sum tar timeout zstd; do command -v "$tool" >/dev/null || { echo "$tool is required" >&2; exit 1; }; done
+fi
+if [[ ${VELES_SMOKE_FIXTURE_ONLY:-0} != 1 ]]; then
+    metadata=$(tar --zstd -xOf "$archive" ./BUNDLE-INFO.json)
+    jq -e --arg revision "$VELES_SMOKE_EXPECTED_REVISION" \
+        '.name == "veles" and .revision == $revision and (.architecture == "x86_64" or .architecture == "aarch64")' \
+        <<<"$metadata" >/dev/null || { echo "archive is not the requested source revision" >&2; exit 1; }
+fi
 unset CONTAINER_HOST CONTAINER_CONNECTION DOCKER_HOST
-fixture_root=$(mktemp -d /dev/shm/veles-r10-fixture.XXXXXX)
-chmod 755 "$fixture_root"
+# The small runroot, sockets and locks stay in the short TMPDIR layout.
+# Only the large image graph goes on the selected disk; graph_root's mkdir
+# below creates a missing parent on a fresh runner.
+fixture_root=$(mktemp -d "${TMPDIR:-/dev/shm}/veles-r10-fixture.XXXXXX")
 work=$fixture_root/distro
 socket_root=$fixture_root/socket
+graph_root=${VELES_SMOKE_STORAGE:-$work/graph}
+run_root=$work/run
+# Offline acceptance exercises the production storage layout only, without
+# artifacts, a container runtime or a network. It MUST NOT pass as a smoke:
+# a leaked variable fails the step. Report the exact strings for the guard.
+if [[ ${VELES_SMOKE_FIXTURE_ONLY:-0} == 1 ]]; then
+    mkdir -p "$graph_root"
+    printf 'FIXTURE_ROOT=%s\nGRAPH_ROOT=%s\nRUNROOT=%s\nRUNROOT_LENGTH=%s\n' \
+        "$fixture_root" "$graph_root" "$run_root" "${#run_root}"
+    rm -rf -- "$fixture_root"
+    return 3 2>/dev/null || exit 3
+fi
+chmod 755 "$fixture_root"
 mkdir -p "$work" "$socket_root"
-mkdir -p "$work/artifacts" "$work/results" "$work/smoke" "$work/graph" "$work/run"
+mkdir -p "$work/artifacts" "$work/results" "$work/smoke" "$run_root" "$graph_root"
 chmod 755 "$work" "$work/artifacts" "$work/results" "$work/smoke"
 install -m 0755 scripts/release/guest-smoke.sh "$work/smoke/guest-smoke.sh"
 install -m 0644 "$archive" "$work/artifacts/bundle.tar.zst"
@@ -69,8 +95,8 @@ REGISTRIES
 cat > "$work/storage.conf" <<STORAGE
 [storage]
 driver = "overlay"
-graphroot = "$work/graph"
-runroot = "$work/run"
+graphroot = "$graph_root"
+runroot = "$run_root"
 STORAGE
 fuse=$(command -v fuse-overlayfs || true)
 if [[ -n $fuse ]]; then
@@ -98,7 +124,7 @@ preserve_results() {
 pids=()
 volumes=()
 sock=$socket_root/podman.sock
-printf 'socket=%s\nstorage=%s\n' "$sock" "$work/graph" > "$work/results/fixture-paths"
+printf 'socket=%s\nstorage=%s\n' "$sock" "$graph_root" > "$work/results/fixture-paths"
 cleanup() {
     local p t
     preserve_results
@@ -115,7 +141,7 @@ podman_host() {
 # runner (podman 4.9) the service ignored CONTAINERS_STORAGE_CONF and served
 # the runner's own store ("readiness query reached the host Podman").
 CONTAINERS_STORAGE_CONF="$work/storage.conf" \
-    "$runner" --root "$work/graph" --runroot "$work/run" system service --time=0 "unix://$sock" >"$work/results/podman-service.log" 2>&1 &
+    "$runner" --root "$graph_root" --runroot "$run_root" system service --time=0 "unix://$sock" >"$work/results/podman-service.log" 2>&1 &
 pids+=("$!")
 service_pid=$!
 graph=""
@@ -127,7 +153,7 @@ for _ in $(seq 1 600); do
             "$runner" --url "unix://$sock" info --format '{{.Store.GraphRoot}}' \
             >"$response" 2>"$work/results/readiness-error" || true
         graph=$(cat "$response")
-        [[ $graph == "$work/graph" ]] && break
+        [[ $graph == "$graph_root" ]] && break
         [[ $graph == /home/*/.local/share/containers/storage ]] && {
             echo "readiness query reached the host Podman, not $sock" >&2; exit 1
         }
@@ -140,10 +166,10 @@ for _ in $(seq 1 600); do
     fi
     sleep 0.1
 done
-[[ $graph == "$work/graph" ]] || {
+[[ $graph == "$graph_root" ]] || {
     ps -fp "$service_pid" >&2 || true
     cat "$work/results/podman-service.log" >&2
-    echo "private Podman did not use $work/graph: $graph" >&2
+    echo "private Podman did not use $graph_root: $graph" >&2
     cat "$work/results/readiness-response" "$work/results/readiness-error" >&2 2>/dev/null || true
     exit 1
 }
