@@ -253,11 +253,12 @@ impl TaskRegistry {
     }
 
     pub fn snapshot_for(&self, session: &str) -> Value {
-        let tasks: Vec<&TaskRecord> = self
+        let mut tasks: Vec<&TaskRecord> = self
             .tasks
             .iter()
             .filter(|t| crate::shells::may_reach(session, &t.session))
             .collect();
+        tasks.sort_by_key(|t| listing_order(t));
         json!({
             "tasks": tasks.iter().map(|t| t.json()).collect::<Vec<_>>(),
             "live": tasks.iter().filter(|t| t.status == TaskStatus::Running).count(),
@@ -273,13 +274,68 @@ impl TaskRegistry {
     }
 
     pub fn snapshot(&self) -> Value {
-        let tasks: Vec<Value> = self.tasks.iter().map(TaskRecord::json).collect();
+        let mut tasks: Vec<&TaskRecord> = self.tasks.iter().collect();
+        tasks.sort_by_key(|t| listing_order(t));
+        let tasks: Vec<Value> = tasks.into_iter().map(TaskRecord::json).collect();
         json!({
             "tasks": tasks,
             "live": self.live().len(),
             "total_tracked": self.tasks.len(),
         })
     }
+}
+
+/// Running work before finished, the newest first in each. A gateway keeps
+/// a hundred finished rows, and in the order they were started every one of
+/// them stood above the shell somebody opened the list to stop.
+pub fn listing_order(t: &TaskRecord) -> (bool, std::cmp::Reverse<u32>) {
+    (t.status.is_terminal(), std::cmp::Reverse(t.id))
+}
+
+/// `42s`, `5m`, `2h05m`.
+fn short_age(secs: u64) -> String {
+    match secs {
+        0..=59 => format!("{secs}s"),
+        60..=3599 => format!("{}m", secs / 60),
+        _ => format!("{}h{:02}m", secs / 3600, secs % 3600 / 60),
+    }
+}
+
+/// How many tasks [`still_running`] names before it only counts.
+const STILL_RUNNING_NAMED: usize = 8;
+
+/// What `session` started and has not finished, as one line: the ids (to
+/// wait on or stop), their age and what they are. `None` when nothing runs.
+///
+/// Written for both readers of a turn's end. The model gets it beside a
+/// completion and after a compaction, because the ids are in tool results
+/// that a compaction summarizes away; the people get it as a note.
+pub fn still_running(session: &str) -> Option<String> {
+    let live = for_session(session);
+    if live.is_empty() {
+        return None;
+    }
+    let mut parts: Vec<String> = live
+        .iter()
+        .take(STILL_RUNNING_NAMED)
+        .map(|t| {
+            let label = t.label.split_whitespace().collect::<Vec<_>>().join(" ");
+            let mut short: String = label.chars().take(80).collect();
+            if short.len() < label.len() {
+                short.push('…');
+            }
+            format!(
+                "{} {} ({}) {short}",
+                t.kind.as_str(),
+                t.id,
+                short_age(t.elapsed_secs())
+            )
+        })
+        .collect();
+    if live.len() > STILL_RUNNING_NAMED {
+        parts.push(format!("and {} more", live.len() - STILL_RUNNING_NAMED));
+    }
+    Some(parts.join(" · "))
 }
 
 /// Process-wide registry. Every kind of task registers here so one
@@ -552,7 +608,9 @@ mod tests {
         let snap = r.snapshot();
         assert_eq!(snap["live"], 1);
         assert_eq!(snap["total_tracked"], 2);
-        assert_eq!(snap["tasks"][1]["kind"], "monitor");
+        // What runs comes first, also when it was started last.
+        assert_eq!(snap["tasks"][0]["kind"], "monitor");
+        assert_eq!(snap["tasks"][1]["kind"], "subagent");
     }
 
     #[test]

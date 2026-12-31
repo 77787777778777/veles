@@ -15,8 +15,11 @@ leading article. Reply with the title and nothing else.";
 /// Returns a short title for `prompt`, or None when the call fails or
 /// the model returns nothing usable. Never panics — callers fall back
 /// to the truncated provisional title.
-pub async fn summarize_title(cfg: &VelesConfig, prompt: &str) -> Option<String> {
-    let routes = build_routes(cfg).ok()?;
+pub async fn summarize_title(cfg: &VelesConfig, session_id: &str, prompt: &str) -> Option<String> {
+    let mut routes = build_routes(cfg).ok()?;
+    for r in &mut routes {
+        r.client.set_session(session_id);
+    }
     // S16: honor failover aux_fallback — titles shouldn't compete with
     // the brain on a throttled scope.
     let route = crate::auxroute::resolve_aux_route(cfg, &routes, None)?;

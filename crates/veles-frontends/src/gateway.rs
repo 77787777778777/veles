@@ -1823,6 +1823,7 @@ impl GatewayCore {
                     Arc::new(veles_core::ask::ChatAsker {
                         bus: self.bus.clone(),
                         platform: b.owner_platform.clone(),
+                        route: b.owner_route.clone(),
                         chat_id: b.owner_chat.clone(),
                         // The owner alone answers what their turns ask.
                         sender_id: Some(b.owner_subject.clone()),
@@ -2519,6 +2520,9 @@ impl GatewayCore {
             .with_asker(Arc::new(veles_core::ask::ChatAsker {
                 bus: self.bus.clone(),
                 platform: platform.to_string(),
+                // This session outlives the message: its owner can speak
+                // next on another network with a channel of this name.
+                route: None,
                 chat_id: chat_id.to_string(),
                 // The session's SUBJECT — asks opened by this session
                 // can only be answered by this subject (or an owner).
@@ -6186,6 +6190,7 @@ fn install_owner_ask_relay(
         std::sync::Arc::new(veles_core::ask::ChatAsker {
             bus: bus.clone(),
             platform: platform.clone(),
+            route: None,
             chat_id,
             // The OWNER answers this leg. An ask relayed into a chat
             // with no sender binding reads as owner-surface, which in a
@@ -10121,7 +10126,8 @@ mod tests {
                 "injection",
                 "cache",
                 "plugin",
-                "approval"
+                "approval",
+                "background"
             ],
             "USER 2026-09-10: \"memory, injection, plugin, guard, cache — silence on irc. \
              failover, approval, compaction, schedule — keep on.\" USER 2026-10-13, after \
@@ -12568,6 +12574,49 @@ models = ["second-model"]
             .unwrap();
         let r = next(&mut rx);
         assert!(r.contains("did not run") && r.contains("declined"), "{r}");
+    }
+
+    /// THE BUG (VPS, 2026-12-28): with two IRC networks every question a
+    /// session asked was dropped for want of a route, and the ticketed
+    /// caller was told that nobody had signed. A question goes to the
+    /// network its session was last spoken to on, also when one session
+    /// hears the same channel name on both.
+    #[tokio::test]
+    async fn a_question_reaches_the_irc_network_it_was_asked_on() {
+        let (core, _rx, _home, _guard, _key) = ticket_core();
+        let (a_tx, mut a_rx) = tokio::sync::mpsc::unbounded_channel();
+        let (b_tx, mut b_rx) = tokio::sync::mpsc::unbounded_channel();
+        core.bus.unregister_outbound_route("irc", "");
+        core.bus.register_outbound_route("irc", "netA", a_tx);
+        core.bus.register_outbound_route("irc", "netB", b_tx);
+        for (net, id) in [("netB", "n1"), ("netA", "n2")] {
+            let mut msg = from("tester", id, "/sudo /acl list");
+            msg.route = Some(net.into());
+            msg.sender_ctx = bind_ctx("tester");
+            msg.sender_ctx.network = Some(net.into());
+            let c = core.clone();
+            let task = veles_core::rt::spawn(async move { c.handle(msg).await });
+            let (rx, other) = if net == "netA" {
+                (&mut a_rx, &mut b_rx)
+            } else {
+                (&mut b_rx, &mut a_rx)
+            };
+            let ask = tokio::time::timeout(std::time::Duration::from_secs(10), rx.recv())
+                .await
+                .unwrap_or_else(|_| panic!("the question reaches {net}"))
+                .unwrap();
+            assert_eq!(ask.kind, MessageKind::Ask, "{}", ask.text);
+            assert!(other.try_recv().is_err(), "and only {net}");
+            assert!(
+                veles_core::ask::resolve_for_chat("irc:#chan", "no", Some("user:tester")).is_some()
+            );
+            tokio::time::timeout(std::time::Duration::from_secs(10), task)
+                .await
+                .unwrap()
+                .unwrap();
+            let said = rx.try_recv().map(|m| m.text).unwrap_or_default();
+            assert!(said.contains("declined"), "{said}");
+        }
     }
 
     /// A parked row handed back to the pipeline (a cron kick, a wake

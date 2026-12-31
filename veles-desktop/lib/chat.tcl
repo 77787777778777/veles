@@ -5268,6 +5268,7 @@ proc ::vchat::_note_glyph {kind} {
         cache          { return "≡" }
         injection      { return "⇒" }
         reasoning      { return "💭" }
+        background     { return "⏳" }
         mail           { return "✉" }
     }
     return "•"
@@ -5295,6 +5296,7 @@ proc ::vchat::_injection_caption {inj} {
     switch -- $inj {
         steer        { return "steered: your redirect mid-turn" }
         background   { return "engine told: background task completed" }
+        background_running { return "engine told: what still runs in the background, after compaction" }
         compaction   { return "context compacted: summary of the compressed history" }
         todo         { return "engine told: open TODO ITEMS re-injected after compaction" }
         plan         { return "engine told: the plan you presented, re-injected after compaction" }

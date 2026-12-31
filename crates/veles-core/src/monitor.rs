@@ -260,18 +260,20 @@ pub fn start(pred: Predicate, deadline_secs: Option<u64>, session_id: &str) -> u
     id
 }
 
-/// Live monitors, for the `monitor` tool's `list` action.
-pub fn list() -> Vec<Value> {
-    crate::tasks::live()
+/// `session`'s live monitors, for the `monitor` tool's `list` action.
+pub fn list_for(session: &str) -> Vec<Value> {
+    crate::tasks::for_session(session)
         .into_iter()
         .filter(|t| t.kind == TaskKind::Monitor)
         .map(|t| json!({"id": t.id, "waiting_for": t.label, "elapsed_s": t.elapsed_secs()}))
         .collect()
 }
 
-pub fn cancel(id: u32) -> bool {
+/// Cancel a monitor `session` may reach: its own, or any for an owner.
+/// The ids are one small process-wide space, as the shells' are.
+pub fn cancel_for(id: u32, session: &str) -> bool {
     match crate::tasks::get(id) {
-        Some(t) if t.kind == TaskKind::Monitor => crate::tasks::cancel(id),
+        Some(t) if t.kind == TaskKind::Monitor => crate::tasks::cancel_for(id, session),
         _ => false,
     }
 }
@@ -372,7 +374,17 @@ mod tests {
     async fn cancel_stops_a_monitor_and_stays_quiet() {
         let id = start(Predicate::Shell("false".into()), Some(600), "sess-m3");
         tokio::time::sleep(Duration::from_millis(200)).await;
-        assert!(cancel(id));
+        crate::acl::set_session_principal(
+            "sess-m3-other",
+            crate::acl::Principal::known("irc:mallory", crate::acl::Role::User),
+        );
+        assert!(
+            !cancel_for(id, "sess-m3-other"),
+            "another session's monitor is not a user's to stop"
+        );
+        assert!(list_for("sess-m3-other").is_empty());
+        assert_eq!(list_for("sess-m3").len(), 1);
+        assert!(cancel_for(id, "sess-m3"));
         settle(id, 60).await;
         assert_eq!(crate::tasks::get(id).unwrap().status, TaskStatus::Cancelled);
         // A cancelled monitor must not wake the conversation.
@@ -417,7 +429,10 @@ mod tests {
     #[test]
     fn cancel_refuses_a_non_monitor_id() {
         let (shell_id, _) = crate::tasks::start(TaskKind::Shell, "x", "sess-m6");
-        assert!(!cancel(shell_id), "monitor cancel must not stop a shell");
-        assert!(!cancel(999_999));
+        assert!(
+            !cancel_for(shell_id, "sess-m6"),
+            "monitor cancel must not stop a shell"
+        );
+        assert!(!cancel_for(999_999, "sess-m6"));
     }
 }

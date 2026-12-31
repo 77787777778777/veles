@@ -7,7 +7,7 @@ or host Tcl needed; the archive carries its own runtime:
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/77787777778777/veles/master/scripts/install/install.sh | sh
-curl -fsSL .../install.sh | sh -s -- --version v0.3.2 --require-signature
+curl -fsSL .../install.sh | sh -s -- --version v0.3.3 --require-signature
 ```
 
 **Windows 10/11** (x64), in PowerShell — the portable zip (Tcl/Tk,
@@ -15,7 +15,7 @@ tcllib, sqlite and the C++ runtime beside `veles.exe`):
 
 ```powershell
 irm https://raw.githubusercontent.com/77787777778777/veles/master/scripts/install/install.ps1 | iex
-$env:VELES_VERSION = 'v0.3.2'; irm .../install.ps1 | iex
+$env:VELES_VERSION = 'v0.3.3'; irm .../install.ps1 | iex
 ```
 
 Then `veles setup` (terminal) or `veles gui` (the desktop app walks you

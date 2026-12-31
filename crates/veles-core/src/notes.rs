@@ -81,6 +81,9 @@ pub enum NoteKind {
     /// field; the engine moved it to reasoning so it is not replayed
     /// and billed as answer. The move is announced, never silent.
     Reasoning,
+    /// A turn ended while shells, monitors or subagents it started still
+    /// run: which, and since when.
+    Background,
 }
 
 impl NoteKind {
@@ -100,6 +103,7 @@ impl NoteKind {
             NoteKind::Cache => "cache",
             NoteKind::Injection => "injection",
             NoteKind::Reasoning => "reasoning",
+            NoteKind::Background => "background",
         }
     }
 
@@ -119,6 +123,7 @@ impl NoteKind {
             NoteKind::Cache => "≡",
             NoteKind::Injection => "⇒",
             NoteKind::Reasoning => "💭",
+            NoteKind::Background => "⏳",
         }
     }
 
@@ -137,6 +142,7 @@ impl NoteKind {
             NoteKind::Cache,
             NoteKind::Injection,
             NoteKind::Reasoning,
+            NoteKind::Background,
         ]
     }
 
@@ -323,6 +329,11 @@ pub fn catalogue() -> &'static [MechanismInfo] {
             kind: NoteKind::Reasoning,
             config_key: "agent.reasoning",
             help: "a model thinking into its answer field instead of the reasoning field",
+        },
+        MechanismInfo {
+            kind: NoteKind::Background,
+            config_key: "mechanisms",
+            help: "what a session still has running in the background when a turn ends",
         },
     ]
 }

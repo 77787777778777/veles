@@ -26,7 +26,9 @@ pub struct Mention {
 ///
 /// A handle that failed to resolve is simply absent — it renders as
 /// plain text in the post, never a dead link. This runs on the final
-/// text; offsets are found by searching the text for each token's bytes.
+/// text: every place [`find_mentions`] reads one of `mentions` gets its
+/// facet, except inside a URL that has a link facet (two facets on one
+/// byte range are invalid).
 pub fn build_facets(
     net: crate::network::Network,
     text: &str,
@@ -38,28 +40,85 @@ pub fn build_facets(
     let mention_type = net.mention_feature();
     let link_type = net.link_feature();
 
-    for m in mentions {
-        let token = format!("@{}", m.handle);
-        if let Some(start) = find_subslice(bytes, token.as_bytes()) {
-            facets.push(serde_json::json!({
-                "index": { "byteStart": start, "byteEnd": start + token.len() },
-                "features": [{ "$type": mention_type, "did": m.did }],
-            }));
-        }
-    }
+    let mut linked: Vec<(usize, usize)> = Vec::new();
     for u in urls {
         if let Some(start) = find_subslice(bytes, u.as_bytes()) {
+            let end = start + u.len();
+            linked.push((start, end));
             facets.push(serde_json::json!({
-                "index": { "byteStart": start, "byteEnd": start + u.len() },
+                "index": { "byteStart": start, "byteEnd": end },
                 "features": [{ "$type": link_type, "uri": u }],
             }));
         }
+    }
+    for (start, end, handle) in find_mentions(text) {
+        let Some(m) = mentions
+            .iter()
+            .find(|m| m.handle.eq_ignore_ascii_case(handle))
+        else {
+            continue;
+        };
+        if linked.iter().any(|&(a, b)| start < b && end > a) {
+            continue;
+        }
+        facets.push(serde_json::json!({
+            "index": { "byteStart": start, "byteEnd": end },
+            "features": [{ "$type": mention_type, "did": m.did }],
+        }));
     }
     if facets.is_empty() {
         serde_json::Value::Null
     } else {
         serde_json::Value::Array(facets)
     }
+}
+
+/// The `@handle`s written in a text, as `(byteStart, byteEnd, handle)`:
+/// the range covers the `@`, the handle does not. Only what the atproto
+/// handle syntax allows (two labels or more, the last one starting with a
+/// letter) and only where a mention can start, so an e-mail address, a
+/// `/@user` in a URL and a bare `@nick` are not mentions. A sentence's
+/// full stop after a handle is not part of it.
+pub fn find_mentions(text: &str) -> Vec<(usize, usize, &str)> {
+    let mut out = Vec::new();
+    for (at, _) in text.match_indices('@') {
+        let glued = text[..at]
+            .chars()
+            .next_back()
+            .is_some_and(|c| c.is_alphanumeric() || matches!(c, '.' | '_' | '-' | '/' | '@' | '='));
+        if glued {
+            continue;
+        }
+        let rest = &text[at + 1..];
+        let len = rest
+            .find(|c: char| !(c.is_ascii_alphanumeric() || c == '.' || c == '-'))
+            .unwrap_or(rest.len());
+        // `@me.example@host` is an address elsewhere, not a handle here.
+        if rest[len..].starts_with('@') {
+            continue;
+        }
+        let handle = rest[..len].trim_end_matches(['.', '-']);
+        if is_handle(handle) {
+            out.push((at, at + 1 + handle.len(), handle));
+        }
+    }
+    out
+}
+
+/// The atproto handle syntax.
+fn is_handle(s: &str) -> bool {
+    let label = |l: &str| {
+        (1..=63).contains(&l.len())
+            && !l.starts_with('-')
+            && !l.ends_with('-')
+            && l.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-')
+    };
+    s.len() <= 253
+        && s.contains('.')
+        && s.split('.').all(label)
+        && s.rsplit('.')
+            .next()
+            .is_some_and(|tld| tld.starts_with(|c: char| c.is_ascii_alphabetic()))
 }
 
 /// The reply block: strong refs to the thread root and the immediate
@@ -330,6 +389,56 @@ mod tests {
         let start = idx["byteStart"].as_u64().unwrap() as usize;
         let end = idx["byteEnd"].as_u64().unwrap() as usize;
         assert_eq!(&text.as_bytes()[start..end], b"@bot.x");
+    }
+
+    #[test]
+    fn mentions_are_read_where_a_person_would_read_them() {
+        let read = |t| -> Vec<&str> { find_mentions(t).into_iter().map(|m| m.2).collect() };
+        assert_eq!(
+            read("@a.test, (@b.delve.town) and @C-d.example."),
+            ["a.test", "b.delve.town", "C-d.example"]
+        );
+        for none in [
+            "mail me@a.test",
+            "https://x.example/@a.test",
+            "@me.example@social.example",
+            "@nick and @everyone",
+            "@v1.2",
+            "@-a.test",
+            "@a..test",
+            "a lone @ and an @.",
+        ] {
+            assert_eq!(read(none), Vec::<&str>::new(), "{none}");
+        }
+        let text = "✨ «@a.test»";
+        let (start, end, _) = find_mentions(text)[0];
+        assert_eq!(&text[start..end], "@a.test");
+    }
+
+    /// Every place a handle stands is a mention, a handle that is the head
+    /// of a longer one is not, and a range never carries two facets.
+    #[test]
+    fn each_mention_gets_its_own_facet_and_a_link_keeps_its_range() {
+        let who = [Mention {
+            handle: "a.test".into(),
+            did: "did:plc:a".into(),
+        }];
+        let text = "@a.test.example met @A.test and @a.test";
+        let f = build_facets(B, text, &who, &[]);
+        let at: Vec<&str> = f
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|f| {
+                let i = &f["index"];
+                let n = |k: &str| i[k].as_u64().unwrap() as usize;
+                &text[n("byteStart")..n("byteEnd")]
+            })
+            .collect();
+        assert_eq!(at, ["@A.test", "@a.test"]);
+        let url = "https://x.example/?q=(@a.test".to_string();
+        let f = build_facets(B, &format!("see {url} now"), &who, &[url]);
+        assert_eq!(f.as_array().unwrap().len(), 1, "{f}");
     }
 
     #[test]

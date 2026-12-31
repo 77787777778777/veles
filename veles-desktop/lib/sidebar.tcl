@@ -919,6 +919,9 @@ proc ::vsidebar::build {} {
 
     pack $::vsidebar::R.filter -fill x -padx 4 -pady {4 2}
     pack $::vsidebar::R.list -fill both -expand 1 -padx 4 -pady 2
+    ttk::scrollbar $::vsidebar::R.xsb -orient horizontal -takefocus 0 \
+        -command [list $::vsidebar::R.list xview]
+    $::vsidebar::R.list configure -xscrollcommand ::vsidebar::_xscroll
     pack $::vsidebar::R.btns -fill x -padx 4 -pady {2 4}
     # $::vsidebar::R itself is managed by the .mid panedwindow (::vdock::dock),
     # NOT packed here — the pane owns the geometry (resizable + undockable).
@@ -945,6 +948,27 @@ proc ::vsidebar::build {} {
     bind $::vsidebar::R.list <Return> ::vsidebar::on_select
     bind $::vsidebar::R.list <Up> {
         if {[lindex [%W curselection] 0] == 0} { focus [winfo parent %W].filter }
+    }
+}
+
+# The bar under the list is there only while a row is wider than the list.
+# Rows are indented under their parents and name their node, so in a narrow
+# pane the end of a title was reachable with the arrow keys alone.
+proc ::vsidebar::_xscroll {first last} {
+    set list $::vsidebar::R.list
+    set bar $::vsidebar::R.xsb
+    # A listbox keeps its offset when its rows are replaced. After a filter
+    # that leaves only short ones it would show an empty pane. Tk does not
+    # call back for a move made in here, so the bar is set from the list.
+    if {$first > 0 && $first >= $last} {
+        $list xview moveto 0
+        lassign [$list xview] first last
+    }
+    $bar set $first $last
+    if {$first <= 0 && $last >= 1} {
+        pack forget $bar
+    } elseif {[winfo manager $bar] eq ""} {
+        pack $bar -after $list -fill x -padx 4
     }
 }
 

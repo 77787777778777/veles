@@ -622,5 +622,39 @@ set ::vapi::sessions [list \
 set _rows [$::vsidebar::R.list get 0 end]
 ok "a remote row names its node" {[lsearch -glob $_rows "*#flashsupport*@vps*"] >= 0}
 
+# ── a row wider than the pane ─────────────────────────────────────
+#
+# USER 2026-12-31: "the session list also needs a horizontal scrollbar
+# because i can only scroll it with keyboard now".
+puts "\nthe horizontal scrollbar"
+proc rows_titled {title} {
+    set now [clock format [clock seconds] -format "%Y-%m-%d %H:%M:%S" -gmt 1]
+    set ::vapi::sessions [list [dict create id wide-1 title $title \
+        message_count 3 created_at $now updated_at $now]]
+    ::vsidebar::refresh
+    update
+}
+set _list $::vsidebar::R.list
+set _bar $::vsidebar::R.xsb
+if {[winfo manager $::vsidebar::R] eq ""} {
+    pack $::vsidebar::R -fill both -expand 1
+}
+wm geometry . 260x400+0+0
+rows_titled [string repeat "a long title " 20]
+ok "a row wider than the list brings the bar" {[winfo ismapped $_bar]}
+ok "…between the list and the buttons" {
+    [winfo y $_bar] >= [winfo y $_list] + [winfo height $_list]
+    && [winfo y $_bar] + [winfo height $_bar] <= [winfo y $::vsidebar::R.btns]
+}
+{*}[$_bar cget -command] moveto 0.5
+update
+ok "the bar scrolls the list" {[lindex [$_list xview] 0] > 0.3}
+ok "…and shows where the list is" {
+    abs([lindex [$_bar get] 0] - [lindex [$_list xview] 0]) < 0.01
+}
+rows_titled "short"
+ok "rows that fit take the bar away" {![winfo ismapped $_bar]}
+ok "…and are not scrolled out of view" {[lindex [$_list xview] 0] == 0}
+
 puts "\nsidebartest: $passed passed, $failed failed"
 exit [expr {$failed > 0 ? 1 : 0}]

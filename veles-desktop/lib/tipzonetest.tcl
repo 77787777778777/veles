@@ -78,6 +78,18 @@ update idletasks
 ::va11y::keepout .band
 update idletasks
 
+# NIRI_SOCKET is the marker the focus re-entry guard below keys on, and
+# this suite is launched from a desktop that may well set it. The whole
+# pre-existing placement section assumes ordinary hover works, so the
+# variable is cleared HERE and restored when the suite ends; the niri
+# cases set it themselves for exactly as long as they need it.
+set _had_niri [info exists ::env(NIRI_SOCKET)]
+set _niri_saved ""
+if {$_had_niri} {
+    set _niri_saved $::env(NIRI_SOCKET)
+    unset ::env(NIRI_SOCKET)
+}
+
 set failed 0
 set passed 0
 proc ok {name cond} {
@@ -291,6 +303,103 @@ ok "and the transcript keeps a keyboard tip" \
     {![winfo exists .va11y_tip] || (![covers_band] && [on_screen])}
 cleared
 
+# ── focus re-entry: a tip for an app that is not focused ─────────────
+# Under niri + xwayland-satellite an override-redirect tip is parented to
+# satellite's last hovered / last focused toplevel, not to any X11
+# transient; with no focused toplevel of ours the tip becomes a tiled
+# window, takes focus, and the next Enter starts the cycle over. The
+# guard keys on NIRI_SOCKET because Xvfb leaves `focus` empty until the
+# first click — the state every placement case above runs in.
+puts "\nfocus re-entry under niri"
+set ::env(NIRI_SOCKET) "/scratch/niri-test.sock"
+
+# Case 1: NO focus owner in this application at all. Withdrawing the
+# focused window gives that on Xvfb, but Tk falls back to the next mapped
+# toplevel, so the other stage windows are withdrawn and restored too.
+set _mapped {}
+foreach w [winfo children .] {
+    if {[winfo toplevel $w] eq $w && [winfo ismapped $w]} {
+        lappend _mapped $w
+        wm withdraw $w
+    }
+}
+toplevel .other
+wm geometry .other 120x80+0+0
+update idletasks
+focus -force .other
+update
+wm withdraw .other
+update
+ok "stage: focus is empty after the focused window is withdrawn" \
+    {[focus] eq ""}
+::va11y::_show_tip .pane 200 60
+update
+ok "no tip window when the app has no focus at all" \
+    {![winfo exists .va11y_tip]}
+ok "…and the status bar is not borrowed" {$::vstatus::last eq ""}
+::va11y::_hide_tip
+set ::vstatus::last ""
+foreach w $_mapped { wm deiconify $w }
+update
+
+# Case 2: focus owned by a DIFFERENT toplevel. Asserted immediately after
+# each <Enter>, before any <Leave> — a Leave hides whatever was created
+# and would pass on broken code. The counter proves delivery.
+wm deiconify .other
+focus -force .other
+update
+set _enters 0
+set _pane_enter [bind .pane <Enter>]
+bind .pane <Enter> {+ incr ::_enters}
+for {set i 0} {$i < 4} {incr i} {
+    event generate .pane <Enter> -rootx 200 -rooty 60
+    update
+    ok "Enter #[expr {$i + 1}] with focus elsewhere creates no tip" \
+        {![winfo exists .va11y_tip]}
+    event generate .pane <Leave> -rootx 200 -rooty 60
+    update
+}
+ok "the Enter events were really delivered ($_enters)" {$_enters == 4}
+bind .pane <Enter> $_pane_enter
+ok "the pane's Enter binding is restored byte for byte" \
+    {[bind .pane <Enter>] eq $_pane_enter}
+::va11y::_hide_tip
+set ::vstatus::last ""
+
+# Case 3: ordinary hover with focus inside the hovered toplevel is
+# untouched — the case that must not be "fixed" away.
+focus -force .band.send
+update
+show .band.send $sx $sy
+ok "hover with focus in the same toplevel still shows" \
+    {[winfo exists .va11y_tip]}
+cleared
+focus -force .pane
+update
+show .pane 200 60
+ok "hover with focus on the toplevel itself still shows" \
+    {[winfo exists .va11y_tip]}
+cleared
+
+# Case 4: a keyboard hint must actually appear, not merely avoid a crash.
+focus -force .band.send
+update
+show .band.send
+ok "a keyboard hint really appears on a placeable control" \
+    {[winfo exists .va11y_tip] && ![covers_band] && [on_screen]}
+cleared
+
+# Case 5: off the niri path the guard is inert even with focus elsewhere.
+unset ::env(NIRI_SOCKET)
+focus -force .other
+update
+show .pane 200 60
+ok "without NIRI_SOCKET an unfocused hover still shows" \
+    {[winfo exists .va11y_tip]}
+cleared
+destroy .other
+update idletasks
+
 # ── nowhere legal: the tip is dropped, not forced ───────────────────
 puts "\nno free spot"
 wm geometry .band ${sw}x${sh}+0+0        ;# the band IS the screen now
@@ -368,5 +477,6 @@ ok "off the right edge"                    {![::va11y::_spot_ok 990 10 40 20 100
 ok "off the bottom edge"                   {![::va11y::_spot_ok 10 795 40 20 1000 800 $r]}
 ok "no zones means no veto"                {[::va11y::_spot_ok 120 120 40 20 1000 800 {}]}
 
+if {$_had_niri} { set ::env(NIRI_SOCKET) $_niri_saved }
 puts "\ntipzonetest: $passed passed, $failed failed"
 exit [expr {$failed > 0 ? 1 : 0}]

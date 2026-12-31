@@ -552,25 +552,84 @@ pub fn detail_for(id: u32, session_id: &str) -> Option<Value> {
     detail(id)
 }
 
-/// `list`, scoped to what the calling session may reach.
+/// `list`, scoped to what the calling session may reach: running ones
+/// first, the newest first, each with the session that started it.
 pub fn list_for(session_id: &str) -> Vec<Value> {
-    let owners: HashMap<u32, String> = crate::tasks::all()
+    let mut tasks: Vec<crate::tasks::TaskRecord> = crate::tasks::all()
         .into_iter()
-        .map(|t| (t.id, t.session))
+        .filter(|t| may_reach(session_id, &t.session))
         .collect();
-    list()
+    tasks.sort_by_key(crate::tasks::listing_order);
+    // A shell whose task record has vanished is nobody's to show.
+    let mut rows: HashMap<u64, Value> = list()
         .into_iter()
-        .filter(|v| {
-            v["id"]
-                .as_u64()
-                .map(|id| id as u32)
-                .and_then(|id| owners.get(&id).cloned())
-                .map(|owner| may_reach(session_id, &owner))
-                // A shell whose task record has vanished is nobody's to
-                // show.
-                .unwrap_or(false)
+        .filter_map(|v| Some((v["id"].as_u64()?, v)))
+        .collect();
+    tasks
+        .iter()
+        .filter_map(|t| {
+            let mut v = rows.remove(&(t.id as u64))?;
+            v["session"] = json!(t.session);
+            Some(v)
         })
         .collect()
+}
+
+/// Finished shells shown beside the running ones.
+const FINISHED_SHOWN: usize = 10;
+/// A command's length in a list. The whole one is in `output`.
+const LISTED_COMMAND: usize = 200;
+
+/// What the `shell` tool's `list` answers: this session's shells, all that
+/// run and the last few that ended, and only the NUMBER of those other
+/// sessions run. An owner's session may reach every shell of the gateway,
+/// so the plain [`list_for`] gave an agent 28 KB with a hundred finished
+/// shells of eight sessions, none marked as its own, and it could not say
+/// which of its shells still ran (2026-12-30). `everyone` lists them all.
+pub fn overview(session_id: &str, everyone: bool) -> Value {
+    let (own, others): (Vec<Value>, Vec<Value>) = list_for(session_id)
+        .into_iter()
+        .partition(|v| v["session"] == session_id);
+    let running = |v: &Value| v["status"] == "running";
+    let elsewhere = others.iter().filter(|v| running(v)).count();
+    let mut finished = 0usize;
+    let mut left_out = 0usize;
+    let mut rows: Vec<Value> = own;
+    if everyone {
+        rows.extend(others);
+    }
+    rows.retain(|v| {
+        if running(v) {
+            return true;
+        }
+        finished += 1;
+        if finished > FINISHED_SHOWN {
+            left_out += 1;
+        }
+        finished <= FINISHED_SHOWN
+    });
+    for v in &mut rows {
+        if v["session"] == session_id {
+            if let Some(row) = v.as_object_mut() {
+                row.remove("session");
+            }
+        }
+        let command = v["command"].as_str().unwrap_or_default();
+        if command.chars().count() > LISTED_COMMAND {
+            let short: String = command.chars().take(LISTED_COMMAND).collect();
+            v["command"] = json!(format!("{short}…"));
+        }
+    }
+    let mut out = json!({ "shells": rows });
+    if left_out > 0 {
+        out["older_finished"] = json!(left_out);
+    }
+    if elsewhere > 0 && !everyone {
+        out["note"] = json!(format!(
+            "{elsewhere} more run in other sessions; shell{{action:\"list\",all:true}} shows them"
+        ));
+    }
+    out
 }
 
 /// `kill`, scoped to what the calling session may reach.
@@ -660,17 +719,24 @@ pub fn command(rest: &str, session_id: &str) -> String {
             format!("unknown /shells subcommand '{sub}' — try list | output <id> | kill <id>")
         }
         (None, _) => {
-            let shells = list_for(session_id);
+            let shells = overview(session_id, true)["shells"]
+                .as_array()
+                .cloned()
+                .unwrap_or_default();
             if shells.is_empty() {
                 return "no shells — /shells shows ones a background shell call started".into();
             }
             let mut s = String::from("background shells:\n");
             for v in &shells {
                 s.push_str(&format!(
-                    "  [{}] {:<7} {}\n",
+                    "  [{}] {:<7} {}{}\n",
                     v["id"].as_u64().unwrap_or(0),
                     v["status"].as_str().unwrap_or("?"),
-                    v["command"].as_str().unwrap_or("?")
+                    v["command"].as_str().unwrap_or("?"),
+                    v["session"]
+                        .as_str()
+                        .map(|other| format!("  (session {other})"))
+                        .unwrap_or_default(),
                 ));
             }
             s.push_str("/shells output <id> · /shells kill <id>");
@@ -765,6 +831,72 @@ mod tests {
 
         // The owner can still stop it — scoping is not a lockout.
         assert!(kill_for(id, owner_sid));
+    }
+
+    /// An owner's session reaches every shell of the gateway, and its list
+    /// still answers "which of MINE run": running first, the others only
+    /// counted, and `/shells` naming the session of each that is not.
+    #[tokio::test]
+    async fn a_list_tells_a_sessions_own_shells_from_the_others() {
+        let (mine, other) = ("sess-list-mine", "sess-list-other");
+        let sleep = if cfg!(windows) {
+            "Start-Sleep 30"
+        } else {
+            "sleep 30"
+        };
+        let quick = |sid: &str| start("exit 0", sid, crate::user_envs::ZoneArg::Unset);
+        let long = |sid: &str| start(sleep, sid, crate::user_envs::ZoneArg::Unset);
+        let running = long(mine);
+        let theirs = long(other);
+        let mut ended: Vec<u32> = (0..FINISHED_SHOWN + 2).map(|_| quick(mine)).collect();
+        for id in &ended {
+            for _ in 0..200 {
+                if crate::tasks::get(*id).is_none_or(|t| t.status.is_terminal()) {
+                    break;
+                }
+                tokio::time::sleep(std::time::Duration::from_millis(25)).await;
+            }
+        }
+        let ids = |v: &Value| -> Vec<u64> {
+            v["shells"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|s| s["id"].as_u64().unwrap())
+                .collect()
+        };
+
+        let v = overview(mine, false);
+        assert_eq!(ids(&v)[0], running as u64, "the running one first: {v}");
+        assert!(!ids(&v).contains(&(theirs as u64)), "{v}");
+        assert_eq!(ids(&v).len(), 1 + FINISHED_SHOWN, "{v}");
+        ended.sort_unstable_by(|a, b| b.cmp(a));
+        assert_eq!(ids(&v)[1], ended[0] as u64, "the newest that ended: {v}");
+        assert!(
+            v["note"]
+                .as_str()
+                .is_some_and(|n| n.contains("in other sessions")),
+            "{v}"
+        );
+        assert!(ids(&overview(mine, true)).contains(&(theirs as u64)));
+
+        let text = command("", mine);
+        let line = |id: u32| {
+            text.lines()
+                .find(|l| l.contains(&format!("[{id}]")))
+                .unwrap_or_default()
+                .to_string()
+        };
+        assert!(
+            line(theirs).contains(&format!("(session {other})")),
+            "{text}"
+        );
+        assert!(!line(running).contains("(session"), "{text}");
+
+        let said = crate::tasks::still_running(mine).expect("one runs");
+        assert!(said.contains(&format!("shell {running} (")), "{said}");
+        assert!(!said.contains(&format!("shell {theirs} ")), "{said}");
+        assert!(kill(running) && kill(theirs));
     }
 
     #[tokio::test]

@@ -326,11 +326,51 @@ pub fn bundled_roots() -> Vec<PathBuf> {
     v
 }
 
+/// The file in a bundled plugin that lists the [`source_digest`] of every
+/// content it was shipped with, oldest first.
+const SHIPPED_LIST: &str = "shipped.sha256";
+
+/// Is `user` an unedited copy of what an EARLIER release shipped as
+/// `bundled`? Such a copy is nobody's change. It stayed behind from an
+/// install that predates the bundled tier, and it kept hiding the driver
+/// of every later release: under 0.3.2, which fixes exactly that, the
+/// laptop still dropped all thinking text of the Anthropic models, and the
+/// phone had an old driver before (pitfall 350). A copy that somebody
+/// edited has a digest of its own and still wins.
+fn superseded(user: &LoadedPlugin, bundled: &LoadedPlugin) -> bool {
+    if user.digest.is_empty() || user.digest == bundled.digest {
+        return false;
+    }
+    std::fs::read_to_string(bundled.dir.join(SHIPPED_LIST))
+        .is_ok_and(|list| list.lines().any(|l| l.trim() == user.digest))
+}
+
+/// Say once per copy that the bundled plugin is used in its place.
+fn note_superseded_once(user: &LoadedPlugin, bundled: &LoadedPlugin) {
+    use std::collections::BTreeSet;
+    use std::sync::{Mutex, OnceLock};
+    static NOTED: OnceLock<Mutex<BTreeSet<PathBuf>>> = OnceLock::new();
+    let mut seen = NOTED
+        .get_or_init(|| Mutex::new(BTreeSet::new()))
+        .lock()
+        .unwrap_or_else(|p| p.into_inner());
+    if seen.insert(user.dir.clone()) {
+        tracing::warn!(
+            "plugin {}: {} is an unedited copy of an earlier release ({}); using the bundled \
+             one ({}). The copy can be deleted.",
+            user.manifest.name,
+            user.dir.display(),
+            short_digest(&user.digest),
+            short_digest(&bundled.digest),
+        );
+    }
+}
+
 /// `discover_all` against an explicit user root and explicit bundled
 /// roots. A plugin in `user` shadows a bundled one with the same
-/// manifest name, and an earlier bundled root shadows a later one. A
-/// bundled root that is missing or unreadable contributes nothing and
-/// hides nothing.
+/// manifest name (unless it is only an old copy of it, [`superseded`]),
+/// and an earlier bundled root shadows a later one. A bundled root that
+/// is missing or unreadable contributes nothing and hides nothing.
 pub fn discover_all_from(user: &Path, bundled: &[PathBuf]) -> Result<Vec<LoadedPlugin>> {
     let mut out = discover_all_in(user)?;
     for root in bundled {
@@ -343,8 +383,13 @@ pub fn discover_all_from(user: &Path, bundled: &[PathBuf]) -> Result<Vec<LoadedP
             continue;
         };
         for p in found {
-            if !out.iter().any(|q| q.manifest.name == p.manifest.name) {
-                out.push(p);
+            match out.iter_mut().find(|q| q.manifest.name == p.manifest.name) {
+                None => out.push(p),
+                Some(q) if q.dir.parent() == Some(user) && superseded(q, &p) => {
+                    note_superseded_once(q, &p);
+                    *q = p;
+                }
+                Some(_) => {}
             }
         }
     }
@@ -1630,6 +1675,49 @@ mod tests {
         // The user root named again as a bundled root counts once.
         let twice = discover_all_from(user.path(), &[user.path().to_path_buf()]).expect("again");
         assert_eq!(named(&twice), ["mine", "shared"]);
+    }
+
+    /// An old release's copy in the user's root does not hide the bundled
+    /// plugin; the same copy with one edit does.
+    #[test]
+    fn an_unedited_copy_of_an_earlier_release_does_not_hide_the_bundled_one() {
+        let user = tempfile::tempdir().expect("user root");
+        let bundled = tempfile::tempdir().expect("bundled root");
+        plant(user.path(), "driver", "name = \"driver\"\n");
+        let old = user.path().join("driver/plugin.tcl");
+        std::fs::write(&old, "# shipped in 0.2.2\n").unwrap();
+        plant(bundled.path(), "driver", "name = \"driver\"\n");
+        let new = bundled.path().join("driver");
+        std::fs::write(new.join("plugin.tcl"), "# shipped now\n").unwrap();
+        let used = || {
+            let found =
+                discover_all_from(user.path(), &[bundled.path().to_path_buf()]).expect("discover");
+            assert_eq!(named(&found), ["driver"]);
+            found[0].dir.clone()
+        };
+        assert_eq!(used(), user.path().join("driver"), "not known as shipped");
+
+        let digest = source_digest(&user.path().join("driver")).unwrap();
+        std::fs::write(new.join(SHIPPED_LIST), format!("# history\n{digest}\n")).unwrap();
+        assert_eq!(used(), new, "an old copy nobody edited");
+
+        std::fs::write(&old, "# shipped in 0.2.2\n# and edited here\n").unwrap();
+        assert_eq!(used(), user.path().join("driver"), "the user's own version");
+    }
+
+    /// The bundled driver knows its own content, so that the copy it
+    /// leaves behind somewhere is recognised by the next release.
+    #[test]
+    fn the_bundled_driver_lists_its_own_digest_last() {
+        let dir = Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../plugins/examples/tcl-anthropic-driver");
+        let now = source_digest(&dir).expect("digest");
+        let list = std::fs::read_to_string(dir.join(SHIPPED_LIST)).expect("the list");
+        assert_eq!(
+            list.lines().last(),
+            Some(now.as_str()),
+            "the driver changed: append {now} to {SHIPPED_LIST} and keep the older lines"
+        );
     }
 
     /// The live path: `$VELES_BUNDLED_PLUGINS` reaches `discover_all`,

@@ -154,34 +154,51 @@ proc ::voverlay::_tasks_loaded {w generation ok resp} {
     }
     set tasks_rows {}
     set tasks_row_ids {}
-    $w.list.rows delete 0 end
     set previous $tasks_selected
+    set list_view [lindex [$w.list.rows yview] 0]
+    $w.list.rows delete 0 end
     set detail_view [$w.detail.t yview]
     set selected_index -1
     set titles [dict create \
         shell [::vi18n::mc {Shells}] \
         monitor [::vi18n::mc {Monitors}] \
         subagent [::vi18n::mc {Subagents}]]
-    foreach key {shell monitor subagent} {
-        set title [dict get $titles $key]
-        set found 0
-        foreach task $tasks {
-            if {[dict get $task kind] ne $key} { continue }
-            if {!$found} {
-                $w.list.rows insert end "── $title ──"
-                lappend tasks_row_ids ""
-                set found 1
+    # What runs comes first, whatever kind it is; the finished ones follow
+    # under a ✓. The gateway keeps a hundred finished tasks, and with those
+    # on top there was nothing to stop in view.
+    set mine [_tasks_session]
+    foreach {ended mark} {0 "" 1 " ✓"} {
+        foreach key {shell monitor subagent} {
+            set title [dict get $titles $key]
+            set found 0
+            foreach task $tasks {
+                set status [dict get $task status]
+                if {[dict get $task kind] ne $key || ($status ne "running") != $ended} {
+                    continue
+                }
+                if {!$found} {
+                    $w.list.rows insert end "── $title$mark ──"
+                    lappend tasks_row_ids ""
+                    set found 1
+                }
+                set id [dict get $task id]
+                lappend tasks_rows $task
+                set label [dict get $task label]
+                set secs [dict get $task elapsed_s]
+                if {$previous ne "" && $previous == $id} {
+                    set selected_index [llength $tasks_row_ids]
+                }
+                # An owner's panel shows every session's tasks, so one of
+                # another session says whose it is.
+                set session [::vapi::field $task session]
+                set whose [expr {$session in [list "" $mine] ? "" : "($session)  "}]
+                $w.list.rows insert end \
+                    [format "\[%s\] %-9s %ss  %s%s" $id $status $secs $whose $label]
+                if {$ended} {
+                    $w.list.rows itemconfigure end -foreground $::vt::T(fg_dim)
+                }
+                lappend tasks_row_ids $id
             }
-            set id [dict get $task id]
-            lappend tasks_rows $task
-            set status [dict get $task status]
-            set label [dict get $task label]
-            set secs [dict get $task elapsed_s]
-            if {$previous ne "" && $previous == $id} {
-                set selected_index [llength $tasks_row_ids]
-            }
-            $w.list.rows insert end [format "\[%s\] %-9s %ss  %s" $id $status $secs $label]
-            lappend tasks_row_ids $id
         }
     }
     if {![llength $tasks_rows]} {
@@ -191,12 +208,17 @@ proc ::voverlay::_tasks_loaded {w generation ok resp} {
         foreach button {output attach cancel} { $w.bar.$button state disabled }
         return
     }
-    if {$selected_index < 0} {
+    set kept [expr {$selected_index >= 0}]
+    if {!$kept} {
         set previous [dict get [lindex $tasks_rows 0] id]
         set selected_index [lsearch -exact $tasks_row_ids $previous]
     }
     set tasks_selected $previous
     _tasks_highlight $w $selected_index
+    # The list is filled again every three seconds. Only a new selection may
+    # move it: going back to the selected row each time took the row that
+    # somebody had scrolled to away from under the pointer.
+    if {$kept} { $w.list.rows yview moveto $list_view }
     _tasks_show_selected $w [lindex $detail_view 0]
 }
 
@@ -285,6 +307,7 @@ proc ::voverlay::_tasks_show_selected {w {fraction 0}} {
         set text "task $tasks_selected — [dict get $task kind] — [dict get $task status]\n"
         append text "condition/command: [dict get $task label]\n"
         append text "elapsed: [dict get $task elapsed_s]s\n"
+        append text "session: [::vapi::field $task session]\n"
         set child [::vapi::field $task child_session]
         if {$child ne ""} { append text "\[attach\] child session: $child\n" }
         _tasks_detail $w $text

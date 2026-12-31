@@ -34,15 +34,12 @@ const THREAD_FETCH_TIMEOUT: std::time::Duration = std::time::Duration::from_secs
 /// none) before the turn goes ahead showing the DID.
 const HANDLE_LOOKUP_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(3);
 
-// The collections the Jetstream lane subscribes to come from the
-// network (`Network::jetstream_collections`): the full app-notif set
-// (likes/reposts/follows as well as the posts the bot-mention gate
-// reads), which is a subset of what the VPS's jetstream-relay pulls for
-// courier and the bot together. This was briefly narrowed to posts-only
-// while the consumer was falling behind and getting reset by the server;
-// the REAL fix was decoupling the socket drain from processing (a
-// dedicated reader task, `jetstream_once`), so the wide set is affordable
-// again. The processing loop logs a backlog warning if it ever falls behind.
+// The collections the Jetstream lane subscribes to come from the networks
+// (`Network::lane_collections`): their posts, which is all that this
+// process reads. From October to 0.3.2 it asked for likes, reposts and
+// follows too, for a second consumer (courier) that has its own connection
+// now. At the usual rate that was affordable, but not in a burst (pitfall
+// 405). The processing loop logs a backlog warning if it falls behind.
 
 /// The lane's resume cursor. Jetstream v2 counts in `seq`, so it has its
 /// own file: a rollback to a v1 build then reads the v1 file, which still
@@ -795,24 +792,15 @@ async fn run(cfg: AtprotoConfig, host: Host, state_dir: std::path::PathBuf) -> R
     let (filter, handle) = Filter::new(4096);
     let (shutdown_tx, shutdown_rx) = tokio::sync::watch::channel(false);
 
-    // Jetstream v2 hint lane. Broad: the app-notif collection set of EVERY
-    // configured network (Bluesky's and the Town's posts/likes/reposts,
-    // plus the shared follow). The veles consumer applies its own
-    // per-network bot-mention gate downstream. On the VPS the URL is the
-    // local jetstream-relay (one upstream for the bot and courier); its
-    // own silent-resume guard stays for nodes that read the public
-    // endpoint directly.
+    // Jetstream v2 hint lane: the posts of EVERY configured network. The
+    // consumers below apply their own gates (the per-network bot mention,
+    // the alt text). On the VPS the URL is the local jetstream-relay (one
+    // upstream for the bot and courier); the lane's own silent-resume guard
+    // stays for nodes that read the public endpoint directly.
     if cfg.jetstream_enabled {
         let cursor = Arc::new(jetstream_cursor(&state_dir));
         let nets = cfg.networks.clone();
-        let mut cols: Vec<String> = Vec::new();
-        for n in &nets {
-            for c in n.jetstream_collections() {
-                if !cols.contains(&c) {
-                    cols.push(c);
-                }
-            }
-        }
+        let cols = crate::network::Network::lane_collections(&nets);
         let (u, h, rx) = (
             cfg.jetstream_url.clone(),
             handle.clone(),
@@ -1971,12 +1959,53 @@ fn read_alt_sidecar(image_path: &str) -> Option<String> {
 /// disk. The policy already keeps such lines as text; this is the second
 /// lock, so a policy that forgets cannot reopen it.
 fn media_markers(msg: &veles_types::bus::OutboundMessage) -> (Vec<String>, String) {
-    let shaped_from_code = msg.meta.contains_key(meta_keys::LEDGER_ENTRY)
-        || msg.meta.contains_key(meta_keys::HOSTED_MD);
-    if shaped_from_code {
+    if shaped_from_code(msg) {
         return (Vec::new(), msg.text.clone());
     }
     veles_types::text::extract_media(&msg.text)
+}
+
+/// Is this reply's text the output of somebody's code (a public `/tcl`
+/// reply, a trigger's answer) rather than what a turn wrote?
+fn shaped_from_code(msg: &veles_types::bus::OutboundMessage) -> bool {
+    msg.meta.contains_key(meta_keys::LEDGER_ENTRY) || msg.meta.contains_key(meta_keys::HOSTED_MD)
+}
+
+/// How many handles of one text become mentions. Each is a request, and a
+/// stranger can ask the bot to name people.
+const MAX_TEXT_MENTIONS: usize = 10;
+
+/// The people a Town text names with `@handle`, resolved. The Town tells
+/// somebody that they were mentioned from the facet alone, so without this
+/// what the bot wrote to them went unnoticed. A handle that does not
+/// resolve stays plain text; the bot does not mention itself.
+///
+/// The Town only: on Bluesky the bot must not notify people who did not
+/// call it, and a `/tcl` author has `bsky::mention` there.
+async fn town_mentions(
+    client: &PdsClient,
+    net: crate::network::Network,
+    text: &str,
+) -> Vec<crate::post::Mention> {
+    if net.key != crate::network::Network::DELVE.key {
+        return Vec::new();
+    }
+    let mut handles: Vec<String> = Vec::new();
+    for (_, _, h) in crate::post::find_mentions(text) {
+        let h = h.to_ascii_lowercase();
+        if !handles.contains(&h) {
+            handles.push(h);
+        }
+    }
+    let mut out = Vec::new();
+    for handle in handles.into_iter().take(MAX_TEXT_MENTIONS) {
+        match client.resolve_handle(&handle).await {
+            Ok(Some(did)) if did != client.did() => out.push(crate::post::Mention { handle, did }),
+            Ok(_) => {}
+            Err(e) => tracing::warn!("atproto: @{handle} stays plain text: {e:#}"),
+        }
+    }
+    out
 }
 
 // The reply path carries the whole delivery context: the session client,
@@ -2148,6 +2177,11 @@ async fn deliver_reply(
     } else {
         spec.langs.clone()
     };
+    let mentions = if shaped_from_code(msg) {
+        Vec::new()
+    } else {
+        town_mentions(client, net, &body).await
+    };
     let mut placed = vec![false; spec.spans.len()];
     let chunks = crate::rich::split_parts_for(net, body.trim());
     if chunks.is_empty() && embed.is_none() {
@@ -2184,7 +2218,7 @@ async fn deliver_reply(
         // emit a facet for each; the byte offsets come from the text
         // itself, so an elided thread links each chunk's own URL.
         let urls = extract_urls(chunk);
-        let auto = crate::post::build_facets(net, chunk, &[], &urls);
+        let auto = crate::post::build_facets(net, chunk, &mentions, &urls);
         let mine = crate::rich::place_spans(net, chunk, &spec, &mut placed, &dids);
         let facets = crate::rich::merge_facets(mine, auto);
         let mut rec = crate::post::assemble_post(net, chunk, &langs, facets, reply, this_embed);
@@ -2678,6 +2712,7 @@ async fn delve_write_with(
             } else {
                 p.langs.clone()
             };
+            let mentions = town_mentions(client, net, text).await;
             let chunks = crate::post::split_thread_for(net, text);
             let mut made = proto::DelveWritten::default();
             // A chain (only past 100,000 graphemes) threads each part under
@@ -2692,7 +2727,7 @@ async fn delve_write_with(
                         .map(|pp| crate::post::build_reply(pp.clone(), pp))
                 };
                 let urls = extract_urls(chunk);
-                let facets = crate::post::build_facets(net, chunk, &[], &urls);
+                let facets = crate::post::build_facets(net, chunk, &mentions, &urls);
                 let rec = crate::post::assemble_post(
                     net,
                     chunk,
@@ -4754,6 +4789,24 @@ mod double_reply_tests {
                 ),
             )
             .route(
+                "/xrpc/com.atproto.identity.resolveHandle",
+                get(
+                    |axum::extract::Query(q): axum::extract::Query<
+                        std::collections::HashMap<String, String>,
+                    >| async move {
+                        match q.get("handle").map(String::as_str) {
+                            Some("ash.delve.town") => {
+                                Ok(Json(serde_json::json!({"did": "did:plc:ash"})))
+                            }
+                            Some("bot.example") => {
+                                Ok(Json(serde_json::json!({"did": "did:plc:bot"})))
+                            }
+                            _ => Err(axum::http::StatusCode::BAD_REQUEST),
+                        }
+                    },
+                ),
+            )
+            .route(
                 "/xrpc/town.delve.feed.getPosts",
                 get(|| async move {
                     Json(
@@ -4816,6 +4869,74 @@ mod double_reply_tests {
             target: target.into(),
             ..Default::default()
         }
+    }
+
+    const MENTIONS: &str = "@ash.delve.town meet @nobody.example, says @bot.example";
+
+    /// The one facet [`MENTIONS`] may carry: the handle that resolves, and
+    /// not the bot's own.
+    fn assert_mentions_ash(record: &serde_json::Value) {
+        assert_eq!(
+            record["facets"],
+            serde_json::json!([{
+                "index": {"byteStart": 0, "byteEnd": 15},
+                "features": [{
+                    "$type": "town.delve.richtext.facet#mention",
+                    "did": "did:plc:ash",
+                }],
+            }]),
+            "{record}"
+        );
+    }
+
+    /// What the bot writes to somebody in the Town reaches them: the Town
+    /// notifies from the facet, not from the text. Both ways a turn writes,
+    /// the tool and the turn's final text.
+    #[tokio::test]
+    async fn a_handle_in_a_town_post_is_a_mention_on_both_write_paths() {
+        let _g = serial().await;
+        reset_turn_replies();
+        let (client, seen) = stub_town(false).await;
+        for action in ["post", "reply"] {
+            super::delve_write_with(
+                &client,
+                None,
+                proto::DelveWriteParams {
+                    action: action.into(),
+                    text: MENTIONS.into(),
+                    target: if action == "reply" { OTHER } else { "" }.into(),
+                    ..Default::default()
+                },
+            )
+            .await
+            .expect("the write lands");
+        }
+        let mut msg = final_text(MENTION);
+        msg.text = MENTIONS.into();
+        deliver(&client, &msg).await;
+        let posts = seen.lock().unwrap();
+        assert_eq!(posts.len(), 3);
+        for p in posts.iter() {
+            assert_mentions_ash(&p["record"]);
+        }
+    }
+
+    /// Text that is somebody's code output mentions nobody by itself, and
+    /// neither does a Bluesky reply: there the bot would notify people who
+    /// never called it.
+    #[tokio::test]
+    async fn code_output_and_bluesky_text_mention_nobody_by_themselves() {
+        let _g = serial().await;
+        reset_turn_replies();
+        let (client, seen) = stub_town(false).await;
+        let mut msg = final_text(MENTION);
+        msg.text = MENTIONS.into();
+        msg.meta
+            .insert(meta_keys::LEDGER_ENTRY.to_string(), "e1".to_string());
+        deliver(&client, &msg).await;
+        assert!(seen.lock().unwrap()[0]["record"]["facets"].is_null());
+        let bsky = super::town_mentions(&client, crate::network::Network::BLUESKY, MENTIONS).await;
+        assert!(bsky.is_empty(), "{bsky:?}");
     }
 
     /// THE BUG: a mention turn whose tool path already replied into the

@@ -451,12 +451,11 @@ impl DelegateTaskTool {
         );
         crate::remotetool::ask_for_ticket(&self.session_id, "delegate_task", &node, &why, &request)
             .await
-            .ok_or_else(|| {
+            .map_err(|why| {
                 format!(
-                    "no ticket for this delegation to {node}: {}. Nothing was placed. \
+                    "no ticket for this delegation to {node}: {why}. Nothing was placed. \
                      Without 'raise' the part runs there at the User level, in that node's \
-                     sandbox.",
-                    crate::remotetool::unsigned_reason()
+                     sandbox."
                 )
             })
     }
@@ -3617,7 +3616,8 @@ mod tests {
         let e = raise(&sess, false).await.unwrap_err();
         assert!(e.contains("no ticket for this delegation to vps"), "{e}");
         assert!(e.contains("Nothing was placed"), "{e}");
-        assert!(e.contains("No headless signer is configured"), "{e}");
+        assert!(e.contains("it was declined in this session"), "{e}");
+        assert!(!e.contains("nobody"), "somebody was asked: {e}");
 
         // The grant is the caller's own level: a trusted caller's
         // request asks for `trusted`.

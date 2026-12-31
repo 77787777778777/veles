@@ -765,16 +765,25 @@ pub async fn call_on(
 /// that needs one. The prompt names the call; the detail describes it
 /// in full (the arguments too — the person approving reads what will
 /// run, not a summary) and ends with the request token a signer signs.
-/// The answer is the ticket: `None` when declined, timed out (the
-/// request's own expiry), or when nobody interactive is attached.
+/// The answer is the ticket, or a [`NoTicket`] that says what became of
+/// the question.
+///
+/// A question this session's surface never showed is not an answer. The
+/// asker reports it like a timeout, and it used to end the whole ask: on a
+/// gateway with two IRC networks the channel could not be reached, the
+/// signer that was being dialed was dropped in the same millisecond, and
+/// the model told the channel that the owner had been asked and had not
+/// signed (VPS, 2026-12-28).
 pub async fn ask_for_ticket(
     session: &str,
     tool: &str,
     node: &str,
     why: &str,
     request: &str,
-) -> Option<String> {
+) -> std::result::Result<String, NoTicket> {
     use crate::ask::{AskChoice, AskKind, AskRequest, CHOICE_TICKET_DECLINE};
+    let limit = std::time::Duration::from_secs(crate::ticket::DEFAULT_TTL_SECS as u64);
+    let started = tokio::time::Instant::now();
     let described = crate::ticket::TicketRequest::decode(request)
         .map(|r| r.describe(4000))
         .unwrap_or_default();
@@ -788,14 +797,23 @@ pub async fn ask_for_ticket(
         "{described}\n\nSign it on a device that is not this node, then paste the \
          ticket here:\n{request}"
     ))
-    .with_timeout(crate::ticket::DEFAULT_TTL_SECS as u64);
+    .with_timeout(limit.as_secs());
     let ask_id = req.id.clone();
     let asked = crate::ask::ask_session(session, req);
     let cfg = crate::config::live();
     let urls = cfg.cluster.signers.clone();
     drop(cfg);
     if urls.is_empty() {
-        return ticket_in(asked.await?);
+        let here = match asked.await {
+            Some(answer) if !answer.timed_out => {
+                return ticket_in(answer).ok_or(NoTicket::Declined { on_signer: false })
+            }
+            other => here_state(other.is_some(), started.elapsed(), limit),
+        };
+        return Err(NoTicket::Unanswered {
+            here,
+            signers: SignerState::NoneConfigured,
+        });
     }
     // Part S: the headless signers are asked ALONGSIDE the session. A
     // chat surface can show the request and take a pasted ticket, but it
@@ -805,27 +823,33 @@ pub async fn ask_for_ticket(
     let signed = ask_signers(&urls, &token, request);
     tokio::pin!(asked);
     tokio::pin!(signed);
-    let (mut ask_open, mut signer_open) = (true, true);
+    // How each side ended without deciding; `None` while it is open.
+    let mut here: Option<HereState> = None;
+    let mut signers: Option<SignerState> = None;
     loop {
+        if let (Some(here), Some(signers)) = (here, signers) {
+            return Err(NoTicket::Unanswered { here, signers });
+        }
         tokio::select! {
-            a = &mut asked, if ask_open => {
-                ask_open = false;
+            a = &mut asked, if here.is_none() => {
                 match a {
                     // A ticket pasted here, or a decline here.
-                    Some(answer) => return ticket_in(answer),
-                    // Nobody to ask here, or nobody answered: the
-                    // signer may still.
-                    None if signer_open => {}
-                    None => return None,
+                    Some(answer) if !answer.timed_out => {
+                        return ticket_in(answer).ok_or(NoTicket::Declined { on_signer: false })
+                    }
+                    // Nobody to ask here, nobody answered, or the
+                    // question never got here: the signer may still.
+                    other => {
+                        here = Some(here_state(other.is_some(), started.elapsed(), limit));
+                    }
                 }
             }
-            s = &mut signed, if signer_open => {
-                signer_open = false;
+            s = &mut signed, if signers.is_none() => {
                 match s {
                     SignerAnswer::Ticket(t) => {
                         // Closes the prompt on every surface, saying why.
                         crate::ask::resolve(&ask_id, crate::ask::AskAnswer::text(&t));
-                        return Some(t);
+                        return Ok(t);
                     }
                     SignerAnswer::Declined(by) => {
                         tracing::info!("ticket for {tool} on {node}: declined on the signer by {by}");
@@ -833,16 +857,112 @@ pub async fn ask_for_ticket(
                             &ask_id,
                             crate::ask::AskAnswer::choice(CHOICE_TICKET_DECLINE),
                         );
-                        return None;
+                        return Err(NoTicket::Declined { on_signer: true });
                     }
                     SignerAnswer::Unavailable(why) => {
                         tracing::warn!("ticket for {tool} on {node}: no signer could ask — {why}");
-                        if !ask_open {
-                            return None;
-                        }
+                        signers = Some(if started.elapsed() >= limit {
+                            SignerState::NobodySigned
+                        } else {
+                            SignerState::CouldNotAsk
+                        });
                     }
                 }
             }
+        }
+    }
+}
+
+/// Why [`ask_for_ticket`] came back without a ticket.
+///
+/// The text a model reads is made from this, and the model repeats it to
+/// people: "nobody signed it" for a question that was never put to anyone
+/// makes it claim that it asked the owner.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum NoTicket {
+    /// Somebody said no: in this session, or the owner on the signer.
+    Declined { on_signer: bool },
+    /// Neither side decided.
+    Unanswered {
+        here: HereState,
+        signers: SignerState,
+    },
+}
+
+/// What became of the question in the session itself.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum HereState {
+    /// Shown, and not answered in the request's lifetime.
+    Unanswered,
+    /// Its surface could not show it.
+    NotDelivered,
+    /// Nobody who could answer is attached.
+    NobodyAttached,
+}
+
+/// What became of the request at the headless signers.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum SignerState {
+    NoneConfigured,
+    /// None could put it to the owner: down, or it refused the request.
+    CouldNotAsk,
+    /// The request's lifetime passed there.
+    NobodySigned,
+}
+
+/// An ask that ended without an answer BEFORE its deadline was not waited
+/// on by anyone: the asker's only word for "could not deliver" is a
+/// timeout.
+fn here_state(
+    attached: bool,
+    elapsed: std::time::Duration,
+    limit: std::time::Duration,
+) -> HereState {
+    if !attached {
+        HereState::NobodyAttached
+    } else if elapsed < limit {
+        HereState::NotDelivered
+    } else {
+        HereState::Unanswered
+    }
+}
+
+impl std::fmt::Display for NoTicket {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        let minutes = crate::ticket::DEFAULT_TTL_SECS / 60;
+        let (here, signers) = match self {
+            NoTicket::Declined { on_signer: true } => {
+                return f.write_str("the owner declined it on the signer")
+            }
+            NoTicket::Declined { on_signer: false } => {
+                return f.write_str("it was declined in this session")
+            }
+            NoTicket::Unanswered { here, signers } => (here, signers),
+        };
+        let asked_here = *here == HereState::Unanswered;
+        let asked_there = *signers == SignerState::NobodySigned;
+        let here = match here {
+            HereState::Unanswered => "this session was asked",
+            HereState::NotDelivered => "the question could not be delivered to this session",
+            HereState::NobodyAttached => "nobody who could answer is attached to this session",
+        };
+        let signers = match signers {
+            SignerState::NoneConfigured => {
+                "no headless signer is configured on this node ([cluster] signers)"
+            }
+            SignerState::CouldNotAsk => "no headless signer could put it to the owner",
+            SignerState::NobodySigned => "the headless signer was asked",
+        };
+        if asked_here || asked_there {
+            write!(
+                f,
+                "nobody signed it within {minutes} minutes ({here}; {signers})"
+            )
+        } else {
+            write!(
+                f,
+                "NOBODY WAS ASKED, so do not say that the owner was: {here}, and {signers}"
+            )
         }
     }
 }
@@ -1263,32 +1383,6 @@ pub fn delegation_request(
     .encode()
 }
 
-/// Why [`ask_for_ticket`] came back without a ticket, as far as this
-/// node can tell. It answers `None` for a decline, for a request nobody
-/// signed in time, and for a session nobody is attached to, and the text
-/// a model read said "the owner declined" for all three. With no
-/// headless signer configured the third is the likely one, so the text
-/// names what would have had to exist.
-pub fn unsigned_reason() -> String {
-    unsigned_reason_for(crate::config::live().cluster.signers.len())
-}
-
-fn unsigned_reason_for(signers: usize) -> String {
-    let minutes = crate::ticket::DEFAULT_TTL_SECS / 60;
-    if signers == 0 {
-        format!(
-            "it was declined, or nobody signed it within {minutes} minutes. No headless \
-             signer is configured on this node ([cluster] signers), so only a person \
-             attached to this session could have been asked"
-        )
-    } else {
-        format!(
-            "it was declined, or nobody signed it within {minutes} minutes ({signers} \
-             headless signer(s) and this session were asked)"
-        )
-    }
-}
-
 /// A short, path-safe form of a node label for session ids.
 fn short(label: &str) -> String {
     label
@@ -1699,7 +1793,7 @@ mod tests {
             &request,
         )
         .await;
-        assert_eq!(t.as_deref(), Some("veles-ticket:2.KID.PAYLOAD.SIG"));
+        assert_eq!(t.as_deref(), Ok("veles-ticket:2.KID.PAYLOAD.SIG"));
         let sent = seen.recv().await.expect("the signer was asked");
         assert!(sent.contains("POST /v1/sign"), "{sent}");
         assert!(
@@ -1720,7 +1814,61 @@ mod tests {
         let (url, _seen) = stub_signer(403, serde_json::json!({ "declined": "telegram:1" })).await;
         use_signer(&url);
         let t = ask_for_ticket("signer-sess", "cronjob", "laptop", "why", &a_request()).await;
-        assert_eq!(t, None);
+        assert_eq!(t, Err(NoTicket::Declined { on_signer: true }));
+    }
+
+    /// A surface that cannot show the question answers at once, the way
+    /// `ChatAsker` does when no adapter takes the message.
+    struct Undeliverable;
+
+    #[async_trait::async_trait]
+    impl crate::ask::Asker for Undeliverable {
+        async fn ask(&self, _req: crate::ask::AskRequest) -> crate::ask::AskAnswer {
+            crate::ask::AskAnswer::timeout()
+        }
+    }
+
+    /// The question did not reach the channel, and the signer was still
+    /// being asked: its ticket counts. Before 0.3.3 the failed delivery
+    /// ended the ask and the signer was dropped mid-dial.
+    #[tokio::test]
+    async fn a_question_that_was_not_delivered_leaves_the_signer_to_decide() {
+        let (_home, _env) = crate::testenv::scratch_home();
+        let (url, mut seen) = stub_signer(
+            200,
+            serde_json::json!({ "ticket": "veles-ticket:2.KID.PAYLOAD.SIG", "approved_by": "telegram:1" }),
+        )
+        .await;
+        use_signer(&url);
+        let sid = "undelivered-sess";
+        crate::ask::set_session_asker(sid, Arc::new(Undeliverable));
+        let t = ask_for_ticket(sid, "vision_analyze", "vps", "why", &a_request()).await;
+        crate::ask::clear_session_asker(sid);
+        assert_eq!(t.as_deref(), Ok("veles-ticket:2.KID.PAYLOAD.SIG"));
+        assert!(seen.recv().await.is_some(), "the signer was asked");
+    }
+
+    /// Neither the session nor a signer could be asked: the text must not
+    /// let the model tell people that the owner was.
+    #[tokio::test]
+    async fn a_ticket_nobody_was_asked_for_says_so() {
+        let (_home, _env) = crate::testenv::scratch_home();
+        use_signer("http://127.0.0.1:0");
+        let sid = "unasked-sess";
+        crate::ask::set_session_asker(sid, Arc::new(Undeliverable));
+        let t = ask_for_ticket(sid, "vision_analyze", "vps", "why", &a_request()).await;
+        crate::ask::clear_session_asker(sid);
+        let why = t.unwrap_err();
+        assert_eq!(
+            why,
+            NoTicket::Unanswered {
+                here: HereState::NotDelivered,
+                signers: SignerState::CouldNotAsk,
+            }
+        );
+        let text = why.to_string();
+        assert!(text.contains("NOBODY WAS ASKED"), "{text}");
+        assert!(!text.contains("minutes"), "no wait is claimed: {text}");
     }
 
     /// A signer that is down or refuses is not a ticket, and with nobody
@@ -1730,7 +1878,13 @@ mod tests {
         let (_home, _env) = crate::testenv::scratch_home();
         use_signer("http://127.0.0.1:0");
         let t = ask_for_ticket("signer-sess", "cronjob", "laptop", "why", &a_request()).await;
-        assert_eq!(t, None);
+        assert_eq!(
+            t,
+            Err(NoTicket::Unanswered {
+                here: HereState::NobodyAttached,
+                signers: SignerState::CouldNotAsk,
+            })
+        );
     }
 
     use super::*;
@@ -2640,19 +2794,28 @@ mod tests {
 
     #[test]
     fn no_ticket_says_who_could_have_been_asked() {
-        let none = unsigned_reason_for(0);
+        let say = |here, signers| NoTicket::Unanswered { here, signers }.to_string();
+        let alone = say(HereState::Unanswered, SignerState::NoneConfigured);
         assert!(
-            none.contains("declined, or nobody signed it within 10 minutes"),
-            "{none}"
+            alone.contains("nobody signed it within 10 minutes"),
+            "{alone}"
         );
-        assert!(none.contains("No headless signer is configured"), "{none}");
-        assert!(none.contains("[cluster] signers"), "{none}");
-        let two = unsigned_reason_for(2);
+        assert!(alone.contains("this session was asked"), "{alone}");
+        assert!(alone.contains("[cluster] signers"), "{alone}");
+        let signer = say(HereState::NotDelivered, SignerState::NobodySigned);
         assert!(
-            two.contains("2 headless signer(s) and this session were asked"),
-            "{two}"
+            signer.contains("nobody signed it within 10 minutes"),
+            "{signer}"
         );
-        assert!(!two.contains("No headless signer"), "{two}");
+        assert!(signer.contains("could not be delivered"), "{signer}");
+        assert!(signer.contains("the headless signer was asked"), "{signer}");
+        let nobody = say(HereState::NobodyAttached, SignerState::NoneConfigured);
+        assert!(nobody.contains("NOBODY WAS ASKED"), "{nobody}");
+        for (on_signer, says) in [(true, "on the signer"), (false, "in this session")] {
+            let no = NoTicket::Declined { on_signer }.to_string();
+            assert!(no.contains("declined") && no.contains(says), "{no}");
+            assert!(!no.contains("minutes"), "{no}");
+        }
     }
 
     /// An unasked call runs under a session of the caller's with the

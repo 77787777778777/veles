@@ -147,8 +147,7 @@ async fn chat_completions(headers: HeaderMap, body: axum::Json<Value>) -> Respon
         obj.remove("provider");
     };
 
-    let client = reqwest::Client::builder()
-        .timeout(std::time::Duration::from_secs(600))
+    let client = crate::providers::provider_http(crate::providers::SILENCE_LIMIT)
         .build()
         .unwrap();
 

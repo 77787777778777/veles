@@ -503,6 +503,47 @@ ok "a stale output reply cannot replace newer content" {
     ![string match "*stale output*" [.ov_tasks.detail.t get 1.0 end]]
 }
 
+# ── running work is what the panel opens on ──────────────────────────
+#
+# USER 2026-12-31: "why can't I stop/kill background shells in veles".
+# The engine could; the panel listed a hundred finished shells first,
+# selected the first of them (Cancel disabled), and every poll scrolled
+# the list back to it.
+puts "\nrunning tasks before finished ones"
+destroy .ov_tasks
+set _many {}
+for {set i 100} {$i < 160} {incr i} { lappend _many [task $i shell "old $i" 5 done] }
+lappend _many [task 200 shell "sleep 900" 60] \
+    [dict replace [task 201 monitor "shell: test -e x" 9] session s-other]
+set ::vapi::tasks [dict create tasks $_many]
+refill
+set _rows [.ov_tasks.list.rows get 0 end]
+ok "the running shell and monitor stand above every finished shell" {
+    [lsearch -glob $_rows "*sleep 900*"] == 1
+    && [lsearch -glob $_rows "*test -e x*"] == 3
+    && [lsearch -glob $_rows "*old 100*"] == 5
+}
+ok "a running task is selected, so Cancel is armed" {
+    $::voverlay::tasks_selected == 200 && ![.ov_tasks.bar.cancel instate disabled]
+}
+ok "a task of another session says whose it is" {
+    [string match "*(s-other)*" [lindex $_rows 3]]
+    && ![string match "*(s1)*" [lindex $_rows 1]]
+}
+wm deiconify .ov_tasks
+wm geometry .ov_tasks 700x360+0+0
+update
+.ov_tasks.list.rows yview moveto 0.5
+update
+set _before [.ov_tasks.list.rows nearest 0]
+refill
+ok "a poll leaves the list where it was scrolled to" {
+    $_before > 5 && [.ov_tasks.list.rows nearest 0] == $_before
+}
+ok "…and keeps the selection" {$::voverlay::tasks_selected == 200}
+set ::vapi::tasks [dict create tasks [list [task 2 shell "sleep 300" 7]]]
+refill
+
 puts "\nlong output remains keyboard readable across refresh"
 # Scroll fractions are viewport-sized. An unmapped one-pixel detail view
 # rounds a 25% scroll to the same fraction as a refresh on some Tk builds.

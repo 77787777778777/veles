@@ -720,7 +720,7 @@ impl ToolRegistry {
                 request,
             } if !request.is_empty() => {
                 match ask_for_ticket(&self.session_id, tool, &name, &why, &request).await {
-                    Some(ticket) => {
+                    Ok(ticket) => {
                         call_on(
                             store,
                             node,
@@ -732,9 +732,9 @@ impl ToolRegistry {
                         )
                         .await
                     }
-                    None => Answer::NeedsTicket {
+                    Err(no) => Answer::NeedsTicket {
                         node: name,
-                        why,
+                        why: format!("{why} (no ticket: {no})"),
                         request,
                     },
                 }
@@ -1441,6 +1441,7 @@ impl Tool for ShellTool {
             "properties": {
                 "action": {"type": "string", "enum": ["list", "output", "wait", "kill"]},
                 "id": {"type": "integer", "description": "Task id"},
+
                 "timeout": {"type": "integer", "description": "wait: seconds (default 30, max 600)"}
             },
             "required": ["action"]
@@ -1451,7 +1452,10 @@ impl Tool for ShellTool {
         let id = args["id"].as_u64().map(|v| v as u32);
         match action {
             "list" => {
-                serde_json::json!({"shells": crate::shells::list_for(&self.session_id)}).to_string()
+                // `all` is not in the schema, which every request pays
+                // for: the answer names it when there is more to list.
+                crate::shells::overview(&self.session_id, args["all"].as_bool().unwrap_or(false))
+                    .to_string()
             }
             "output" | "wait" => {
                 let Some(id) = id else {
@@ -1557,9 +1561,10 @@ impl Tool for MonitorTool {
     }
     async fn call(&self, args: Value) -> String {
         match args["action"].as_str().unwrap_or("create") {
-            "list" => serde_json::json!({"monitors": crate::monitor::list()}).to_string(),
+            "list" => serde_json::json!({"monitors": crate::monitor::list_for(&self.session_id)})
+                .to_string(),
             "cancel" => match args["id"].as_u64() {
-                Some(i) if crate::monitor::cancel(i as u32) => {
+                Some(i) if crate::monitor::cancel_for(i as u32, &self.session_id) => {
                     serde_json::json!({"status": "cancelled", "id": i}).to_string()
                 }
                 Some(i) => format!("error: monitor {i} is unknown or already finished"),

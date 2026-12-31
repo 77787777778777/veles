@@ -233,6 +233,15 @@ pub struct ProviderEntry {
     /// only what goes on the wire.
     #[serde(default)]
     pub replay_reasoning: Option<bool>,
+    /// Request headers that carry an id of the session, for providers
+    /// that want one stable value per conversation (Command Code:
+    /// `"CommandCode-Session-Id"`, OpenCode: `"x-opencode-session"`).
+    /// The value is derived from the session id and never is the id
+    /// itself (see `providers::wire_session_id`). chat_completions and
+    /// responses only. A call made outside a session sends an id that is
+    /// stable for the client.
+    #[serde(default)]
+    pub session_headers: Vec<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
@@ -2435,7 +2444,8 @@ pub fn is_connector(platform: &str) -> bool {
 ///
 ///   silenced — guard (⚠ harness caps), memory (🧠 context bill),
 ///              injection (⇒ what was fed in), cache (≡ prompt cache),
-///              plugin (⚙ plugin/tool chatter), approval (⚖)
+///              plugin (⚙ plugin/tool chatter), approval (⚖),
+///              background (⏳ what a session still has running)
 ///   kept     — failover (⇄), aux_route (↗), compaction (⇲),
 ///              schedule (⏱), plugin_rewrite (✎)
 ///
@@ -2457,6 +2467,7 @@ pub const CONNECTOR_DEFAULT_SILENCED: &[&str] = &[
     "cache",
     "plugin",
     "approval",
+    "background",
 ];
 
 /// The verbosity profiles.

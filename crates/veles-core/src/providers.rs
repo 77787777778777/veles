@@ -28,6 +28,52 @@ use std::sync::Arc;
 use std::time::Duration;
 use thiserror::Error;
 
+// ── Session id headers ───────────────────────────────────────────────
+
+/// The value a provider's session headers carry for a session: stable,
+/// different between sessions, and free of whatever the session id
+/// itself spells out (`device:<name>`, an A2A context, a cron job).
+pub fn wire_session_id(session_id: &str) -> String {
+    let key = blake3::derive_key("veles provider session header v1", session_id.as_bytes());
+    key[..16].iter().map(|b| format!("{b:02x}")).collect()
+}
+
+/// `ProviderEntry.session_headers`, ready to put on a request.
+#[derive(Debug, Clone, Default)]
+pub(crate) struct SessionHeaders {
+    names: Vec<reqwest::header::HeaderName>,
+    id: String,
+}
+
+impl SessionHeaders {
+    pub(crate) fn new(names: &[String]) -> Result<Self> {
+        let names = names
+            .iter()
+            .map(|n| {
+                reqwest::header::HeaderName::from_bytes(n.trim().as_bytes())
+                    .map_err(|e| anyhow::anyhow!("session_headers {n:?}: {e}"))
+            })
+            .collect::<Result<Vec<_>>>()?;
+        Ok(Self {
+            names,
+            id: wire_session_id(&uuid::Uuid::new_v4().to_string()),
+        })
+    }
+
+    pub(crate) fn set(&mut self, session_id: &str) {
+        if !session_id.is_empty() {
+            self.id = wire_session_id(session_id);
+        }
+    }
+
+    pub(crate) fn apply(&self, mut req: reqwest::RequestBuilder) -> reqwest::RequestBuilder {
+        for name in &self.names {
+            req = req.header(name.clone(), self.id.as_str());
+        }
+        req
+    }
+}
+
 // ── User-Agent impersonation ("approved harness" profiles) ───────────
 //
 // Some providers gate features behind "approved" agent harnesses. veles
@@ -951,6 +997,16 @@ pub enum RouteClient {
 }
 
 impl RouteClient {
+    /// Name the conversation the next calls belong to. Only a client
+    /// with `session_headers` sends it.
+    pub fn set_session(&mut self, session_id: &str) {
+        match self {
+            Self::ChatCompletions(c) => c.session.set(session_id),
+            Self::Responses(c) => c.session.set(session_id),
+            Self::Plugin(_) => {}
+        }
+    }
+
     pub async fn chat(
         &self,
         req: &ChatRequest,
@@ -1105,13 +1161,23 @@ pub struct ProviderClient {
     pub api_key: String,
     /// Wire identity (User-Agent + SDK-faithful extra headers).
     pub ua: UserAgentProfile,
+    /// `ProviderEntry.session_headers` and the id they carry.
+    session: SessionHeaders,
+}
+
+/// How long a provider may stay silent.  There is no limit for the whole
+/// answer: a model that thinks at high effort streams for longer than this.
+pub(crate) const SILENCE_LIMIT: Duration = Duration::from_secs(600);
+
+/// The HTTP client settings for requests to a model.  The limit starts anew
+/// with each piece of the answer.
+pub(crate) fn provider_http(silence: Duration) -> reqwest::ClientBuilder {
+    reqwest::Client::builder().read_timeout(silence)
 }
 
 impl ProviderClient {
     pub fn new(base_url: &str, api_key: &str, ua: UserAgentProfile) -> Result<Self> {
-        let mut builder = reqwest::Client::builder()
-            .timeout(Duration::from_secs(600))
-            .user_agent(&ua.user_agent);
+        let mut builder = provider_http(SILENCE_LIMIT).user_agent(&ua.user_agent);
         // SDK-faithful profiles carry extra identifying headers; bake
         // them in as defaults so every request (streaming and not)
         // presents the full wire profile.
@@ -1130,7 +1196,23 @@ impl ProviderClient {
             base_url: base_url.trim_end_matches('/').to_string(),
             api_key: api_key.to_string(),
             ua,
+            session: SessionHeaders::default(),
         })
+    }
+
+    /// Send a session id in each of these headers on every request.
+    pub fn with_session_headers(mut self, names: &[String]) -> Result<Self> {
+        self.session = SessionHeaders::new(names)?;
+        Ok(self)
+    }
+
+    /// A completion request, up to its body.
+    fn completions_request(&self) -> reqwest::RequestBuilder {
+        self.session.apply(
+            self.http
+                .post(format!("{}/chat/completions", self.base_url))
+                .bearer_auth(&self.api_key),
+        )
     }
 
     /// Test hook: identity of the underlying reqwest client. Two
@@ -1151,13 +1233,7 @@ impl ProviderClient {
             "messages": [{ "role": "user", "content": "probe" }],
             "stream": false,
         });
-        let resp = self
-            .http
-            .post(format!("{}/chat/completions", self.base_url))
-            .bearer_auth(&self.api_key)
-            .json(&body)
-            .send()
-            .await?;
+        let resp = self.completions_request().json(&body).send().await?;
         Ok(resp.text().await?)
     }
 
@@ -1332,9 +1408,7 @@ impl ProviderClient {
     ) -> Result<Completion, ProviderError> {
         let body = self.build_body(req);
         let resp = self
-            .http
-            .post(format!("{}/chat/completions", self.base_url))
-            .bearer_auth(&self.api_key)
+            .completions_request()
             .json(&body)
             .send()
             .await
@@ -1375,9 +1449,7 @@ impl ProviderClient {
     {
         let body = self.build_body(req);
         let resp = self
-            .http
-            .post(format!("{}/chat/completions", self.base_url))
-            .bearer_auth(&self.api_key)
+            .completions_request()
             .json(&body)
             .send()
             .await
@@ -1747,6 +1819,12 @@ pub fn build_client(
         // NAMED one — an api_mode = "plugin" entry with no `driver` is
         // a line that cannot ever do anything.
         "plugin" => {
+            if !entry.session_headers.is_empty() {
+                tracing::warn!(
+                    "provider \"{}\": session_headers is not passed to a plugin driver",
+                    entry.name
+                );
+            }
             let name = entry
                 .driver
                 .as_deref()
@@ -1790,7 +1868,8 @@ pub fn build_client(
                 api_key,
                 ua.clone(),
                 entry.built_in_tools.clone(),
-            )?,
+            )?
+            .with_session_headers(&entry.session_headers)?,
         )),
         _ => {
             if !entry.built_in_tools.is_empty() {
@@ -1800,11 +1879,9 @@ pub fn build_client(
                     entry.name
                 );
             }
-            Ok(RouteClient::ChatCompletions(ProviderClient::new(
-                &entry.base_url,
-                api_key,
-                ua.clone(),
-            )?))
+            let mut client = ProviderClient::new(&entry.base_url, api_key, ua.clone())?;
+            client = client.with_session_headers(&entry.session_headers)?;
+            Ok(RouteClient::ChatCompletions(client))
         }
     }
 }
@@ -2528,6 +2605,58 @@ pub fn json_event(ev: &StreamEvent) -> String {
 #[cfg_attr(not(test), allow(dead_code))]
 pub mod tests {
     use super::*;
+
+    /// A model may need longer than the limit for its answer, as long as
+    /// something arrives.  One that falls silent is given up.
+    #[tokio::test]
+    async fn the_time_limit_is_for_silence_and_not_for_the_whole_answer() {
+        use tokio::io::{AsyncReadExt, AsyncWriteExt};
+
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let url = format!("http://{}/", listener.local_addr().unwrap());
+        crate::rt::spawn(async move {
+            for (pieces, ends) in [(12, true), (2, false)] {
+                let (mut socket, _) = listener.accept().await.unwrap();
+                crate::rt::spawn(async move {
+                    let mut request = [0u8; 4096];
+                    let _ = socket.read(&mut request).await.unwrap();
+                    socket
+                        .write_all(
+                            b"HTTP/1.1 200 OK\r\ncontent-type: text/event-stream\r\n\
+                              transfer-encoding: chunked\r\nconnection: close\r\n\r\n",
+                        )
+                        .await
+                        .unwrap();
+                    for _ in 0..pieces {
+                        socket.write_all(b"8\r\ndata: x\n\r\n").await.unwrap();
+                        tokio::time::sleep(Duration::from_millis(100)).await;
+                    }
+                    if ends {
+                        socket.write_all(b"0\r\n\r\n").await.unwrap();
+                    } else {
+                        tokio::time::sleep(Duration::from_secs(60)).await;
+                    }
+                });
+            }
+        });
+
+        let limit = Duration::from_millis(500);
+        let client = provider_http(limit).build().unwrap();
+        let start = std::time::Instant::now();
+        let answer = client
+            .get(&url)
+            .send()
+            .await
+            .unwrap()
+            .bytes()
+            .await
+            .unwrap();
+        assert_eq!(answer.len(), 12 * 8);
+        assert!(start.elapsed() > 2 * limit, "{:?}", start.elapsed());
+
+        let silent = client.get(&url).send().await.unwrap().bytes().await;
+        assert!(silent.unwrap_err().is_timeout());
+    }
 
     #[test]
     fn qualified_driver_names_keep_the_full_plugin_owner() {
@@ -4802,6 +4931,7 @@ mod driver_tests {
             extra_body: None,
             cache_mode: None,
             replay_reasoning: None,
+            session_headers: Vec::new(),
             built_in_tools: vec![],
             endpoint_path: None,
             auth_style: None,

@@ -357,7 +357,10 @@ action (reads `chat`, writes `cmd-session`; `docs/acl.md`):
 - `delve_read`: timeline, feed, notifications, thread, profile,
   author_feed, search, through the Town AppView proxy.
 - `delve_post`: post, reply, quote. Quota-counted; a refusal says when
-  the write can go.
+  the write can go. A full handle in the text (`@name.delve.town`) is a
+  mention and notifies that person, in the turn's own final reply too: up
+  to ten per text, the bot itself excepted, and a handle that does not
+  resolve stays plain text. On Bluesky the bot mentions nobody by itself.
 - `delve_react`: like/unlike, repost/unrepost, follow/unfollow.
 - `delve_stop_interacting`: drop one author's mentions for the
   configured time (default 30 days), reason recorded for the owner.

@@ -158,10 +158,11 @@ impl Network {
         method.starts_with(&prefix).then_some(self.proxy)
     }
 
-    /// The collections the Jetstream hint lane subscribes to for this
-    /// network: its posts (which carry mentions/replies), likes and
+    /// The collections whose commits the Jetstream hint lane accepts for
+    /// this network: its posts (which carry mentions/replies), likes and
     /// reposts, plus the SHARED follow collection (`app.bsky.graph.follow`
-    /// on every network — follows are account-level, not app-level).
+    /// on every network — follows are account-level, not app-level). What
+    /// the lane ASKS for is [`Network::lane_collections`].
     pub fn jetstream_collections(&self) -> Vec<String> {
         vec![
             self.post(),
@@ -169,6 +170,29 @@ impl Network {
             self.repost(),
             self.follow().to_string(),
         ]
+    }
+
+    /// The collections the hint lane subscribes to: the posts of each
+    /// network, since both of its readers (the mention gate and the alt
+    /// text) look at posts only. Likes, reposts and follows are most of the
+    /// stream, above all when one account's whole repository comes at once
+    /// (75,000 events in two seconds, one in twenty a post); asking for them
+    /// made the lane fall behind, and events were lost (pitfall 405).
+    ///
+    /// The lane takes 15 seconds without a commit for a dead socket. The
+    /// Town alone does not post that often, so a set without Bluesky's
+    /// posts asks for the follows too, as its sign of life.
+    pub fn lane_collections(networks: &[Network]) -> Vec<String> {
+        let mut cols: Vec<String> = Vec::new();
+        for n in networks {
+            if !cols.contains(&n.post()) {
+                cols.push(n.post());
+            }
+        }
+        if !networks.iter().any(|n| n.key == Network::BLUESKY.key) {
+            cols.extend(networks.first().map(|n| n.follow().to_string()));
+        }
+        cols
     }
 
     /// Is `collection` this network's post collection?
@@ -682,6 +706,32 @@ mod delve_table {
             Network::BLUESKY.proxy_for("town.delve.feed.getTimeline"),
             None
         );
+    }
+
+    /// The lane asks for posts and nothing else, so that a burst of the
+    /// whole network's likes cannot make it fall behind; a set without
+    /// Bluesky keeps the follows, or the stall watchdog would reconnect
+    /// every 15 quiet seconds.
+    #[test]
+    fn the_lane_asks_for_posts_and_for_a_sign_of_life() {
+        assert_eq!(
+            Network::lane_collections(&[Network::BLUESKY]),
+            ["app.bsky.feed.post"]
+        );
+        assert_eq!(
+            Network::lane_collections(&[Network::BLUESKY, Network::DELVE]),
+            ["app.bsky.feed.post", "town.delve.feed.post"]
+        );
+        assert_eq!(
+            Network::lane_collections(&[Network::DELVE]),
+            ["town.delve.feed.post", "app.bsky.graph.follow"]
+        );
+        // Whatever it asks for, it accepts.
+        for nets in [&[Network::BLUESKY][..], &[Network::DELVE][..]] {
+            for c in Network::lane_collections(nets) {
+                assert!(Network::is_notif_collection(nets, &c), "{c}");
+            }
+        }
     }
 
     /// `network_of` identifies the network an event's post collection

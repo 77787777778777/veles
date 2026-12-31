@@ -85,14 +85,14 @@ pub async fn obtain(
         role.as_str(),
         first_line(why)
     );
-    let Some(text) =
-        crate::remotetool::ask_for_ticket(session, tool, &node, &reason, &request).await
-    else {
-        tracing::info!(
-            "ticketed: no ticket for {tool} in session {session} — declined or not signed"
-        );
-        anyhow::bail!("no ticket: {}", crate::remotetool::unsigned_reason());
-    };
+    let text =
+        match crate::remotetool::ask_for_ticket(session, tool, &node, &reason, &request).await {
+            Ok(t) => t,
+            Err(why) => {
+                tracing::info!("ticketed: no ticket for {tool} in session {session}: {why}");
+                anyhow::bail!("no ticket: {why}");
+            }
+        };
     let ticket = crate::ticket::Ticket::parse(&text)?;
     let now = chrono::Utc::now().timestamp();
     let v = crate::ticket::verify(

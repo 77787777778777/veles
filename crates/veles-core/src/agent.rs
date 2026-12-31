@@ -2066,6 +2066,9 @@ impl Agent {
                 }
             }
         }
+        for r in &mut routes {
+            r.client.set_session(&self.session_id);
+        }
         routes
     }
 
@@ -4503,6 +4506,20 @@ impl Agent {
         }
 
         // ── REBUILD THE LIVE HISTORY ─────────────────────────────────
+        // The ids of what still runs are in tool results the summary just
+        // replaced; without them the model can neither wait for its own
+        // shells, nor stop them, nor say that they run.
+        let mut running_msg = crate::tasks::still_running(&self.session_id)
+            .filter(|_| self.cfg.agent.injections.background)
+            .map(|t| {
+                ChatMessage::user(&format!(
+                    "[BACKGROUND WORK of this session, still running after the compaction]\n{t}"
+                ))
+                .with_injection("background_running")
+            });
+        if let Some(m) = running_msg.as_mut() {
+            m.msg_id = self.persist(m);
+        }
         // Everything that reads `tail_slice` (a borrow of `history`) is
         // computed FIRST, then `*history` is reassigned, then the prunes
         // are applied by id. Doing it in that order is what keeps the
@@ -4552,6 +4569,7 @@ impl Agent {
         *history = std::iter::once(marker_msg)
             .chain(plan_msg)
             .chain(todo_msg)
+            .chain(running_msg)
             .chain(extra_msg)
             .chain(tail)
             .collect();
@@ -5696,9 +5714,21 @@ impl Agent {
         // per request, not by switching the process for every user.
         let res = crate::i18n::scope(
             self.request_locale(),
-            self.run_turn_layered(history, user_text, cancel, on_event),
+            self.run_turn_layered(history, user_text, cancel, &mut on_event),
         )
         .await;
+        // What the session leaves running is said when its turn ends,
+        // however it ended: nobody is at work on it any more, and the ids
+        // are what a person needs to look at it or stop it.
+        if let Some(running) = crate::tasks::still_running(&self.session_id) {
+            self.note(
+                &mut on_event,
+                crate::notes::EngineNote::new(
+                    crate::notes::NoteKind::Background,
+                    format!("still running: {running}"),
+                ),
+            );
+        }
         self.publish_verdict(&res, &display_reasoning);
         let outcome = match &res {
             Ok(r) if r.interrupted => Err("the turn was stopped before it answered".to_string()),
@@ -8337,7 +8367,9 @@ impl Agent {
     }
 
     fn drain_background_events(&self, history: &mut Vec<ChatMessage>) {
-        for ev in crate::delegate::take_background_events(&self.session_id) {
+        let events = crate::delegate::take_background_events(&self.session_id);
+        let last = events.len().saturating_sub(1);
+        for (i, ev) in events.into_iter().enumerate() {
             let summary = ev.result["summary"]
                 .as_str()
                 .map(String::from)
@@ -8377,6 +8409,13 @@ impl Agent {
                         ev.child_id, ev.goal, summary
                     ),
                 ),
+            };
+            // What is left, with the last of them: the model that is told
+            // that one shell ended is about to decide whether it waits for
+            // others, and its turn may be the last before they end.
+            let line = match crate::tasks::still_running(&self.session_id) {
+                Some(t) if i == last => format!("{line}\nStill running in this session: {t}"),
+                _ => line,
             };
             // RM3-S4/A4: the injection is ANNOUNCED wherever it goes —
             // the transcript shows a labelled block with a mute chip
@@ -8495,7 +8534,7 @@ fn env_usize(name: &str) -> Option<usize> {
 /// (api_mode, built_in_tools) decide which wire it speaks and what it
 /// declares on it — two entries on the same endpoint in different modes
 /// must not share a client.
-type ClientCacheKey = (String, String, String, String, Vec<String>);
+type ClientCacheKey = (String, String, String, String, Vec<String>, Vec<String>);
 type ClientCache =
     std::sync::Mutex<std::collections::HashMap<ClientCacheKey, crate::providers::RouteClient>>;
 
@@ -9050,6 +9089,7 @@ fn cached_provider_client(
         ua.user_agent.clone(),
         entry.api_mode.trim().to_string(),
         entry.built_in_tools.clone(),
+        entry.session_headers.clone(),
     );
     let cache =
         CLIENT_CACHE.get_or_init(|| std::sync::Mutex::new(std::collections::HashMap::new()));
@@ -13066,6 +13106,88 @@ mod tests {
                 .any(|m| m.injection.as_deref() == Some("plan")),
             "the plan row is in the store, not only in memory"
         );
+    }
+
+    /// A compaction summarizes away the tool results that named the
+    /// session's background shells, and a turn's end is the last chance to
+    /// say that they run. The model is told the ids again behind the
+    /// marker, and with a completion that leaves others running; a person
+    /// gets them as a note when the turn ends, and none when nothing runs.
+    #[tokio::test]
+    async fn what_still_runs_is_told_after_a_compaction_and_at_the_end_of_a_turn() {
+        let (_home, _env) = crate::testenv::scratch_home();
+        let sid = "still-running";
+        let agent = compaction_agent(sid).await;
+        agent.store.lock().unwrap().create_session(sid).unwrap();
+        let sleep = if cfg!(windows) {
+            "Start-Sleep 60"
+        } else {
+            "sleep 60"
+        };
+        let id = crate::shells::start(sleep, sid, crate::user_envs::ZoneArg::Unset);
+        let named = format!("shell {id} (");
+
+        let mut history = oversized_history(&agent, sid);
+        agent.compact_forced(&mut history).await.expect("compact");
+        let row = history
+            .iter()
+            .find(|m| m.injection.as_deref() == Some("background_running"))
+            .expect("the running shell is named after a compaction");
+        assert!(row.content.contains(&named), "{}", row.content);
+
+        let done = |child_id| crate::delegate::BackgroundEvent {
+            child_id,
+            kind: crate::tasks::TaskKind::Shell,
+            goal: "make".into(),
+            result: serde_json::json!({"summary": "ok"}),
+            child_session: None,
+            finished_at: std::time::SystemTime::now(),
+        };
+        crate::delegate::push_background_event(sid, done(900_001));
+        crate::delegate::push_background_event(sid, done(900_002));
+        let mut history = Vec::new();
+        agent.drain_background_events(&mut history);
+        assert_eq!(history.len(), 2);
+        assert!(!history[0].content.contains("Still running"), "said once");
+        assert!(
+            history[1].content.contains(&named),
+            "{}",
+            history[1].content
+        );
+
+        let url = crate::providers::tests::sse_server_seq(vec![
+            SSE_ANSWER.to_string(),
+            SSE_ANSWER.to_string(),
+        ])
+        .await;
+        let agent = agent_at_session_with(&url, sid, |_| {});
+        let turn_notes = || async {
+            let mut said: Vec<String> = Vec::new();
+            agent
+                .run_turn(&mut Vec::new(), "go", None, |ev| {
+                    if let StreamEvent::Note(n) = ev {
+                        if n.kind == crate::notes::NoteKind::Background {
+                            said.push(n.summary);
+                        }
+                    }
+                })
+                .await
+                .expect("turn");
+            said
+        };
+        let said = turn_notes().await;
+        assert_eq!(said.len(), 1, "{said:?}");
+        assert!(said[0].contains(&named), "{said:?}");
+
+        assert!(crate::shells::kill(id));
+        for _ in 0..200 {
+            if crate::tasks::get(id).is_none_or(|t| t.status.is_terminal()) {
+                break;
+            }
+            tokio::time::sleep(std::time::Duration::from_millis(25)).await;
+        }
+        let _ = crate::delegate::take_background_events(sid);
+        assert_eq!(turn_notes().await, Vec::<String>::new(), "nothing runs");
     }
 
     /// No plan presented, no block. An empty labelled card saying

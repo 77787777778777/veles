@@ -411,8 +411,17 @@ impl Role {
                 // box, on a node that sends its traffic over Tor, and is
                 // refused anywhere else (`browsertools::caller`). USER,
                 // 2026-10-13: "if they're sandboxed then do D3 obviously".
+                //
+                // Vision was trusted-only with no reason on record, while
+                // the gateway already looked at every image posted in a
+                // channel by itself. A channel user who asked about a
+                // picture got an answer from a model that had not seen it
+                // (USER, 2026-12-30). What a user may point it at is
+                // jailed in the tool: the media root and their own box,
+                // and a URL goes through the guarded fetch.
                 c.extend([
                     Chat, Web, FileRead, Todo, CmdStatus, Shell, FileWrite, MediaGen, Tts, Browser,
+                    Vision,
                 ]);
             }
             Role::Trusted => {
@@ -4065,6 +4074,18 @@ default_role: guest
                 lower.difference(&higher).collect::<Vec<_>>()
             );
         }
+    }
+
+    #[test]
+    fn a_user_may_have_an_image_looked_at_and_a_guest_may_not() {
+        let cfg = crate::config::VelesConfig::default();
+        let p = |role| Principal::known("irc:net/orla", role);
+        assert_eq!(
+            gate_denial("vision_analyze", &cfg, &p(Role::User)),
+            None,
+            "no ticket is needed to see a picture"
+        );
+        assert!(gate_denial("vision_analyze", &cfg, &p(Role::Guest)).is_some());
     }
 
     #[test]

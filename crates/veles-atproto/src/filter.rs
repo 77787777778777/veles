@@ -167,19 +167,17 @@ pub async fn run_jetstream(
             return Ok(());
         }
         let resumed = cursor_store.load().ok().flatten().is_some();
-        let (end, progressed) = match jetstream_once(
+        let mut served = Served::NotReached;
+        let end = jetstream_once(
             url,
             collections,
             networks,
             &handle,
             &cursor_store,
+            &mut served,
             &mut shutdown,
         )
-        .await
-        {
-            Ok(progressed) => (Ok(()), progressed),
-            Err(e) => (Err(e), false),
-        };
+        .await;
         // A resume that delivered nothing is a dead end, and the server
         // does not always say so: a cursor below its retention floor (or
         // one it simply will not serve — 2026-10-09, ~10:00 on, 60–80
@@ -190,7 +188,12 @@ pub async fn run_jetstream(
         // makes the next connect live, which always works; the gap is
         // the notification poll's to cover, as a cold start's is. (The
         // same fix courier needed the same day.)
-        if resumed && !progressed && !*shutdown.borrow() {
+        //
+        // Only silence counts. A server that was not reached has not seen
+        // the cursor, and a connection that broke after it had delivered
+        // served it: both used to drop it here, so a relay that was
+        // restarted cost every event of the restart (VPS, 2026-12-31).
+        if resumed && served == Served::Silence && !*shutdown.borrow() {
             tracing::warn!(
                 "atproto jetstream: a resumed connection delivered no commit; \
                  dropping the cursor and connecting live"
@@ -229,22 +232,45 @@ pub async fn run_jetstream(
 
 struct BackoffMs(u64);
 
-/// One connection's life. Answers whether at least one commit was
-/// parsed on it (`true`): the reconnect loop drops a resume cursor that
-/// a whole session delivered nothing on.
+/// What the server made of a connect, whether the connection then ended
+/// cleanly or with an error.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Served {
+    /// No answer to the request: the server is down, or not there yet.
+    NotReached,
+    /// The request was answered and no commit came: refused as a bad
+    /// request, or accepted and then silent.
+    Silence,
+    /// At least one commit was parsed.
+    Commits,
+}
+
+/// One connection's life. `served` says how far it got: the reconnect loop
+/// drops a resume cursor that the server answered with silence.
 async fn jetstream_once(
     url: &str,
     collections: &[String],
     networks: &[crate::network::Network],
     handle: &FilterHandle,
     cursor_store: &Arc<CursorStore>,
+    served: &mut Served,
     shutdown: &mut tokio::sync::watch::Receiver<bool>,
-) -> Result<bool> {
+) -> Result<()> {
     let connect = subscribe_url(url, collections, cursor_store.load()?);
     tracing::info!("atproto jetstream: connecting {connect}");
     let (ws, _) = tokio_tungstenite::connect_async(&connect)
         .await
+        .inspect_err(|e| {
+            // A 4xx is an answer to this request, the cursor included. A
+            // 5xx is a proxy whose server is away.
+            if let tokio_tungstenite::tungstenite::Error::Http(resp) = e {
+                if resp.status().is_client_error() {
+                    *served = Served::Silence;
+                }
+            }
+        })
         .context("jetstream connect")?;
+    *served = Served::Silence;
     let (mut write, mut read) = ws.split();
     tracing::info!("atproto jetstream: online");
 
@@ -310,7 +336,12 @@ async fn jetstream_once(
     // keepalive pings. On stall, force a reconnect — it resumes from the
     // last cursor and replays the gap.
     const STALL_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(15);
-    let mut progressed = false;
+    // The last commit's cursor. `save` writes the file at most every five
+    // seconds, and a burst can fill the relay's whole buffer in less: a
+    // reconnect from the file then asked again for what was done, or for
+    // what the buffer no longer had, which loses events. So each end of a
+    // connection writes the exact position (pitfall 405).
+    let mut position: Option<i64> = None;
     let mut last_progress = tokio::time::Instant::now();
     let mut backlog_watch = BacklogWatch::default();
     loop {
@@ -337,8 +368,9 @@ async fn jetstream_once(
                 };
                 // A real commit advanced the stream: that is liveness.
                 last_progress = tokio::time::Instant::now();
-                progressed = true;
+                *served = Served::Commits;
                 if let Some(cur) = matched.cursor {
+                    position = Some(cur);
                     cursor_store.save(cur);
                 }
                 handle.publish(matched);
@@ -359,6 +391,9 @@ async fn jetstream_once(
                     // Stop the reader before bailing so it does not leak
                     // detached (the select! bail skips the teardown below).
                     reader.abort();
+                    if let Some(cur) = position {
+                        cursor_store.save_now(cur);
+                    }
                     anyhow::bail!("jetstream stalled (no commit in {}s)", STALL_TIMEOUT.as_secs());
                 }
             }
@@ -369,13 +404,16 @@ async fn jetstream_once(
             }
         }
     }
+    if let Some(cur) = position {
+        cursor_store.save_now(cur);
+    }
     // The processing loop broke (shutdown or the reader ended). Wait for
     // the reader to finish and propagate any fatal read error. The reader
     // has its own shutdown clone, so a shutdown signal ends it too; if the
     // reader ended on its own (stream closed), the channel closed and we
     // broke out above.
     match reader.await {
-        Ok(Ok(())) => Ok(progressed),
+        Ok(Ok(())) => Ok(()),
         Ok(Err(e)) => Err(e),
         Err(e) => Err(anyhow::anyhow!("reader task: {e}")),
     }
@@ -446,15 +484,18 @@ pub fn parse_frame(networks: &[crate::network::Network], text: &str) -> Frame {
     let rkey = payload.rkey.unwrap_or_default();
     let cid = payload.cid.filter(|c| !c.is_empty());
     let post_uri = format!("at://{author_did}/{collection}/{rkey}");
-    let commit_ev = CommitEvent {
+    let mut commit_ev = CommitEvent {
         did: author_did.clone(),
         collection,
         rkey,
         operation: "create".into(),
-        record: Some(record.clone()),
+        record: Some(record),
         cid,
         seq: payload.seq,
     };
+    let key = crate::event::event_key(&commit_ev);
+    let thread = crate::event::thread_key(&commit_ev);
+    let record = commit_ev.record.take().unwrap_or_default();
     let text_body = record
         .get("text")
         .and_then(|t| t.as_str())
@@ -468,8 +509,8 @@ pub fn parse_frame(networks: &[crate::network::Network], text: &str) -> Frame {
     Frame::Event(Box::new(MatchedEvent {
         lane: Lane::Jetstream,
         net,
-        key: crate::event::event_key(&commit_ev),
-        thread: crate::event::thread_key(&commit_ev),
+        key,
+        thread,
         author_did,
         author_handle: None,
         text: text_body,
@@ -569,6 +610,10 @@ impl CursorStore {
 /// The processing backlog that counts as falling behind (the channel
 /// holds 4096 frames).
 const BACKLOG_BEHIND: usize = 2048;
+/// The backlog at which such a stretch is over. Well below the other
+/// number: with one threshold for both, a backlog that hovered around it
+/// wrote two lines a millisecond.
+const BACKLOG_CAUGHT_UP: usize = 256;
 /// At most one "falling behind" line per this, however long it lasts.
 const BACKLOG_WARN_EVERY: std::time::Duration = std::time::Duration::from_secs(30);
 
@@ -604,6 +649,9 @@ impl BacklogWatch {
             )));
         }
         self.warned_at?;
+        if backlog > BACKLOG_CAUGHT_UP {
+            return None;
+        }
         let peak = std::mem::take(&mut self.peak);
         self.warned_at = None;
         Some(BacklogLine::CaughtUp(format!(
@@ -864,6 +912,158 @@ mod tests {
             .unwrap();
     }
 
+    /// The cursor outlives a server that is away and a connection that
+    /// breaks; one that the server refuses goes. VPS, 2026-12-31: the relay
+    /// was restarted, the first reconnect was refused, and the second one
+    /// was live although the relay still had everything.
+    #[tokio::test]
+    async fn a_server_that_is_away_or_breaks_off_does_not_cost_the_cursor() {
+        use tokio_tungstenite::tungstenite::handshake::server::{ErrorResponse, Request, Response};
+        use tokio_tungstenite::tungstenite::Message;
+
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let addr = listener.local_addr().unwrap();
+        let (uri_tx, mut uri_rx) = tokio::sync::mpsc::unbounded_channel::<String>();
+        let post = jetstream_post("did:plc:alice", Some(BOT));
+        tokio::spawn(async move {
+            let mut n = 0;
+            loop {
+                let (stream, _) = listener.accept().await.unwrap();
+                n += 1;
+                if n == 1 {
+                    // Away: the connection ends before any answer.
+                    drop(stream);
+                    continue;
+                }
+                let uri_tx = uri_tx.clone();
+                #[allow(clippy::result_large_err)] // tungstenite's callback type
+                let callback = move |req: &Request, resp: Response| {
+                    uri_tx.send(req.uri().to_string()).unwrap();
+                    if n == 3 {
+                        let mut refusal = ErrorResponse::new(None);
+                        *refusal.status_mut() =
+                            tokio_tungstenite::tungstenite::http::StatusCode::BAD_REQUEST;
+                        return Err(refusal);
+                    }
+                    Ok(resp)
+                };
+                let Ok(mut ws) = tokio_tungstenite::accept_hdr_async(stream, callback).await else {
+                    continue;
+                };
+                ws.send(Message::Text(post.clone())).await.unwrap();
+                // Gone without a closing handshake, which is an error on
+                // the other side.
+                drop(ws);
+            }
+        });
+
+        let dir = tempfile::tempdir().unwrap();
+        let cursor_path = dir.path().join("j.cursor");
+        std::fs::write(&cursor_path, "26000000000").unwrap();
+        let cursor = Arc::new(CursorStore::new(cursor_path, std::time::Duration::ZERO));
+        let (_filter, handle) = Filter::new(16);
+        let (stop_tx, stop_rx) = tokio::sync::watch::channel(false);
+        let url = format!("ws://{addr}/xrpc/network.bsky.jetstream.subscribeEvents");
+        let cols = vec!["app.bsky.feed.post".to_string()];
+        let lane =
+            tokio::spawn(
+                async move { run_jetstream(&url, &cols, NETS, handle, cursor, stop_rx).await },
+            );
+
+        let mut asked = Vec::new();
+        for _ in 0..3 {
+            asked.push(
+                tokio::time::timeout(std::time::Duration::from_secs(20), uri_rx.recv())
+                    .await
+                    .expect("the lane did not reconnect")
+                    .unwrap(),
+            );
+        }
+        assert!(
+            asked[0].ends_with("cursor=26000000000"),
+            "a server that was away cost the cursor: {asked:?}"
+        );
+        assert!(
+            asked[1].ends_with("cursor=26695517704"),
+            "a connection that broke after an event cost the cursor: {asked:?}"
+        );
+        assert!(
+            !asked[2].contains("cursor="),
+            "a cursor that the server refused was offered again: {asked:?}"
+        );
+
+        stop_tx.send(true).unwrap();
+        tokio::time::timeout(std::time::Duration::from_secs(5), lane)
+            .await
+            .expect("the lane ignored shutdown")
+            .unwrap()
+            .unwrap();
+    }
+
+    /// The file is written at most every so often, and the reconnect takes
+    /// the exact position all the same: it is written when a connection
+    /// ends. VPS, December 2026: 50 times a day the position in the file
+    /// was already below the relay's buffer.
+    #[tokio::test]
+    async fn a_reconnect_resumes_at_the_last_event_and_not_at_the_last_write() {
+        use tokio_tungstenite::tungstenite::handshake::server::{Request, Response};
+        use tokio_tungstenite::tungstenite::Message;
+
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let addr = listener.local_addr().unwrap();
+        let (uri_tx, mut uri_rx) = tokio::sync::mpsc::unbounded_channel::<String>();
+        let first_post = jetstream_post("did:plc:alice", Some(BOT));
+        let last_post = first_post.replace("26695517704", "26695517999");
+        assert_ne!(first_post, last_post);
+        tokio::spawn(async move {
+            loop {
+                let (stream, _) = listener.accept().await.unwrap();
+                let uri_tx = uri_tx.clone();
+                #[allow(clippy::result_large_err)] // tungstenite's callback type
+                let callback = move |req: &Request, resp: Response| {
+                    uri_tx.send(req.uri().to_string()).unwrap();
+                    Ok(resp)
+                };
+                let mut ws = tokio_tungstenite::accept_hdr_async(stream, callback)
+                    .await
+                    .unwrap();
+                for post in [&first_post, &last_post] {
+                    ws.send(Message::Text(post.clone())).await.unwrap();
+                }
+                let _ = ws.close(None).await;
+            }
+        });
+
+        let dir = tempfile::tempdir().unwrap();
+        // One write an hour: the first event's, and then none in this test.
+        let cursor = Arc::new(CursorStore::new(
+            dir.path().join("j.cursor"),
+            std::time::Duration::from_secs(3600),
+        ));
+        let (_filter, handle) = Filter::new(16);
+        let (stop_tx, stop_rx) = tokio::sync::watch::channel(false);
+        let url = format!("ws://{addr}/xrpc/network.bsky.jetstream.subscribeEvents");
+        let cols = vec!["app.bsky.feed.post".to_string()];
+        let lane =
+            tokio::spawn(
+                async move { run_jetstream(&url, &cols, NETS, handle, cursor, stop_rx).await },
+            );
+
+        let _first = uri_rx.recv().await.unwrap();
+        let second = tokio::time::timeout(std::time::Duration::from_secs(10), uri_rx.recv())
+            .await
+            .expect("the lane did not reconnect")
+            .unwrap();
+        assert!(second.ends_with("cursor=26695517999"), "{second}");
+
+        stop_tx.send(true).unwrap();
+        tokio::time::timeout(std::time::Duration::from_secs(5), lane)
+            .await
+            .expect("the lane ignored shutdown")
+            .unwrap()
+            .unwrap();
+    }
+
     #[tokio::test]
     async fn the_lane_reconnects_after_the_server_closes() {
         use tokio_tungstenite::tungstenite::handshake::server::{Request, Response};
@@ -975,6 +1175,10 @@ mod tests {
             w.observe(3000, later),
             Some(BacklogLine::Behind(_))
         ));
+        assert!(
+            w.observe(1500, later).is_none(),
+            "hovering below the threshold is not the end of it"
+        );
         match w.observe(10, later) {
             Some(BacklogLine::CaughtUp(line)) => assert!(line.contains("3000"), "{line}"),
             _ => panic!("no caught-up line"),

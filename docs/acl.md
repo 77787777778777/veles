@@ -129,7 +129,7 @@ name rather than read as somebody's network.
 |---|---|
 | `banned` | nothing — no turn, no command, dropped at the transport |
 | `guest` | **read-only, inside the sandbox**: chat, read files, `/status` |
-| `user` | + write files, shell, web, the browser, tools — still sandbox-only |
+| `user` | + write files, shell, web, the browser, looking at images, tools — still sandbox-only |
 | `trusted` | + memory, skills, speaking as the bot in its own buffer |
 | `admin` | + operator work (join/part/kick/mode), cron, background |
 | `owner` | everything, including `grant`/`revoke` |

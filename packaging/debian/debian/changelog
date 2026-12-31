@@ -1,3 +1,20 @@
+veles-agent (0.3.3) unstable; urgency=medium
+
+  * Questions and ticket requests of an IRC session reach its network on a
+    gateway with several; a ticket nobody was asked for says so.
+  * An unedited old copy of the Anthropic driver in the user's plugin
+    directory no longer hides the bundled one, so its reasoning is kept.
+  * A model is given up after 600 seconds of silence, not after 600 seconds
+    in all; a provider may be sent a session id header (session_headers).
+  * Background shells: running ones are listed first and named at the end
+    of a turn and after a compaction, in the desktop and the terminal too.
+  * A full handle in a Delvetown post is a mention.
+  * The user role may have images looked at.
+  * The desktop's session list has a horizontal scrollbar; under niri an
+    unfocused window no longer opens its tooltip as a tiled window.
+
+ -- veles-agent maintainers <noreply@example.invalid>  Thu, 31 Dec 2026 00:00:00 +0000
+
 veles-agent (0.3.2) unstable; urgency=medium
 
   * Compaction holds inside one long turn and nothing over the hard

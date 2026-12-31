@@ -2112,6 +2112,13 @@ impl Asker for ChannelAsker {
 pub struct ChatAsker {
     pub bus: crate::bus::GatewayBus,
     pub platform: String,
+    /// The adapter this chat is on, when the platform runs several: an
+    /// IRC network's name. The bus refuses to guess between two networks,
+    /// so without it every question of an IRC session on a two-network
+    /// gateway was dropped, and the turn read that as "nobody signed"
+    /// (VPS, 2026-12-28). `None` is the network the session's sender last
+    /// spoke on: one session can hear its owner on two.
+    pub route: Option<String>,
     pub chat_id: String,
     /// Verified identity of the sender whose session opens asks. Only
     /// they (or an owner) may answer them (S15 ACL).
@@ -2140,6 +2147,15 @@ fn private_route(session_id: &str, platform: &str) -> Option<(String, String)> {
     (!nick.is_empty() && !network.is_empty()).then(|| (nick.to_string(), network.to_string()))
 }
 
+/// The network the session's sender spoke on, when that was on `platform`.
+fn sender_network(session_id: &str, platform: &str) -> Option<String> {
+    let ctx = crate::acl::session_sender(session_id)?;
+    if ctx.platform.as_deref() != Some(platform) || platform != "irc" {
+        return None;
+    }
+    ctx.network.clone()
+}
+
 #[async_trait]
 impl Asker for ChatAsker {
     async fn ask(&self, req: AskRequest) -> AskAnswer {
@@ -2154,7 +2170,11 @@ impl Asker for ChatAsker {
                 None => return AskAnswer::timeout(),
             }
         } else {
-            (self.chat_id.clone(), None)
+            let route = self
+                .route
+                .clone()
+                .or_else(|| sender_network(&req.session_id, &self.platform));
+            (self.chat_id.clone(), route)
         };
         let chat_key = format!("{}:{}", self.platform, chat_id);
         let Some(leg) = register(&req, Some(&chat_key), self.sender_id.as_deref()) else {
@@ -3792,10 +3812,40 @@ mod tests {
         ChatAsker {
             bus: bus.clone(),
             platform: "irc".into(),
+            route: None,
             chat_id: "#room".into(),
             sender_id: Some("~a@host".into()),
             shared_audience: true,
         }
+    }
+
+    /// A question of an IRC session goes out on the network its channel is
+    /// on. With two networks connected the bus refuses to guess, and an
+    /// asker that named none was heard by nobody.
+    #[tokio::test]
+    async fn a_question_goes_to_the_channel_on_its_own_network() {
+        let (home, _env) = crate::testenv::scratch_home();
+        let bus = bus_in(home.path());
+        let (a_tx, mut a_rx) = tokio::sync::mpsc::unbounded_channel();
+        let (b_tx, mut b_rx) = tokio::sync::mpsc::unbounded_channel();
+        bus.register_outbound_route("irc", "netA", a_tx);
+        bus.register_outbound_route("irc", "netB", b_tx);
+        let asker = ChatAsker {
+            route: Some("netB".into()),
+            ..channel_asker(&bus)
+        };
+        let req =
+            AskRequest::new("s-two-nets", AskKind::Clarify, "which?", vec![]).with_timeout(60);
+        let id = req.id.clone();
+        let h = crate::rt::spawn(async move { asker.ask(req).await });
+        let out = tokio::time::timeout(std::time::Duration::from_secs(5), b_rx.recv())
+            .await
+            .expect("delivered")
+            .expect("a message");
+        assert_eq!(out.chat_id, "#room");
+        assert!(a_rx.try_recv().is_err(), "nothing on the other network");
+        assert!(resolve(&id, AskAnswer::text("this one")));
+        assert_eq!(h.await.unwrap().free_text.as_deref(), Some("this one"));
     }
 
     fn challenge_req(sid: &str) -> AskRequest {

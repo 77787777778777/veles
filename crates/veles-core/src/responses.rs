@@ -94,6 +94,8 @@ pub struct ResponsesClient {
     /// (`ProviderEntry.built_in_tools`). Empty on chat_completions
     /// routes, where the concept does not exist.
     built_in_tools: Vec<String>,
+    /// `ProviderEntry.session_headers` and the id they carry.
+    pub(crate) session: crate::providers::SessionHeaders,
 }
 
 impl ResponsesClient {
@@ -103,8 +105,7 @@ impl ResponsesClient {
         ua: UserAgentProfile,
         built_in_tools: Vec<String>,
     ) -> anyhow::Result<Self> {
-        let mut builder = reqwest::Client::builder()
-            .timeout(std::time::Duration::from_secs(600))
+        let mut builder = crate::providers::provider_http(crate::providers::SILENCE_LIMIT)
             .user_agent(&ua.user_agent);
         let mut headers = reqwest::header::HeaderMap::new();
         for (k, v) in &ua.extra_headers {
@@ -122,7 +123,14 @@ impl ResponsesClient {
             api_key: api_key.to_string(),
             ua,
             built_in_tools,
+            session: Default::default(),
         })
+    }
+
+    /// Send a session id in each of these headers on every request.
+    pub fn with_session_headers(mut self, names: &[String]) -> anyhow::Result<Self> {
+        self.session = crate::providers::SessionHeaders::new(names)?;
+        Ok(self)
     }
 
     /// Test hook, same contract as `ProviderClient::client_id`.
@@ -167,11 +175,12 @@ impl ResponsesClient {
     /// The session-cache header rides `cache_mode`: `Off` sends
     /// nothing, anything else asks for the ephemeral session cache.
     fn request_builder(&self, body: &Value, req: &ChatRequest) -> reqwest::RequestBuilder {
-        let mut rb = self
-            .http
-            .post(self.endpoint())
-            .bearer_auth(&self.api_key)
-            .json(body);
+        let mut rb = self.session.apply(
+            self.http
+                .post(self.endpoint())
+                .bearer_auth(&self.api_key)
+                .json(body),
+        );
         // Caching on this endpoint is opt-in by header (probed: no
         // implicit cache exists). Auto and Explicit both ask for it —
         // there are no breakpoints to emit on this wire, so the two

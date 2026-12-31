@@ -1055,8 +1055,15 @@ fn refresh_task_browser(st: &mut UiState) {
         .into_iter()
         .filter(|t| veles_core::shells::may_reach(&session, &t.session))
         .collect();
-    // Sections in the desktop panel's order: shells, monitors, subagents.
-    rows.sort_by_key(|t| (task_section(t.kind), t.id));
+    // As in the desktop panel: what runs first, then what ended, each in
+    // the sections shells, monitors, subagents and the newest on top.
+    rows.sort_by_key(|t| {
+        (
+            t.status.is_terminal(),
+            task_section(t.kind),
+            std::cmp::Reverse(t.id),
+        )
+    });
     let selected = selected
         .filter(|id| rows.iter().any(|t| t.id == *id))
         .or_else(|| rows.first().map(|t| t.id))
@@ -5572,25 +5579,40 @@ fn draw_task_browser(f: &mut ratatui::Frame<'_>, st: &UiState, t: &veles_core::t
         )),
         Line::from(""),
     ];
-    let mut last_kind = None;
+    let mut rows = Vec::new();
+    let mut selected_row = 0;
+    let mut last_section = None;
     for task in &browser.rows {
-        if last_kind != Some(task.kind) {
-            lines.push(Line::from(Span::styled(
-                task_section(task.kind).1,
+        let section = (task.status.is_terminal(), task.kind);
+        if last_section != Some(section) {
+            rows.push(Line::from(Span::styled(
+                format!(
+                    "{}{}",
+                    if section.0 { "finished " } else { "" },
+                    task_section(task.kind).1
+                ),
                 Style::default().fg(t.purple()).add_modifier(Modifier::BOLD),
             )));
-            last_kind = Some(task.kind);
+            last_section = Some(section);
         }
         let selected = task.id == browser.selected;
+        if selected {
+            selected_row = rows.len();
+        }
         let line = format!(
-            "{}[{}] {:<9} {:>5}s  {}",
+            "{}[{}] {:<9} {:>5}s  {}{}",
             if selected { "▸ " } else { "  " },
             task.id,
             task.status.as_str(),
             task.elapsed_secs(),
+            if task.session == st.session || task.session.is_empty() {
+                String::new()
+            } else {
+                format!("({}) ", task.session)
+            },
             task.label,
         );
-        lines.push(Line::from(Span::styled(
+        rows.push(Line::from(Span::styled(
             line.chars().take(width).collect::<String>(),
             if selected {
                 Style::default().fg(t.bg()).bg(t.pink())
@@ -5599,6 +5621,11 @@ fn draw_task_browser(f: &mut ratatui::Frame<'_>, st: &UiState, t: &veles_core::t
             },
         )));
     }
+    // Two border lines, two of heading, two of keys and the question whether
+    // to cancel: they stay in view, and the rows scroll with the selection.
+    let room = (area.height as usize).saturating_sub(7).max(1);
+    let from = (selected_row + 1).saturating_sub(room);
+    lines.extend(rows.into_iter().skip(from).take(room));
     if browser.rows.is_empty() {
         lines.push(Line::from("no shells, monitors or subagents to show"));
     }
@@ -8167,6 +8194,7 @@ and a bare https://example.com/y, plus a list:\n- one\n- two\n\n```rust\nfn main
             extra_body: None,
             cache_mode: None,
             replay_reasoning: None,
+            session_headers: Vec::new(),
             built_in_tools: vec![],
             endpoint_path: None,
             auth_style: None,
@@ -8227,6 +8255,7 @@ and a bare https://example.com/y, plus a list:\n- one\n- two\n\n```rust\nfn main
             extra_body: None,
             cache_mode: None,
             replay_reasoning: None,
+            session_headers: Vec::new(),
             built_in_tools: vec![],
             endpoint_path: None,
             auth_style: None,
@@ -8797,6 +8826,61 @@ and a bare https://example.com/y, plus a list:\n- one\n- two\n\n```rust\nfn main
         assert!(!veles_core::tasks::cancel_for(id, &st.session));
         veles_core::acl::clear_session_principal("tui-cancel-owner");
         veles_core::acl::clear_session_principal("tui-cancel-other");
+    }
+
+    /// The browser opens on what can be stopped, and what it asks before it
+    /// stops something is on the screen however many finished tasks the
+    /// gateway remembers.
+    #[test]
+    fn the_task_browser_opens_on_running_work_and_keeps_its_question_in_view() {
+        use ratatui::{backend::TestBackend, Terminal};
+        let _guard = veles_core::testenv::lock();
+        let session = "tui-task-order";
+        // A user reaches only this session's tasks. The registry belongs to
+        // the process, and a shell that another test left running would be
+        // the first row of a session without a principal.
+        veles_core::acl::set_session_principal(
+            session,
+            veles_core::acl::Principal::known("irc:tui-task-order", veles_core::acl::Role::User),
+        );
+        let mut st = UiState::new(session.into());
+        let start = |what: &str| {
+            veles_core::tasks::start(veles_core::tasks::TaskKind::Monitor, what, session).0
+        };
+        let running = start("the live one");
+        let ended: Vec<u32> = (0..40).map(|i| start(&format!("ended {i}"))).collect();
+        for id in &ended {
+            veles_core::tasks::finish(*id, true);
+        }
+        refresh_task_browser(&mut st);
+        assert_eq!(st.tasks.as_ref().unwrap().selected, running);
+
+        let screen = |st: &UiState| {
+            let mut term = Terminal::new(TestBackend::new(100, 30)).unwrap();
+            term.draw(|f| draw_task_browser(f, st, &st.theme)).unwrap();
+            let buf = term.backend().buffer().clone();
+            buf.content()
+                .iter()
+                .map(|c| c.symbol().to_string())
+                .collect::<String>()
+        };
+        task_browser_key(&mut st, KeyCode::Char('c'));
+        let shown = screen(&st);
+        assert!(shown.contains("the live one"), "{shown}");
+        assert!(
+            shown.contains(&format!("Cancel task {running}?")),
+            "{shown}"
+        );
+        task_browser_key(&mut st, KeyCode::Esc);
+
+        let last = st.tasks.as_ref().unwrap().rows.last().unwrap().clone();
+        st.tasks.as_mut().unwrap().selected = last.id;
+        assert!(
+            screen(&st).contains(&format!("▸ [{}]", last.id)),
+            "the rows scroll with the selection"
+        );
+        veles_core::tasks::finish(running, true);
+        veles_core::acl::clear_session_principal(session);
     }
 
     /// TSG-3: a detail opened FROM the browser is drawn on top of it, so

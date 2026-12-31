@@ -277,6 +277,19 @@ proc ::va11y::_show_tip {w {px ""} {py ""}} {
     set msg [::va11y::announce $w]
     if {$msg eq ""} { return }
     if {![winfo exists $w]} { return }
+    # Focus re-entry guard, pointer tips only. Under niri,
+    # xwayland-satellite parents an override-redirect tip to its last
+    # hovered/focused toplevel; when this app has no focus the tip becomes
+    # a tiled window, takes focus, and the next Enter re-creates it. A
+    # hover in an unfocused app has no reader, so create nothing.
+    # Keyboard FocusIn carries focus and is exempt; NIRI_SOCKET gates the
+    # rule because Xvfb reports empty focus during ordinary hover.
+    if {$px ne "" && [info exists ::env(NIRI_SOCKET)]} {
+        set f [focus]
+        if {$f eq "" || [winfo toplevel $f] ne [winfo toplevel $w]} {
+            return
+        }
+    }
     # A protected surface gets no floating tip of its own (see _is_zone).
     # Checked before the window is built: no mapping, measuring and
     # discarding a card that was never going to show. Nor does a touch

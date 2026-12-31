@@ -2436,7 +2436,9 @@ async fn chat(State(srv): State<Arc<DesktopServer>>, Json(req): Json<ChatRequest
                 let sid_owned = sid.clone();
                 let prompt = text.clone();
                 veles_core::rt::spawn(async move {
-                    if let Some(sum) = veles_core::titles::summarize_title(&cfg, &prompt).await {
+                    if let Some(sum) =
+                        veles_core::titles::summarize_title(&cfg, &sid_owned, &prompt).await
+                    {
                         let st = store.lock_ok();
                         // Don't clobber a rename or a newer provisional.
                         if matches!(st.title(&sid_owned), Ok(Some(cur)) if cur == provisional) {

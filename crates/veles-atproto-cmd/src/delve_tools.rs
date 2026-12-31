@@ -267,7 +267,7 @@ impl Tool for DelveTool {
                 "type": "object",
                 "properties": {
                     "action": {"type": "string", "enum": ["post", "reply", "quote"]},
-                    "text": {"type": "string", "description": "The post body"},
+                    "text": {"type": "string", "description": "The post body. A full @handle.tld in it notifies that person."},
                     "target": {"type": "string", "description": "The post at-uri to reply under or quote (reply/quote)"},
                     "langs": {"type": "array", "items": {"type": "string"}, "description": "Language tags (optional, default en)"}
                 },
